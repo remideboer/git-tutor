@@ -1,0 +1,52 @@
+id: uitleg-staging
+title: Zet een bestand klaar
+learningGoals: [staging]
+newConcept: "`git add` en de staging area"
+setup:
+  - init: true
+  - write: { path: plan.md, text: "# Plan\n\nIk leer werken met Git.\n" }
+do:
+  what: "Typ `git add plan.md` en druk op Enter."
+  where: "In de terminal, onder aan je scherm."
+  result: "In de tekening staat `plan.md` in de staging area."
+after: { working: [], staged: [plan.md], commits: [] }
+check:
+  any:
+    - fileStaged: plan.md
+    - all: [{ fileCommitted: plan.md }, { newCommits: { min: 1 } }]
+diagnose:
+  - when: { fileInWorkingDirectory: plan.md }
+    text: "`plan.md` staat nog in het eerste vak van de tekening."
+success: "`plan.md` staat klaar in de staging area. Het bestand komt in je volgende commit."
+help:
+  question: "Kijk naar de tekening. In welk vak staat `plan.md` nu?"
+  look: "Kijk in de terminal. Is de bestandsnaam precies hetzelfde als in de tekening?"
+  hint: "Met `git add` kies je welk bestand je klaarzet. Git heeft daarvoor de bestandsnaam nodig."
+  choice:
+    text: "Wat typ je na `git add` om `plan.md` klaar te zetten?"
+    options:
+      - { text: "Het woord `init`", feedback: "Met `git init` maak je een repository. Die is er al." }
+      - { text: "De bestandsnaam", correct: true, feedback: "Met de bestandsnaam weet Git welk bestand je bedoelt." }
+      - { text: "Niets", feedback: "Zonder naam weet Git niet welk bestand je bedoelt." }
+  smallerStep: "Typ eerst alleen `git add` en een spatie. Typ daarna de naam van het bestand."
+demo:
+  - command: git add plan.md
+    explain: "Git zet `plan.md` klaar voor de volgende commit."
+followUp:
+  title: Zet je rooster klaar
+  setup:
+    - init: true
+    - write: { path: rooster.md, text: "# Rooster\n\nMaandag: les om 9 uur\n" }
+  steps:
+    - question:
+        text: "Waarom zet je `rooster.md` klaar in de staging area?"
+        options:
+          - { text: "Zo kies je dat dit bestand in de volgende commit komt.", correct: true, feedback: "Alleen wat klaarstaat, komt in de commit." }
+          - { text: "Zo wordt het bestand kleiner.", feedback: "De inhoud van je bestand verandert niet." }
+          - { text: "Zo is het bestand al bewaard in een commit.", feedback: "Klaarzetten is de stap voor de commit." }
+      do:
+        what: "Zet `rooster.md` klaar."
+        where: "In de terminal."
+        result: "In de tekening staat `rooster.md` in de staging area."
+      check: { any: [{ fileStaged: rooster.md }, { all: [{ fileCommitted: rooster.md }, { newCommits: { min: 1 } }] }] }
+      hint: "Gebruik `git add` met de naam van dit bestand."

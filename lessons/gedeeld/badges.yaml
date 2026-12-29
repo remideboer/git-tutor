@@ -1,0 +1,10 @@
+# Een badge wordt behaald als een van de genoemde taken klaar is.
+badges:
+  - id: eerste-commit
+    title: Eerste commit
+    description: "Deze badge krijg je voor je eerste commit."
+    tasks: [uitleg-commit]
+  - id: bewuste-keuze
+    title: Bewuste keuze
+    description: "Deze badge krijg je als je één van twee wijzigingen in een commit zet."
+    tasks: [oefenen-kiezen]

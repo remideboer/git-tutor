@@ -1,0 +1,47 @@
+id: uitleg-repository
+title: Maak een repository
+learningGoals: [repository]
+newConcept: "`git init`"
+setup:
+  - write: { path: plan.md, text: "# Plan\n\nIk leer werken met Git.\n" }
+do:
+  what: "Typ `git init` en druk op Enter."
+  where: "In de terminal, onder aan je scherm."
+  result: "In de tekening is het vak met de naam repository nu aanwezig."
+after: { working: [plan.md], staged: [], commits: [] }
+check: { isRepository: true }
+diagnose:
+  - when: { isRepository: false }
+    text: "Deze map is nog geen repository. In de tekening staat: nog niet aanwezig."
+success: "Deze map is nu een repository. Git kan hier je werk bewaren."
+help:
+  question: "Wat zegt de tekening nu over de repository?"
+  look: "Kijk in de terminal. Staat er een spatie tussen de twee woorden?"
+  hint: "Je maakt de repository met één kort commando. Er hoort geen bestandsnaam bij."
+  choice:
+    text: "Welk commando maakt van deze map een repository?"
+    options:
+      - { text: "`init`", feedback: "Een commando voor Git begint altijd met `git`." }
+      - { text: "`git init`", correct: true, feedback: "`git init` maakt van een map een repository." }
+      - { text: "`git init plan.md`", feedback: "Er hoort geen bestandsnaam bij. Het commando is voor de hele map." }
+  smallerStep: "Typ eerst alleen `git` en een spatie. Typ daarna `init`."
+demo:
+  - command: git init
+    explain: "Git maakt van deze map een repository. Je bestand `plan.md` verandert niet."
+followUp:
+  title: Maak een repository voor je foto's
+  setup:
+    - write: { path: fotos.md, text: "# Foto's\n\n- Strand\n" }
+  steps:
+    - question:
+        text: "Waarom gebruik je `git init` in een nieuwe projectmap?"
+        options:
+          - { text: "Om de bestanden naar het internet te sturen", feedback: "`git init` werkt alleen op je eigen computer." }
+          - { text: "Om de bestanden leeg te maken", feedback: "Je bestanden blijven precies hetzelfde." }
+          - { text: "Zodat Git in deze map je werk kan bewaren", correct: true, feedback: "In een gewone map kan Git nog niets bewaren." }
+      do:
+        what: "Maak van deze map een repository."
+        where: "In de terminal."
+        result: "In de tekening is het vak met de naam repository aanwezig."
+      check: { isRepository: true }
+      hint: "Gebruik hetzelfde commando als in het voorbeeld."

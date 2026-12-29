@@ -1,0 +1,55 @@
+# De eerste regel die past, wordt getoond. De laatste regel past altijd.
+# "message" is een deel van de vaste Engelse tekst uit Git.
+errors:
+  - id: typefout
+    unknownVerb: true
+    meaning: "Git kent het commando `{verb}` niet."
+    firstStep: "Kijk naar de spelling van het woord na `git`."
+  - id: geen-repository
+    message: "not a git repository"
+    meaning: "Deze map is nog geen repository."
+    firstStep: "Kijk of de opdracht vraagt om eerst een repository te maken."
+  - id: add-zonder-bestand
+    verb: add
+    noArguments: true
+    meaning: "Git weet nog niet welk bestand je bedoelt."
+    firstStep: "Typ de bestandsnaam achter `git add`."
+  - id: add-onbekend-bestand
+    verb: add
+    message: "did not match any files"
+    meaning: "Git kan een bestand met deze naam niet vinden."
+    firstStep: "Vergelijk de naam met de tekening. Let ook op `.md` aan het einde."
+  - id: commit-zonder-aanhalingstekens
+    verb: commit
+    message: "did not match any file"
+    meaning: "Git leest een deel van je bericht als een bestandsnaam."
+    firstStep: "Zet dubbele aanhalingstekens om je hele bericht."
+  - id: commit-zonder-bericht
+    verb: commit
+    message: "requires a value"
+    meaning: "Na `-m` hoort een bericht. Dat bericht is er nog niet."
+    firstStep: "Typ achter `-m` een kort bericht tussen dubbele aanhalingstekens."
+  - id: commit-zonder-m
+    verb: commit
+    message: "problem with the editor"
+    meaning: "Een commit heeft een bericht nodig. Dat bericht is er nog niet."
+    firstStep: "Typ het commando opnieuw, met `-m` en een kort bericht."
+  - id: niets-klaargezet
+    verb: commit
+    state:
+      all:
+        - nothingStaged: true
+        - isRepository: true
+    meaning: "De staging area is leeg. Er is dus niets om te bewaren in een commit."
+    firstStep: "Kijk in de tekening waar je wijziging nu staat."
+  - id: leeg-bericht
+    verb: commit
+    meaning: "Git heeft geen commit gemaakt. Vaak is het bericht leeg."
+    firstStep: "Controleer of er tekst tussen de aanhalingstekens staat."
+  - id: bezet
+    verb: add
+    meaning: "Git kon de wijziging niet klaarzetten. Soms is een ander programma nog bezig met Git."
+    firstStep: "Wacht even en typ het commando daarna opnieuw."
+  - id: overig
+    meaning: "Git kon dit commando niet uitvoeren. Je bestanden zijn nog veilig."
+    firstStep: "Vergelijk je commando teken voor teken met de opdracht."

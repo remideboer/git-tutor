@@ -1,0 +1,83 @@
+id: oefenen-wijzigen
+title: Verander en bewaar je notities
+learningGoals: [working-directory, staging, commit]
+setup:
+  - init: true
+  - write: { path: notities.md, text: "# Notities\n\nLes 1: een commit is een bewaard moment.\n" }
+  - stage: notities.md
+  - commit: Voeg notities toe
+do:
+  what: "Voeg een regel toe aan `notities.md` en sla op. Zet de wijziging klaar. Maak een commit."
+  where: "Begin in de editor. Ga daarna naar de terminal."
+  result: "In de tekening staat een tweede commit. De andere twee vakken zijn leeg."
+  openFile: notities.md
+after: { working: [], staged: [], commits: [jouw bericht, Voeg notities toe] }
+check: { all: [{ fileCommitted: notities.md }, { newCommits: { min: 1 } }] }
+diagnose:
+  - when: { fileInWorkingDirectory: notities.md }
+    text: "Git ziet je wijziging in de working directory. Ze staat nog niet klaar."
+  - when: { fileStaged: notities.md }
+    text: "De wijziging staat klaar in de staging area. Er is nog geen nieuwe commit."
+  - when: { nothingStaged: true }
+    text: "Git ziet nog geen wijziging. Vaak is het bestand dan nog niet opgeslagen."
+success: "Je volgde je wijziging door alle drie de vakken. Nu zit ze in een commit."
+help:
+  question: "Welke van de drie stappen heb je al gedaan? Waar zie je dat?"
+  look: "Kijk in welk vak `notities.md` staat. Dat vak vertelt welke stap je hebt gedaan."
+  hint: "Een wijziging begint in de working directory. Daarna komt de staging area. De commit komt als laatste."
+  choice:
+    text: "`notities.md` staat in de working directory. Wat is de volgende stap?"
+    options:
+      - { text: "Het bestand opnieuw opslaan", feedback: "Git ziet de wijziging al. Je kunt een stap verder." }
+      - { text: "De wijziging klaarzetten", correct: true, feedback: "Daarvoor gebruik je `git add`." }
+      - { text: "Een repository maken", feedback: "Deze map is al een repository." }
+  smallerStep: "Doe eerst alleen dit: voeg een regel toe en sla op. Kijk daarna naar de tekening."
+demo:
+  - write: { path: notities.md, text: "# Notities\n\nLes 1: een commit is een bewaard moment.\nLes 2: met git add zet je iets klaar.\n" }
+    explain: "Het bestand is veranderd en opgeslagen. De wijziging staat in de working directory."
+  - command: git add notities.md
+    explain: "De wijziging staat nu klaar in de staging area."
+  - command: git commit -m "Voeg notities van les 2 toe"
+    explain: "De wijziging zit nu in een commit in de repository."
+followUp:
+  title: Verander en bewaar je logboek
+  setup:
+    - init: true
+    - write: { path: logboek.md, text: "# Logboek\n\nWeek 1: gestart met Git.\n" }
+    - stage: logboek.md
+    - commit: Voeg logboek toe
+  steps:
+    - question:
+        text: "Wanneer ziet Git dat je `logboek.md` hebt veranderd?"
+        options:
+          - { text: "Als je het bestand hebt opgeslagen", correct: true, feedback: "Daarna staat de wijziging in de working directory." }
+          - { text: "Als je het bestand hebt geopend", feedback: "Openen verandert niets aan het bestand." }
+      do:
+        what: "Voeg een regel toe aan `logboek.md` en sla het bestand op."
+        where: "In de editor."
+        result: "In de tekening staat `logboek.md` in de working directory."
+        openFile: logboek.md
+      check: { any: [{ filePending: logboek.md }, { newCommits: { min: 1 } }] }
+      hint: "Kijk of het bestand is opgeslagen. Gebruik Ctrl+S (Mac: Cmd+S)."
+    - question:
+        text: "Waarom gebruik je nu `git add`?"
+        options:
+          - { text: "Om het bestand naar een andere map te verplaatsen", feedback: "Het bestand blijft in dezelfde map." }
+          - { text: "Om te kiezen wat er in de commit komt", correct: true, feedback: "Alleen wat klaarstaat, komt in de commit." }
+      do:
+        what: "Zet de wijziging in `logboek.md` klaar."
+        where: "In de terminal."
+        result: "In de tekening staat `logboek.md` in de staging area."
+      check: { any: [{ fileStaged: logboek.md }, { newCommits: { min: 1 } }] }
+      hint: "Gebruik `git add` met de naam van dit bestand."
+    - question:
+        text: "Wat doet de laatste stap, `git commit`?"
+        options:
+          - { text: "Hij bewaart de klaargezette wijziging in de repository.", correct: true, feedback: "Daarna kun je dit moment altijd terugvinden." }
+          - { text: "Hij verwijdert de vorige commit.", feedback: "De vorige commit blijft bestaan." }
+      do:
+        what: "Maak een commit met een duidelijk bericht."
+        where: "In de terminal."
+        result: "In de tekening staat een tweede commit."
+      check: { all: [{ fileCommitted: logboek.md }, { newCommits: { min: 1 } }] }
+      hint: "Gebruik `git commit`, daarna `-m` en daarna je bericht."

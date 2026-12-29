@@ -1,0 +1,55 @@
+id: uitleg-working-directory
+title: Verander een bestand
+learningGoals: [working-directory]
+newConcept: "working directory"
+setup:
+  - init: true
+  - write: { path: plan.md, text: "# Plan\n\nIk leer werken met Git.\n" }
+  - stage: plan.md
+  - commit: Voeg plan toe
+do:
+  what: "Open `plan.md`. Typ een extra regel tekst. Sla het bestand op met Ctrl+S (Mac: Cmd+S)."
+  where: "In de editor, naast deze uitleg. De knop hieronder opent het bestand."
+  result: "In de tekening staat `plan.md` in de working directory."
+  openFile: plan.md
+after: { working: [plan.md], staged: [], commits: [Voeg plan toe] }
+check: { any: [{ filePending: plan.md }, { newCommits: { min: 1 } }] }
+diagnose:
+  - when: { isRepository: true }
+    text: "Git ziet nog geen wijziging. Vaak is het bestand dan nog niet opgeslagen."
+success: "Git ziet je wijziging in de working directory. De wijziging zit nog niet in een commit."
+help:
+  question: "Zie je een rondje bij de naam `plan.md`, boven in de editor? Wat betekent dat?"
+  look: "Kijk boven in de editor. Een rondje betekent dat het bestand nog niet is opgeslagen."
+  hint: "Git ziet een wijziging pas als het bestand is opgeslagen."
+  choice:
+    text: "Wat doe je nadat je de regel hebt getypt?"
+    options:
+      - { text: "Het bestand sluiten zonder op te slaan", feedback: "Dan is je nieuwe regel weg en ziet Git geen wijziging." }
+      - { text: "Een commit maken", feedback: "Dat komt later. Git moet de wijziging eerst zien." }
+      - { text: "Het bestand opslaan", correct: true, feedback: "Na het opslaan ziet Git de wijziging." }
+  smallerStep: "Klik in de tekst van `plan.md`. Typ alleen het woord `test`. Sla daarna op."
+demo:
+  - write: { path: plan.md, text: "# Plan\n\nIk leer werken met Git.\nIk oefen elke week.\n" }
+    explain: "Er staat een nieuwe regel in `plan.md`. Het bestand is opgeslagen. Git ziet nu een wijziging."
+followUp:
+  title: Verander je doelen
+  setup:
+    - init: true
+    - write: { path: doelen.md, text: "# Doelen\n\n- Een commit maken\n" }
+    - stage: doelen.md
+    - commit: Voeg doelen toe
+  steps:
+    - question:
+        text: "Je verandert `doelen.md` en slaat het op. Waar staat je wijziging dan?"
+        options:
+          - { text: "In de repository", feedback: "Daar komt een wijziging pas na een commit." }
+          - { text: "In de working directory", correct: true, feedback: "Hier staan wijzigingen die je nog niet hebt klaargezet." }
+          - { text: "In de staging area", feedback: "Daar komt een wijziging pas na `git add`." }
+      do:
+        what: "Open `doelen.md`, voeg een regel toe en sla het bestand op."
+        where: "In de editor."
+        result: "In de tekening staat `doelen.md` in de working directory."
+        openFile: doelen.md
+      check: { any: [{ filePending: doelen.md }, { newCommits: { min: 1 } }] }
+      hint: "Kijk of het bestand is opgeslagen. Gebruik Ctrl+S (Mac: Cmd+S)."

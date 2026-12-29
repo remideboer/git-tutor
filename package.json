@@ -1,0 +1,110 @@
+{
+  "name": "git-tutor",
+  "displayName": "Leren werken met Git en GitLab",
+  "description": "Leer Git en GitLab door te doen, in een veilige oefenmap.",
+  "version": "0.1.4",
+  "publisher": "git-tutor",
+  "private": true,
+  "license": "UNLICENSED",
+  "engines": {
+    "vscode": "^1.95.0"
+  },
+  "categories": [
+    "Education"
+  ],
+  "main": "./dist/extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "extensionKind": [
+    "workspace"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "De lessen beginnen nadat je de oefenmap vertrouwt."
+    },
+    "virtualWorkspaces": false
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "gitTutor.open",
+        "title": "Open de lessen",
+        "category": "Leren werken met Git"
+      },
+      {
+        "command": "gitTutor.openWindow",
+        "title": "Open de oefenomgeving",
+        "category": "Leren werken met Git"
+      },
+      {
+        "command": "gitTutor.openSection",
+        "title": "Open onderdeel",
+        "category": "Leren werken met Git"
+      },
+      {
+        "command": "gitTutor.restore",
+        "title": "Herstel de oefenmap",
+        "category": "Leren werken met Git"
+      }
+    ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "gitTutor.openWindow",
+          "when": "gitTutor.outside"
+        },
+        {
+          "command": "gitTutor.openSection",
+          "when": "false"
+        },
+        {
+          "command": "gitTutor.restore",
+          "when": "gitTutor.practice"
+        }
+      ]
+    },
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "gitTutor",
+          "title": "Leren werken met Git",
+          "icon": "media/icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "gitTutor": [
+        {
+          "id": "gitTutor.overview",
+          "name": "Jouw voortgang"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "gitTutor.overview",
+        "when": "gitTutor.outside",
+        "contents": "Je leert Git in een aparte oefenmap. De lessen openen in een eigen venster van VS Code.\n[Open de oefenomgeving](command:gitTutor.openWindow)\nIn dat venster zie je ook alle onderdelen en jouw voortgang.\nVS Code kan vragen of je de makers van de map vertrouwt. Klik dan op Yes (Ja)."
+      }
+    ]
+  },
+  "scripts": {
+    "check": "tsc --noEmit",
+    "test": "node --experimental-strip-types --test test/*.test.ts",
+    "lint:content": "node --experimental-strip-types scripts/check-content.ts",
+    "build": "node esbuild.mjs",
+    "package": "npm run check && npm run lint:content && npm test && npm run build && vsce package --no-dependencies --allow-missing-repository --skip-license"
+  },
+  "devDependencies": {
+    "@types/markdown-it": "^14.2.0",
+    "@types/node": "^22.20.8",
+    "@types/vscode": "^1.95.0",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.28.2",
+    "markdown-it": "^15.2.2",
+    "typescript": "^7.1.2",
+    "yaml": "^2.9.1"
+  }
+}

@@ -1,0 +1,68 @@
+id: oefenen-klaarzetten
+title: Zet klaar en bewaar
+learningGoals: [staging, commit]
+setup:
+  - init: true
+  - write: { path: lijst.md, text: "# Paklijst\n\n- Laptop\n" }
+  - stage: lijst.md
+  - commit: Voeg paklijst toe
+  - write: { path: lijst.md, text: "# Paklijst\n\n- Laptop\n- Oplader\n" }
+do:
+  what: "Zet de wijziging in `lijst.md` klaar met `git add`. Maak daarna een commit."
+  where: "In de terminal. Je gebruikt twee commando's."
+  result: "In de tekening staat een tweede commit. De andere twee vakken zijn leeg."
+after: { working: [], staged: [], commits: [jouw bericht, Voeg paklijst toe] }
+check: { all: [{ fileCommitted: lijst.md }, { newCommits: { min: 1 } }] }
+diagnose:
+  - when: { fileInWorkingDirectory: lijst.md }
+    text: "De wijziging staat nog in je working directory. Ze staat nog niet klaar."
+  - when: { fileStaged: lijst.md }
+    text: "De wijziging staat klaar in de staging area. Er is nog geen nieuwe commit."
+success: "Je hebt de wijziging klaargezet en daarna bewaard in een commit."
+help:
+  question: "In welk vak van de tekening staat `lijst.md` nu?"
+  look: "Kijk naar de drie vakken. Een wijziging gaat steeds één vak naar rechts."
+  hint: "Je hebt twee stappen nodig: eerst klaarzetten, daarna bewaren."
+  choice:
+    text: "Welke volgorde is juist?"
+    options:
+      - { text: "Eerst `git commit`, daarna `git add`", feedback: "Bij de commit staat er dan nog niets klaar." }
+      - { text: "Alleen `git add`", feedback: "Dan staat de wijziging klaar, maar is er nog geen commit." }
+      - { text: "Eerst `git add`, daarna `git commit`", correct: true, feedback: "Eerst kies je de wijziging. Daarna bewaar je haar." }
+  smallerStep: "Doe eerst alleen de eerste stap: zet `lijst.md` klaar. Kijk daarna naar de tekening."
+demo:
+  - command: git add lijst.md
+    explain: "De wijziging gaat naar de staging area. Ze staat nu klaar."
+  - command: git commit -m "Zet oplader op de paklijst"
+    explain: "Git bewaart wat klaarstaat in een nieuwe commit. De staging area is weer leeg."
+followUp:
+  title: Bewaar een nieuw recept
+  setup:
+    - init: true
+    - write: { path: recept.md, text: "# Soep\n\n- Tomaten\n" }
+    - stage: recept.md
+    - commit: Voeg recept toe
+    - write: { path: recept.md, text: "# Soep\n\n- Tomaten\n- Ui\n" }
+  steps:
+    - question:
+        text: "Wat is de eerste stap, en waarom?"
+        options:
+          - { text: "Klaarzetten, want Git neemt alleen mee wat klaarstaat.", correct: true, feedback: "Daarna kun je de commit maken." }
+          - { text: "Een commit maken, want dan staat alles klaar.", feedback: "Een commit zet niets klaar. Hij bewaart wat al klaarstaat." }
+      do:
+        what: "Zet de wijziging in `recept.md` klaar."
+        where: "In de terminal."
+        result: "In de tekening staat `recept.md` in de staging area."
+      check: { any: [{ fileStaged: recept.md }, { newCommits: { min: 1 } }] }
+      hint: "Gebruik `git add` met de naam van dit bestand."
+    - question:
+        text: "Wat gebeurt er met de staging area na je commit?"
+        options:
+          - { text: "Het bestand blijft daar klaarstaan.", feedback: "De wijziging zit dan al in de commit." }
+          - { text: "Ze is weer leeg, want de wijziging zit in de commit.", correct: true, feedback: "Je kunt daarna een nieuwe wijziging klaarzetten." }
+      do:
+        what: "Maak een commit met een duidelijk bericht."
+        where: "In de terminal."
+        result: "In de tekening staat een tweede commit."
+      check: { all: [{ fileCommitted: recept.md }, { newCommits: { min: 1 } }] }
+      hint: "Gebruik `git commit`, daarna `-m` en daarna je bericht."

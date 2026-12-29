@@ -1,0 +1,87 @@
+id: oefenen-kiezen
+title: Kies één van twee wijzigingen
+learningGoals: [staging]
+setup:
+  - init: true
+  - write: { path: agenda.md, text: "# Agenda\n\nMaandag: overleg\n" }
+  - write: { path: ideeen.md, text: "# Ideeën\n\n- Een app voor planten\n" }
+  - stage: agenda.md
+  - stage: ideeen.md
+  - commit: Voeg agenda en ideeen toe
+  - write: { path: agenda.md, text: "# Agenda\n\nMaandag: overleg\nDinsdag: presentatie\n" }
+  - write: { path: ideeen.md, text: "# Ideeën\n\n- Een app voor planten\n- Nog niet af\n" }
+do:
+  what: "Twee bestanden zijn gewijzigd. Maak een commit met alleen `agenda.md`. `ideeen.md` is nog niet af."
+  where: "In de terminal."
+  result: "In de tekening staat een nieuwe commit. `ideeen.md` staat nog in de working directory."
+after: { working: [ideeen.md], staged: [], commits: [jouw bericht, Voeg agenda en ideeen toe] }
+check:
+  all:
+    - newCommits: { is: 1 }
+    - headCommitFiles: [agenda.md]
+    - filePending: ideeen.md
+diagnose:
+  - when: { all: [{ newCommits: { min: 1 } }, { not: { filePending: ideeen.md } }] }
+    text: "`ideeen.md` zit nu ook in een commit. Klik op Herstel oefenmap en kies opnieuw."
+  - when: { newCommits: { min: 1 } }
+    text: "Er is een commit, maar niet met alleen `agenda.md`. Klik op Herstel oefenmap en kies opnieuw."
+  - when: { fileStaged: ideeen.md }
+    text: "`ideeen.md` staat ook klaar. Klik op Herstel oefenmap en kies opnieuw."
+  - when: { fileStaged: agenda.md }
+    text: "`agenda.md` staat klaar in de staging area. Er is nog geen nieuwe commit."
+  - when: { nothingStaged: true }
+    text: "Er staat nog niets klaar. Beide bestanden staan in de working directory."
+success: "Je koos zelf wat er in de commit kwam. `ideeen.md` wacht nog in je working directory."
+help:
+  question: "Welk bestand hoort in de commit? En welk bestand nog niet?"
+  look: "Kijk naar de staging area in de tekening. Alleen wat daar staat, komt in de commit."
+  hint: "Zet alleen het bestand klaar dat je wilt bewaren. Het andere bestand laat je met rust."
+  choice:
+    text: "Welke bestandsnaam gebruik je bij `git add`?"
+    options:
+      - { text: "Beide bestandsnamen", feedback: "Dan komen beide wijzigingen in de commit." }
+      - { text: "Alleen `ideeen.md`", feedback: "Dit bestand is juist nog niet af." }
+      - { text: "Alleen `agenda.md`", correct: true, feedback: "Zo komt alleen de agenda in de commit." }
+  smallerStep: "Zet eerst alleen `agenda.md` klaar. Controleer in de tekening of `ideeen.md` blijft staan."
+demo:
+  - command: git add agenda.md
+    explain: "Alleen `agenda.md` gaat naar de staging area. `ideeen.md` blijft in de working directory."
+  - command: git commit -m "Zet presentatie in de agenda"
+    explain: "De commit bevat alleen `agenda.md`. De wijziging in `ideeen.md` is er nog steeds."
+followUp:
+  title: Kies alleen het verslag
+  setup:
+    - init: true
+    - write: { path: verslag.md, text: "# Verslag\n\nInleiding\n" }
+    - write: { path: klad.md, text: "# Klad\n\nLosse zinnen\n" }
+    - stage: verslag.md
+    - stage: klad.md
+    - commit: Voeg verslag en klad toe
+    - write: { path: verslag.md, text: "# Verslag\n\nInleiding\nConclusie\n" }
+    - write: { path: klad.md, text: "# Klad\n\nLosse zinnen\nNog uitzoeken\n" }
+  steps:
+    - question:
+        text: "Je wilt alleen `verslag.md` bewaren. Waarom zet je `klad.md` niet klaar?"
+        options:
+          - { text: "Anders wordt `klad.md` verwijderd.", feedback: "Git verwijdert het bestand niet als je het klaarzet." }
+          - { text: "Anders komt `klad.md` ook in de commit.", correct: true, feedback: "Alles wat klaarstaat, komt in de commit." }
+      do:
+        what: "Zet alleen `verslag.md` klaar."
+        where: "In de terminal."
+        result: "In de tekening staat `verslag.md` in de staging area. `klad.md` blijft staan."
+      check:
+        any:
+          - all: [{ fileStaged: verslag.md }, { not: { fileStaged: klad.md } }]
+          - headCommitFiles: [verslag.md]
+      hint: "Gebruik bij `git add` alleen de naam van het verslag."
+    - question:
+        text: "Wat gebeurt er met de wijziging in `klad.md` als je de commit maakt?"
+        options:
+          - { text: "Ze blijft in de working directory staan.", correct: true, feedback: "Je kunt haar later nog klaarzetten." }
+          - { text: "Ze gaat verloren.", feedback: "Een commit raakt andere wijzigingen niet aan." }
+      do:
+        what: "Maak een commit met een duidelijk bericht."
+        where: "In de terminal."
+        result: "In de tekening staat een nieuwe commit. `klad.md` staat nog in de working directory."
+      check: { all: [{ headCommitFiles: [verslag.md] }, { filePending: klad.md }] }
+      hint: "Gebruik `git commit`, daarna `-m` en daarna je bericht."

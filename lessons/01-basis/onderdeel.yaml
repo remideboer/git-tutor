@@ -1,0 +1,25 @@
+id: basis
+title: Basis
+goal: "Je kunt je werk stap voor stap bewaren met Git. Je kunt ook uitleggen wat elke stap doet."
+duration: "45 minuten"
+learningGoals:
+  - id: repository
+    name: Repository
+    text: "Je maakt van een map een repository en legt uit waarom je dat doet."
+    exercise: oefenen-repository
+  - id: staging
+    name: Staging area
+    text: "Je kiest met de staging area wat er in een commit komt."
+    exercise: oefenen-kiezen
+  - id: commit
+    name: Commit
+    text: "Je maakt een commit en legt uit wat een commit bewaart."
+    exercise: oefenen-commit
+  - id: working-directory
+    name: Working directory
+    text: "Je volgt een wijziging van je working directory naar de repository."
+    exercise: oefenen-wijzigen
+explanation: [1-repository, 2-staging-area, 3-commit, 4-working-directory]
+practice: [1-repository, 2-commit, 3-klaarzetten, 4-wijzigen, 5-kiezen, 6-project]
+challenges: [cafe, sportclub]
+nextStep: "Je hebt de basis onder controle. Het volgende onderdeel gaat over de geschiedenis van je repository."

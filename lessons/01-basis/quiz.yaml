@@ -1,0 +1,67 @@
+# Elke vraag heeft minstens twee varianten. Na een gemist antwoord komt de volgende variant.
+questions:
+  - id: quiz-repository
+    learningGoal: repository
+    variants:
+      - text: "Je hebt een nieuwe map met bestanden. Waarom typ je `git init`?"
+        options:
+          - { text: "Om de bestanden naar het internet te sturen", feedback: "`git init` werkt alleen op je eigen computer." }
+          - { text: "Om alle bestanden klaar te zetten", feedback: "Klaarzetten doe je met `git add`." }
+          - { text: "Zodat Git in deze map commits kan bewaren", correct: true, feedback: "Een gewone map kan dat nog niet." }
+      - text: "Je hebt net `git init` getypt. Wat is er nu in de map veranderd?"
+        options:
+          - { text: "Er is een repository, maar nog geen commit.", correct: true, feedback: "De eerste commit maak je daarna zelf." }
+          - { text: "Alle bestanden zitten in een commit.", feedback: "Daarvoor moet je ze eerst klaarzetten en bewaren." }
+          - { text: "Alle bestanden zijn leeg.", feedback: "Je bestanden blijven precies hetzelfde." }
+  - id: quiz-staging
+    learningGoal: staging
+    variants:
+      - text: "Je veranderde `a.md` en `b.md`. Je typt `git add a.md` en maakt een commit. Wat zit erin?"
+        options:
+          - { text: "`a.md` en `b.md`", feedback: "`b.md` stond niet klaar." }
+          - { text: "Alleen `b.md`", feedback: "`b.md` stond juist niet klaar." }
+          - { text: "Alleen `a.md`", correct: true, feedback: "Alleen `a.md` stond klaar in de staging area." }
+      - text: "Je veranderde drie bestanden. Eén bestand is nog niet af. Wat doe je?"
+        options:
+          - { text: "Ik zet alleen de twee bestanden klaar die af zijn.", correct: true, feedback: "Zo komt het derde bestand nog niet in de commit." }
+          - { text: "Ik verwijder het bestand dat niet af is.", feedback: "Dat is niet nodig. Je kunt het bestand gewoon laten staan." }
+          - { text: "Ik wacht tot alles af is.", feedback: "Dat kan, maar het hoeft niet. Je kunt kiezen wat je klaarzet." }
+  - id: quiz-commit
+    learningGoal: commit
+    variants:
+      - text: "Wat bewaart een commit?"
+        options:
+          - { text: "Alleen het bericht dat je typt", feedback: "Het bericht hoort erbij. Een commit bewaart ook je bestanden." }
+          - { text: "Een moment van de bestanden die je hebt klaargezet", correct: true, feedback: "Daarom kun je later zien hoe je werk er toen uitzag." }
+          - { text: "Alles wat er op je scherm staat", feedback: "Een commit bewaart alleen wat je hebt klaargezet." }
+      - text: "Een bestand zit in een commit. Wat kun je later terugvinden?"
+        options:
+          - { text: "Hoe dat bestand er op dat moment uitzag", correct: true, feedback: "Een commit is een bewaard moment van je werk." }
+          - { text: "Hoe lang je aan het bestand hebt gewerkt", feedback: "Git houdt je werktijd niet bij." }
+          - { text: "Welke programma's open waren", feedback: "Git kijkt alleen naar je bestanden." }
+  - id: quiz-bericht
+    learningGoal: commit
+    variants:
+      - text: "Je hebt een telefoonnummer verbeterd. Welk bericht helpt je later het meest?"
+        options:
+          - { text: "Verbeter telefoonnummer", correct: true, feedback: "Dit bericht zegt precies wat er is veranderd." }
+          - { text: "Nieuwe versie", feedback: "Dit zegt niet wat er is veranderd." }
+          - { text: "Klaar", feedback: "Later weet je dan niet meer wat er klaar was." }
+      - text: "Waarom vraagt Git om een bericht bij elke commit?"
+        options:
+          - { text: "Om je bestand een nieuwe naam te geven", feedback: "De naam van je bestand blijft hetzelfde." }
+          - { text: "Zodat je later kunt lezen wat er is veranderd", correct: true, feedback: "Dat helpt jou en ook je team." }
+          - { text: "Om te controleren wie je bent", feedback: "Het bericht gaat over de wijziging, niet over jou." }
+  - id: quiz-working-directory
+    learningGoal: working-directory
+    variants:
+      - text: "Je slaat een wijziging op in `verslag.md`. Je typt nog geen commando. Waar staat de wijziging?"
+        options:
+          - { text: "In de working directory", correct: true, feedback: "Daarna kun je de wijziging klaarzetten." }
+          - { text: "In de staging area", feedback: "Daar komt een wijziging pas na `git add`." }
+          - { text: "In een commit", feedback: "Opslaan is nog geen commit." }
+      - text: "Wat is het verschil tussen opslaan en een commit maken?"
+        options:
+          - { text: "Er is geen verschil.", feedback: "Opslaan verandert alleen het bestand in je map." }
+          - { text: "Opslaan verandert het bestand. Een commit bewaart een moment in de repository.", correct: true, feedback: "Daarom doe je na het opslaan nog twee stappen." }
+          - { text: "Een commit slaat het bestand op en sluit het.", feedback: "Je slaat het bestand zelf eerst op." }

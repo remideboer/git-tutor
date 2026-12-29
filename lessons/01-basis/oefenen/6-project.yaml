@@ -1,0 +1,75 @@
+id: oefenen-project
+title: Begin een eigen project
+learningGoals: [repository, staging, commit]
+setup:
+  - write: { path: project.md, text: "# Mijn project\n\nEen website voor een vereniging.\n" }
+do:
+  what: "Maak van deze map een repository. Bewaar daarna `project.md` in je eerste commit."
+  where: "In de terminal."
+  result: "In de tekening staat één commit. De andere twee vakken zijn leeg."
+after: { working: [], staged: [], commits: [jouw bericht] }
+check: { fileCommitted: project.md }
+diagnose:
+  - when: { isRepository: false }
+    text: "Deze map is nog geen repository. Dat is de eerste stap."
+  - when: { fileInWorkingDirectory: project.md }
+    text: "De repository is er. `project.md` staat nog niet klaar."
+  - when: { fileStaged: project.md }
+    text: "`project.md` staat klaar in de staging area. Er is nog geen commit."
+success: "Je begon met een gewone map. Nu heb je een repository met een eerste commit."
+help:
+  question: "Kan Git in deze map al iets bewaren? Hoe zie je dat in de tekening?"
+  look: "Kijk of de staging area en de repository al aanwezig zijn."
+  hint: "Je gebruikt drie stappen die je al kent: repository maken, klaarzetten, bewaren."
+  choice:
+    text: "Welke stap doe je als eerste in een gewone map?"
+    options:
+      - { text: "`git init`", correct: true, feedback: "Daarna kun je het bestand klaarzetten en bewaren." }
+      - { text: "`git add`", feedback: "Zonder repository is er nog geen staging area." }
+      - { text: "`git commit`", feedback: "Zonder repository kan Git nog niets bewaren." }
+  smallerStep: "Maak eerst alleen de repository. Kijk daarna naar de tekening."
+demo:
+  - command: git init
+    explain: "De map is nu een repository. `project.md` staat in de working directory."
+  - command: git add project.md
+    explain: "`project.md` staat klaar voor de eerste commit."
+  - command: git commit -m "Voeg projectplan toe"
+    explain: "De eerste commit staat in de repository."
+followUp:
+  title: Begin een project voor een spel
+  setup:
+    - write: { path: spel.md, text: "# Spel\n\nEen quiz over dieren.\n" }
+  steps:
+    - question:
+        text: "Waarom begin je met `git init`?"
+        options:
+          - { text: "Git heeft een repository nodig om commits te bewaren.", correct: true, feedback: "Daarom is dit altijd de eerste stap in een nieuwe map." }
+          - { text: "Git maakt daarmee een kopie van `spel.md`.", feedback: "Je bestand verandert niet en wordt niet gekopieerd." }
+      do:
+        what: "Maak van deze map een repository."
+        where: "In de terminal."
+        result: "In de tekening zijn de staging area en de repository aanwezig."
+      check: { isRepository: true }
+      hint: "Gebruik het eerste commando uit het voorbeeld."
+    - question:
+        text: "`spel.md` is nieuw voor Git. Wat doe je zodat het in de commit komt?"
+        options:
+          - { text: "Het bestand een andere naam geven", feedback: "De naam maakt voor Git niet uit." }
+          - { text: "Het bestand klaarzetten", correct: true, feedback: "Ook een nieuw bestand zet je klaar met `git add`." }
+      do:
+        what: "Zet `spel.md` klaar."
+        where: "In de terminal."
+        result: "In de tekening staat `spel.md` in de staging area."
+      check: { any: [{ fileStaged: spel.md }, { fileCommitted: spel.md }] }
+      hint: "Gebruik `git add` met de naam van dit bestand."
+    - question:
+        text: "Wat staat er na deze commit in je repository?"
+        options:
+          - { text: "Eén commit met `spel.md`", correct: true, feedback: "Dit is het eerste bewaarde moment van je project." }
+          - { text: "Nog niets", feedback: "Na de commit bewaart de repository dit moment." }
+      do:
+        what: "Maak je eerste commit met een duidelijk bericht."
+        where: "In de terminal."
+        result: "In de tekening staat één commit."
+      check: { fileCommitted: spel.md }
+      hint: "Gebruik `git commit`, daarna `-m` en daarna je bericht."

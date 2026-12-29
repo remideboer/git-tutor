@@ -1,0 +1,46 @@
+id: oefenen-repository
+title: Maak een repository voor je feest
+learningGoals: [repository]
+setup:
+  - write: { path: gasten.md, text: "# Gasten\n\n- Mijn buren\n" }
+do:
+  what: "Maak van deze map een repository. Je gebruikt hetzelfde commando als in de uitleg."
+  where: "In de terminal."
+  result: "In de tekening zijn de staging area en de repository nu aanwezig."
+after: { working: [gasten.md], staged: [], commits: [] }
+check: { isRepository: true }
+diagnose:
+  - when: { isRepository: false }
+    text: "Deze map is nog geen repository. In de tekening staat: nog niet aanwezig."
+success: "Je hebt van een gewone map een repository gemaakt. Git kan hier nu je werk bewaren."
+help:
+  question: "Is deze map al een repository? Hoe zie je dat in de tekening?"
+  look: "Kijk in de tekening naar het vak met de naam repository. Wat staat daar?"
+  hint: "Je maakt een repository één keer, aan het begin van een project. Het commando heeft twee woorden."
+  choice:
+    text: "Wat doet `git init`?"
+    options:
+      - { text: "Het maakt een nieuw bestand voor je tekst.", feedback: "Je bestanden blijven hetzelfde. Er komt geen tekstbestand bij." }
+      - { text: "Het zet `gasten.md` klaar voor een commit.", feedback: "Klaarzetten doe je daarna, met `git add`." }
+      - { text: "Het maakt van deze map een repository.", correct: true, feedback: "Dat is precies wat de opdracht vraagt." }
+  smallerStep: "Typ eerst alleen `git` en een spatie. Typ daarna `init` en druk op Enter."
+demo:
+  - command: git init
+    explain: "Git maakt van deze map een repository. `gasten.md` blijft hetzelfde en zit nog niet in een commit."
+followUp:
+  title: Maak een repository voor je planten
+  setup:
+    - write: { path: planten.md, text: "# Planten\n\n- Cactus\n" }
+  steps:
+    - question:
+        text: "Waarom doe je `git init` voordat je `git add` gebruikt?"
+        options:
+          - { text: "Zonder repository is er nog geen staging area.", correct: true, feedback: "Daarom maak je eerst de repository." }
+          - { text: "Zonder `git init` kun je het bestand niet openen.", feedback: "Je kunt een bestand altijd openen, ook in een gewone map." }
+          - { text: "Met `git init` komt het bestand al in een commit.", feedback: "Na `git init` zijn er nog geen commits." }
+      do:
+        what: "Maak van deze map een repository."
+        where: "In de terminal."
+        result: "In de tekening zijn de staging area en de repository aanwezig."
+      check: { isRepository: true }
+      hint: "Gebruik hetzelfde commando als in het voorbeeld."

@@ -1,0 +1,11 @@
+# De volgorde van de onderdelen. Een onderdeel zonder "folder" staat als "Komt later" in het overzicht.
+sections:
+  - { id: basis, title: Basis, folder: 01-basis }
+  - { id: geschiedenis, title: Geschiedenis bekijken }
+  - { id: remote, title: Werken met een remote }
+  - { id: branches, title: Branches }
+  - { id: mergen, title: Mergen }
+  - { id: conflicten, title: Merge conflicten oplossen }
+  - { id: herstellen, title: Wijzigingen herstellen }
+  - { id: gitlab, title: GitLab }
+  - { id: eindopdracht, title: Eindopdracht }

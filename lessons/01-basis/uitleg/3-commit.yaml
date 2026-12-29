@@ -1,0 +1,51 @@
+id: uitleg-commit
+title: Maak je eerste commit
+learningGoals: [commit]
+newConcept: "`git commit`"
+setup:
+  - init: true
+  - write: { path: plan.md, text: "# Plan\n\nIk leer werken met Git.\n" }
+  - stage: plan.md
+do:
+  what: "Typ `git commit -m \"Voeg plan toe\"` en druk op Enter."
+  where: "In de terminal, onder aan je scherm."
+  result: "In de tekening staat een commit in de repository."
+after: { working: [], staged: [], commits: [Voeg plan toe] }
+check: { fileCommitted: plan.md }
+diagnose:
+  - when: { fileStaged: plan.md }
+    text: "`plan.md` staat nog in de staging area. Er is nog geen commit."
+success: "Je hebt `plan.md` bewaard in een commit. Git kan dit moment altijd terugvinden."
+help:
+  question: "Wat zie je in de terminal nadat je op Enter hebt gedrukt?"
+  look: "Kijk naar je bericht. Staat er een aanhalingsteken voor en achter?"
+  hint: "Een commit heeft altijd een bericht nodig. Dat bericht komt na `-m`."
+  choice:
+    text: "Welk deel van het commando maakt de commit?"
+    options:
+      - { text: "`git commit`", correct: true, feedback: "`git commit` maakt de commit. Daarna komen `-m` en je bericht." }
+      - { text: "`-m`", feedback: "`-m` zegt alleen dat er een bericht volgt." }
+      - { text: "`\"Voeg plan toe\"`", feedback: "Dit is het bericht dat bij de commit hoort." }
+  smallerStep: "Typ alleen `git commit -m` en een spatie. Typ daarna je bericht tussen dubbele aanhalingstekens."
+demo:
+  - command: git commit -m "Voeg plan toe"
+    explain: "Git bewaart `plan.md` in een commit. Het bericht vertelt wat er is veranderd."
+followUp:
+  title: Maak een commit van een boekenlijst
+  setup:
+    - init: true
+    - write: { path: boeken.md, text: "# Boeken\n\n- Git voor beginners\n" }
+    - stage: boeken.md
+  steps:
+    - question:
+        text: "Wat doet `git commit` met `boeken.md`?"
+        options:
+          - { text: "Het stuurt het bestand naar een andere computer.", feedback: "Een commit blijft op je eigen computer." }
+          - { text: "Het bewaart het bestand als een moment in de repository.", correct: true, feedback: "Zo kun je dit moment later terugvinden." }
+          - { text: "Het opent het bestand.", feedback: "Een commit opent geen bestanden. Hij bewaart ze." }
+      do:
+        what: "Maak een commit met het bericht: Voeg boekenlijst toe."
+        where: "In de terminal."
+        result: "In de tekening staat een commit in de repository."
+      check: { fileCommitted: boeken.md }
+      hint: "Gebruik hetzelfde commando als in het voorbeeld. Verander alleen het bericht."

@@ -1,0 +1,119 @@
+id: challenge-sportclub
+title: Help een sportclub met Git
+learningGoals: [commit, staging, working-directory, repository]
+setup:
+  - write: { path: teams.md, text: "# Teams\n\n- Team A\n- Team B\n" }
+  - write: { path: trainingen.md, text: "# Trainingen\n\n- Team A: maandag\n" }
+  - write: { path: kantine.md, text: "# Kantine\n\n- Wie helpt zaterdag?\n" }
+do:
+  what: "Team B traint op `dinsdag`. Zet dat in `trainingen.md`. Bewaar `teams.md` en `trainingen.md` samen in één commit. De kantine hoort er niet bij."
+  where: "In de editor en in de terminal. Je kiest zelf de volgorde van de stappen."
+  result: "Er is één commit met `teams.md` en `trainingen.md`. `kantine.md` zit niet in de commit."
+  openFile: trainingen.md
+check:
+  all:
+    - newCommits: { is: 1 }
+    - headCommitFiles: [teams.md, trainingen.md]
+    - headFileContains: { path: trainingen.md, text: "dinsdag" }
+    - not: { fileInHead: kantine.md }
+diagnose:
+  - when: { isRepository: false }
+    text: "Git kan in deze map nog niets bewaren. Kijk naar de tekening."
+  - when: { fileInHead: kantine.md }
+    text: "`kantine.md` zit nu ook in een commit. Klik op Herstel oefenmap en begin opnieuw."
+  - when: { newCommits: { min: 2 } }
+    text: "Er is meer dan één commit. Klik op Herstel oefenmap en begin opnieuw."
+  - when: { all: [{ newCommits: { is: 1 } }, { not: { headFileContains: { path: trainingen.md, text: "dinsdag" } } }] }
+    text: "In de commit staat `dinsdag` nog niet in `trainingen.md`. Klik op Herstel oefenmap en begin opnieuw."
+  - when: { newCommits: { is: 1 } }
+    text: "In de commit zit nog niet elk gevraagd bestand. Klik op Herstel oefenmap en begin opnieuw."
+  - when: { fileStaged: kantine.md }
+    text: "`kantine.md` staat ook klaar. Klik op Herstel oefenmap en kies opnieuw."
+  - when: { not: { workingFileContains: { path: trainingen.md, text: "dinsdag" } } }
+    text: "In `trainingen.md` staat `dinsdag` nog niet. Controleer ook of je hebt opgeslagen."
+  - when: { nothingStaged: true }
+    text: "Er staat nog niets klaar. Welke bestanden horen in de commit?"
+  - when: { newCommits: { is: 0 } }
+    text: "Er is nog geen commit. Kijk welke bestanden in de staging area staan."
+success: "Je begon met een gewone map en koos zelf je stappen. Precies de juiste bestanden zitten in de commit."
+questions:
+  - text: "In je laatste commit zitten {files}. Hoe wist Git welke bestanden erin moesten?"
+    options:
+      - { text: "Git koos de nieuwste bestanden.", feedback: "Git kiest niet zelf. Jij maakt de keuze." }
+      - { text: "Ik had deze bestanden klaargezet in de staging area.", correct: true, feedback: "Alleen wat klaarstaat, komt in de commit." }
+      - { text: "Git neemt altijd alle bestanden mee.", feedback: "`kantine.md` zit niet in de commit. Git neemt dus niet alles mee." }
+  - text: "In de tekening staat {pending} nog in de working directory. Wat betekent dat?"
+    options:
+      - { text: "De wijziging zit niet in een commit.", correct: true, feedback: "Je kunt haar later nog klaarzetten en bewaren." }
+      - { text: "Het bestand is kapot.", feedback: "Het bestand is in orde. Het zit alleen niet in een commit." }
+      - { text: "Het bestand is verwijderd.", feedback: "Het bestand staat nog in je map." }
+  - text: "Je repository heeft nu {commits} commit. Waarom moest je eerst `git init` gebruiken?"
+    options:
+      - { text: "Om `trainingen.md` te kunnen veranderen", feedback: "Bestanden veranderen kan ook in een gewone map." }
+      - { text: "Om een bericht te kunnen schrijven", feedback: "Het bericht hoort bij de commit." }
+      - { text: "Omdat een gewone map geen commits kan bewaren", correct: true, feedback: "Daarvoor is een repository nodig." }
+help:
+  question: "Wat weet je over deze map? Kan Git hier al iets bewaren?"
+  look: "Kijk na elke stap naar de drie vakken in de tekening. Welk vak verandert?"
+  hint: "Je hebt vier stappen nodig: repository maken, bestand veranderen, klaarzetten en bewaren."
+  choice:
+    text: "Welke bestanden zet je klaar voor de commit?"
+    options:
+      - { text: "Alle drie de bestanden", feedback: "`kantine.md` hoort niet in deze commit." }
+      - { text: "`teams.md` en `trainingen.md`", correct: true, feedback: "Deze twee bestanden horen bij elkaar." }
+      - { text: "Alleen `trainingen.md`", feedback: "`teams.md` hoort ook in deze commit." }
+  smallerStep: "Doe één stap tegelijk. Begin met de vraag: is deze map al een repository?"
+demo:
+  - command: git init
+    explain: "Eerst maken we een repository. Daarna kan Git commits bewaren."
+  - write: { path: trainingen.md, text: "# Trainingen\n\n- Team A: maandag\n- Team B: dinsdag\n" }
+    explain: "`dinsdag` staat nu in `trainingen.md`. Het bestand is opgeslagen."
+  - command: git add teams.md
+    explain: "`teams.md` staat klaar voor de commit."
+  - command: git add trainingen.md
+    explain: "`trainingen.md` staat ook klaar. `kantine.md` laten we met rust."
+  - command: git commit -m "Voeg teams en trainingen toe"
+    explain: "De twee bestanden zitten samen in één commit."
+followUp:
+  title: Help een bibliotheek met Git
+  setup:
+    - write: { path: romans.md, text: "# Romans\n\n- Oeroeg\n" }
+    - write: { path: strips.md, text: "# Strips\n\n- Asterix\n" }
+    - write: { path: wensen.md, text: "# Wensen\n\nNog niet af\n" }
+  steps:
+    - question:
+        text: "Dit is een gewone map. Wat is je eerste stap, en waarom?"
+        options:
+          - { text: "Bestanden klaarzetten, want dat gaat altijd eerst.", feedback: "Zonder repository is er nog geen staging area." }
+          - { text: "Een repository maken, want anders kan Git niets bewaren.", correct: true, feedback: "Daarna zijn er ook een staging area en commits." }
+      do:
+        what: "Maak van deze map een repository."
+        where: "In de terminal."
+        result: "In de tekening zijn de staging area en de repository aanwezig."
+      check: { isRepository: true }
+      hint: "Gebruik het eerste commando uit het voorbeeld."
+    - question:
+        text: "Je wilt `romans.md` en `strips.md` samen bewaren. Hoe zorg je daarvoor?"
+        options:
+          - { text: "Ik zet beide bestanden klaar voor dezelfde commit.", correct: true, feedback: "Alles wat klaarstaat, komt samen in één commit." }
+          - { text: "Ik voeg de twee bestanden samen tot één bestand.", feedback: "Dat is niet nodig. Een commit kan meer bestanden bevatten." }
+      do:
+        what: "Zet `romans.md` en `strips.md` klaar. Laat `wensen.md` staan."
+        where: "In de terminal."
+        result: "In de tekening staan twee bestanden in de staging area."
+      check:
+        any:
+          - all: [{ fileStaged: romans.md }, { fileStaged: strips.md }, { not: { fileStaged: wensen.md } }]
+          - headCommitFiles: [romans.md, strips.md]
+      hint: "Gebruik `git add` twee keer, met elke keer een andere bestandsnaam."
+    - question:
+        text: "Waarom blijft `wensen.md` buiten de commit?"
+        options:
+          - { text: "Omdat het bestand niet klaarstaat", correct: true, feedback: "De wijziging blijft in je working directory." }
+          - { text: "Omdat Git maar twee bestanden kan bewaren", feedback: "Een commit kan veel bestanden bevatten." }
+      do:
+        what: "Maak een commit met een duidelijk bericht."
+        where: "In de terminal."
+        result: "In de tekening staat één commit. `wensen.md` staat nog in de working directory."
+      check: { headCommitFiles: [romans.md, strips.md] }
+      hint: "Gebruik `git commit`, daarna `-m` en daarna je bericht."

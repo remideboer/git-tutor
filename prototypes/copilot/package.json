@@ -1,0 +1,50 @@
+{
+  "name": "git-tutor-copilot-prototype",
+  "displayName": "Git Tutor: Copilot-prototype",
+  "description": "Test of vscode.lm werkt terwijl inline suggestions uit staan.",
+  "version": "0.0.1",
+  "publisher": "git-tutor",
+  "private": true,
+  "license": "UNLICENSED",
+  "engines": {
+    "vscode": "^1.95.0"
+  },
+  "categories": [
+    "Education"
+  ],
+  "main": "./dist/extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "extensionKind": [
+    "ui",
+    "workspace"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "gitTutorPrototype.open",
+        "title": "Open testomgeving",
+        "category": "Git Tutor prototype"
+      },
+      {
+        "command": "gitTutorPrototype.showPanel",
+        "title": "Toon testscherm",
+        "category": "Git Tutor prototype"
+      }
+    ]
+  },
+  "scripts": {
+    "check": "tsc --noEmit",
+    "build": "esbuild src/extension.ts --bundle --platform=node --format=cjs --external:vscode --outfile=dist/extension.js",
+    "test": "node --experimental-strip-types --test test/*.test.ts",
+    "package": "npm run check && npm test && npm run build && vsce package --no-dependencies --allow-missing-repository --skip-license"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@types/vscode": "^1.95.0",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2"
+  }
+}
