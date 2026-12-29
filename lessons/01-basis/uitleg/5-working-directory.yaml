@@ -10,17 +10,17 @@ setup:
 do:
   what: "Open `plan.md`. Typ een extra regel tekst. Sla het bestand op met Ctrl+S (Mac: Cmd+S)."
   where: "In de editor, naast deze uitleg. De knop hieronder opent het bestand."
-  result: "In de tekening staat `plan.md` in de working directory."
+  result: "In de tekening staat `plan.md` in het eerste vak, de working directory."
   openFile: plan.md
 after: { working: [plan.md], staged: [], commits: [Voeg plan toe] }
 check: { any: [{ filePending: plan.md }, { newCommits: { min: 1 } }] }
 diagnose:
   - when: { isRepository: true }
-    text: "Git ziet nog geen wijziging. Vaak is het bestand dan nog niet opgeslagen."
-success: "Git ziet je wijziging in de working directory. De wijziging zit nog niet in een commit. Daarvoor zijn weer `git add` en `git commit` nodig."
+    text: "In het eerste vak staat nog: `geen wijzigingen`. Zie je een rondje `●` naast `plan.md`? Dan is het bestand nog niet opgeslagen."
+success: "`plan.md` staat nu in het eerste vak. Dat betekent: Git ziet je wijziging. In het vak repository staat nog steeds één cirkel. De wijziging zit dus nog niet in een commit. Daarvoor zijn weer `git add` en `git commit` nodig."
 help:
   question: "Zie je een rondje bij de naam `plan.md`, boven in de editor? Wat betekent dat?"
-  look: "Kijk boven in de editor. Een rondje betekent dat het bestand nog niet is opgeslagen."
+  look: "Kijk boven in de editor. Zie je een rondje `●` naast de naam? Dan is het bestand nog niet opgeslagen."
   hint: "Git ziet een wijziging pas als het bestand is opgeslagen."
   choice:
     text: "Wat doe je nadat je de regel hebt getypt?"
@@ -31,7 +31,7 @@ help:
   smallerStep: "Klik in de tekst van `plan.md`. Typ alleen het woord `test`. Sla daarna op."
 demo:
   - write: { path: plan.md, text: "# Plan\n\nIk leer werken met Git.\nIk oefen elke week.\n" }
-    explain: "Er staat een nieuwe regel in `plan.md`. Het bestand is opgeslagen. Git ziet nu een wijziging."
+    explain: "Er staat een nieuwe regel in `plan.md` en het bestand is opgeslagen. Daarom staat `plan.md` nu in het eerste vak."
 followUp:
   title: Verander je doelen
   setup:
@@ -49,7 +49,7 @@ followUp:
       do:
         what: "Open `doelen.md`, voeg een regel toe en sla het bestand op."
         where: "In de editor."
-        result: "In de tekening staat `doelen.md` in de working directory."
+        result: "In de tekening staat `doelen.md` in het eerste vak, de working directory."
         openFile: doelen.md
       check: { any: [{ filePending: doelen.md }, { newCommits: { min: 1 } }] }
-      hint: "Kijk of het bestand is opgeslagen. Gebruik Ctrl+S (Mac: Cmd+S)."
+      hint: "Zie je een rondje `●` naast de bestandsnaam? Sla het bestand dan op met Ctrl+S (Mac: Cmd+S)."

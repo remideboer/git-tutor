@@ -7,16 +7,18 @@ setup:
 do:
   what: "Typ `git init` en druk op Enter."
   where: "In de terminal, onder aan je scherm. Klik daar eerst in."
-  result: "In de tekening is het vak met de naam repository nu aanwezig."
+  result: "In de tekening staat in het vak repository nu: `nog geen commits`. Eerst stond daar: `nog niet aanwezig`."
 after: { working: [plan.md], staged: [], commits: [] }
 check: { isRepository: true }
 diagnose:
   - when: { isRepository: false }
-    text: "Deze map is nog geen repository. In de tekening staat: nog niet aanwezig."
-success: "Deze map is nu een repository. Git kan hier je werk bewaren."
+    text: "In de tekening staat nog: `nog niet aanwezig`. Deze map is dus nog geen repository."
+success: "In het vak repository staat nu `nog geen commits`. Daaraan zie je dat deze map een repository is. Git kan hier je werk bewaren."
 gitSays:
   - line: "Initialized empty Git repository in .../oefenmap/.git/"
-    meaning: "Git heeft een lege repository gemaakt. Leeg betekent: Git heeft nog niets bewaard. Je eigen bestanden staan er nog."
+    meaning: "Je ziet `Initialized` en `Git repository`. Dat betekent: Git heeft een repository gemaakt."
+  - meaning: "Je ziet ook `empty`. Dat betekent *leeg*: Git heeft nog niets bewaard. Je eigen bestanden staan er nog."
+  - meaning: "Aan het einde staat de plek van de repository. Het laatste woord is `.git`. Daarover gaat de volgende stap."
 help:
   question: "Wat zegt de tekening nu over de repository?"
   look: "Kijk in de terminal. Staat er een spatie tussen de twee woorden? Heb je op Enter gedrukt?"
@@ -45,6 +47,6 @@ followUp:
       do:
         what: "Maak van deze map een repository."
         where: "In de terminal."
-        result: "In de tekening is het vak met de naam repository aanwezig."
+        result: "In de tekening staat in het vak repository nu: `nog geen commits`."
       check: { isRepository: true }
       hint: "Gebruik hetzelfde commando als in het voorbeeld."

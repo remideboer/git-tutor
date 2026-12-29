@@ -6,13 +6,13 @@ setup:
 do:
   what: "Maak van deze map een repository. Je gebruikt hetzelfde commando als in de uitleg."
   where: "In de terminal."
-  result: "In de tekening zijn de staging area en de repository nu aanwezig."
+  result: "In de tekening staat in het vak repository nu: `nog geen commits`."
 after: { working: [gasten.md], staged: [], commits: [] }
 check: { isRepository: true }
 diagnose:
   - when: { isRepository: false }
-    text: "Deze map is nog geen repository. In de tekening staat: nog niet aanwezig."
-success: "Je hebt van een gewone map een repository gemaakt. Git kan hier nu je werk bewaren."
+    text: "In de tekening staat nog: `nog niet aanwezig`. Deze map is dus nog geen repository."
+success: "In het vak repository staat nu: `nog geen commits`. Deze map is dus een repository. Git kan hier nu je werk bewaren."
 help:
   question: "Is deze map al een repository? Hoe zie je dat in de tekening?"
   look: "Kijk in de tekening naar het vak met de naam repository. Wat staat daar?"
@@ -26,7 +26,7 @@ help:
   smallerStep: "Typ eerst alleen `git` en een spatie. Typ daarna `init` en druk op Enter."
 demo:
   - command: git init
-    explain: "Git maakt van deze map een repository. `gasten.md` blijft hetzelfde en zit nog niet in een commit."
+    explain: "In het vak repository staat nu: `nog geen commits`. `gasten.md` blijft hetzelfde en staat nog in het eerste vak."
 followUp:
   title: Maak een repository voor je planten
   setup:
@@ -41,6 +41,6 @@ followUp:
       do:
         what: "Maak van deze map een repository."
         where: "In de terminal."
-        result: "In de tekening zijn de staging area en de repository aanwezig."
+        result: "In de tekening staat in het vak repository nu: `nog geen commits`."
       check: { isRepository: true }
       hint: "Gebruik hetzelfde commando als in het voorbeeld."

@@ -8,13 +8,13 @@ setup:
 do:
   what: "Maak een commit van `taken.md`. Gebruik `git commit -m \"jouw bericht\"`. Bedenk zelf een kort bericht."
   where: "In de terminal."
-  result: "In de tekening staat een commit met jouw bericht."
+  result: "In het vak repository staat een cirkel met jouw bericht. Die cirkel is je commit."
 after: { working: [], staged: [], commits: [jouw bericht] }
 check: { fileCommitted: taken.md }
 diagnose:
   - when: { fileStaged: taken.md }
-    text: "`taken.md` staat nog in de staging area. Er is nog geen commit."
-success: "Je takenlijst zit in een commit. Je eigen bericht staat erbij."
+    text: "`taken.md` staat nog in het tweede vak, de staging area. In het vak repository staat nog: `nog geen commits`."
+success: "In het vak repository staat een cirkel met jouw bericht. Je takenlijst zit dus in een commit."
 help:
   question: "Wat wil je later kunnen lezen over deze commit?"
   look: "Kijk in de terminal naar je laatste regel. Staan daar `commit` en `-m`? Zie je `>>` of alleen `>`? Druk dan op Ctrl+C en typ het commando opnieuw."
@@ -28,7 +28,7 @@ help:
   smallerStep: "Schrijf eerst alleen je bericht op, in drie of vier woorden. Zet het daarna achter `-m`."
 demo:
   - command: git commit -m "Voeg takenlijst toe"
-    explain: "`taken.md` stond al klaar. Daarom is één commando genoeg voor de commit."
+    explain: "`taken.md` stond al in het tweede vak. Daarom is één commando genoeg. De nieuwe cirkel is de commit."
 followUp:
   title: Bewaar je boodschappenlijst
   setup:
@@ -45,6 +45,6 @@ followUp:
       do:
         what: "Maak een commit van `boodschappen.md` met een duidelijk bericht."
         where: "In de terminal."
-        result: "In de tekening staat een commit met jouw bericht."
+        result: "In het vak repository staat een cirkel met jouw bericht. Die cirkel is je commit."
       check: { fileCommitted: boodschappen.md }
       hint: "Gebruik `git commit`, daarna `-m` en daarna je bericht."

@@ -25,7 +25,7 @@ lessons/
 | `after` | Picture of the situation after the task (not used in a challenge) |
 | `check` | When the task is finished |
 | `ask` | Instead of `check`, for a step that leaves no trace in the repository: one question. The right answer finishes the task. The `demo` steps may then hold only `explain` |
-| `gitSays` | What Git prints after the command: `line` is the literal text, `meaning` explains it. Leave out `line` when Git prints nothing |
+| `gitSays` | What Git prints after the command: `line` is the literal text, `meaning` explains it. Leave out `line` when Git prints nothing, or to explain another part of the same line |
 | `diagnose` | Explanation for a situation that is not finished; the first match is shown |
 | `help` | `question`, `look`, `hint`, `choice` (help steps 1 to 4) and `smallerStep` |
 | `demo` | Help step 6: `command` (only `git`) or `write`, each with `explain` |
@@ -33,6 +33,19 @@ lessons/
 | `questions` | Challenge only. May use `{files}`, `{message}`, `{commits}` and `{pending}` |
 
 Text after `## Meer weten` in a Markdown file becomes a collapsible part.
+
+## Writing rule: point at the sign
+
+Applies to every student text in every section. Never state only the conclusion.
+Point at the exact sign on the screen (word, character, number or place) and say what it means.
+Pattern: "Je ziet X. Dat betekent Y."
+
+- Bad: "Er zijn drie regels bij gekomen."
+- Good: "`3 insertions(+)` betekent: er zijn drie regels bij gekomen. Dat zie je aan het plusteken `+`."
+
+Explain a sign fully the first time. After that, only name it briefly.
+In `gitSays`, use one `meaning` per sign. A `meaning` without `line` continues the line above it.
+Check with real Git output which signs a student can see, also when the student does something slightly different.
 
 ## Checks
 

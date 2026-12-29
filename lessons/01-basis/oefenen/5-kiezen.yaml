@@ -13,7 +13,7 @@ setup:
 do:
   what: "Twee bestanden zijn gewijzigd. Maak een commit met alleen `agenda.md`. `ideeen.md` is nog niet af."
   where: "In de terminal."
-  result: "In de tekening staat een nieuwe commit. `ideeen.md` staat nog in de working directory."
+  result: "In het vak repository staat bovenaan een nieuwe cirkel. `ideeen.md` staat nog in het eerste vak."
 after: { working: [ideeen.md], staged: [], commits: [jouw bericht, Voeg agenda en ideeen toe] }
 check:
   all:
@@ -22,16 +22,16 @@ check:
     - filePending: ideeen.md
 diagnose:
   - when: { all: [{ newCommits: { min: 1 } }, { not: { filePending: ideeen.md } }] }
-    text: "`ideeen.md` zit nu ook in een commit. Klik boven in dit scherm op Herstel oefenmap en kies opnieuw."
+    text: "`ideeen.md` staat niet meer in het eerste vak. Het bestand zit nu ook in een commit. Klik boven in dit scherm op Herstel oefenmap en kies opnieuw."
   - when: { newCommits: { min: 1 } }
     text: "Er is een commit, maar niet met alleen `agenda.md`. Klik boven in dit scherm op Herstel oefenmap en kies opnieuw."
   - when: { fileStaged: ideeen.md }
-    text: "`ideeen.md` staat ook klaar. Klik boven in dit scherm op Herstel oefenmap en kies opnieuw."
+    text: "`ideeen.md` staat in het tweede vak. Het bestand staat dus ook klaar. Klik boven in dit scherm op Herstel oefenmap en kies opnieuw."
   - when: { fileStaged: agenda.md }
-    text: "`agenda.md` staat klaar in de staging area. Er is nog geen nieuwe commit."
+    text: "`agenda.md` staat in het tweede vak en staat dus klaar. Er staat nog maar één cirkel in het vak repository. Er is dus nog geen nieuwe commit."
   - when: { nothingStaged: true }
-    text: "Er staat nog niets klaar. Beide bestanden staan in de working directory."
-success: "Je koos zelf wat er in de commit kwam. `ideeen.md` wacht nog in je working directory."
+    text: "In het tweede vak staat: `geen wijzigingen`. Er staat dus nog niets klaar. Beide bestanden staan in het eerste vak."
+success: "`ideeen.md` staat nog in het eerste vak. Het zit dus niet in je nieuwe commit. Je koos zelf wat er in de commit kwam."
 help:
   question: "Welk bestand hoort in de commit? En welk bestand nog niet?"
   look: "Kijk naar de staging area in de tekening. Alleen wat daar staat, komt in de commit."
@@ -45,9 +45,9 @@ help:
   smallerStep: "Zet eerst alleen `agenda.md` klaar. Controleer in de tekening of `ideeen.md` blijft staan."
 demo:
   - command: git add agenda.md
-    explain: "Alleen `agenda.md` gaat naar de staging area. `ideeen.md` blijft in de working directory."
+    explain: "Alleen `agenda.md` gaat naar het tweede vak, de staging area. `ideeen.md` blijft in het eerste vak."
   - command: git commit -m "Zet presentatie in de agenda"
-    explain: "De commit bevat alleen `agenda.md`. De wijziging in `ideeen.md` is er nog steeds."
+    explain: "De nieuwe cirkel is de commit met alleen `agenda.md`. `ideeen.md` staat nog steeds in het eerste vak."
 followUp:
   title: Kies alleen het verslag
   setup:
@@ -68,7 +68,7 @@ followUp:
       do:
         what: "Zet alleen `verslag.md` klaar."
         where: "In de terminal."
-        result: "In de tekening staat `verslag.md` in de staging area. `klad.md` blijft staan."
+        result: "In de tekening staat `verslag.md` in het tweede vak. `klad.md` blijft in het eerste vak."
       check:
         any:
           - all: [{ fileStaged: verslag.md }, { not: { fileStaged: klad.md } }]
@@ -82,6 +82,6 @@ followUp:
       do:
         what: "Maak een commit met een duidelijk bericht."
         where: "In de terminal."
-        result: "In de tekening staat een nieuwe commit. `klad.md` staat nog in de working directory."
+        result: "In het vak repository staat bovenaan een nieuwe cirkel. `klad.md` staat nog in het eerste vak."
       check: { all: [{ headCommitFiles: [verslag.md] }, { filePending: klad.md }] }
       hint: "Gebruik `git commit`, daarna `-m` en daarna je bericht."

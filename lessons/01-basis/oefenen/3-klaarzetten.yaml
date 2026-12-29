@@ -10,15 +10,20 @@ setup:
 do:
   what: "Zet de wijziging in `lijst.md` klaar met `git add`. Maak daarna een commit."
   where: "In de terminal. Je gebruikt twee commando's."
-  result: "In de tekening staat een tweede commit. De andere twee vakken zijn leeg."
+  result: "In de tekening staat bovenaan een nieuwe cirkel. In de andere twee vakken staat: `geen wijzigingen`."
 after: { working: [], staged: [], commits: [jouw bericht, Voeg paklijst toe] }
 check: { all: [{ fileCommitted: lijst.md }, { newCommits: { min: 1 } }] }
 diagnose:
   - when: { fileInWorkingDirectory: lijst.md }
-    text: "De wijziging staat nog in je working directory. Ze staat nog niet klaar."
+    text: "`lijst.md` staat nog in het eerste vak, de working directory. De wijziging staat dus nog niet klaar."
   - when: { fileStaged: lijst.md }
-    text: "De wijziging staat klaar in de staging area. Er is nog geen nieuwe commit."
-success: "Je hebt de wijziging klaargezet en daarna bewaard in een commit."
+    text: "`lijst.md` staat in het tweede vak. De wijziging staat dus klaar. Er staat nog maar één cirkel in het vak repository. Er is dus nog geen nieuwe commit."
+success: "Bovenaan in het vak repository staat nu een cirkel met jouw bericht. De nieuwste commit staat altijd bovenaan. Je wijziging is dus bewaard."
+gitSays:
+  - line: "[main e97d5df] Zet oplader op de paklijst"
+    meaning: "Je ziet hier geen `root-commit` meer. Dat betekent: dit is niet de eerste commit. Voor het haakje `]` staat weer de hash. Daarna staat jouw bericht."
+  - line: "1 file changed, 1 insertion(+)"
+    meaning: "`1 insertion(+)` betekent: er is één regel bij gekomen. Je ziet weer het plusteken `+`."
 help:
   question: "In welk vak van de tekening staat `lijst.md` nu?"
   look: "Kijk naar de drie vakken. Een wijziging gaat steeds één vak naar rechts."
@@ -32,9 +37,9 @@ help:
   smallerStep: "Doe eerst alleen de eerste stap: zet `lijst.md` klaar. Kijk daarna naar de tekening."
 demo:
   - command: git add lijst.md
-    explain: "De wijziging gaat naar de staging area. Ze staat nu klaar."
+    explain: "`lijst.md` gaat naar het tweede vak, de staging area. De wijziging staat nu klaar."
   - command: git commit -m "Zet oplader op de paklijst"
-    explain: "Git bewaart wat klaarstaat in een nieuwe commit. De staging area is weer leeg."
+    explain: "Bovenaan staat een nieuwe cirkel. Dat is de nieuwe commit. In het tweede vak staat weer: `geen wijzigingen`."
 followUp:
   title: Bewaar een nieuw recept
   setup:
@@ -52,7 +57,7 @@ followUp:
       do:
         what: "Zet de wijziging in `recept.md` klaar."
         where: "In de terminal."
-        result: "In de tekening staat `recept.md` in de staging area."
+        result: "In de tekening staat `recept.md` in het tweede vak, de staging area."
       check: { any: [{ fileStaged: recept.md }, { newCommits: { min: 1 } }] }
       hint: "Gebruik `git add` met de naam van dit bestand."
     - question:
@@ -63,6 +68,6 @@ followUp:
       do:
         what: "Maak een commit met een duidelijk bericht."
         where: "In de terminal."
-        result: "In de tekening staat een tweede commit."
+        result: "In het vak repository staat bovenaan een nieuwe cirkel met jouw bericht."
       check: { all: [{ fileCommitted: recept.md }, { newCommits: { min: 1 } }] }
       hint: "Gebruik `git commit`, daarna `-m` en daarna je bericht."

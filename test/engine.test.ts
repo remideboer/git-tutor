@@ -177,6 +177,33 @@ test("after a command the screen explains what Git really prints", async () => {
   assert.deepEqual(section.explanation.filter((t) => t.demo[0]!.command && !t.gitSays), [], "every command is explained");
 });
 
+test("practice tasks explain the signs in the real commit output", async () => {
+  const s = await new Student().start();
+  const cwd = s.sandbox.env.practiceDir;
+  const git = (...args: string[]) => execFileSync("git", args, { cwd, encoding: "utf8", env: { ...process.env, ...gitVariables(s.sandbox.env) } });
+  const same = (text: string) => text.replace(/[0-9a-f]{7}|\b(?:main|master)\b/g, "*").trim();
+  const tasks = section.practice.filter((t) => t.gitSays);
+  assert.deepEqual(tasks.map((t) => t.id), ["oefenen-klaarzetten", "oefenen-wijzigen"]);
+  for (const task of tasks) {
+    await s.goTo(task.id);
+    let output = "";
+    for (const step of task.demo) {
+      if (step.write) fs.writeFileSync(path.join(cwd, step.write.path), step.write.text);
+      else output += git(...splitCommand(step.command!).slice(1));
+    }
+    const real = output.split("\n").map(same);
+    for (const { line } of task.gitSays!) if (line) assert.ok(real.includes(same(line)), `${task.id}: ${line}`);
+  }
+  // A student who changes an existing line sees a minus sign too, so the text must explain it.
+  await s.goTo("oefenen-wijzigen");
+  await s.engine.dispatch({ type: "restore" });
+  const notes = path.join(cwd, "notities.md");
+  fs.writeFileSync(notes, fs.readFileSync(notes, "utf8").replace("moment.", "moment van je werk."));
+  git("add", "notities.md");
+  assert.match(git("commit", "-m", "x"), /1 insertion\(\+\), 1 deletion\(-\)/);
+  assert.ok(tasks[1]!.gitSays!.some((l) => l.meaning.includes("1 deletion(-)")));
+});
+
 test("the next section opens after the practice tasks, with or without help", async () => {
   const twoSections: Course = { ...course, sections: [course.sections[0]!, { id: "x", number: 2, title: "X", section: { ...section, id: "x" } }] };
   const s = await new Student().start();

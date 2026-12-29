@@ -9,21 +9,24 @@ setup:
 do:
   what: "Typ `git commit -m \"Voeg plan toe\"` en druk op Enter."
   where: "In de terminal, onder aan je scherm."
-  result: "In de tekening staat een commit in de repository."
+  result: "In het vak repository staat een cirkel met `Voeg plan toe`. Die cirkel is je commit."
 after: { working: [], staged: [], commits: [Voeg plan toe] }
 check: { fileCommitted: plan.md }
 diagnose:
   - when: { fileStaged: plan.md }
-    text: "`plan.md` staat nog in de staging area. Er is nog geen commit."
-success: "Je hebt `plan.md` bewaard in een commit. Het bestand staat nog in je map. De tekening toont alleen nieuwe wijzigingen. Daarom zijn de eerste twee vakken nu leeg."
+    text: "`plan.md` staat nog in het tweede vak, de staging area. In het vak repository staat nog: `nog geen commits`."
+success: "In de tekening zie je een cirkel met `Voeg plan toe`. Dat is je commit. Daarin is `plan.md` bewaard. In de eerste twee vakken staat nu: `geen wijzigingen`. Je bestand is niet weg. Het staat nog in je map."
 gitSays:
   - line: "[main (root-commit) 74f6653] Voeg plan toe"
-    meaning: "De code `74f6653` is de naam van deze commit. Jouw code is anders. `root-commit` betekent: dit is de eerste commit. Achteraan staat je bericht."
+    meaning: "Tussen de haakjes `[` en `]` staan drie dingen. Eerst zie je `main` of `master`. Wat dat is, leer je in het onderdeel Branches."
+  - meaning: "Daarna zie je `root-commit`. Dat betekent: dit is de eerste commit in deze repository."
+  - meaning: "Voor het haakje `]` zie je `74f6653`. Dat heet de **hash** van deze commit. Met de hash kan Git deze commit terugvinden. Jouw hash is anders. Later leer je hier meer over."
+  - meaning: "Na het haakje `]` zie je je eigen bericht: `Voeg plan toe`."
   - line: "1 file changed, 3 insertions(+)"
-    meaning: "Er is één bestand veranderd. Er zijn drie regels bij gekomen. Een lege regel telt ook mee."
+    meaning: "`1 file changed` betekent: er is één bestand veranderd."
+  - meaning: "`3 insertions(+)` betekent: er zijn drie regels bij gekomen. Dat zie je aan het plusteken `+`. Het woord *insertions* betekent toevoegingen. Een lege regel telt ook mee."
   - line: "create mode 100644 plan.md"
-    meaning: "`plan.md` is nieuw in de repository. Het getal heb je nu niet nodig."
-  - meaning: "Vooraan kan ook `master` staan in plaats van `main`. Wat dat is, leer je in het onderdeel Branches."
+    meaning: "`create` betekent *maken*. Daaraan zie je dat dit bestand nieuw is in de repository. Achteraan staat de naam: `plan.md`. Het getal `100644` heb je nu niet nodig."
 help:
   question: "Wat zie je in de terminal nadat je op Enter hebt gedrukt?"
   look: "Kijk naar je bericht. Staat er een aanhalingsteken voor en achter? Zie je `>>` of alleen `>`? Druk dan op Ctrl+C en typ het commando opnieuw."
@@ -37,7 +40,7 @@ help:
   smallerStep: "Typ alleen `git commit -m` en een spatie. Typ daarna je bericht tussen dubbele aanhalingstekens."
 demo:
   - command: git commit -m "Voeg plan toe"
-    explain: "Git bewaart `plan.md` in een commit. Het bericht vertelt wat er is veranderd."
+    explain: "In het vak repository komt een cirkel. Dat is de commit met `plan.md`. Naast de cirkel staat het bericht."
 followUp:
   title: Maak een commit van een boekenlijst
   setup:
@@ -54,6 +57,6 @@ followUp:
       do:
         what: "Maak een commit met het bericht: Voeg boekenlijst toe."
         where: "In de terminal."
-        result: "In de tekening staat een commit in de repository."
+        result: "In het vak repository staat een cirkel met jouw bericht. Die cirkel is je commit."
       check: { fileCommitted: boeken.md }
       hint: "Gebruik hetzelfde commando als in het voorbeeld. Verander alleen het bericht."

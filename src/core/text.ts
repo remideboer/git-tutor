@@ -37,7 +37,7 @@ export const T = {
   pictureBefore: "Voor deze stap",
   pictureNow: "Nu",
   pictureAfter: "Na deze stap",
-  pictureNote: "De tekening toont alleen bestanden met een wijziging.",
+  pictureNote: "Een rechthoek is een bestand met een wijziging. Een cirkel is een commit, met het bericht ernaast.",
   pictureAsText: "Lees de tekening als tekst",
   moreHeading: "Meer weten",
   changed: "Dit is er veranderd",

@@ -9,9 +9,10 @@ Deze map is nog een gewone map. Het bestand `plan.md` staat er al in. Maak van d
 In de **terminal** typ je opdrachten voor je computer. Zo'n opdracht heet een **commando**.
 
 1. Klik eerst in de terminal. Daarna kun je er typen.
-2. Je ziet een regel die eindigt met `oefenmap` en een teken, zoals `>` of `$`. Dat is de map waarin je werkt.
-3. Typ je commando achter die regel en druk op Enter.
-4. Komt er weer zo'n regel? Dan is het commando klaar.
+2. Zoek het woord `oefenmap`. Dat is de map waarin je werkt.
+3. Daarna staat het teken `>` of `$`. Dat betekent: je kunt nu typen.
+4. Typ je commando achter dat teken en druk op Enter.
+5. Zie je onderaan weer `>` of `$`? Dan is het commando klaar.
 
 ## Meer weten
 
@@ -29,7 +30,9 @@ In de **terminal** typ je opdrachten voor je computer. Zo'n opdracht heet een **
 
 **De tekening**
 
-De tekening heeft drie vakken. Je leert elk vak kennen in de volgende stappen.
+De tekening heeft drie vakken. De naam staat boven in elk vak. Je leert elk vak kennen in de volgende stappen.
+
+Staat er `nog niet aanwezig` in een vak? Dan is er nog geen repository.
 
 **In een eigen project**
 

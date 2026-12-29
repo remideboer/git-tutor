@@ -8,7 +8,7 @@ setup:
 do:
   what: "Typ `git add plan.md` en druk op Enter."
   where: "In de terminal, onder aan je scherm."
-  result: "In de tekening staat `plan.md` in de staging area."
+  result: "In de tekening staat `plan.md` in het tweede vak, de staging area."
 after: { working: [], staged: [plan.md], commits: [] }
 check:
   any:
@@ -17,9 +17,10 @@ check:
 diagnose:
   - when: { fileInWorkingDirectory: plan.md }
     text: "`plan.md` staat nog in het eerste vak van de tekening."
-success: "`plan.md` staat klaar in de staging area. Het bestand komt in je volgende commit."
+success: "`plan.md` staat nu in het tweede vak van de tekening. Dat betekent: het bestand staat klaar. Het komt in je volgende commit."
 gitSays:
-  - meaning: "Dat is goed. Git geeft hier alleen een melding als er iets te melden is. In de tekening zie je dat het is gelukt."
+  - meaning: "Dat is goed. Je ziet alleen weer het teken `>` of `$`. Dat betekent: het commando is klaar, zonder problemen."
+  - meaning: "In de tekening zie je dat het is gelukt. `plan.md` staat in het tweede vak."
 help:
   question: "Kijk naar de tekening. In welk vak staat `plan.md` nu?"
   look: "Kijk in de terminal. Is de bestandsnaam precies hetzelfde als in de tekening?"
@@ -33,7 +34,7 @@ help:
   smallerStep: "Typ eerst alleen `git add` en een spatie. Typ daarna de naam van het bestand."
 demo:
   - command: git add plan.md
-    explain: "Git zet `plan.md` klaar voor de volgende commit."
+    explain: "`plan.md` gaat naar het tweede vak. Het staat nu klaar voor de volgende commit."
 followUp:
   title: Zet je rooster klaar
   setup:
@@ -49,6 +50,6 @@ followUp:
       do:
         what: "Zet `rooster.md` klaar."
         where: "In de terminal."
-        result: "In de tekening staat `rooster.md` in de staging area."
+        result: "In de tekening staat `rooster.md` in het tweede vak, de staging area."
       check: { any: [{ fileStaged: rooster.md }, { all: [{ fileCommitted: rooster.md }, { newCommits: { min: 1 } }] }] }
       hint: "Gebruik `git add` met de naam van dit bestand."

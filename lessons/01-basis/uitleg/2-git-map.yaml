@@ -8,7 +8,7 @@ setup:
 do:
   what: "Open de Explorer en zoek de map `.git`. Beantwoord daarna de vraag."
   where: "De Explorer is de lijst met je bestanden. Je opent hem met de knop hieronder. Je kunt ook op het bovenste pictogram links klikken."
-  result: "In de lijst staan de map `.git` en het bestand `plan.md`."
+  result: "In de lijst staan `.git` en `plan.md`. Voor `.git` staat een pijltje. Dat betekent: dit is een map."
   openExplorer: true
 after: { working: [plan.md], staged: [], commits: [] }
 ask:
@@ -36,7 +36,7 @@ help:
   smallerStep: "Zoek in de Explorer eerst alleen `plan.md`. Kijk daarna waar de map `.git` staat."
 demo:
   - explain: "Open de Explorer. Bovenaan staat de map `.git`. Git heeft die map gemaakt bij `git init`."
-  - explain: "Onder `.git` staat `plan.md`. Het bestand staat dus niet in `.git`, maar ernaast."
+  - explain: "Onder `.git` staat `plan.md`. Een bestand in een map staat verder naar rechts. Dat zie je bij `plan.md` niet. Het bestand staat dus naast `.git`."
 followUp:
   title: Maak zelf een map .git
   setup:
