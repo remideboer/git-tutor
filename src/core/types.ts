@@ -31,7 +31,7 @@ export interface Picture {
   commits?: string[];
 }
 
-export interface Instruction { what: string; where: string; result: string; openFile?: string }
+export interface Instruction { what: string; where: string; result: string; openFile?: string; openExplorer?: boolean }
 
 export interface Help {
   question: string;
@@ -46,6 +46,9 @@ export interface DemoStep { command?: string; write?: { path: string; text: stri
 export interface FollowUpStep { question: Question; do: Instruction; check: Check; hint: string }
 export interface FollowUp { title: string; setup: SetupStep[]; steps: FollowUpStep[] }
 
+/** One line that Git prints, and what it means. Without a line: Git prints nothing, or a general remark. */
+export interface GitLine { line?: string; meaning: string }
+
 export interface Task {
   id: string;
   learningGoals: string[];
@@ -57,8 +60,11 @@ export interface Task {
   do: Instruction;
   after?: Picture;
   check: Check;
+  /** The task is finished by the right answer, for a step that leaves no trace in the repository. Replaces `check`. */
+  ask?: Question;
   diagnose: { when: Check; text: string }[];
   success: string;
+  gitSays?: GitLine[];
   help: Help;
   demo: DemoStep[];
   followUp: FollowUp;

@@ -23,7 +23,7 @@ export interface Moment {
   error?: Explanation;
   notYet?: string;
   notice?: string;
-  feedback?: { correct: boolean; text: string; option: number; returns?: boolean };
+  feedback?: { kind: "answer" | "choice"; correct: boolean; text: string; option: number; returns?: boolean };
   /** The quiz question that belongs to the feedback. */
   answered?: { item: QuizItem; question: Question };
   approach?: string;
@@ -201,7 +201,7 @@ export class Engine {
         return;
       case "choice": {
         const option = this.task?.help.choice.options[action.option];
-        if (option) this.moment.feedback = this.feedback(option, action.option);
+        if (option) this.moment.feedback = this.feedback("choice", option, action.option);
         return;
       }
       case "answer": return this.answer(action.option);
@@ -289,7 +289,7 @@ export class Engine {
   private async finishIfReady(): Promise<boolean> {
     const { run, task } = this;
     if (!task) return false;
-    if (run.mode === "do" && run.prepared === task.id && this.passes(task.check)) {
+    if (run.mode === "do" && run.prepared === task.id && (!task.ask || run.questionAnswered) && this.passes(task.check)) {
       this.taskProgress!.attempts++;
       this.closeDialogue();
       run.stuck = false;
@@ -325,8 +325,8 @@ export class Engine {
     }
   }
 
-  private feedback(option: Option, index: number) {
-    return { correct: option.correct === true, text: option.feedback, option: index };
+  private feedback(kind: "answer" | "choice", option: Option, index: number) {
+    return { kind, correct: option.correct === true, text: option.feedback, option: index };
   }
 
   private async answer(index: number): Promise<void> {
@@ -338,15 +338,18 @@ export class Engine {
       if (!item || !question || !option) return;
       const p = (this.own.quiz[item.id] ??= { correct: false, misses: 0 });
       this.moment.answered = { item, question };
-      this.moment.feedback = { ...this.feedback(option, index), returns: !option.correct };
+      this.moment.feedback = { ...this.feedback("answer", option, index), returns: !option.correct };
       if (option.correct) p.correct = true; else p.misses++;
       return;
     }
-    const question = run.mode === "questions" ? this.task?.questions[run.step] : this.followUpStep?.question;
+    const question = run.mode === "questions" ? this.task?.questions[run.step] : run.mode === "do" ? this.task?.ask : this.followUpStep?.question;
     const option = question?.options[index];
     if (!question || !option) return;
-    this.moment.feedback = this.feedback(option, index);
-    if (!option.correct) return;
+    this.moment.feedback = this.feedback("answer", option, index);
+    if (!option.correct) {
+      if (run.mode === "do") this.countFailure();
+      return;
+    }
     if (run.mode === "questions") {
       if (++run.step >= this.task!.questions.length) this.complete();
     } else {
@@ -367,6 +370,7 @@ export class Engine {
     } else {
       if (run.mode === "questions" || run.mode === "done") run.mode = "do";
       run.step = 0;
+      run.questionAnswered = false;
       await this.prepare();
     }
     this.moment.notice = T.restored;

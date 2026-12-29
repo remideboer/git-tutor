@@ -17,7 +17,7 @@ check: { any: [{ filePending: plan.md }, { newCommits: { min: 1 } }] }
 diagnose:
   - when: { isRepository: true }
     text: "Git ziet nog geen wijziging. Vaak is het bestand dan nog niet opgeslagen."
-success: "Git ziet je wijziging in de working directory. De wijziging zit nog niet in een commit."
+success: "Git ziet je wijziging in de working directory. De wijziging zit nog niet in een commit. Daarvoor zijn weer `git add` en `git commit` nodig."
 help:
   question: "Zie je een rondje bij de naam `plan.md`, boven in de editor? Wat betekent dat?"
   look: "Kijk boven in de editor. Een rondje betekent dat het bestand nog niet is opgeslagen."

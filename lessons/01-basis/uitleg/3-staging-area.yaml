@@ -18,6 +18,8 @@ diagnose:
   - when: { fileInWorkingDirectory: plan.md }
     text: "`plan.md` staat nog in het eerste vak van de tekening."
 success: "`plan.md` staat klaar in de staging area. Het bestand komt in je volgende commit."
+gitSays:
+  - meaning: "Dat is goed. Git geeft hier alleen een melding als er iets te melden is. In de tekening zie je dat het is gelukt."
 help:
   question: "Kijk naar de tekening. In welk vak staat `plan.md` nu?"
   look: "Kijk in de terminal. Is de bestandsnaam precies hetzelfde als in de tekening?"

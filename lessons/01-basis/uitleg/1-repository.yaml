@@ -6,7 +6,7 @@ setup:
   - write: { path: plan.md, text: "# Plan\n\nIk leer werken met Git.\n" }
 do:
   what: "Typ `git init` en druk op Enter."
-  where: "In de terminal, onder aan je scherm."
+  where: "In de terminal, onder aan je scherm. Klik daar eerst in."
   result: "In de tekening is het vak met de naam repository nu aanwezig."
 after: { working: [plan.md], staged: [], commits: [] }
 check: { isRepository: true }
@@ -14,9 +14,12 @@ diagnose:
   - when: { isRepository: false }
     text: "Deze map is nog geen repository. In de tekening staat: nog niet aanwezig."
 success: "Deze map is nu een repository. Git kan hier je werk bewaren."
+gitSays:
+  - line: "Initialized empty Git repository in .../oefenmap/.git/"
+    meaning: "Git heeft een lege repository gemaakt. Leeg betekent: Git heeft nog niets bewaard. Je eigen bestanden staan er nog."
 help:
   question: "Wat zegt de tekening nu over de repository?"
-  look: "Kijk in de terminal. Staat er een spatie tussen de twee woorden?"
+  look: "Kijk in de terminal. Staat er een spatie tussen de twee woorden? Heb je op Enter gedrukt?"
   hint: "Je maakt de repository met één kort commando. Er hoort geen bestandsnaam bij."
   choice:
     text: "Welk commando maakt van deze map een repository?"

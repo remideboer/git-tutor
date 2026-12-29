@@ -35,7 +35,7 @@ const practiceFolder = (root: string) => path.join(root, "oefenomgeving", "oefen
 /** Opens a VS Code window with these folders and starts the extension. */
 async function openWindow(root: string, folders: string[], options: { workspaceFile?: string; trusted?: boolean; saved?: Map<string, unknown> } = {}) {
   const saved = options.saved ?? new Map<string, unknown>();
-  const seen = { html: "", opened: [] as unknown[][], terminals: [] as any[] };
+  const seen = { html: "", opened: [] as unknown[][], ran: [] as string[], terminals: [] as any[] };
   const keys: Record<string, unknown> = {};
   const view = { title: "", dispose() {} };
   let tree: { getChildren(): { label: string }[] } | undefined;
@@ -45,6 +45,7 @@ async function openWindow(root: string, folders: string[], options: { workspaceF
   Object.assign(vscode.commands, {
     registerCommand: (id: string, run: () => unknown) => { commands.set(id, run); return event(); },
     executeCommand: async (id: string, ...args: unknown[]) => {
+      seen.ran.push(id);
       if (id === "vscode.openFolder") seen.opened.push(args);
       if (id === "setContext") keys[args[0] as string] = args[1];
       if (id === `${VIEW}.focus`) assert.ok(tree, "the view exists before it gets focus");
@@ -144,6 +145,36 @@ for (const [how, file] of [["the folder itself", undefined], ["the .code-workspa
     later.close();
   });
 }
+
+test("the practice window shows .git and refreshes an older workspace file, and nothing else", async () => {
+  const root = storage();
+  const outside = await openWindow(root, []);
+  await outside.run("gitTutor.openWindow");
+  outside.close();
+  const home = path.join(root, "oefenomgeving");
+  const file = path.join(home, "leren-werken-met-git.code-workspace");
+  const current = fs.readFileSync(file, "utf8");
+  assert.equal(JSON.parse(current).settings["files.exclude"]["**/.git"], false);
+  const old = JSON.parse(current);
+  delete old.settings["files.exclude"];
+  fs.writeFileSync(file, JSON.stringify(old, null, 2));
+  const other = path.join(home, "other.code-workspace");
+  fs.writeFileSync(other, "{}");
+
+  const elsewhere = await openWindow(root, [temporaryFolder()]);
+  assert.notEqual(fs.readFileSync(file, "utf8"), current, "only the practice window changes the file");
+  elsewhere.close();
+  const w = await openWindow(root, [practiceFolder(root)], { workspaceFile: file });
+  assert.equal(fs.readFileSync(file, "utf8"), current);
+  assert.equal(fs.readFileSync(other, "utf8"), "{}");
+  w.click("explorer");
+  await until(() => w.seen.ran.includes("workbench.view.explorer"), "the button opens the Explorer");
+  w.close();
+  fs.rmSync(file);
+  const folder = await openWindow(root, [practiceFolder(root)]);
+  assert.equal(fs.existsSync(file), false, "a window without the file does not create it");
+  folder.close();
+});
 
 test("the sidebar of any other window has only a text and a button, without lessons or progress", async () => {
   const root = storage();

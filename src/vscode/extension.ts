@@ -22,6 +22,8 @@ const WORKSPACE = {
   folders: [{ path: PRACTICE_FOLDER }],
   settings: {
     "github.copilot.enable": { "*": false, plaintext: false, markdown: false, scminput: false },
+    // The lesson shows the folder .git, which VS Code normally hides.
+    "files.exclude": { "**/.git": false },
     "git.autofetch": false,
     "git.openRepositoryInParentFolders": "never",
     "workbench.startupEditor": "none",
@@ -31,6 +33,15 @@ const WORKSPACE = {
     "workbench.secondarySideBar.defaultVisibility": "hidden",
   },
 };
+
+/** Brings our own workspace file, made by an older version, up to date. A window without that file stays as it is. */
+async function refreshWorkspaceFile(file: string): Promise<void> {
+  const wanted = JSON.stringify(WORKSPACE, null, 2);
+  const found = await fs.readFile(file, "utf8").catch(() => undefined);
+  if (found !== undefined && found !== wanted) {
+    await fs.writeFile(file, wanted).catch((error) => console.error("Git Tutor:", error));
+  }
+}
 
 export async function activate(context: vscode.ExtensionContext): Promise<void> {
   const { course, problems } = loadCourse(vscode.Uri.joinPath(context.extensionUri, "lessons").fsPath);
@@ -49,6 +60,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
 
   const panel = new LessonPanel(context.extensionUri);
   const overview = new Overview(course, store, await inPractice());
+  if (overview.inPractice) await refreshWorkspaceFile(workspaceFile.fsPath);
   const setContexts = async (): Promise<void> => {
     await vscode.commands.executeCommand("setContext", "gitTutor.practice", overview.inPractice);
     await vscode.commands.executeCommand("setContext", "gitTutor.outside", !overview.inPractice);

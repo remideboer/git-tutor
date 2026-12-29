@@ -8,7 +8,7 @@ setup:
   - commit: Voeg notities toe
 do:
   what: "Voeg een regel toe aan `notities.md` en sla op. Zet de wijziging klaar. Maak een commit."
-  where: "Begin in de editor. Ga daarna naar de terminal."
+  where: "Begin in de editor. Klik daarna in de terminal."
   result: "In de tekening staat een tweede commit. De andere twee vakken zijn leeg."
   openFile: notities.md
 after: { working: [], staged: [], commits: [jouw bericht, Voeg notities toe] }

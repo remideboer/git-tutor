@@ -17,7 +17,7 @@ diagnose:
 success: "Je takenlijst zit in een commit. Je eigen bericht staat erbij."
 help:
   question: "Wat wil je later kunnen lezen over deze commit?"
-  look: "Kijk in de terminal naar je laatste regel. Staan daar `commit` en `-m`?"
+  look: "Kijk in de terminal naar je laatste regel. Staan daar `commit` en `-m`? Zie je `>>` of alleen `>`? Druk dan op Ctrl+C en typ het commando opnieuw."
   hint: "Een goed bericht zegt kort wat er is veranderd. Het staat tussen dubbele aanhalingstekens."
   choice:
     text: "Welk bericht past bij deze commit?"

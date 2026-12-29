@@ -1,0 +1,57 @@
+id: uitleg-git-map
+title: Bekijk de map .git
+learningGoals: [repository]
+newConcept: "de map `.git`"
+setup:
+  - init: true
+  - write: { path: plan.md, text: "# Plan\n\nIk leer werken met Git.\n" }
+do:
+  what: "Open de Explorer en zoek de map `.git`. Beantwoord daarna de vraag."
+  where: "De Explorer is de lijst met je bestanden. Je opent hem met de knop hieronder. Je kunt ook op het bovenste pictogram links klikken."
+  result: "In de lijst staan de map `.git` en het bestand `plan.md`."
+  openExplorer: true
+after: { working: [plan.md], staged: [], commits: [] }
+ask:
+  text: "Kijk in de Explorer. Waar staat `plan.md`?"
+  options:
+    - { text: "In de map `.git`", feedback: "In `.git` staan alleen bestanden van Git. Kijk onder de map `.git`." }
+    - { text: "Naast de map `.git`", correct: true, feedback: "Je eigen bestanden blijven in je gewone map. In `.git` staat wat Git bijhoudt." }
+    - { text: "Nergens, want `plan.md` is weg", feedback: "`git init` verwijdert geen bestanden. Kijk onder de map `.git`." }
+diagnose:
+  - when: { isRepository: true }
+    text: "Kies nog een antwoord op de vraag. Daarna is deze stap klaar."
+  - when: { isRepository: false }
+    text: "De map `.git` is er niet meer. Klik op Herstel oefenmap."
+success: "Je weet nu waar de repository staat: in de map `.git`. Je bestanden staan ernaast."
+help:
+  question: "Welke namen zie je in de Explorer?"
+  look: "Klik op de knop om de Explorer te openen. Zie je `.git` niet? De map is er wel, maar VS Code verbergt hem soms. Zoek dan alleen `plan.md`. Zo kun je de vraag toch beantwoorden."
+  hint: "Git heeft een eigen map: `.git`. Jouw bestanden horen daar niet in."
+  choice:
+    text: "Waarvoor gebruikt Git de map `.git`?"
+    options:
+      - { text: "Om jouw commits te bewaren", correct: true, feedback: "Alles wat Git voor jou bewaart, staat in deze map." }
+      - { text: "Om je bestanden te verplaatsen", feedback: "Je bestanden blijven op dezelfde plek staan." }
+      - { text: "Om je bestanden op internet te zetten", feedback: "De map `.git` staat alleen op je eigen computer." }
+  smallerStep: "Zoek in de Explorer eerst alleen `plan.md`. Kijk daarna waar de map `.git` staat."
+demo:
+  - explain: "Open de Explorer. Bovenaan staat de map `.git`. Git heeft die map gemaakt bij `git init`."
+  - explain: "Onder `.git` staat `plan.md`. Het bestand staat dus niet in `.git`, maar ernaast."
+followUp:
+  title: Maak zelf een map .git
+  setup:
+    - write: { path: films.md, text: "# Films\n\n- Een film over de zee\n" }
+  steps:
+    - question:
+        text: "In deze map is nog geen `.git`. Wat betekent dat?"
+        options:
+          - { text: "Git kan `films.md` niet vinden.", feedback: "`films.md` staat gewoon in de map. Er is alleen nog geen repository." }
+          - { text: "Git kan hier nog niets bewaren.", correct: true, feedback: "Git bewaart alles in `.git`. Die map moet er dus eerst zijn." }
+          - { text: "Je kunt `films.md` niet openen.", feedback: "Je kunt je bestanden altijd openen, ook zonder Git." }
+      do:
+        what: "Typ `git init` in de terminal. Zoek daarna `.git` in de Explorer."
+        where: "Eerst in de terminal, daarna in de Explorer."
+        result: "In de lijst staat nu de map `.git`. `films.md` staat er nog."
+        openExplorer: true
+      check: { isRepository: true }
+      hint: "Klik eerst in de terminal. Typ daar `git init` en druk op Enter."

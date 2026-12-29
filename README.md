@@ -34,7 +34,7 @@ Requires Node 22.18 or newer. Students need Git 2.23 or newer.
 - **Practice window.** Every window that has the practice folder open is a practice window, also without the
   `.code-workspace` file. The lesson starts there and no other window opens. Any other window shows only a
   short text and a start button in the sidebar (`viewsWelcome` in `package.json`), no lessons or progress. Without that file the workspace
-  settings, such as `github.copilot.enable` off, do not apply. The extension does not write them elsewhere.
+  settings, such as `github.copilot.enable` off and a visible `.git` folder, do not apply. The extension does not write them elsewhere.
 - **Checks.** Only the state of the repository decides whether a task is finished.
 - **Git log.** The practice terminal sets `GIT_TRACE2_EVENT`. The extension uses that log to explain error
   messages. It stays local, is deleted when a lesson opens or the window closes, and is not part of progress.

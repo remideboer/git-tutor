@@ -21,9 +21,11 @@ lessons/
 | Field | Meaning |
 |---|---|
 | `setup` | Start state: `init`, `write`, `stage` and `commit` steps |
-| `do` | `what`, `where`, `result` and optionally `openFile` for a button |
+| `do` | `what`, `where`, `result` and optionally `openFile` or `openExplorer: true` for a button |
 | `after` | Picture of the situation after the task (not used in a challenge) |
 | `check` | When the task is finished |
+| `ask` | Instead of `check`, for a step that leaves no trace in the repository: one question. The right answer finishes the task. The `demo` steps may then hold only `explain` |
+| `gitSays` | What Git prints after the command: `line` is the literal text, `meaning` explains it. Leave out `line` when Git prints nothing |
 | `diagnose` | Explanation for a situation that is not finished; the first match is shown |
 | `help` | `question`, `look`, `hint`, `choice` (help steps 1 to 4) and `smallerStep` |
 | `demo` | Help step 6: `command` (only `git`) or `write`, each with `explain` |

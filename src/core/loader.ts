@@ -93,14 +93,19 @@ function loadTask(root: string, file: string, problems: string[], challenge = fa
   s.list(["learningGoals"]);
   validateSetup(s, ["setup"]);
   validateInstruction(s, ["do"]);
-  validateCheck(s, ["check"]);
+  const ask = s.get(["ask"]);
+  if (ask) {
+    validateQuestion(s, ["ask"]);
+    if (s.get(["check"])) s.fail(["check"], "use check or ask, not both");
+  } else validateCheck(s, ["check"]);
+  if (s.get(["gitSays"]) !== undefined) for (const i of s.list(["gitSays"])) s.text("gitSays", i, "meaning");
   if (!challenge && !s.get(["after"])) s.fail(["after"], "a picture of the situation after the task is missing");
   for (const key of ["question", "look", "hint", "smallerStep"]) s.text("help", key);
   validateQuestion(s, ["help", "choice"]);
   for (const i of s.list(["demo"])) {
     s.text("demo", i, "explain");
     const command = s.get(["demo", i, "command"]);
-    if (!command && !s.get(["demo", i, "write"])) s.fail(["demo", i], "needs a command or a write step");
+    if (!command && !ask && !s.get(["demo", i, "write"])) s.fail(["demo", i], "needs a command or a write step");
     if (command && splitCommand(command)[0] !== "git") s.fail(["demo", i], "a demo may only run git");
   }
   s.text("followUp", "title");
@@ -119,7 +124,7 @@ function loadTask(root: string, file: string, problems: string[], challenge = fa
   if (challenge) for (const i of s.list(["questions"])) validateQuestion(s, ["questions", i]);
   const markdown = file.replace(/\.yaml$/, ".md");
   const text = fs.existsSync(markdown) ? fs.readFileSync(markdown, "utf8") : undefined;
-  return { diagnose: [], questions: [], ...s.data, ...(text ? { text } : {}) };
+  return { diagnose: [], questions: [], ...(ask ? { check: { all: [] } } : {}), ...s.data, ...(text ? { text } : {}) };
 }
 
 function loadSection(root: string, folder: string, problems: string[]): Section {

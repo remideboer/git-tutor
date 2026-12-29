@@ -64,8 +64,10 @@ export class Student {
     await this.engine.repositoryChanged();
   }
 
-  /** "edit file: text" changes a file, anything else is a command. */
+  /** "edit file: text" changes a file, "right answer" and "wrong answer" answer a question, anything else is a command. */
   async act(line: string): Promise<void> {
+    if (line === "right answer") return this.answerRight();
+    if (line === "wrong answer") return this.answerWrong();
     const edit = /^edit (\S+): (.*)$/.exec(line);
     await (edit ? this.edit(edit[1]!, `${edit[2]}\n`) : this.type(line));
   }
@@ -86,13 +88,15 @@ export class Student {
   answerRight(): Promise<void> {
     const { engine } = this;
     const question = engine.run.place.phase === "quiz" ? engine.quizVariant(engine.quizItem!)
-      : engine.run.mode === "questions" ? engine.task!.questions[engine.run.step]! : engine.followUpStep!.question;
+      : engine.run.mode === "questions" ? engine.task!.questions[engine.run.step]!
+      : engine.run.mode === "do" ? engine.task!.ask! : engine.followUpStep!.question;
     return engine.dispatch({ type: "answer", option: question.options.findIndex((o) => o.correct) });
   }
 
   answerWrong(): Promise<void> {
     const { engine } = this;
-    const question = engine.run.place.phase === "quiz" ? engine.quizVariant(engine.quizItem!) : engine.followUpStep!.question;
+    const question = engine.run.place.phase === "quiz" ? engine.quizVariant(engine.quizItem!)
+      : engine.run.mode === "do" ? engine.task!.ask! : engine.followUpStep!.question;
     return engine.dispatch({ type: "answer", option: question.options.findIndex((o) => !o.correct) });
   }
 

@@ -15,10 +15,18 @@ check: { fileCommitted: plan.md }
 diagnose:
   - when: { fileStaged: plan.md }
     text: "`plan.md` staat nog in de staging area. Er is nog geen commit."
-success: "Je hebt `plan.md` bewaard in een commit. Git kan dit moment altijd terugvinden."
+success: "Je hebt `plan.md` bewaard in een commit. Het bestand staat nog in je map. De tekening toont alleen nieuwe wijzigingen. Daarom zijn de eerste twee vakken nu leeg."
+gitSays:
+  - line: "[main (root-commit) 74f6653] Voeg plan toe"
+    meaning: "De code `74f6653` is de naam van deze commit. Jouw code is anders. `root-commit` betekent: dit is de eerste commit. Achteraan staat je bericht."
+  - line: "1 file changed, 3 insertions(+)"
+    meaning: "Er is één bestand veranderd. Er zijn drie regels bij gekomen. Een lege regel telt ook mee."
+  - line: "create mode 100644 plan.md"
+    meaning: "`plan.md` is nieuw in de repository. Het getal heb je nu niet nodig."
+  - meaning: "Vooraan kan ook `master` staan in plaats van `main`. Wat dat is, leer je in het onderdeel Branches."
 help:
   question: "Wat zie je in de terminal nadat je op Enter hebt gedrukt?"
-  look: "Kijk naar je bericht. Staat er een aanhalingsteken voor en achter?"
+  look: "Kijk naar je bericht. Staat er een aanhalingsteken voor en achter? Zie je `>>` of alleen `>`? Druk dan op Ctrl+C en typ het commando opnieuw."
   hint: "Een commit heeft altijd een bericht nodig. Dat bericht komt na `-m`."
   choice:
     text: "Welk deel van het commando maakt de commit?"

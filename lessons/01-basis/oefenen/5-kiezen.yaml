@@ -22,11 +22,11 @@ check:
     - filePending: ideeen.md
 diagnose:
   - when: { all: [{ newCommits: { min: 1 } }, { not: { filePending: ideeen.md } }] }
-    text: "`ideeen.md` zit nu ook in een commit. Klik op Herstel oefenmap en kies opnieuw."
+    text: "`ideeen.md` zit nu ook in een commit. Klik boven in dit scherm op Herstel oefenmap en kies opnieuw."
   - when: { newCommits: { min: 1 } }
-    text: "Er is een commit, maar niet met alleen `agenda.md`. Klik op Herstel oefenmap en kies opnieuw."
+    text: "Er is een commit, maar niet met alleen `agenda.md`. Klik boven in dit scherm op Herstel oefenmap en kies opnieuw."
   - when: { fileStaged: ideeen.md }
-    text: "`ideeen.md` staat ook klaar. Klik op Herstel oefenmap en kies opnieuw."
+    text: "`ideeen.md` staat ook klaar. Klik boven in dit scherm op Herstel oefenmap en kies opnieuw."
   - when: { fileStaged: agenda.md }
     text: "`agenda.md` staat klaar in de staging area. Er is nog geen nieuwe commit."
   - when: { nothingStaged: true }

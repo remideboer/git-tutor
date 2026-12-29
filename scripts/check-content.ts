@@ -23,7 +23,7 @@ function collect(value: unknown, where: string): void {
   else if (Array.isArray(value)) value.forEach((v, i) => collect(v, `${where}.${i}`));
   else if (value && typeof value === "object") {
     for (const [key, v] of Object.entries(value)) {
-      if (!["setup", "check", "when", "state", "after", "id", "message", "command", "write", "openFile"].includes(key)) collect(v, `${where}.${key}`);
+      if (!["setup", "check", "when", "state", "after", "id", "message", "command", "write", "openFile", "line"].includes(key)) collect(v, `${where}.${key}`);
     }
   }
 }

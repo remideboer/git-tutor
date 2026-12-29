@@ -1,9 +1,12 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { test } from "node:test";
 import { announcement, renderScreen } from "../src/core/render.ts";
+import { gitVariables } from "../src/core/git.ts";
 import { goalStatus, levelOf, sectionStatus, tasksUntilOpen } from "../src/core/progress.ts";
+import { splitCommand } from "../src/core/sandbox.ts";
 import { T } from "../src/core/text.ts";
 import type { Course } from "../src/core/types.ts";
 import { course, MemoryStore, section, Student } from "./helpers.ts";
@@ -13,6 +16,7 @@ async function finishTask(s: Student): Promise<void> {
     if (step.command) await s.type(step.command);
     else { await s.sandbox.runDemoStep(step); await s.engine.repositoryChanged(); }
   }
+  if (s.engine.task!.ask) await s.answerRight();
 }
 
 async function toQuiz(s: Student): Promise<void> {
@@ -60,15 +64,17 @@ test("a student can finish the whole section without Copilot", async () => {
 test("progress and place survive a restart", async () => {
   const s = await new Student().start();
   await s.engine.dispatch({ type: "next" });
-  await finishTask(s);
-  await s.engine.dispatch({ type: "next" });
+  for (let i = 0; i < 2; i++) {
+    await finishTask(s);
+    await s.engine.dispatch({ type: "next" });
+  }
   await s.engine.dispatch({ type: "help" });
   await s.type("git add plan");
   const saved = s.store.text!;
   const store = new MemoryStore();
   store.text = saved;
   const later = await new Student({ root: s.sandbox.root, store }).start();
-  assert.deepEqual(later.engine.run.place, { phase: "explain", index: 1 });
+  assert.deepEqual(later.engine.run.place, { phase: "explain", index: 2 });
   assert.equal(later.engine.run.helpShown, 1);
   assert.equal(later.engine.own.tasks["uitleg-repository"]!.done, true);
   assert.equal(later.engine.own.tasks["uitleg-staging"]!.attempts, 1);
@@ -126,6 +132,49 @@ test("restore brings back the start of the step and keeps progress", async () =>
   assert.equal(s.engine.state!.commits.length, 1);
   assert.deepEqual(s.engine.state!.working.map((f) => f.path), ["agenda.md", "ideeen.md"]);
   assert.equal(s.engine.moment.notice, T.restored);
+});
+
+test("a task with a question is finished only by the right answer", async () => {
+  const s = await new Student().start();
+  const { engine } = s;
+  await s.goTo("uitleg-git-map");
+  const html = renderScreen(engine);
+  assert.ok(html.includes(T.openExplorer) && html.includes('id="answer-0"'));
+  assert.equal(html.includes(T.check), false, "the answer is the check");
+  await s.answerWrong();
+  assert.equal(engine.run.mode, "do");
+  assert.equal(engine.moment.feedback!.correct, false);
+  assert.match(renderScreen(engine), new RegExp(T.tryAnother));
+  await s.answerWrong();
+  assert.equal(engine.needsSmallerStep, true);
+  for (let i = 0; i < 4; i++) await engine.dispatch({ type: "help" });
+  await engine.dispatch({ type: "choice", option: 0 });
+  assert.equal(engine.run.mode, "do", "a help option is not an answer");
+  assert.equal((renderScreen(engine).match(/✓ /g) ?? []).length, 1, "only the chosen help option is marked");
+  await s.answerWrong();
+  assert.equal(engine.run.stuck, true);
+  await s.answerRight();
+  assert.equal(engine.run.mode, "done");
+  await engine.dispatch({ type: "restore" });
+  assert.equal(engine.run.mode, "do", "after restoring the question is open again");
+});
+
+test("after a command the screen explains what Git really prints", async () => {
+  const s = await new Student().start();
+  const variable = /[0-9a-f]{7}|\b(?:main|master)\b|\S*\/oefenmap\/\.git\//g;
+  const same = (text: string) => text.replace(variable, "*").trim();
+  for (const task of section.explanation.filter((t) => t.gitSays)) {
+    await s.goTo(task.id);
+    const [program, ...args] = splitCommand(task.demo[0]!.command!);
+    const output = execFileSync(program!, args, { cwd: s.sandbox.env.practiceDir, encoding: "utf8", env: { ...process.env, ...gitVariables(s.sandbox.env) } });
+    const real = output.split("\n").map(same).filter(Boolean);
+    assert.deepEqual(task.gitSays!.filter((l) => l.line).map((l) => same(l.line!)), real, task.id);
+    await s.engine.repositoryChanged();
+    const html = renderScreen(s.engine);
+    assert.ok(html.includes(T.gitSays), task.id);
+    assert.equal(html.includes(T.gitSaysNothing), real.length === 0, task.id);
+  }
+  assert.deepEqual(section.explanation.filter((t) => t.demo[0]!.command && !t.gitSays), [], "every command is explained");
 });
 
 test("the next section opens after the practice tasks, with or without help", async () => {

@@ -69,8 +69,12 @@ export class Practice implements vscode.Disposable {
     this.input.onProgress();
   }
 
-  async handle(message: Action | { type: "terminal" } | { type: "openFile"; file: string }): Promise<void> {
+  async handle(message: Action | { type: "terminal" } | { type: "explorer" } | { type: "openFile"; file: string }): Promise<void> {
     if (message.type === "terminal") return this.openTerminal(false);
+    if (message.type === "explorer") {
+      await vscode.commands.executeCommand("workbench.view.explorer");
+      return;
+    }
     if (message.type === "openFile") {
       const file = vscode.Uri.file(this.input.sandbox.filePath(message.file));
       await vscode.window.showTextDocument(file, { viewColumn: this.input.panel.otherColumn, preview: false });

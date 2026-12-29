@@ -31,7 +31,7 @@ function fromVersion1(basis: SectionProgress): void {
   if (run?.prepared === "oefenen-repository") run.prepared = "oefenen-project";
   if (run?.place.phase === "explain") {
     // The explanation is one story now: continue at the first step that is not done, from its own start state.
-    const order = ["uitleg-repository", "uitleg-staging", "uitleg-commit", "uitleg-working-directory"];
+    const order = ["uitleg-repository", "uitleg-git-map", "uitleg-staging", "uitleg-commit", "uitleg-working-directory"];
     const open = order.findIndex((id) => !tasks[id]?.done);
     basis.run = newRun({ phase: "explain", index: open < 0 ? order.length - 1 : open });
   }

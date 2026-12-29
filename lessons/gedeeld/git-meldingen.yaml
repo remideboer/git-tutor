@@ -8,7 +8,7 @@ errors:
   - id: geen-repository
     message: "not a git repository"
     meaning: "Deze map is nog geen repository."
-    firstStep: "Kijk of de opdracht vraagt om eerst een repository te maken."
+    firstStep: "Kijk of de opdracht vraagt om eerst een repository te maken. Dat doe je met `git init`."
   - id: add-zonder-bestand
     verb: add
     noArguments: true

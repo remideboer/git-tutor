@@ -54,6 +54,28 @@ test("each explanation step starts in the end state of the previous step", async
   }
 });
 
+test("progress of 0.1.4: the extra step does not move a student or undo finished work", async () => {
+  const load = async (index: number, prepared: string, tasks: object, folder: SetupStep[]) => {
+    const store = new MemoryStore();
+    const basis = { tasks, quiz: {}, challengeRuns: 0, challengeAchieved: false, run: run({ phase: "explain", index }, prepared) };
+    store.text = JSON.stringify({ version: 2, sections: { basis }, badges: {}, opened: ["basis"], current: "basis" });
+    return resume(store, folder);
+  };
+  const plan = { write: { path: "plan.md", text: "x\n" } };
+  const s = await load(1, "uitleg-staging", { "uitleg-repository": done, "uitleg-staging": open }, [{ init: true }, plan]);
+  assert.equal(s.engine.task!.id, "uitleg-staging");
+  assert.deepEqual(s.engine.run.place, { phase: "explain", index: 2 });
+  await s.type("git add plan.md");
+  assert.equal(s.engine.run.mode, "done");
+  await s.engine.dispatch({ type: "previous" });
+  assert.equal(s.engine.task!.id, "uitleg-git-map", "the new step is one click back");
+  await s.answerRight();
+  assert.equal(s.engine.run.mode, "done");
+
+  const last = await load(3, "uitleg-working-directory", { "uitleg-working-directory": open }, [{ init: true }, plan]);
+  assert.deepEqual(last.engine.run.place, { phase: "explain", index: 4 });
+});
+
 test("progress of 0.1.0: the explanation continues at git init", async () => {
   const store = savedByVersion1({
     tasks: { "uitleg-commit": done, "uitleg-staging": open },

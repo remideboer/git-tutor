@@ -20,15 +20,15 @@ diagnose:
   - when: { isRepository: false }
     text: "Git kan in deze map nog niets bewaren. Kijk naar de tekening."
   - when: { fileInHead: boodschappen.md }
-    text: "`boodschappen.md` zit nu ook in een commit. Klik op Herstel oefenmap en begin opnieuw."
+    text: "`boodschappen.md` zit nu ook in een commit. Klik boven in dit scherm op Herstel oefenmap en begin opnieuw."
   - when: { newCommits: { min: 2 } }
-    text: "Er is meer dan één commit. Klik op Herstel oefenmap en begin opnieuw."
+    text: "Er is meer dan één commit. Klik boven in dit scherm op Herstel oefenmap en begin opnieuw."
   - when: { all: [{ newCommits: { is: 1 } }, { not: { headFileContains: { path: prijzen.md, text: "thee" } } }] }
-    text: "In de commit staat `thee` nog niet in `prijzen.md`. Klik op Herstel oefenmap en begin opnieuw."
+    text: "In de commit staat `thee` nog niet in `prijzen.md`. Klik boven in dit scherm op Herstel oefenmap en begin opnieuw."
   - when: { newCommits: { is: 1 } }
-    text: "In de commit zit nog niet elk gevraagd bestand. Klik op Herstel oefenmap en begin opnieuw."
+    text: "In de commit zit nog niet elk gevraagd bestand. Klik boven in dit scherm op Herstel oefenmap en begin opnieuw."
   - when: { fileStaged: boodschappen.md }
-    text: "`boodschappen.md` staat ook klaar. Klik op Herstel oefenmap en kies opnieuw."
+    text: "`boodschappen.md` staat ook klaar. Klik boven in dit scherm op Herstel oefenmap en kies opnieuw."
   - when: { not: { workingFileContains: { path: prijzen.md, text: "thee" } } }
     text: "In `prijzen.md` staat `thee` nog niet. Controleer ook of je hebt opgeslagen."
   - when: { nothingStaged: true }
@@ -55,7 +55,7 @@ questions:
 help:
   question: "Wat weet je over deze map? Kan Git hier al iets bewaren?"
   look: "Kijk na elke stap naar de drie vakken in de tekening. Welk vak verandert?"
-  hint: "Je hebt vier stappen nodig: repository maken, bestand veranderen, klaarzetten en bewaren."
+  hint: "Je hebt vier stappen nodig: repository maken, bestand veranderen, klaarzetten en bewaren. Gebruik `git add` voor elk bestand apart."
   choice:
     text: "Welke bestanden zet je klaar voor de commit?"
     options:

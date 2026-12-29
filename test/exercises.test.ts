@@ -5,6 +5,7 @@ import { problems, section, Student } from "./helpers.ts";
 
 /** The correct solution is the demonstration from the lesson itself. */
 const CASES: Record<string, { incorrect: string[]; alternative: string[] }> = {
+  "uitleg-git-map": { incorrect: ["wrong answer"], alternative: ["git init", "right answer"] },
   "uitleg-commit": { incorrect: ["git commit"], alternative: ['git commit --message "Mijn plan"'] },
   "uitleg-staging": { incorrect: ["git add plan"], alternative: ["git add ."] },
   "uitleg-working-directory": { incorrect: ["git status"], alternative: ["edit plan.md: x", "git add -A"] },
@@ -41,6 +42,10 @@ for (const task of tasks) {
         assert.equal(finished(s), false, "must not be finished before the last step");
         if (step.command) await s.type(step.command);
         else { await s.sandbox.runDemoStep(step); await s.engine.repositoryChanged(); }
+      }
+      if (task.ask) {
+        assert.equal(finished(s), false, "looking alone does not finish the task");
+        await s.answerRight();
       }
       assert.equal(finished(s), true);
       if (task.after?.commits) assert.equal(s.engine.state!.commits.length, task.after.commits.length, "picture shows the right number of commits");
