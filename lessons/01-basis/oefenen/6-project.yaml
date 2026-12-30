@@ -6,20 +6,20 @@ setup:
 do:
   what: "Maak van `oefenmap` een repository. Bewaar daarna `project.md` in je eerste commit."
   where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
-  result: "In het vak repository staat één cirkel met jouw bericht. In de vakken working directory en staging area staat: `geen wijzigingen`."
+  result: "In het vak repository van de afbeelding staat één cirkel met jouw bericht. In de vakken working directory en staging area staat: `geen wijzigingen`."
 after: { working: [], staged: [], commits: [jouw bericht] }
 check: { fileCommitted: project.md }
 diagnose:
   - when: { isRepository: false }
-    text: "In de tekening staat nog: `nog niet aanwezig`. `oefenmap` is dus nog geen repository. Dat is de eerste stap."
+    text: "In de vakken staging area en repository van de afbeelding staat nog: `nog niet aanwezig`. `oefenmap` is dus nog geen repository. Dat is de eerste stap."
   - when: { fileInWorkingDirectory: project.md }
-    text: "De repository is er. `project.md` staat in het vak working directory. Het bestand staat dus nog niet klaar."
+    text: "De repository is er. `project.md` staat in het vak working directory van de afbeelding. Het bestand staat dus nog niet klaar."
   - when: { fileStaged: project.md }
-    text: "`project.md` staat in het vak staging area en staat dus klaar. In het vak repository staat nog: `nog geen commits`."
-success: "In het vak repository staat een cirkel met jouw bericht. Dat is je eerste commit. Je begon met een gewone map."
+    text: "`project.md` staat in het vak staging area van de afbeelding en staat dus klaar. In het vak repository staat nog: `nog geen commits`."
+success: "In het vak repository van de afbeelding staat een cirkel met jouw bericht. Dat is je eerste commit. Je begon met een gewone map."
 help:
-  question: "Kan Git in `oefenmap` al iets bewaren? Hoe zie je dat in de tekening?"
-  look: "Kijk naar de vakken staging area en repository. Wat staat daar?"
+  question: "Kan Git in `oefenmap` al iets bewaren? Hoe zie je dat in de afbeelding?"
+  look: "Kijk naar de vakken staging area en repository van de afbeelding. Wat staat daar?"
   hint: "Je gebruikt drie stappen die je al kent: repository maken, klaarzetten, bewaren."
   choice:
     text: "Welke stap doe je als eerste in een gewone map?"
@@ -27,14 +27,14 @@ help:
       - { text: "`git init`", correct: true, feedback: "Daarna kun je het bestand klaarzetten en bewaren." }
       - { text: "`git add`", feedback: "Zonder repository is er nog geen staging area." }
       - { text: "`git commit`", feedback: "Zonder repository kan Git nog niets bewaren." }
-  smallerStep: "Maak eerst alleen de repository. Kijk daarna naar de tekening."
+  smallerStep: "Maak eerst alleen de repository. Kijk daarna naar de afbeelding."
 demo:
   - command: git init
-    explain: "In het vak repository staat nu: `nog geen commits`. De map is dus een repository. `project.md` staat in het vak working directory."
+    explain: "In het vak repository van de afbeelding staat nu: `nog geen commits`. De map is dus een repository. `project.md` staat in het vak working directory."
   - command: git add project.md
-    explain: "`project.md` staat nu in het vak staging area. Het staat klaar voor de eerste commit."
+    explain: "`project.md` staat nu in het vak staging area van de afbeelding. Het staat klaar voor de eerste commit."
   - command: git commit -m "Voeg projectplan toe"
-    explain: "In het vak repository staat nu een cirkel. Dat is de eerste commit."
+    explain: "In het vak repository van de afbeelding staat nu een cirkel. Dat is de eerste commit."
 followUp:
   title: Begin een project voor een spel
   setup:
@@ -48,7 +48,7 @@ followUp:
       do:
         what: "Maak van `oefenmap` een repository."
         where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
-        result: "In de tekening staat in het vak repository nu: `nog geen commits`."
+        result: "In de afbeelding staat in het vak repository nu: `nog geen commits`."
       check: { isRepository: true }
       hint: "Gebruik `git init`."
     - question:
@@ -59,7 +59,7 @@ followUp:
       do:
         what: "Zet `spel.md` klaar."
         where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
-        result: "In de tekening staat `spel.md` in het vak staging area."
+        result: "In de afbeelding staat `spel.md` in het vak staging area."
       check: { any: [{ fileStaged: spel.md }, { fileCommitted: spel.md }] }
       hint: "Gebruik `git add spel.md`."
     - question:
@@ -70,6 +70,6 @@ followUp:
       do:
         what: "Maak je eerste commit met een duidelijk bericht."
         where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
-        result: "In het vak repository staat één cirkel met jouw bericht."
+        result: "In het vak repository van de afbeelding staat één cirkel met jouw bericht."
       check: { fileCommitted: spel.md }
       hint: "Gebruik `git commit`, daarna `-m` en daarna je bericht."

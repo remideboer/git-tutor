@@ -61,7 +61,10 @@ export class Practice implements vscode.Disposable {
     this.subscriptions.push(watcher, new vscode.Disposable(() => { clearInterval(poll); clearInterval(look); clearTimeout(timer); }),
       vscode.window.onDidCloseTerminal((t) => { if (t === this.terminal) { this.terminal = undefined; this.engine?.movedTo(undefined); } }),
       vscode.window.onDidChangeTerminalShellIntegration((e) => this.follow(e.terminal)),
-      vscode.window.onDidEndTerminalShellExecution((e) => this.follow(e.terminal)));
+      vscode.window.onDidEndTerminalShellExecution((e) => {
+        this.follow(e.terminal);
+        if (e.terminal === this.terminal && e.execution.commandLine.value.trim()) this.engine?.commandEnded();
+      }));
   }
 
   async open(sectionId: string): Promise<void> {
@@ -164,7 +167,8 @@ export class Practice implements vscode.Disposable {
         if (end === 0) return;
         this.offset += end;
         const commands = this.reader.push(buffer.toString("utf8", 0, end));
-        if (commands.length) await this.engine?.repositoryChanged(commands);
+        const looking = this.reader.takeLooking();
+        if (commands.length || looking.length) await this.engine?.repositoryChanged(commands, looking);
       } finally {
         await file.close();
       }

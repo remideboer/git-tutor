@@ -84,6 +84,32 @@ function validateInstruction(s: Source, at: Path): void {
   for (const key of ["what", "where", "result"]) s.text(...at, key);
 }
 
+function validateNeeds(s: Source, at: Path): void {
+  if (s.get(at) === undefined) return;
+  for (const i of s.list(at)) {
+    const need = s.get([...at, i]) ?? {}, kinds = ["folder", "visited", "commands", "git"].filter((k) => k in need);
+    if (kinds.length !== 1) s.fail([...at, i], "needs exactly one of: folder, visited, commands, git");
+    if (kinds[0] !== "folder") s.text(...at, i, "text");
+    if (kinds[0] === "git") s.list([...at, i, "git"]);
+  }
+}
+
+function validateNote(s: Source, at: Path, followUp = false): void {
+  if (s.get(at) === undefined) return;
+  if (!followUp) validateInstruction(s, [...at, "do"]);
+  for (const key of ["label", "wrong", "saved"]) s.text(...at, key);
+  s.list([...at, "answer"]);
+  validateNeeds(s, [...at, "needs"]);
+}
+
+/** A hidden name must belong to a file in the practice folder, or the picture would still show it. */
+function validateHide(s: Source, at: Path): void {
+  const files = (s.get([...at, "setup"]) ?? []).map((step: any) => step?.write?.path);
+  (s.get([...at, "hide"]) ?? []).forEach((file: string, i: number) => {
+    if (!files.includes(file)) s.fail([...at, "hide", i], `"${file}" is not a file in setup`);
+  });
+}
+
 function validateSetup(s: Source, at: Path): void {
   for (const i of s.list(at)) {
     const key = Object.keys(s.get([...at, i]) ?? {})[0] ?? "";
@@ -117,14 +143,20 @@ function loadTask(root: string, file: string, problems: string[], challenge = fa
     if (!command && !ask && !s.get(["demo", i, "write"])) s.fail(["demo", i], "needs a command or a write step");
     if (command && !DEMO_COMMANDS.includes(splitCommand(command)[0]!)) s.fail(["demo", i], `a demo may only run: ${DEMO_COMMANDS.join(", ")}`);
   }
+  validateNeeds(s, ["needs"]);
+  validateNote(s, ["note"]);
+  validateHide(s, []);
+  validateHide(s, ["followUp"]);
   s.text("followUp", "title");
   validateSetup(s, ["followUp", "setup"]);
   for (const i of s.list(["followUp", "steps"])) {
     const at: Path = ["followUp", "steps", i];
     validateQuestion(s, [...at, "question"]);
     validateInstruction(s, [...at, "do"]);
+    validateNeeds(s, [...at, "needs"]);
+    validateNote(s, [...at, "note"], true);
     if (s.get([...at, "ask"])) validateQuestion(s, [...at, "ask"]);
-    else validateCheck(s, [...at, "check"]);
+    else if (!s.get([...at, "note"])) validateCheck(s, [...at, "check"]);
     s.text(...at, "hint");
   }
   (s.get(["diagnose"]) ?? []).forEach((_: unknown, i: number) => {

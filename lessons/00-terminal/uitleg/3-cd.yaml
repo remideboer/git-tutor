@@ -22,6 +22,8 @@ ask:
     - { text: "`oefenmap`", feedback: "Kijk op de onderste regel. Zie je daar nog `oefenmap`? Typ dan `cd foto`." }
     - { text: "`plan.md`", feedback: "`plan.md` is een bestand. Kijk op de onderste regel." }
     - { text: "`foto`", correct: true, feedback: "Daaraan zie je dat `foto` nu de huidige map is." }
+needs:
+  - { folder: foto }
 diagnose: []
 success: "De huidige map is nu `foto`. Dat zie je aan de naam vlak voor `{teken}`."
 gitSays:
@@ -46,6 +48,7 @@ followUp:
   setup:
     - write: { path: muziek/jazz.md, text: "# Jazz\n" }
     - write: { path: lijst.md, text: "# Lijst\n" }
+  hide: [muziek/jazz.md, lijst.md]
   steps:
     - question:
         text: "Wat verandert er als je `cd muziek` typt?"
@@ -61,4 +64,6 @@ followUp:
         options:
           - { text: "`lijst.md`", feedback: "Dit bestand staat in `oefenmap`. Typ eerst `cd muziek`." }
           - { text: "`jazz.md`", correct: true, feedback: "`ls` toont nu de inhoud van `muziek`." }
+      needs:
+        - { folder: muziek }
       hint: "Typ `cd`, een spatie en de naam van de map. Typ daarna `ls`."

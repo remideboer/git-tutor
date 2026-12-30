@@ -100,7 +100,7 @@ async function openWindow(root: string, folders: string[], options: { workspaceF
     run: (id: string, ...args: unknown[]) => commands.get(id)!(...args),
     click: (type: string, rest: object = {}) => send({ type, ...rest }),
     /** VS Code reports the folder of the newest terminal. */
-    move: (folder: string) => { const terminal = seen.terminals.at(-1); terminal.shellIntegration = { cwd: uri(folder) }; moved({ terminal }); },
+    move: (folder: string) => { const terminal = seen.terminals.at(-1); terminal.shellIntegration = { cwd: uri(folder) }; moved({ terminal, execution: { commandLine: { value: "cd" } } }); },
     grantTrust: () => { vscode.workspace.isTrusted = true; trust(); },
     close: () => context.subscriptions.forEach((s) => s.dispose()),
   };

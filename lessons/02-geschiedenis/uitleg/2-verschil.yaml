@@ -39,6 +39,8 @@ ask:
     - { text: "`Slapen: camping`", feedback: "Voor deze regel staat een `+`. Dit is dus de nieuwe regel." }
     - { text: "`Slapen: hotel`", correct: true, feedback: "Voor deze regel staat een `-`. Dit is dus de oude regel." }
     - { text: "`Vervoer: trein`", feedback: "Voor deze regel staat geen `-` of `+`. Deze regel is hetzelfde gebleven." }
+needs:
+  - { git: ["diff"], text: "Typ eerst `git diff` in de terminal en druk op Enter. Klik daarna nog een keer op je antwoord." }
 diagnose: []
 success: "Voor `Slapen: hotel` staat een `-`. Voor `Slapen: camping` staat een `+`. De tekst *hotel* is dus veranderd in *camping*."
 gitSays:
@@ -95,4 +97,6 @@ followUp:
         options:
           - { text: "Vrijdag", correct: true, feedback: "Voor die regel staat een `+`. Dat is de nieuwe regel." }
           - { text: "Dinsdag", feedback: "Voor die regel staat een `-`. Dat is de oude regel." }
+      needs:
+        - { git: ["diff"], text: "Typ eerst `git diff` in de terminal en druk op Enter. Klik daarna nog een keer op je antwoord." }
       hint: "Zoek de regel met `+` ervoor. Dat is de nieuwe regel."

@@ -14,10 +14,14 @@ const KNOWN = new Set([
   "mv", "pull", "push", "rebase", "remote", "reset", "restore", "revert", "rm", "show", "stash", "status", "switch", "tag",
 ]);
 
+/** These only show something. A long text stays open in the terminal, and Git ends the command only when it is closed. */
+const LOOKING = new Set(["status", "diff", "log", "show"]);
+
 /** Reads the log that Git itself writes (GIT_TRACE2_EVENT), piece by piece. */
 export class TraceReader {
   private rest = "";
   private open = new Map<string, { argv: string[]; messages: string[] }>();
+  private began: GitCommand[] = [];
 
   push(chunk: string): GitCommand[] {
     const lines = (this.rest + chunk).split("\n");
@@ -28,7 +32,11 @@ export class TraceReader {
       try { event = JSON.parse(line); } catch { continue; }
       const sid = event.sid ?? "";
       if (sid.includes("/")) continue; // child process of another Git command
-      if (event.event === "start") this.open.set(sid, { argv: event.argv ?? [], messages: [] });
+      if (event.event === "start") {
+        const [, verb = "", ...args] = event.argv ?? [];
+        this.open.set(sid, { argv: event.argv ?? [], messages: [] });
+        if (LOOKING.has(verb) && !args.some((a) => a.startsWith("--porcelain"))) this.began.push({ verb, args, exit: 0, messages: [] });
+      }
       const current = this.open.get(sid);
       if (!current) continue;
       if (event.event === "error") current.messages.push(event.fmt ?? "");
@@ -43,6 +51,9 @@ export class TraceReader {
     }
     return finished;
   }
+
+  /** The commands that began to show something since the last call. */
+  takeLooking(): GitCommand[] { return this.began.splice(0); }
 }
 
 export const isKnownVerb = (verb: string) => KNOWN.has(verb);

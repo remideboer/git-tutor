@@ -31,12 +31,15 @@ lessons/
 | `halfway` | Optional extra picture with a `title`, for a task with two commands |
 | `check` | When the task is finished |
 | `ask` | One question, for a step that leaves no trace in the repository. The right answer finishes the task. With a `check` too, both are needed. The `demo` steps may then hold only `explain` |
+| `needs` | What the student does before the answer to `ask` counts, see "Every step is needed" |
+| `note` | First part of a task with two parts: the student writes down names that the second part needs |
+| `hide` | Files from `setup` whose names show as `?` in the picture until the task is done |
 | `compare` | Optional picture of two versions of a file: `file`, `old` and `new` (lists of lines) and `newIn` (`working`, `staged` or `repository`) |
 | `gitSays` | What Git prints after the command: `line` is the literal text, `meaning` explains it. Leave out `line` when Git prints nothing, or to explain another part of the same line |
 | `diagnose` | Explanation for a situation that is not finished; the first match is shown |
 | `help` | `question`, `look`, `hint`, `choice` (help steps 1 to 4) and `smallerStep` |
 | `demo` | Help step 6: `command` (only `git`, `pwd`, `ls`, `cd` and `mkdir`) or `write`, each with `explain` |
-| `followUp` | Similar exercise after the demo: per step a question, an instruction, a `check` (or `ask`) and a hint |
+| `followUp` | Similar exercise after the demo: per step a question, an instruction, a `check` (or `ask` with `needs`, or `note`) and a hint. `followUp.hide` works like `hide` |
 | `questions` | Challenge only. May use `{files}`, `{message}`, `{commits}` and `{pending}` |
 
 In `onderdeel.yaml`, `intro` explains the subject on the first screen. `picture: folders` draws a folder tree instead of the three Git boxes.
@@ -101,6 +104,11 @@ It can sound dull. But the further away the thing is, the more the student has t
 - Bad: "Daarachter staat de naam." Good: "Achter `modified:` staat de naam."
 - Bad: "Gebruik het commando uit stap 1." Good: "Gebruik `git status`."
 - "Die", "dat" and "deze" point only to a thing in the same sentence or in the sentence directly before it.
+- The word is "afbeelding". Do not write "tekening" or "plaatje"; the content check refuses them.
+- "De afbeelding" is always the picture with that title: the situation of the student now. The extension puts it directly below the text
+  of a finished step and directly above the button of an open one. The other pictures have titles without that word ("Voorbeeld", "Zo was het").
+  Name the picture the first time a text mentions a box: "In het vak repository van de afbeelding staat ...".
+- In a narrow panel the boxes stand below each other. Never write "left", "right" or "next to" about boxes; name the box.
 - The feedback box repeats the answer of the student, and the question when that has left the screen.
 
 ## Writing rule: point at the sign
@@ -143,6 +151,26 @@ Check with real Git output which signs a student can see, also when the student 
 Combine checks with `all`, `any` and `not`. A new kind of check needs a change in `src/core/checks.ts`.
 
 In `uitleg/`, the steps form one story: each `setup` equals the end state of the previous step. A test checks this.
+### Every step is needed
+
+A student must not be able to leave out a step and still finish the task. Ask of every step: does the result need it? Make it needed, or remove it.
+
+- Best: the end result needs the step, for example a file from both folders. Then `check` or `ask` is enough.
+- `hide`: the picture does not give the answer away. The student has to look in the terminal.
+- `note`: `label`, `answer` (names, any order), `wrong`, `saved` and optional `folder` and `needs`. In a task it also has its own `do`; the `do` and `ask` or `check` of the task are then part 2. The saved note stays on the screen, so nobody has to remember it. Only the text in `saved` is stored, not what the student typed.
+- `needs`: a list. Each item holds one of the keys below, and a `text` that says what to do first (optional for `folder`).
+
+| Key | Needed |
+| --- | --- |
+| `folder: rechts` | this is the current folder; `"."` is `oefenmap` |
+| `visited: foto` | this was the current folder at some moment in this step |
+| `commands: 1` | at least this many commands were run in this step |
+| `git: ["show", "log -p"]` | one of these commands was run: only `status`, `diff`, `log` and `show`. Extra options are fine. `"diff !--staged"` is without that option. `fresh: true` means after the last change in the folder |
+
+`folder`, `visited` and `commands` are skipped when VS Code cannot tell the folder of the terminal. So the task must also make sense without them. An answer that comes too early gets no "right" or "not right", only what to do first.
+
+Never write in `success` or feedback what the student did, unless it is checked. Not: "Je ging eerst terug naar `oefenmap`." The student may have used `cd ../rechts`, and that is right too.
+
 Keep the `id` of a task when you move it, because saved progress uses the `id`.
 
 After adding a task, add an incorrect and an alternative solution to `test/exercises.test.ts`.

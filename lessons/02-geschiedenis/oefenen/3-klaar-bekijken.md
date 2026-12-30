@@ -1,7 +1,7 @@
-In `oefenmap` staat de wijziging in `menu.md` al klaar in de staging area. Je wilt nog even kijken voordat je de commit maakt.
+In `oefenmap` zijn twee bestanden veranderd. De wijziging in `menu.md` staat al klaar in de staging area. De wijziging in `drank.md` staat nog niet klaar.
 
-Na `git diff` zie je dan alleen een nieuwe regel met `{teken}`. Dat is geen probleem. `git diff` toont alleen wijzigingen die nog niet klaarstaan.
+`git diff` toont alleen wijzigingen die nog niet klaarstaan. Je ziet dan dus alleen `drank.md`.
 
-`--staged` is Engels voor: klaargezet. Met `git diff --staged` bekijk je de wijzigingen die wel klaarstaan.
+`--staged` is Engels voor: klaargezet. Met `git diff --staged` bekijk je de wijzigingen die wel klaarstaan. Je ziet dan alleen `menu.md`.
 
 Je leest de regels net als bij `git diff`.

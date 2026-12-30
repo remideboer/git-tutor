@@ -48,7 +48,7 @@ button { font: inherit; padding: .4rem .9rem; border: 1px solid var(--vscode-but
 .primary:hover { background: var(--vscode-button-hoverBackground); }
 .secondary { color: var(--vscode-button-secondaryForeground); background: var(--vscode-button-secondaryBackground); }
 .secondary:hover { background: var(--vscode-button-secondaryHoverBackground); }
-button:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 2px solid var(--vscode-focusBorder); outline-offset: 2px; }
+button:focus-visible, textarea:focus-visible, input[type="text"]:focus-visible, summary:focus-visible { outline: 2px solid var(--vscode-focusBorder); outline-offset: 2px; }
 .row { display: flex; flex-wrap: wrap; gap: .6rem; margin: 1rem 0; }
 
 .task { display: grid; grid-template-columns: max-content 1fr; gap: .4rem 1rem; margin: 1.25rem 0 .75rem; padding: 1rem; border: 1px solid var(--accent); border-left-width: 5px; border-radius: 4px; background: color-mix(in srgb, var(--accent) var(--tint), transparent); }
@@ -76,12 +76,18 @@ button:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 2
 .option:hover:not(:disabled) { background: var(--vscode-list-hoverBackground); }
 .option:disabled { cursor: default; }
 label { font-weight: 600; }
-textarea { box-sizing: border-box; width: 100%; margin-top: .3rem; padding: .5rem; font: inherit; color: var(--vscode-input-foreground); background: var(--vscode-input-background); border: 1px solid var(--vscode-descriptionForeground); }
+#note { margin: 1rem 0; }
+#note label { display: block; font-weight: 600; }
+#note button { margin-top: .5rem; }
+textarea, input[type="text"] { box-sizing: border-box; width: 100%; margin-top: .3rem; padding: .5rem; font: inherit; color: var(--vscode-input-foreground); background: var(--vscode-input-background); border: 1px solid var(--vscode-descriptionForeground); }
 
 figure { margin: 1.25rem 0; }
 figcaption { margin-bottom: .4rem; font-weight: 600; }
 summary { padding: .25rem 0; cursor: pointer; }
 .picture { display: block; width: 100%; max-width: 40rem; height: auto; font-family: var(--vscode-font-family); font-size: 13.5px; }
+/* Each picture has a wide and a narrow shape; only one is shown and read aloud. The narrow one keeps the text large enough. */
+.picture.narrow { display: none; max-width: 26rem; }
+@media (max-width: 620px) { .picture.wide { display: none; } .picture.narrow { display: block; } }
 .picture text { fill: var(--vscode-foreground); }
 .picture .quiet { fill: var(--vscode-foreground); }
 .picture .zone { fill: color-mix(in srgb, var(--zone) var(--tint), transparent); stroke: var(--zone); stroke-width: 1.5; }

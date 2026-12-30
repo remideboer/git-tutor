@@ -14,7 +14,7 @@ setup:
   - stage: reis.md
 do:
   what: "Typ `git show`, een spatie en de hash van `Voeg hotel toe`. Druk op Enter. Beantwoord daarna de vraag."
-  where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`. De hash staat in de tekening voor het bericht."
+  where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`. De hash staat in de afbeelding voor het bericht."
   result: "Je ziet het bericht `Voeg hotel toe`. Onderaan staat een regel met een `+` ervoor."
 example:
   - text: |2
@@ -40,6 +40,8 @@ ask:
     - { text: "`Slapen: hotel`", correct: true, feedback: "Voor deze regel staat een `+`. De regel kwam er dus bij." }
     - { text: "`Slapen: camping`", feedback: "Die wijziging staat klaar in de staging area. Ze zit nog niet in een commit." }
     - { text: "`Vervoer: trein`", feedback: "Voor deze regel staat geen `+`. De regel was er dus al." }
+needs:
+  - { git: ["show", "log -p", "log --patch"], text: "Bekijk eerst de commit in de terminal met `git show` en de hash. Klik daarna nog een keer op je antwoord." }
 diagnose: []
 success: "Voor `Slapen: hotel` staat een `+`. Die regel kwam er in deze commit bij. Zo bekijk je met een hash één commit."
 gitSays:
@@ -53,7 +55,7 @@ gitSays:
     meaning: "Er staat een `+` voor. Deze regel kwam er in deze commit bij."
 help:
   question: "Welke hash hoort bij `Voeg hotel toe`? Waar kun je die vinden?"
-  look: "Kijk of de hash in je commando gelijk is aan de hash in de tekening. Let op elk teken. Zie je onderaan `:`? Dan is er nog meer tekst. Druk op de pijl omlaag om verder te lezen en op `q` om te stoppen."
+  look: "Kijk of de hash in je commando gelijk is aan de hash in de afbeelding. Let op elk teken. Zie je onderaan `:`? Dan is er nog meer tekst. Druk op de pijl omlaag om verder te lezen en op `q` om te stoppen."
   hint: "Achter `git show` komt een spatie en daarna de korte hash. Een `+` betekent: deze regel kwam erbij."
   choice:
     text: "Wat zet je achter `git show`?"
@@ -83,11 +85,13 @@ followUp:
           - { text: "De datum van vandaag", feedback: "Met de datum van vandaag vind je geen oude commit." }
       do:
         what: "Bekijk de commit `Voeg tijd toe` met `git show` en de hash. Beantwoord daarna de vraag."
-        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`. De hash staat in de tekening."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`. De hash staat in de afbeelding."
         result: "Onderaan staat een regel met een `+` ervoor."
       ask:
         text: "Welke regel kwam erbij?"
         options:
           - { text: "`Titel: De boot`", feedback: "Voor deze regel staat geen `+`. De regel was er al." }
           - { text: "`Tijd: 20 uur`", correct: true, feedback: "Voor deze regel staat een `+`." }
-      hint: "Kijk in de tekening naar de hash voor `Voeg tijd toe`."
+      needs:
+        - { git: ["show", "log -p", "log --patch"], text: "Bekijk eerst de commit in de terminal met `git show` en de hash. Klik daarna nog een keer op je antwoord." }
+      hint: "Kijk in de afbeelding naar de hash voor `Voeg tijd toe`."

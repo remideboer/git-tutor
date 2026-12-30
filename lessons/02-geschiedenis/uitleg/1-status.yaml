@@ -31,13 +31,15 @@ ask:
     - { text: "`Changes to be committed:`", feedback: "Deze kop zie je pas als er iets klaarstaat. Lees de regel boven `modified:` nog eens." }
     - { text: "`Changes not staged for commit:`", correct: true, feedback: "*Not staged* betekent: nog niet klaargezet. `reis.md` staat dus in de working directory." }
     - { text: "`On branch main`", feedback: "Deze regel is geen kop. Er staat geen dubbele punt aan het einde." }
+needs:
+  - { git: ["status"], text: "Typ eerst `git status` in de terminal en druk op Enter. Klik daarna nog een keer op je antwoord." }
 diagnose: []
-success: "`reis.md` staat onder `Changes not staged for commit:`. Dat is hetzelfde als het vak working directory in de tekening."
+success: "`reis.md` staat onder `Changes not staged for commit:`. Dat is hetzelfde als het vak working directory in de afbeelding."
 gitSays:
   - line: "On branch main"
     meaning: "Achter `On branch` staat `main` of `master`. Wat `main` is, leer je in het onderdeel Branches."
   - line: "Changes not staged for commit:"
-    meaning: "*Changes* betekent wijzigingen. *Not staged* betekent: nog niet klaargezet. Onder deze kop staan dus bestanden uit het vak working directory."
+    meaning: "*Changes* betekent wijzigingen. *Not staged* betekent: nog niet klaargezet. Onder deze kop staan dus bestanden uit het vak working directory van de afbeelding."
   - line: "(use \"git add <file>...\" to update what will be committed)"
     meaning: "Dit is een tip. Met `git add` zet je de wijziging klaar."
   - meaning: "`<file>` in `git add <file>...` betekent: typ op die plek de naam van een bestand. De puntjes `...` achter `<file>` betekenen: je mag meer namen typen."
@@ -52,7 +54,7 @@ help:
   look: "Zoek in de terminal het woord `modified:`. Kijk daarna naar de regels erboven. Welke eindigt op een dubbele punt?"
   hint: "*Staged* betekent klaargezet. *Not staged* betekent: nog niet klaargezet."
   choice:
-    text: "In welk vak van de tekening staat `reis.md` nu?"
+    text: "In welk vak van de afbeelding staat `reis.md` nu?"
     options:
       - { text: "In de working directory", correct: true, feedback: "De wijziging is dus nog niet klaargezet. Welke kop past bij een wijziging die nog niet klaarstaat?" }
       - { text: "In de staging area", feedback: "In dat vak staat nu: `geen wijzigingen`." }
@@ -84,4 +86,6 @@ followUp:
         options:
           - { text: "Deze wijzigingen zitten al in een commit.", feedback: "Let op het woord *not*. Dat betekent: niet." }
           - { text: "Deze wijzigingen staan nog niet klaar.", correct: true, feedback: "Ze staan nog in de working directory." }
+      needs:
+        - { git: ["status"], text: "Typ eerst `git status` in de terminal en druk op Enter. Klik daarna nog een keer op je antwoord." }
       hint: "*Not staged* betekent: nog niet klaargezet."

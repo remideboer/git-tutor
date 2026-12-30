@@ -18,6 +18,8 @@ ask:
     - { text: "De tijd is anders en er is één regel bij.", correct: true, feedback: "`Tijd` zie je met `-` en met `+`. `Meenemen: bal` zie je alleen met `+`." }
     - { text: "De plek is anders en er is één regel weg.", feedback: "Voor `Plek: hal 1` staat geen teken. Die regel is hetzelfde gebleven." }
     - { text: "Er zijn alleen twee regels bij gekomen.", feedback: "Er staat ook een regel met `-`. Lees wat er achter die `-` staat." }
+needs:
+  - { git: ["diff"], text: "Bekijk eerst in de terminal welke regels in `training.md` anders zijn. Klik daarna nog een keer op je antwoord." }
 diagnose: []
 success: "`Tijd` staat er twee keer: met `-` en met `+`. Die regel is dus veranderd. `Meenemen: bal` heeft alleen een `+`. Die regel is nieuw."
 gitSays:
@@ -64,4 +66,6 @@ followUp:
           - { text: "`Vloer: hout`", feedback: "Voor deze regel staat geen teken. Hij is hetzelfde gebleven." }
           - { text: "`Muur: wit`", feedback: "Bij deze regel hoort een nieuwe regel: `Muur: geel`." }
           - { text: "`Lamp: klein`", correct: true, feedback: "Voor deze regel staat een `-`. Er is geen regel met `+` die erbij hoort." }
+      needs:
+        - { git: ["diff"], text: "Bekijk eerst in de terminal welke regels in `kamer.md` anders zijn. Klik daarna nog een keer op je antwoord." }
       hint: "Zoek een regel met `-` waar geen bijna gelijke regel met `+` bij hoort."

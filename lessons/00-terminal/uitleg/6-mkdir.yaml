@@ -9,15 +9,15 @@ setup:
 do:
   what: "Typ `mkdir video` en druk op Enter."
   where: "In de terminal, achter het teken `{teken}`."
-  result: "In de tekening staat een nieuwe map met de naam `video`."
+  result: "In de afbeelding staat een nieuwe map met de naam `video`."
 after: { here: ".", tree: [foto/, foto/bos.md, foto/strand.md, plan.md, video/] }
 check: { folderExists: video }
 diagnose:
   - when: { folderExists: foto/video }
     text: "De map `video` staat in `foto`. Klik boven in dit scherm op Herstel oefenmap. Dan is `oefenmap` weer de huidige map."
   - when: { not: { folderExists: video } }
-    text: "In de tekening staat nog geen map `video`. Lees de naam in de terminal nog eens."
-success: "In de tekening staat nu de map `video`. Hij staat in `oefenmap`, want dat is de huidige map."
+    text: "In de afbeelding staat nog geen map `video`. Lees de naam in de terminal nog eens."
+success: "In de afbeelding staat nu de map `video`. De map `video` staat in `oefenmap`, want `oefenmap` is de huidige map."
 gitSays:
   - shell: [powershell]
     line: "    Directory: {pad}"
@@ -32,7 +32,7 @@ gitSays:
     meaning: "Er staat geen melding onder `mkdir video`. Dat betekent: het is gelukt."
   - meaning: "Vlak voor `{teken}` staat nog `oefenmap`. Dat is dus nog de huidige map."
 help:
-  question: "Welke mappen zie je nu in de tekening?"
+  question: "Welke mappen zie je nu in de afbeelding?"
   look: "Kijk in de terminal naar je commando. Staat er een spatie tussen `mkdir` en `video`?"
   hint: "Je typt eerst het commando, dan een spatie en dan de naam van de map."
   choice:
@@ -44,7 +44,7 @@ help:
   smallerStep: "Typ eerst `mkdir` en een spatie. Typ daarna `video` en druk op Enter."
 demo:
   - command: mkdir video
-    explain: "In de tekening staat nu de map `video`. De pijl wijst nog naar `oefenmap`."
+    explain: "In de afbeelding staat nu de map `video`. De pijl wijst nog naar `oefenmap`."
 followUp:
   title: Maak een map voor muziek
   setup:
@@ -58,6 +58,6 @@ followUp:
       do:
         what: "Maak in `oefenmap` een map met de naam `muziek`."
         where: "In de terminal, onder aan je scherm. Aan het begin is `oefenmap` de huidige map."
-        result: "In de tekening staat de nieuwe map `muziek`."
+        result: "In de afbeelding staat de nieuwe map `muziek`."
       check: { folderExists: muziek }
       hint: "Typ `mkdir`, een spatie en de naam van de map."

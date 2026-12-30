@@ -63,14 +63,19 @@ test("the screen, the options and the demo name the hashes of the student's own 
   assert.ok(html.includes(T.pictureSameGit), "looking changes nothing");
 });
 
-test("a task with an action and a question needs both, in any order", async () => {
+test("a task with an action and a question needs both, and the answer comes after the action", async () => {
   const s = await start();
   await s.goTo("uitleg-klaar");
+  await s.type("git status");
   await s.answerRight();
   assert.equal(s.engine.run.mode, "do");
   assert.match(s.engine.moment.notYet!, /vak working directory/);
+  assert.equal(s.engine.moment.feedback, undefined);
   await s.type("git add reis.md");
-  assert.equal(s.engine.run.mode, "done", "the answer stays valid");
+  assert.equal(s.engine.run.mode, "do", "the student also looks at the new situation");
+  await s.type("git status");
+  await s.answerRight();
+  assert.equal(s.engine.run.mode, "done");
 });
 
 test("the comparison shows both versions with signs, and as text", async () => {
@@ -94,6 +99,7 @@ test("the section is open after Basis and gives two badges with an icon and its 
   assert.equal(tasksUntilOpen(course, course.sections.findIndex((x) => x.id === "geschiedenis"), basis.engine.progress), 6);
   const s = await start();
   await s.goTo("oefenen-speuren");
+  await s.satisfy(s.engine.task!.needs);
   await s.answerRight();
   assert.ok(s.engine.progress.badges["speurder"]);
   assert.match(renderScreen(s.engine), /class="badge-icon"/);

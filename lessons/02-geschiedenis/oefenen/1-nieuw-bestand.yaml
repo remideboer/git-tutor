@@ -33,6 +33,8 @@ ask:
     - { text: "`taken.md`", feedback: "Voor `taken.md` staat `modified:`. Dit bestand zat dus al in een commit." }
     - { text: "`ideeen.md`", correct: true, feedback: "`ideeen.md` staat onder `Untracked files:`. Dit bestand is nieuw voor Git." }
     - { text: "Allebei", feedback: "Er staan twee verschillende koppen. Lees de kop boven elk bestand." }
+needs:
+  - { git: ["status"], text: "Typ eerst `git status` in de terminal en druk op Enter. Klik daarna nog een keer op je antwoord." }
 diagnose: []
 success: "`ideeen.md` staat onder `Untracked files:`. Het bestand zit nog in geen enkele commit. `taken.md` staat onder een andere kop, met `modified:` ervoor."
 gitSays:
@@ -79,4 +81,6 @@ followUp:
         options:
           - { text: "`soep.md`", feedback: "Voor `soep.md` staat `modified:`. Dit bestand zat dus al in een commit." }
           - { text: "`salade.md`", correct: true, feedback: "`salade.md` staat onder `Untracked files:`." }
+      needs:
+        - { git: ["status"], text: "Typ eerst `git status` in de terminal en druk op Enter. Klik daarna nog een keer op je antwoord." }
       hint: "Zoek de kop `Untracked files:` en lees de naam eronder."

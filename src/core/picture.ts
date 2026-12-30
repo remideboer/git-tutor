@@ -24,41 +24,48 @@ export function describePicture(p: Picture): string[] {
   ];
 }
 
-/** Files are always rectangles, commits always circles on a line. Boxes keep their place in every section. */
-export function renderPicture(p: Picture): string {
-  if (p.tree) return renderTree(p);
-  const width = 172, gap = 14;
-  const rows = Math.max(1, ...[p.working, p.staged, p.commits].map((l) => Math.min(l?.length ?? 0, MAX_ROWS + 1)));
-  const height = 48 + rows * 32;
+/** Every picture exists in two shapes. The style sheet shows the narrow one in a narrow panel, so its text stays as large as the lesson. */
+const shapes = (draw: (narrow: boolean) => string) => draw(false) + draw(true);
+const frame = (narrow: boolean, width: number, height: number, lines: string[], body: string) =>
+  `<svg class="picture ${narrow ? "narrow" : "wide"}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${escapeHtml(lines.join(" "))}">${body}</svg>`;
+const NARROW = 360;
+
+/** Files are always rectangles, commits always circles on a line. The boxes keep their order in every section: next to each other, or below each other. */
+export const renderPicture = (p: Picture): string => shapes((narrow) => (p.tree ? renderTree(p, narrow) : renderZones(p, narrow)));
+
+function renderZones(p: Picture, narrow: boolean): string {
+  const gap = narrow ? 10 : 14, missing = p.repository === false;
+  const working = p.working ?? [], staged = p.staged ?? [], history = p.commits ?? [], lists = [working, staged, history];
   // With a hash in front of the message, the last box needs more room.
-  const extra = p.hashes ? 84 : 0;
-  const x = (i: number) => 1 + i * (width + gap);
-  const missing = p.repository === false;
+  const width = (i: number) => narrow ? NARROW : 172 + (i === 2 && p.hashes ? 84 : 0);
+  const rows = lists.map((l) => Math.max(1, Math.min(l.length, MAX_ROWS + 1)));
+  const height = (i: number) => 48 + (narrow ? rows[i]! : Math.max(...rows)) * 32;
+  const before = (i: number, size: (n: number) => number) => [0, 1, 2].slice(0, i).reduce((sum, n) => sum + size(n) + gap, 0);
+  const x = (i: number) => 1 + (narrow ? 0 : before(i, width));
+  const y = (i: number) => (narrow ? before(i, height) : 0);
   const zone = (i: number, name: string, off: boolean) =>
-    `<rect class="zone ${off ? "off" : ZONES[i]}" x="${x(i)}" y="1" width="${width + (i === 2 ? extra : 0)}" height="${height - 2}" rx="6"/>` +
-    `<text class="zone-name${off ? "" : ` ${ZONES[i]}`}" x="${x(i) + 12}" y="24">${name}</text>`;
-  const note = (i: number, text: string) => `<text class="quiet" x="${x(i) + 12}" y="56">${text}</text>`;
+    `<rect class="zone ${off ? "off" : ZONES[i]}" x="${x(i)}" y="${y(i) + 1}" width="${width(i)}" height="${height(i) - 2}" rx="6"/>` +
+    `<text class="zone-name${off ? "" : ` ${ZONES[i]}`}" x="${x(i) + 12}" y="${y(i) + 24}">${name}</text>`;
+  const note = (i: number, text: string) => `<text class="quiet" x="${x(i) + 12}" y="${y(i) + 56}">${text}</text>`;
   const rest = (i: number, list: string[]) => list.length > MAX_ROWS
-    ? `<text class="quiet" x="${x(i) + 12}" y="${56 + MAX_ROWS * 32}">${fill(T.picture.more, { n: list.length - MAX_ROWS })}</text>` : "";
+    ? `<text class="quiet" x="${x(i) + 12}" y="${y(i) + 56 + MAX_ROWS * 32}">${fill(T.picture.more, { n: list.length - MAX_ROWS })}</text>` : "";
   const files = (i: number, list: string[]) => list.slice(0, MAX_ROWS).map((name, row) =>
-    `<rect class="file ${ZONES[i]}" x="${x(i) + 12}" y="${38 + row * 32}" width="${width - 24}" height="26" rx="3"/>` +
-    `<text x="${x(i) + 22}" y="${56 + row * 32}">${escapeHtml(shorten(name, 19))}</text>`).join("") + rest(i, list);
+    `<rect class="file ${ZONES[i]}" x="${x(i) + 12}" y="${y(i) + 38 + row * 32}" width="${width(i) - 24}" height="26" rx="3"/>` +
+    `<text x="${x(i) + 22}" y="${y(i) + 56 + row * 32}">${escapeHtml(shorten(name, narrow ? 40 : 19))}</text>`).join("") + rest(i, list);
   const commits = (list: string[]) => {
-    const shown = list.slice(0, MAX_ROWS);
-    const line = shown.length > 1 ? `<path class="line repository" d="M${x(2) + 22} 51V${51 + (shown.length - 1) * 32}"/>` : "";
+    const shown = list.slice(0, MAX_ROWS), left = x(2), top = y(2), max = narrow ? (p.hashes ? 30 : 39) : p.hashes ? 20 : 18;
+    const line = shown.length > 1 ? `<path class="line repository" d="M${left + 22} ${top + 51}V${top + 51 + (shown.length - 1) * 32}"/>` : "";
     return line + shown.map((message, row) =>
-      `<circle class="commit repository" cx="${x(2) + 22}" cy="${51 + row * 32}" r="8"/>` +
-      (p.hashes ? `<text class="hash" x="${x(2) + 38}" y="${56 + row * 32}">${escapeHtml(p.hashes[row] ?? "")}</text>` : "") +
-      `<text x="${x(2) + 38 + (extra ? 68 : 0)}" y="${56 + row * 32}">${escapeHtml(shorten(message, extra ? 20 : 18))}</text>`).join("") + rest(2, list);
+      `<circle class="commit repository" cx="${left + 22}" cy="${top + 51 + row * 32}" r="8"/>` +
+      (p.hashes ? `<text class="hash" x="${left + 38}" y="${top + 56 + row * 32}">${escapeHtml(p.hashes[row] ?? "")}</text>` : "") +
+      `<text x="${left + 38 + (p.hashes ? 68 : 0)}" y="${top + 56 + row * 32}">${escapeHtml(shorten(message, max))}</text>`).join("") + rest(2, list);
   };
-  const working = p.working ?? [], staged = p.staged ?? [], history = p.commits ?? [];
-  return `<svg class="picture" viewBox="0 0 ${3 * width + 2 * gap + 2 + extra} ${height + 1}" role="img" aria-label="${escapeHtml(describePicture(p).join(" "))}">` +
+  return frame(narrow, x(narrow ? 0 : 2) + width(2) + 1, y(2) + height(2) + 1, describePicture(p),
     zone(0, T.picture.working, false) + zone(1, T.picture.staged, missing) + zone(2, T.picture.repository, missing) +
     (working.length ? files(0, working) : note(0, T.picture.empty)) +
     (missing ? note(1, T.picture.none) + note(2, T.picture.none)
       : (staged.length ? files(1, staged) : note(1, T.picture.empty)) +
-        (history.length ? commits(history) : note(2, T.picture.emptyRepository))) +
-    "</svg>";
+        (history.length ? commits(history) : note(2, T.picture.emptyRepository))));
 }
 
 /** Where the two versions are, in words. */
@@ -72,20 +79,24 @@ export function describeCompare(c: Compare): string[] {
     ...gone.map((l) => fill(T.picture.altGone, { lines: l })), ...added.map((l) => fill(T.picture.altAdded, { lines: l }))];
 }
 
-/** Two versions of a file side by side. A line that differs has a sign and an edge, as in the output of `git diff`. */
-export function renderCompare(c: Compare): string {
-  const width = 262, gap = 40, row = 28, rows = Math.max(c.old.length, c.new.length), height = 46 + rows * row, [was, is] = places(c);
-  const side = (lines: string[], others: string[], x: number, zone: string, name: string, sign: string) =>
-    `<rect class="zone ${zone}" x="${x}" y="1" width="${width}" height="${height - 2}" rx="6"/><text class="zone-name ${zone}" x="${x + 12}" y="24">${name}</text>` +
+/** Two versions of a file: next to each other, or below each other. A line that differs has a sign and an edge, as in the output of `git diff`. */
+export const renderCompare = (c: Compare): string => shapes((narrow) => compareShape(c, narrow));
+
+function compareShape(c: Compare, narrow: boolean): string {
+  const width = narrow ? NARROW : 262, gap = 40, row = 28, rows = Math.max(c.old.length, c.new.length), height = 46 + rows * row, [was, is] = places(c);
+  const side = (lines: string[], others: string[], x: number, top: number, zone: string, name: string, sign: string) =>
+    `<rect class="zone ${zone}" x="${x}" y="${top + 1}" width="${width}" height="${height - 2}" rx="6"/><text class="zone-name ${zone}" x="${x + 12}" y="${top + 24}">${name}</text>` +
     lines.map((line, i) => {
-      const y = 38 + i * row, differs = !others.includes(line);
+      const y = top + 38 + i * row, differs = !others.includes(line);
       return (differs ? `<rect class="file ${zone}" x="${x + 10}" y="${y}" width="${width - 20}" height="24" rx="3"/><text class="sign" x="${x + 19}" y="${y + 17}">${sign}</text>` : "") +
-        `<text class="code" x="${x + 36}" y="${y + 17}">${escapeHtml(shorten(line, 26))}</text>`;
+        `<text class="code" x="${x + 36}" y="${y + 17}">${escapeHtml(shorten(line, narrow ? 38 : 26))}</text>`;
     }).join("");
-  const middle = height / 2, left = width + 9, right = width + gap - 7;
-  return `<svg class="picture" viewBox="0 0 ${2 * width + gap + 2} ${height}" role="img" aria-label="${escapeHtml(describeCompare(c).join(" "))}">` +
-    side(c.old, c.new, 1, "repository", was, "-") + side(c.new, c.old, 1 + width + gap, c.newIn, is, "+") +
-    `<path class="arrow" d="M${left} ${middle}H${right}M${right - 8} ${middle - 7}L${right} ${middle}L${right - 8} ${middle + 7}"/></svg>`;
+  const middle = height / 2, left = width + 9, right = width + gap - 7, centre = width / 2, end = height + gap - 7;
+  const arrow = narrow ? `M${centre} ${height + 7}V${end}M${centre - 7} ${end - 8}L${centre} ${end}L${centre + 7} ${end - 8}`
+    : `M${left} ${middle}H${right}M${right - 8} ${middle - 7}L${right} ${middle}L${right - 8} ${middle + 7}`;
+  return frame(narrow, narrow ? width + 2 : 2 * width + gap + 2, narrow ? 2 * height + gap : height, describeCompare(c),
+    side(c.old, c.new, 1, 0, "repository", was, "-") + side(c.new, c.old, narrow ? 1 : 1 + width + gap, narrow ? height + gap : 0, c.newIn, is, "+") +
+    `<path class="arrow" d="${arrow}"/>`);
 }
 
 const ROOT = "oefenmap";
@@ -97,7 +108,7 @@ const folderHere = (p: Picture) => p.here === "." ? "" : p.tree!.find((item) => 
 function describeTree(p: Picture): string[] {
   const lines = ["", ...p.tree!.filter((item) => item.endsWith("/"))].map((folder) => {
     const inside = p.tree!.filter((item) => item !== folder && item.startsWith(folder) && depthOf(item) === (folder ? depthOf(folder) : 0) + 1)
-      .map((item) => (item.endsWith("/") ? fill(T.picture.folderName, { name: nameOf(item) }) : nameOf(item)));
+      .map((item) => (item.endsWith("/") ? fill(T.picture.folderName, { name: nameOf(item) }) : p.hidden?.includes(item) ? T.picture.altHidden : nameOf(item)));
     const name = folder ? nameOf(folder) : ROOT;
     return inside.length ? fill(T.picture.altFolder, { folder: name, files: listWords(inside) }) : fill(T.picture.altEmptyFolder, { folder: name });
   });
@@ -106,8 +117,8 @@ function describeTree(p: Picture): string[] {
 }
 
 /** Folders have a tab on top, files are plain rectangles as in the other picture. The arrow with text points at the current folder. */
-function renderTree(p: Picture): string {
-  const row = 34, indent = 34, width = 190, here = folderHere(p);
+function renderTree(p: Picture, narrow: boolean): string {
+  const row = 34, indent = narrow ? 24 : 34, width = narrow ? 150 : 190, here = folderHere(p);
   const items = ["", ...p.tree!];
   const x = (item: string) => 2 + (item ? depthOf(item) : 0) * indent;
   const middle = (i: number) => 24 + i * row;
@@ -120,9 +131,9 @@ function renderTree(p: Picture): string {
       : `<rect class="file plain" x="${left}" y="${y - 12}" width="${width}" height="25" rx="3"/>`;
     const marker = at ? `<path class="arrow" d="M${left + width + 34} ${y + 1}H${left + width + 8}M${left + width + 15} ${y - 6}L${left + width + 8} ${y + 1}L${left + width + 15} ${y + 8}"/>` +
       `<text class="here" x="${left + width + 42}" y="${y + 6}">${T.picture.here}</text>` : "";
-    return `${line}${shape}<text${at ? ' class="here"' : ""} x="${left + 12}" y="${y + 6}">${escapeHtml(shorten(item ? nameOf(item) : ROOT, 22))}</text>${marker}`;
+    return `${line}${shape}<text${at ? ' class="here"' : ""} x="${left + 12}" y="${y + 6}">${escapeHtml(shorten(p.hidden?.includes(item) ? T.picture.hidden : item ? nameOf(item) : ROOT, narrow ? 17 : 22))}</text>${marker}`;
   }).join("");
-  return `<svg class="picture" viewBox="0 0 530 ${items.length * row + 8}" role="img" aria-label="${escapeHtml(describePicture(p).join(" "))}">${body}</svg>`;
+  return frame(narrow, narrow ? NARROW : 530, items.length * row + 8, describePicture(p), body);
 }
 
 /** Says in words what the last action changed. */

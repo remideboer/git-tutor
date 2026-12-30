@@ -25,9 +25,9 @@ Is de terminal nog nieuw voor je? Klik dan links in de zijbalk op *Start: De ter
 - `git` start het programma Git.
 - `plan.md` is een gewoon tekstbestand. Je herkent zo'n bestand aan `.md` aan het einde.
 
-**De tekening**
+**De afbeelding**
 
-De tekening heeft drie vakken. De naam staat boven in elk vak. In de volgende stappen leer je wat elk vak betekent.
+De afbeelding heeft drie vakken. De naam staat boven in elk vak. In de volgende stappen leer je wat elk vak betekent.
 
 Staat er `nog niet aanwezig` in een vak? Dan is er nog geen repository.
 

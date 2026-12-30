@@ -17,15 +17,18 @@ example:
       PS {pad}\foto> cd ..
       PS {pad}>
 after: { here: ".", tree: [foto/, foto/bos.md, foto/strand.md, plan.md] }
-halfway: { title: "Na `cd foto`", here: foto, tree: [foto/, foto/bos.md, foto/strand.md, plan.md] }
+halfway: { title: "na `cd foto`", here: foto, tree: [foto/, foto/bos.md, foto/strand.md, plan.md] }
 ask:
   text: "Wat is de huidige map na `cd ..`?"
   options:
     - { text: "`oefenmap`", correct: true, feedback: "`foto` staat in `oefenmap`. De map erboven is dus `oefenmap`." }
     - { text: "`foto`", feedback: "Zie je nog `foto` op de onderste regel? Typ dan `cd ..` met een spatie." }
     - { text: "Er is geen huidige map.", feedback: "Er is altijd één huidige map. Kijk naar de naam voor `{teken}`." }
+needs:
+  - { visited: foto, text: "Typ eerst `cd foto` en druk op Enter. Typ daarna `cd ..` en druk weer op Enter. Klik daarna nog een keer op je antwoord." }
+  - { folder: "." }
 diagnose: []
-success: "Je ging naar `foto` en weer terug. De huidige map is weer `oefenmap`."
+success: "De huidige map is weer `oefenmap`. Met `cd ..` ga je van `foto` naar `oefenmap`, de map erboven."
 gitSays:
   - meaning: "Kijk naar de naam vlak voor `{teken}`. Daar staat weer `oefenmap`. Dat is dus weer de huidige map."
 help:
@@ -40,7 +43,7 @@ help:
   smallerStep: "Typ alleen `cd foto`. Kijk welke naam vlak voor `{teken}` staat. Ga daarna pas verder."
 demo:
   - command: cd foto
-    explain: "De huidige map is nu `foto`. In de tekening wijst de pijl naar `foto`."
+    explain: "De huidige map is nu `foto`. In de afbeelding wijst de pijl naar `foto`."
   - command: cd ..
     explain: "De huidige map is weer `oefenmap`. De pijl wijst weer naar de bovenste map."
 followUp:
@@ -48,6 +51,7 @@ followUp:
   setup:
     - write: { path: sport/voetbal.md, text: "# Voetbal\n" }
     - write: { path: agenda.md, text: "# Agenda\n" }
+  hide: [sport/voetbal.md, agenda.md]
   steps:
     - question:
         text: "Wat betekenen de twee punten in `cd ..`?"
@@ -55,7 +59,7 @@ followUp:
           - { text: "De map erboven", correct: true, feedback: "Dat is de map waarin de huidige map staat." }
           - { text: "Alle mappen", feedback: "Je gaat altijd naar één map." }
       do:
-        what: "Ga naar de map `sport`. Ga daarna terug naar `oefenmap`. Typ dan `ls`. Beantwoord daarna de vraag."
+        what: "Ga naar de map `sport`. Ga daarna terug naar `oefenmap`. Bekijk dan wat er in `oefenmap` staat. Beantwoord daarna de vraag."
         where: "In de terminal, onder aan je scherm. Aan het begin is `oefenmap` de huidige map."
         result: "Je ziet de map `sport` weer in de lijst."
       ask:
@@ -63,4 +67,7 @@ followUp:
         options:
           - { text: "`voetbal.md`", feedback: "Dan is `sport` nog de huidige map. Ga eerst terug." }
           - { text: "`agenda.md`", correct: true, feedback: "De huidige map is weer `oefenmap`. Daarin staat `agenda.md`." }
+      needs:
+        - { visited: sport, text: "Ga eerst naar de map `sport`. Ga daarna terug naar `oefenmap` en typ `ls`. Klik daarna nog een keer op je antwoord." }
+        - { folder: "." }
       hint: "Typ `cd sport`. Typ daarna `cd ..` en als laatste `ls`."

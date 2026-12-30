@@ -4,7 +4,7 @@ Kijk daarna opnieuw met `git status`.
 
 ## Zo lees je de tekst in de terminal
 
-Boven `reis.md` staat nu een andere kop: `Changes to be committed:`. Dat betekent: deze wijziging komt in de volgende commit. Zo zie je zonder tekening dat je wijziging klaarstaat.
+Boven `reis.md` staat nu een andere kop: `Changes to be committed:`. Dat betekent: deze wijziging komt in de volgende commit. Zo zie je zonder afbeelding dat je wijziging klaarstaat.
 
 ## Meer weten
 

@@ -36,6 +36,8 @@ ask:
     - { text: "`Voeg vervoer toe`", feedback: "Dit bericht staat onderaan. Onderaan staat de oudste commit." }
     - { text: "`Voeg hotel toe`", correct: true, feedback: "Dit bericht staat bovenaan. Bovenaan staat de nieuwste commit." }
     - { text: "`Student`", feedback: "Dit staat achter `Author:`. Dat is de naam van de maker." }
+needs:
+  - { git: ["log"], text: "Typ eerst `git log` in de terminal en druk op Enter. Klik daarna nog een keer op je antwoord." }
 diagnose: []
 success: "`Voeg hotel toe` staat bovenaan. Dat is dus de nieuwste commit. Je ziet niets over de camping. Die wijziging staat klaar, maar zit nog niet in een commit."
 gitSays:
@@ -52,7 +54,7 @@ gitSays:
 help:
   question: "Hoeveel commits zie je in de terminal? Waar begint elke commit?"
   look: "Zoek in de terminal de regels die beginnen met `commit`. Kijk welk bericht onder de bovenste regel met `commit` staat. Zie je onderaan `:`? Dan is er nog meer tekst. Druk op de pijl omlaag om verder te lezen en op `q` om te stoppen."
-  hint: "Git zet de nieuwste commit altijd bovenaan. In de tekening is dat ook zo."
+  hint: "Git zet de nieuwste commit altijd bovenaan. In de afbeelding is dat ook zo."
   choice:
     text: "Waar staat de oudste commit in de lijst?"
     options:
@@ -87,4 +89,6 @@ followUp:
         options:
           - { text: "`Voeg maat toe`", feedback: "Dit bericht staat bovenaan. Dat is de nieuwste commit." }
           - { text: "`Voeg titel toe`", correct: true, feedback: "Dit bericht staat onderaan. Dat is de oudste commit." }
+      needs:
+        - { git: ["log"], text: "Typ eerst `git log` in de terminal en druk op Enter. Klik daarna nog een keer op je antwoord." }
       hint: "Kijk welk bericht onderaan staat."

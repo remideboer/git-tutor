@@ -12,7 +12,7 @@ const DIFFICULT = [
   "fout", "onvoldoende", "simpelweg", "uiteraard", "vanzelfsprekend",
 ];
 /** Terms that would replace a fixed English term. */
-const VARIANTS = ["werkmap", "tussenstation", "vastleggen", "committen", "stagen", "klaarzetgebied", "opslagplaats"];
+const VARIANTS = ["tekening", "plaatje", "werkmap", "tussenstation", "vastleggen", "committen", "stagen", "klaarzetgebied", "opslagplaats"];
 
 /** An instruction names the folder, box or window. The student should never have to guess what is meant. */
 const IMPLICIT: [RegExp, string][] = [
@@ -22,7 +22,7 @@ const IMPLICIT: [RegExp, string][] = [
 /** Some students take every word literally. A program does not speak, know or want, and "kies" needs visible options. */
 const FIGURATIVE: [RegExp, string][] = [
   [/\b(?:zegt|vertelt)\b/i, "a text, program or picture does not speak: say what is written and where"],
-  [/\b(?:Git|terminal|commando|computer|tekening) (?:weet|wil|denkt|vraagt|kent|kende|wacht|ziet|antwoordt|houdt|merkt|volgt|kijkt|koos|kiest)\b/i, "a program is not a person: say what it does or shows"],
+  [/\b(?:Git|terminal|commando|computer|afbeelding) (?:weet|wil|denkt|vraagt|kent|kende|wacht|ziet|antwoordt|houdt|merkt|volgt|kijkt|koos|kiest)\b/i, "a program is not a person: say what it does or shows"],
   [/\b(?:weet|wist|vraag aan|antwoord van) (?:Git|de terminal)\b/i, "a program is not a person: say what it does or shows"],
   [/\bkies zelf\b/i, "\"kies\" needs visible options: use \"bedenk\""],
   [/\b(?:door (?:je )?mappen lopen|erheen|(?<!pijl )omhoog)\b/i, "say to which folder the student goes"],
@@ -57,7 +57,7 @@ function collect(value: unknown, where: string): void {
   else if (Array.isArray(value)) value.forEach((v, i) => collect(v, `${where}.${i}`));
   else if (value && typeof value === "object") {
     for (const [key, v] of Object.entries(value)) {
-      if (!["setup", "check", "when", "state", "after", "id", "message", "command", "write", "openFile", "line", "shell", "tree", "here", "learningGoals", "light", "dark", "output", "example", "old", "new", "file", "newIn", "icon", "author", "svg"].includes(key)) collect(v, `${where}.${key}`);
+      if (!["setup", "check", "when", "state", "after", "id", "message", "command", "write", "openFile", "line", "shell", "tree", "here", "hide", "folder", "visited", "git", "answer", "learningGoals", "light", "dark", "output", "example", "old", "new", "file", "newIn", "icon", "author", "svg"].includes(key)) collect(v, `${where}.${key}`);
     }
   }
 }

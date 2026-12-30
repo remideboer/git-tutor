@@ -47,13 +47,15 @@ new MutationObserver(applyLook).observe(document.body, { attributeFilter: ["clas
 
 document.addEventListener("submit", (event) => {
   event.preventDefault();
-  const reply = document.getElementById("reply") as HTMLTextAreaElement | null;
-  if (reply?.value.trim()) api.postMessage({ type: "say", text: reply.value });
+  const note = (event.target as HTMLFormElement).id === "note";
+  const field = document.getElementById(note ? "note-text" : "reply") as HTMLInputElement | HTMLTextAreaElement | null;
+  if (field?.value.trim()) api.postMessage({ type: note ? "note" : "say", text: field.value });
 });
 
 window.addEventListener("message", ({ data }: MessageEvent<{ html: string; announce: string; look?: Look }>) => {
   const active = document.activeElement?.id;
-  const draft = (document.getElementById("reply") as HTMLTextAreaElement | null)?.value;
+  const fields = () => ["reply", "note-text"].map((id) => document.getElementById(id) as HTMLInputElement | HTMLTextAreaElement | null);
+  const drafts = fields().map((field) => field?.value);
   const open = [...app.querySelectorAll("details")].map((d) => d.open);
   app.innerHTML = data.html;
   look = data.look ?? look;
@@ -64,8 +66,7 @@ window.addEventListener("message", ({ data }: MessageEvent<{ html: string; annou
   if (!changed) {
     // Same screen: keep what the student opened, typed and focused.
     app.querySelectorAll("details").forEach((d, i) => { d.open = open[i] ?? false; });
-    const reply = document.getElementById("reply") as HTMLTextAreaElement | null;
-    if (reply && draft) reply.value = draft;
+    fields().forEach((field, i) => { if (field && drafts[i]) field.value = drafts[i]; });
     if (active) document.getElementById(active)?.focus({ preventScroll: true });
   } else if (document.hasFocus()) {
     // New screen: start at the title. Focus stays in the terminal when the student works there.

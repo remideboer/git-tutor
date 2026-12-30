@@ -9,7 +9,7 @@ import type { ProgressStore } from "../src/core/progress.ts";
 import { Sandbox, splitCommand } from "../src/core/sandbox.ts";
 import type { TutorModel } from "../src/core/socratic.ts";
 import { TraceReader } from "../src/core/trace.ts";
-import type { Progress } from "../src/core/types.ts";
+import type { Need, Progress } from "../src/core/types.ts";
 
 export const lessons = path.resolve(import.meta.dirname, "../lessons");
 export const { course, problems } = loadCourse(lessons);
@@ -36,10 +36,14 @@ export class Student {
   /** The folder of the imitated terminal, seen from the practice folder. */
   folder = ".";
 
-  constructor(options: { root?: string; store?: MemoryStore; model?: TutorModel; sectionId?: string } = {}) {
+  /** VS Code tells the folder of the terminal and when a command ends. */
+  private readonly tracked: boolean;
+
+  constructor(options: { tracked?: boolean; root?: string; store?: MemoryStore; model?: TutorModel; sectionId?: string } = {}) {
     this.sandbox = new Sandbox(options.root ?? path.join(temporaryFolder(), "sandbox"));
     // A new step opens a new terminal in the practice folder.
-    this.sandbox.beforeRebuild = async () => { this.folder = "."; };
+    this.sandbox.beforeRebuild = async () => { this.folder = "."; if (this.tracked) this.engine.movedTo("."); };
+    this.tracked = options.tracked ?? false;
     this.store = options.store ?? new MemoryStore();
     this.engine = new Engine({ course, sectionId: options.sectionId ?? section.id, sandbox: this.sandbox, store: this.store, model: options.model });
   }
@@ -50,8 +54,16 @@ export class Student {
     return this;
   }
 
-  /** Runs a line as the terminal would: real Git, with Git's own log switched on. */
+  /** Runs a line as the terminal would. */
   async type(line: string): Promise<void> {
+    await this.run(line);
+    if (!this.tracked) return;
+    this.engine.movedTo(this.folder);
+    this.engine.commandEnded();
+  }
+
+  /** Real Git, with Git's own log switched on. */
+  private async run(line: string): Promise<void> {
     const [program, ...args] = splitCommand(fillHashes(line, this.engine.state));
     const cwd = path.join(this.sandbox.env.practiceDir, this.folder);
     if (program === "cd" || program === "mkdir") {
@@ -70,7 +82,7 @@ export class Student {
     const log = fs.existsSync(this.sandbox.traceFile) ? fs.readFileSync(this.sandbox.traceFile, "utf8") : "";
     const commands = this.reader.push(log.slice(this.offset));
     this.offset = log.length;
-    await this.engine.repositoryChanged(commands);
+    await this.engine.repositoryChanged(commands, this.reader.takeLooking());
   }
 
   async edit(file: string, text: string): Promise<void> {
@@ -87,6 +99,8 @@ export class Student {
   async act(line: string): Promise<void> {
     if (line === "right answer") return this.answerRight();
     if (line === "wrong answer") return this.answerWrong();
+    if (line === "right note") return this.noteRight();
+    if (line === "wrong note") return this.engine.dispatch({ type: "note", text: "iets anders" });
     const write = /^write (\S+): (.*)$/.exec(line);
     if (write) return this.replace(write[1]!, write[2]!.replaceAll("\\n", "\n"));
     const edit = /^edit (\S+): (.*)$/.exec(line);
@@ -105,6 +119,21 @@ export class Student {
       this.engine.own.run = { ...this.engine.run, place: { phase: "challenge" } };
     }
     await this.engine.dispatch({ type: "again" });
+  }
+
+  noteRight(): Promise<void> {
+    return this.engine.dispatch({ type: "note", text: this.engine.openNote!.answer.join(" en ") });
+  }
+
+  /** Does what an answer needs, in the way the lesson describes. */
+  async satisfy(needs: Need[] = []): Promise<void> {
+    const go = (to: string) => this.type(`cd ${path.posix.relative(this.folder, to) || "."}`);
+    for (const need of needs) {
+      if (need.visited) await go(need.visited);
+      if (need.folder) await go(need.folder);
+      for (let i = 0; i < (need.commands ?? 0); i++) await this.type("ls");
+      if (need.git) await this.type(`git ${need.git[0]!.replace(/ !\S+/, "")}`);
+    }
   }
 
   private get followUpQuestion() {

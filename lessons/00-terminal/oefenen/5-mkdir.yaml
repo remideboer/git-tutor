@@ -7,20 +7,20 @@ setup:
 do:
   what: "Maak de map `week1` in de map `taal`. De map `taal` staat in `vakken`. De map `vakken` staat in `oefenmap`."
   where: "In de terminal, onder aan je scherm. Aan het begin is `oefenmap` de huidige map."
-  result: "In de tekening staat `week1` onder `taal`."
+  result: "In de afbeelding staat `week1` onder `taal`."
 after: { here: vakken/taal, tree: [vakken/, vakken/lijst.md, vakken/taal/, vakken/taal/les.md, vakken/taal/week1/] }
 check: { folderExists: vakken/taal/week1 }
 diagnose:
   - when: { folderExists: week1 }
-    text: "In de tekening staat `week1` in `oefenmap`. Ga nu eerst naar `taal` en maak de map daar."
+    text: "In de afbeelding staat `week1` in `oefenmap`. Ga nu eerst naar `taal` en maak de map daar."
   - when: { folderExists: vakken/week1 }
-    text: "In de tekening staat `week1` in `vakken`. Ga van `vakken` naar `taal` en maak de map `week1` daar."
+    text: "In de afbeelding staat `week1` in `vakken`. Ga van `vakken` naar `taal` en maak de map `week1` daar."
   - when: { not: { folderExists: vakken/taal/week1 } }
-    text: "In de tekening staat nog geen map `week1`. Wat is nu de huidige map?"
-success: "In de tekening staat `week1` in `taal`. Je ging eerst naar de juiste map."
+    text: "In de afbeelding staat nog geen map `week1`. Wat is nu de huidige map?"
+success: "In de afbeelding staat `week1` in `taal`. Een nieuwe map komt met `mkdir week1` in de huidige map."
 help:
   question: "In welke map moet de nieuwe map komen? Is dat al de huidige map?"
-  look: "Kijk in de tekening welke mappen boven `taal` staan. Kijk daarna naar de naam vlak voor `{teken}`."
+  look: "Kijk in de afbeelding welke mappen boven `taal` staan. Kijk daarna naar de naam vlak voor `{teken}`."
   hint: "Je gaat eerst naar `vakken` en dan naar `taal`. Daarna pas maak je de map."
   choice:
     text: "De huidige map is `oefenmap`. Welk commando typ je eerst?"
@@ -35,7 +35,7 @@ demo:
   - command: cd taal
     explain: "De huidige map is nu `taal`. De nieuwe map komt dus in `taal`."
   - command: mkdir week1
-    explain: "In de tekening staat `week1` nu in `taal`."
+    explain: "In de afbeelding staat `week1` nu in `taal`."
 followUp:
   title: Maak een map voor foto's
   setup:
@@ -49,6 +49,6 @@ followUp:
       do:
         what: "Maak de map `kaarten` in de map `spanje`. De map `spanje` staat in `reizen`. De map `reizen` staat in `oefenmap`."
         where: "In de terminal, onder aan je scherm. Aan het begin is `oefenmap` de huidige map."
-        result: "In de tekening staat `kaarten` onder `spanje`."
+        result: "In de afbeelding staat `kaarten` onder `spanje`."
       check: { folderExists: reizen/spanje/kaarten }
       hint: "Gebruik twee keer `cd` en daarna één keer `mkdir`."

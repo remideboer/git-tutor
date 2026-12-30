@@ -14,11 +14,13 @@ after: { here: vakantiefotos, tree: [museum/, museum/kaartje.md, muziek/, muziek
 ask:
   text: "Welke naam staat nu vlak voor `{teken}`?"
   options:
-    - { text: "`va`", feedback: "Dit zijn alleen de letters die je typte. Typ `cd va` en druk op Tab. Kijk of de hele naam er staat." }
-    - { text: "`vakantiefotos`", correct: true, feedback: "Je typte twee letters. Tab maakte de naam af." }
+    - { text: "`va`", feedback: "`va` is alleen het begin van de naam. Typ `cd va` en druk op Tab. Kijk of de hele naam er staat." }
+    - { text: "`vakantiefotos`", correct: true, feedback: "Met Tab hoef je alleen `va` te typen." }
     - { text: "`oefenmap`", feedback: "De huidige map is dan nog `oefenmap`. Druk op Enter als `vakantiefotos` achter `cd` staat." }
+needs:
+  - { folder: vakantiefotos }
 diagnose: []
-success: "De huidige map is nu `vakantiefotos`. Je hoefde de naam niet helemaal te typen."
+success: "De huidige map is nu `vakantiefotos`. Met Tab hoef je zo'n lange naam niet helemaal te typen."
 gitSays:
   - meaning: "Vlak voor `{teken}` staat nu `vakantiefotos`. Dat betekent: het is gelukt."
 help:
@@ -26,7 +28,7 @@ help:
   look: "Kijk in de terminal naar de onderste regel. Staat daar nog alleen `cd va`? Druk dan op Tab. Staat de hele naam er? Druk dan op Enter."
   hint: "Druk op Tab direct achter de laatste letter. Zet daar geen spatie."
   choice:
-    text: "Je typte `cd va`. Welke toets maakt de naam af?"
+    text: "In de terminal staat `cd va`. Welke toets maakt de naam af?"
     options:
       - { text: "Tab", correct: true, feedback: "Druk daarna op Enter om het commando uit te voeren." }
       - { text: "Enter", feedback: "Enter voert het commando meteen uit. Er is geen map met de naam `va`." }
@@ -53,6 +55,8 @@ followUp:
       ask:
         text: "Welke naam staat nu vlak voor `{teken}`?"
         options:
-          - { text: "`boodschappen`", correct: true, feedback: "Tab maakte de naam af. Met Enter ging je naar de map." }
+          - { text: "`boodschappen`", correct: true, feedback: "`boodschappen` is nu de huidige map." }
           - { text: "`oefenmap`", feedback: "Dan is `oefenmap` nog de huidige map. Staat de hele naam achter `cd`? Druk dan op Enter." }
+      needs:
+        - { folder: boodschappen }
       hint: "Druk op Tab direct achter `bo`. Druk daarna op Enter."

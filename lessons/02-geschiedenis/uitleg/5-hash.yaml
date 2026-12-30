@@ -27,8 +27,10 @@ ask:
     - { text: "`{hash2}`", feedback: "Deze hash staat voor een ander bericht. Lees de hele regel." }
     - { text: "`{hash1}`", correct: true, feedback: "Deze hash staat op dezelfde regel als `Voeg hotel toe`." }
     - { text: "`--oneline`", feedback: "Dit hoort bij het commando. De hash staat op de regels onder je commando." }
+needs:
+  - { git: ["log"], text: "Typ eerst `git log --oneline` in de terminal en druk op Enter. Klik daarna nog een keer op je antwoord." }
 diagnose: []
-success: "Je zag `{hash1}` voor `Voeg hotel toe` staan. Dat is de korte hash van die commit. Dezelfde hash staat in de tekening naast de cirkel."
+success: "Je zag `{hash1}` voor `Voeg hotel toe` staan. Dat is de korte hash van die commit. Dezelfde hash staat in de afbeelding naast de cirkel."
 gitSays:
   - line: "4a26f13 Voeg hotel toe"
     meaning: "`4a26f13` is de korte hash. `Voeg hotel toe` is het bericht. Jouw hash is anders. Soms staat `(HEAD -> main)` tussen de hash en het bericht."
@@ -73,4 +75,6 @@ followUp:
         options:
           - { text: "`{hash1}`", feedback: "Deze hash hoort bij `Voeg bloem toe`." }
           - { text: "`{hash2}`", correct: true, feedback: "Deze hash staat voor `Voeg boom toe`." }
+      needs:
+        - { git: ["log"], text: "Typ eerst `git log --oneline` in de terminal en druk op Enter. Klik daarna nog een keer op je antwoord." }
       hint: "Zoek eerst het bericht. Lees daarna het begin van die regel."

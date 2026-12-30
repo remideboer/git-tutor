@@ -4,10 +4,10 @@ import { describeChange } from "./picture.ts";
 import { allKnown, awardBadges, emptySection, emptyTask, isKnown, levelOf, loadProgress, newRun, tasksUntilOpen, type ProgressStore } from "./progress.ts";
 import type { Sandbox } from "./sandbox.ts";
 import { acceptQuestion, buildPrompt, fallbackQuestion, MAX_TURNS, type TutorModel } from "./socratic.ts";
-import { T } from "./text.ts";
+import { fill, T } from "./text.ts";
 import { explainError, type Explanation, type GitCommand } from "./trace.ts";
 import type {
-  Check, Course, FollowUpStep, Option, Picture, Place, Progress, Question, QuizItem, Run, Section, SectionEntry, SectionProgress, SetupStep,
+  Check, Course, FollowUpStep, Instruction, Need, Note, Option, Picture, Place, Progress, Question, QuizItem, Run, Section, SectionEntry, SectionProgress, SetupStep,
   Shell, StartItem, Task, TaskProgress,
 } from "./types.ts";
 
@@ -17,13 +17,18 @@ export type Action =
   | { type: "goto"; phase: "practice" | "quiz" | "challenge" | "result"; index?: number }
   | { type: "answer"; option: number }
   | { type: "choice"; option: number }
-  | { type: "say"; text: string };
+  | { type: "say"; text: string }
+  | { type: "note"; text: string };
 
 /** What the screen shows only until the next action. Never stored. */
 export interface Moment {
   changes: string[];
   error?: Explanation;
   notYet?: string;
+  /** What the student does before the answer or note counts. */
+  need?: string;
+  /** The note does not hold the right names yet. */
+  noteWrong?: string;
   notice?: string;
   feedback?: { kind: "answer" | "choice"; correct: boolean; text: string; option: number; returns?: boolean; question: Question };
   /** The quiz question that belongs to the feedback. */
@@ -35,6 +40,14 @@ export interface Moment {
   badges: string[];
   thinking?: boolean;
 }
+
+/** Only these Git commands are remembered. Their options say what was shown; other words can be personal, so they are left out. */
+const lookedAt = ({ verb, args }: { verb: string; args: string[] }) => [verb, ...args.filter((a) => a.startsWith("-"))].join(" ").replace("--cached", "--staged");
+const sameFolder = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
+/** The names in a note. Order, capitals, the ending `.md` and words like "en" do not matter. */
+const namesIn = (text: string) => [...new Set(text.toLowerCase().replace(/\.md\b/g, "").split(/[^\p{L}\p{N}_-]+/u).filter((w) => w && w !== "en" && w !== "-"))].sort();
+/** A follow-up step has no second demonstration, so there the log of Git can never keep a student from going on. */
+const LAST_BLOCK = 3;
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
@@ -149,6 +162,45 @@ export class Engine {
     return this.run.mode === "followUp" ? this.task?.followUp.steps[this.run.step] : undefined;
   }
 
+  /** The note that the student still has to write. */
+  get openNote(): Note | undefined {
+    const { run, task } = this;
+    if (run.mode === "do") return run.notes?.length ? undefined : task?.note;
+    return run.questionAnswered ? this.followUpStep?.note : undefined;
+  }
+
+  /** A task with a note has two parts, each with its own instruction. */
+  get instruction(): Instruction | undefined {
+    return this.followUpStep?.do ?? this.openNote?.do ?? this.task?.do;
+  }
+
+  /** Files whose names the student still has to look up. A saved note shows the names in its folder. */
+  get hidden(): string[] {
+    const { run, task } = this;
+    if (!task || (run.mode !== "do" && run.mode !== "followUp")) return [];
+    const notes = run.mode === "do" ? (run.notes?.length ? [task.note] : []) : task.followUp.steps.slice(0, run.step).map((s) => s.note);
+    return ((run.mode === "do" ? task.hide : task.followUp.hide) ?? []).filter((file) => !notes.some((n) => n?.folder && file.startsWith(`${n.folder}/`)));
+  }
+
+  /** The first thing that the student has not done yet in this step. */
+  private unmet(needs: Need[] = []): string | undefined {
+    const { run, here } = this;
+    const looked = run.looked ?? [], fresh = looked.slice(looked.lastIndexOf("") + 1);
+    const ran = (command: string, list: string[]) => {
+      const [verb, ...options] = command.split(" ");
+      return list.some((l) => { const [v, ...given] = l.split(" "); return v === verb && options.every((o) => (o.startsWith("!") ? !given.includes(o.slice(1)) : given.includes(o))); });
+    };
+    const missing = needs.find((n) => n.git
+      ? !(run.mode === "followUp" && run.failures >= LAST_BLOCK) && !n.git.some((c) => ran(c, n.fresh ? fresh : looked))
+      : here !== undefined && (
+        (n.folder !== undefined && !sameFolder(here, n.folder)) ||
+        (n.visited !== undefined && !run.visited?.some((v) => sameFolder(v, n.visited!))) ||
+        (n.commands !== undefined && (run.ran ?? 0) < n.commands)));
+    if (!missing) return undefined;
+    const name = (folder: string) => folder === "." ? "oefenmap" : folder.split("/").at(-1)!;
+    return missing.text ?? fill(here!.startsWith("..") ? T.outside : T.needFolder, { here: name(here!), folder: name(missing.folder!), button: this.openNote ? T.noteSave : T.needAnswer });
+  }
+
   /** The open question with the fewest misses comes first, so a missed question returns later. */
   get quizItem(): QuizItem | undefined {
     const open = this.section.quiz.filter((q) => !this.own.quiz[q.id]?.correct);
@@ -200,8 +252,8 @@ export class Engine {
 
   dispatch(action: Action): Promise<void> { return this.enqueue(() => this.handle(action)); }
 
-  /** Called after a Git command or a change in the folder. */
-  repositoryChanged(commands: GitCommand[] = []): Promise<void> {
+  /** Called after a Git command or a change in the folder. `looking` are commands that began to show something; their text can still be open in the terminal. */
+  repositoryChanged(commands: GitCommand[] = [], looking: GitCommand[] = []): Promise<void> {
     return this.enqueue(async () => {
       if (this.run.place.phase === "check" && this.startItem && this.state) {
         if (await this.refresh()) this.moment.notYet = undefined;
@@ -211,12 +263,21 @@ export class Engine {
       if (!this.task || this.run.prepared === undefined) return;
       this.commands.push(...commands);
       const changed = await this.refresh();
+      const looked = (this.run.looked ??= []);
+      if (changed && looked.at(-1)) looked.push("");
+      looked.push(...looking.map(lookedAt));
+      for (const command of commands.filter((c) => c.exit !== 0 && c.messages.length)) {
+        const at = looked.lastIndexOf(lookedAt(command));
+        if (at >= 0) looked.splice(at, 1);
+      }
       let error: Explanation | undefined;
       for (const command of commands) error = explainError(this.course.errors, command, this.state!) ?? undefined;
       if (changed || commands.length) {
         this.moment.error = error;
         this.moment.notYet = undefined;
+        this.moment.notice = undefined;
       }
+      if (changed || commands.length || looking.length) this.moment.need = undefined;
       if (await this.finishIfReady()) return;
       if (error && (this.run.mode === "do" || this.run.mode === "followUp")) this.countFailure();
     });
@@ -231,7 +292,17 @@ export class Engine {
   movedTo(here: string | undefined): void {
     if (here === this.here) return;
     this.here = here;
+    if (here !== undefined && !this.run.visited?.includes(here)) (this.run.visited ??= []).push(here);
+    this.moment.need = undefined;
     if (this.section.picture === "folders") this.enqueue(async () => {}).catch(() => {});
+  }
+
+  /** Called when a command in the terminal has ended, if VS Code can tell. */
+  commandEnded(): void {
+    this.run.ran = (this.run.ran ?? 0) + 1;
+    if (!this.moment.need) return;
+    this.moment.need = undefined;
+    this.enqueue(async () => {}).catch(() => {});
   }
 
   private enqueue(work: () => Promise<void>): Promise<void> {
@@ -280,6 +351,11 @@ export class Engine {
           return;
         }
         if (!this.task) return;
+        if (this.openNote) {
+          this.countFailure();
+          this.moment.notYet = T.noteFirst;
+          return;
+        }
         await this.refresh();
         if (!(await this.finishIfReady())) {
           this.countFailure();
@@ -309,6 +385,7 @@ export class Engine {
         run.stuck = false;
         return;
       case "say": return this.say(action.text);
+      case "note": return this.note(action.text);
       case "newChallenge":
         if (levelOf(this.section, this.own).practised) await this.goTo({ phase: "challenge" }, true);
         return;
@@ -372,6 +449,10 @@ export class Engine {
     await this.sandbox.build(steps);
     this.progress.folderOf = this.section.id;
     this.state = this.previousState = await this.sandbox.read();
+    delete this.run.notes;
+    delete this.run.visited;
+    delete this.run.ran;
+    delete this.run.looked;
     this.run.baseCommits = this.state.commits.length;
     this.run.before = this.picture(this.state, ".");
     this.moment.changes = [];
@@ -411,7 +492,7 @@ export class Engine {
   private async finishIfReady(): Promise<boolean> {
     const { run, task } = this;
     if (!task) return false;
-    if (run.mode === "do" && run.prepared === task.id && (!task.ask || run.questionAnswered) && this.passes(task.check)) {
+    if (run.mode === "do" && run.prepared === task.id && !this.openNote && (!task.ask || run.questionAnswered) && this.passes(task.check)) {
       this.taskProgress!.attempts++;
       this.closeDialogue();
       run.stuck = false;
@@ -420,7 +501,7 @@ export class Engine {
       return true;
     }
     const step = this.followUpStep;
-    if (step && run.questionAnswered && (step.ask ? run.confirmed : this.passes(step.check!))) {
+    if (step && run.questionAnswered && (step.ask || step.note ? run.confirmed : this.passes(step.check!))) {
       this.taskProgress!.attempts++;
       run.failures = 0;
       run.questionAnswered = false;
@@ -476,7 +557,24 @@ export class Engine {
     const question = run.mode === "questions" ? this.task?.questions[run.step] : run.mode === "do" ? this.task?.ask
       : step?.ask && run.questionAnswered ? step.ask : step?.question;
     const option = question?.options[index];
-    if (!question || !option) return;
+    if (!question || !option || (this.openNote && (run.mode === "do" || step?.note))) return;
+    // The answer to the question before the action needs nothing. The answer after it needs the action.
+    const need = this.unmet(run.mode === "do" ? this.task?.needs : question === step?.ask ? step?.needs : undefined);
+    if (need) {
+      this.countFailure();
+      this.moment.need = need;
+      return;
+    }
+    if (run.mode === "do" && this.task?.needs) {
+      await this.refresh();
+      this.moment.changes = [];
+      // The answer is about the situation after the action, so it does not count before that.
+      if (!this.passes(this.task.check)) {
+        this.countFailure();
+        this.moment.notYet = this.diagnose();
+        return;
+      }
+    }
     this.moment.feedback = this.feedback("answer", question, index);
     if (!option.correct) {
       if (run.mode === "do") this.countFailure();
@@ -492,6 +590,25 @@ export class Engine {
       // The answer is right, but the task also asks for an action.
       if (!(await this.finishIfReady()) && run.mode === "do") this.moment.notYet = this.diagnose();
     }
+  }
+
+  /** Compares the note with the names in the lesson. The text of the student itself is not kept. */
+  private async note(text: string): Promise<void> {
+    const note = this.openNote;
+    if (!note || !text.trim()) return;
+    const need = this.unmet(note.needs);
+    if (need || !same(namesIn(text), namesIn(note.answer.join(" ")))) {
+      this.countFailure();
+      if (need) this.moment.need = need; else this.moment.noteWrong = note.wrong;
+      return;
+    }
+    const { run } = this;
+    (run.notes ??= []).push(note.saved);
+    run.failures = 0;
+    if (run.mode === "followUp") run.confirmed = true;
+    await this.refresh();
+    this.moment.changes = [];
+    if (!(await this.finishIfReady()) || run.mode === "followUp") this.moment.notice = T.noteSaved;
   }
 
   private async restore(): Promise<void> {
@@ -577,7 +694,7 @@ export class Engine {
     const task = this.task!, turns = this.run.dialogue!;
     this.moment.thinking = true;
     const prompt = buildPrompt({
-      section: this.section, task, state: this.state!, commands: this.commands, helpShown: this.run.helpShown, turns,
+      section: this.section, task, state: this.state!, commands: this.commands, helpShown: this.run.helpShown, turns, note: this.openNote,
     });
     const reply = this.model ? this.model.ask(prompt) : Promise.reject(new Error("No model"));
     reply.then(

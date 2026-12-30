@@ -67,7 +67,7 @@ test("a student who knows a part practises only the rest", async () => {
   const seen: string[] = [];
   while (s.engine.run.place.phase !== "quiz") {
     seen.push(s.engine.task!.id);
-    for (const step of s.engine.task!.demo) await s.type(step.command!);
+    for (const step of s.engine.task!.demo) { await s.type(step.command!); if (s.engine.openNote) await s.noteRight(); }
     if (s.engine.task!.ask) await s.answerRight();
     assert.equal(s.engine.run.mode, "done");
     await s.engine.dispatch({ type: "next" });
@@ -134,7 +134,7 @@ test("the texts fit the terminal of the student", async () => {
     await s.goTo(id);
     s.engine.shell = shell;
     const before = renderScreen(s.engine);
-    for (const step of s.engine.task!.demo) await s.type(step.command!);
+    for (const step of s.engine.task!.demo) { await s.type(step.command!); if (s.engine.openNote) await s.noteRight(); }
     if (s.engine.task!.ask) await s.answerRight();
     return before + renderScreen(s.engine);
   };
@@ -198,7 +198,7 @@ test("the picture shows each folder with its content and where the student is, a
     "In oefenmap staat: de map foto, de map leeg en plan.md.", "In foto staat: strand.md.", "De map leeg is leeg.", "De huidige map is foto.",
   ]);
   const svg = renderPicture(tree);
-  assert.equal(svg.match(/class="folder here"/g)?.length, 1);
+  assert.equal(svg.match(/class="folder here"/g)?.length, 2, "one in the wide and one in the narrow shape");
   assert.ok(svg.includes(`>${T.picture.here}<`), "the marker has a text, not only a colour");
   assert.equal(renderPicture({ tree: tree.tree }).includes("class=\"arrow\""), false, "no marker when the place is unknown");
 });

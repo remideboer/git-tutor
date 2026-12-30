@@ -5,6 +5,7 @@ setup:
   - write: { path: school/toets.md, text: "# Toets\n" }
   - write: { path: vrienden/feest.md, text: "# Feest\n" }
   - write: { path: menu.md, text: "# Menu\n" }
+hide: [school/toets.md, vrienden/feest.md, menu.md]
 do:
   what: "Ga van `oefenmap` naar de map `school`. Bekijk welk bestand in `school` staat. Beantwoord daarna de vraag."
   where: "In de terminal, onder aan je scherm. Aan het begin is `oefenmap` de huidige map. Je gebruikt twee commando's. Laat Tab de naam van de map afmaken."
@@ -14,10 +15,12 @@ ask:
   text: "Welk bestand staat in de map `school`?"
   options:
     - { text: "`menu.md`", feedback: "`menu.md` staat in `oefenmap`. Ga eerst naar de map `school`." }
-    - { text: "`toets.md`", correct: true, feedback: "De huidige map was `school`. Daarom toonde `ls` het bestand `toets.md`." }
+    - { text: "`toets.md`", correct: true, feedback: "`ls` toont wat er in de huidige map staat. In `school` is dat `toets.md`." }
     - { text: "`feest.md`", feedback: "`feest.md` staat in de map `vrienden`." }
+needs:
+  - { folder: school }
 diagnose: []
-success: "Je ging naar `school` en zag daar `toets.md`. Je gebruikte `cd` en daarna `ls`."
+success: "In `school` staat `toets.md`. Met `cd` ga je naar een map. Met `ls` zie je daarna wat erin staat."
 help:
   question: "Wat is nu de huidige map? Hoe zie je dat?"
   look: "Kijk naar de naam vlak voor `{teken}`. Staat daar `school`?"
@@ -30,7 +33,7 @@ help:
   smallerStep: "Doe eerst alleen de eerste stap: ga naar de map `school`."
 demo:
   - command: cd school
-    explain: "De huidige map is nu `school`. De pijl in de tekening wijst naar `school`."
+    explain: "De huidige map is nu `school`. De pijl in de afbeelding wijst naar `school`."
   - command: ls
     explain: "In de lijst staat `toets.md`. Dat is het enige bestand in `school`."
 followUp:
@@ -38,6 +41,7 @@ followUp:
   setup:
     - write: { path: kleuren/blauw.md, text: "# Blauw\n" }
     - write: { path: vormen/rond.md, text: "# Rond\n" }
+  hide: [kleuren/blauw.md, vormen/rond.md]
   steps:
     - question:
         text: "Waarom ga je eerst naar `kleuren` en typ je daarna pas `ls`?"
@@ -52,5 +56,7 @@ followUp:
         text: "Welk bestand staat in `kleuren`?"
         options:
           - { text: "`rond.md`", feedback: "`rond.md` staat in de map `vormen`." }
-          - { text: "`blauw.md`", correct: true, feedback: "Dat zag je met `ls` in de map `kleuren`." }
+          - { text: "`blauw.md`", correct: true, feedback: "`ls` toont `blauw.md` als `kleuren` de huidige map is." }
+      needs:
+        - { folder: kleuren }
       hint: "Typ `cd kleuren`. Typ daarna `ls`."

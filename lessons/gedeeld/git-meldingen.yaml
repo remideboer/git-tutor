@@ -18,7 +18,7 @@ errors:
     verb: add
     message: "did not match any files"
     meaning: "Je ziet `did not match any files`. Dat betekent: Git kan geen bestand met deze naam vinden."
-    firstStep: "Vergelijk de naam met de tekening. Let ook op `.md` aan het einde."
+    firstStep: "Vergelijk de naam met de afbeelding. Let ook op `.md` aan het einde."
   - id: commit-zonder-aanhalingstekens
     verb: commit
     message: "did not match any file"
@@ -40,8 +40,8 @@ errors:
       all:
         - nothingStaged: true
         - isRepository: true
-    meaning: "In het vak staging area van de tekening staat: `geen wijzigingen`. Er staat dus niets klaar voor een commit."
-    firstStep: "Kijk in de tekening of er een bestand in het vak working directory staat."
+    meaning: "In het vak staging area van de afbeelding staat: `geen wijzigingen`. Er staat dus niets klaar voor een commit."
+    firstStep: "Kijk in de afbeelding of er een bestand in het vak working directory staat."
   - id: leeg-bericht
     verb: commit
     meaning: "Git heeft geen commit gemaakt. Zie je `empty commit message`? Dat betekent: je bericht is leeg."
@@ -53,7 +53,7 @@ errors:
   - id: hash-onbekend
     message: "ambiguous argument"
     meaning: "Je ziet `ambiguous argument`. Dat betekent: Git kan de hash of de naam achter je commando niet vinden."
-    firstStep: "Typte je een hash? Vergelijk de tekens een voor een met de tekening. Typte je `oneline` of `staged`? Zet er twee streepjes voor."
+    firstStep: "Typte je een hash? Vergelijk de tekens een voor een met de afbeelding. Typte je `oneline` of `staged`? Zet er twee streepjes voor."
   - id: hash-onbekend-lang
     message: "bad object"
     meaning: "Je ziet `bad object`. Dat betekent: er is geen commit met deze hash."

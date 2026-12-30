@@ -7,6 +7,7 @@ import { announcement, renderScreen } from "../src/core/render.ts";
 import { gitVariables } from "../src/core/git.ts";
 import { goalStatus, levelOf, sectionStatus, tasksUntilOpen } from "../src/core/progress.ts";
 import { splitCommand } from "../src/core/sandbox.ts";
+import { renderPicture } from "../src/core/picture.ts";
 import { T } from "../src/core/text.ts";
 import type { Course } from "../src/core/types.ts";
 import { course, MemoryStore, section, Student } from "./helpers.ts";
@@ -289,4 +290,37 @@ test("on every screen the button to go on is at the bottom, next to the previous
   assert.deepEqual(look(basis), ["previous"]);
   await basis.answerRight();
   assert.deepEqual(look(basis), ["previous", "continue"]);
+});
+
+test("each screen has one picture called \"De afbeelding\", next to the text about it", async () => {
+  const s = await new Student().start();
+  const { engine } = s;
+  const titles = () => [...renderScreen(engine).matchAll(/<figcaption>(.*?)<\/figcaption>/g)].map((m) => m[1]);
+  await s.goTo("uitleg-repository");
+  assert.deepEqual(titles(), [T.pictureAfter, T.pictureNow]);
+  await engine.dispatch({ type: "check" });
+  const open = renderScreen(engine), at = (text: string) => { assert.ok(open.includes(text), text); return open.indexOf(text); };
+  assert.ok(at(T.pictureNow) < at(T.notYet) && at(T.notYet) < at(T.check), "the picture, the message and the button stand together");
+  await s.type("git init");
+  await engine.dispatch({ type: "check" });
+  assert.equal(engine.run.mode, "done");
+  assert.deepEqual(titles(), [T.pictureNow, T.pictureBefore]);
+  assert.match(renderScreen(engine), new RegExp(`${T.done}(?:(?!<h[123]).)*</section><figure><figcaption>${T.pictureNow}`, "s"), "nothing stands between the text and the picture");
+});
+
+test("a step that only looks at something shows one picture", async () => {
+  const s = await new Student().start();
+  await s.goTo("uitleg-git-map");
+  const html = renderScreen(s.engine);
+  assert.equal(html.match(/<figcaption>/g)?.length, 1);
+  assert.ok(html.includes(T.pictureSameLook));
+});
+
+test("a picture has a narrow shape with the boxes below each other and room for a longer message", () => {
+  const message = "Zet presentatie in de agenda";
+  const [wide, narrow] = renderPicture({ working: ["a.md"], commits: [message] }).split(/(?=<svg)/) as [string, string];
+  const places = (svg: string, side: string) => new Set([...svg.matchAll(new RegExp(`class="zone [^>]* ${side}="(\\d+)"`, "g"))].map((m) => m[1])).size;
+  assert.deepEqual([places(wide, "x"), places(wide, "y")], [3, 1]);
+  assert.deepEqual([places(narrow, "x"), places(narrow, "y")], [1, 3]);
+  assert.ok(narrow.includes(`>${message}<`) && !wide.includes(`>${message}<`));
 });

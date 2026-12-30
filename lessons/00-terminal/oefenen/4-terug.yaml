@@ -1,58 +1,102 @@
 id: oefenen-terug
 title: Ga van de ene map naar de andere
-learningGoals: [lopen]
+learningGoals: [lopen, kijken]
 setup:
-  - write: { path: links/deur.md, text: "# Deur\n" }
-  - write: { path: rechts/raam.md, text: "# Raam\n" }
+  - write: { path: links/lamp.md, text: "# Lamp\n" }
+  - write: { path: links/stoel.md, text: "# Stoel\n" }
+  - write: { path: rechts/kast.md, text: "# Kast\n" }
+  - write: { path: rechts/lamp.md, text: "# Lamp\n" }
+hide: [links/lamp.md, links/stoel.md, rechts/kast.md, rechts/lamp.md]
+note:
+  do:
+    what: "Ga naar de map `links`. Bekijk welke twee bestanden in `links` staan. Typ de twee namen in het notitieveld op dit scherm. Je hebt ze nodig in deel 2."
+    where: "Eerst in de terminal, onder aan je scherm. Aan het begin is `oefenmap` de huidige map. Daarna in dit scherm, in het notitieveld onder deze opdracht."
+    result: "In dit scherm staat: Jouw notitie. Dan begint deel 2."
+  label: "Notitieveld: welke twee bestanden staan in `links`?"
+  folder: links
+  answer: [lamp.md, stoel.md]
+  wrong: "Typ `ls` als `links` de huidige map is. Neem de twee namen over die je dan ziet."
+  saved: "In `links` staan `lamp.md` en `stoel.md`."
+  needs:
+    - { folder: links }
 do:
-  what: "Ga naar de map `links`. Ga daarna terug naar `oefenmap`. Ga dan naar de map `rechts`. Bekijk welk bestand in `rechts` staat."
-  where: "In de terminal, onder aan je scherm. Aan het begin is `oefenmap` de huidige map. Kijk na elke stap naar de naam vlak voor `{teken}`."
-  result: "Je ziet de naam van het bestand in `rechts`."
-after: { here: rechts, tree: [links/, links/deur.md, rechts/, rechts/raam.md] }
+  what: "Ga nu van `links` naar de map `rechts`. Bekijk welke bestanden in `rechts` staan. Vergelijk die namen met je notitie. Beantwoord daarna de vraag."
+  where: "In de terminal, onder aan je scherm. Na deel 1 is `links` de huidige map. Kijk na elk commando naar de naam vlak voor `{teken}`."
+  result: "Je ziet de namen van twee bestanden in `rechts`. Eén naam staat ook in je notitie."
+after: { here: rechts, tree: [links/, links/lamp.md, links/stoel.md, rechts/, rechts/kast.md, rechts/lamp.md] }
 ask:
-  text: "Welk bestand staat in de map `rechts`?"
+  text: "Welk bestand staat in `links` en ook in `rechts`?"
   options:
-    - { text: "`raam.md`", correct: true, feedback: "Je ging eerst van `links` naar `oefenmap`. Daarna ging je naar `rechts`." }
-    - { text: "`deur.md`", feedback: "`deur.md` staat in `links`. Ga eerst terug naar `oefenmap`." }
+    - { text: "`stoel.md`", feedback: "`stoel.md` staat in je notitie over `links`. Kijk of je `stoel.md` ook in `rechts` ziet." }
+    - { text: "`kast.md`", feedback: "`kast.md` staat in `rechts`. Kijk of `kast.md` ook in je notitie over `links` staat." }
+    - { text: "`lamp.md`", correct: true, feedback: "`lamp.md` staat in je notitie over `links`. Je ziet `lamp.md` ook in `rechts`." }
+needs:
+  - { folder: rechts }
 diagnose: []
-success: "Je ging van `links` naar `rechts`. Daarvoor ging je eerst terug naar `oefenmap`."
+success: "`lamp.md` staat in `links` en ook in `rechts`. Daarvoor had je de namen uit de twee mappen nodig."
 help:
   question: "In welke map staan `links` en `rechts` allebei?"
-  look: "Kijk in de tekening. De mappen `links` en `rechts` staan onder elkaar, in `oefenmap`."
-  hint: "Je kunt niet meteen van `links` naar `rechts`. Je gaat eerst naar de map erboven."
+  look: "Kijk in de afbeelding. De mappen `links` en `rechts` staan onder elkaar, in `oefenmap`. Kijk in de terminal naar de naam vlak voor `{teken}`. Dat is de huidige map."
+  hint: "Met `ls` zie je wat er in de huidige map staat. `rechts` staat niet in `links`. Ga dus eerst van `links` naar de map erboven."
   choice:
-    text: "De huidige map is `links`. Wat typ je om terug te gaan?"
+    text: "De huidige map is `links`. Wat typ je om terug te gaan naar `oefenmap`?"
     options:
-      - { text: "`cd rechts`", feedback: "`rechts` staat niet in `links`. Ga eerst terug." }
+      - { text: "`cd rechts`", feedback: "`rechts` staat niet in `links`. Ga eerst terug naar `oefenmap`." }
       - { text: "`cd ..`", correct: true, feedback: "Daarna is `oefenmap` de huidige map. Dan kun je naar `rechts`." }
-  smallerStep: "Typ `cd links` en daarna `cd ..`. Controleer of `oefenmap` weer de huidige map is."
+  smallerStep: "Doe één stap tegelijk. Controleer na elk commando wat de huidige map is. Typ `ls` pas in de goede map."
 demo:
   - command: cd links
     explain: "De huidige map is nu `links`."
+  - command: ls
+    explain: "In `links` staan `lamp.md` en `stoel.md`. Die twee namen schrijf je op."
   - command: cd ..
     explain: "De huidige map is weer `oefenmap`. Vanuit `oefenmap` kun je naar `links` en naar `rechts`."
   - command: cd rechts
     explain: "De huidige map is nu `rechts`."
   - command: ls
-    explain: "In de lijst staat `raam.md`."
+    explain: "In `rechts` staan `kast.md` en `lamp.md`. `lamp.md` staat dus in `links` en ook in `rechts`."
 followUp:
-  title: Ga van dag naar nacht
+  title: Vergelijk dag en nacht
   setup:
+    - write: { path: dag/wolk.md, text: "# Wolk\n" }
     - write: { path: dag/zon.md, text: "# Zon\n" }
     - write: { path: nacht/maan.md, text: "# Maan\n" }
+    - write: { path: nacht/wolk.md, text: "# Wolk\n" }
+  hide: [dag/wolk.md, dag/zon.md, nacht/maan.md, nacht/wolk.md]
   steps:
+    - question:
+        text: "Je wilt met `ls` zien wat er in `dag` staat. Wat doe je eerst?"
+        options:
+          - { text: "Ik ga met `cd` naar de map `dag`.", correct: true, feedback: "`ls` toont wat er in de huidige map staat." }
+          - { text: "Ik maak met `mkdir` een nieuwe map `dag`.", feedback: "De map `dag` is er al. Je ziet `dag` in de afbeelding." }
+      do:
+        what: "Ga naar de map `dag`. Bekijk welke twee bestanden in `dag` staan. Typ de twee namen in het notitieveld op dit scherm. Je hebt ze nodig in de volgende stap."
+        where: "Eerst in de terminal, onder aan je scherm. Aan het begin is `oefenmap` de huidige map. Daarna in dit scherm, in het notitieveld onder deze opdracht."
+        result: "In dit scherm staat: Jouw notitie."
+      note:
+        label: "Notitieveld: welke twee bestanden staan in `dag`?"
+        folder: dag
+        answer: [wolk.md, zon.md]
+        wrong: "Typ `ls` als `dag` de huidige map is. Neem de twee namen over die je dan ziet."
+        saved: "In `dag` staan `wolk.md` en `zon.md`."
+        needs:
+          - { folder: dag }
+      hint: "Typ `cd dag`. Typ daarna `ls`."
     - question:
         text: "De huidige map is `dag`. Waarom werkt `cd nacht` daar niet?"
         options:
           - { text: "`nacht` staat niet in de map `dag`.", correct: true, feedback: "De terminal zoekt in de huidige map." }
           - { text: "Je mag maar één keer `cd` typen.", feedback: "Je kunt `cd` zo vaak typen als je wilt." }
       do:
-        what: "Ga naar `dag`. Ga daarna via `oefenmap` naar `nacht`. Bekijk welk bestand in `nacht` staat. Beantwoord daarna de vraag."
-        where: "In de terminal, onder aan je scherm. Aan het begin is `oefenmap` de huidige map."
-        result: "Je ziet de naam van het bestand in `nacht`."
+        what: "Ga van `dag` naar de map `nacht`. Bekijk welke bestanden in `nacht` staan. Vergelijk die namen met je notitie. Beantwoord daarna de vraag."
+        where: "In de terminal, onder aan je scherm. Na de vorige stap is `dag` de huidige map."
+        result: "Je ziet de namen van twee bestanden in `nacht`."
       ask:
-        text: "Welk bestand staat in `nacht`?"
+        text: "Welk bestand staat in `dag` en ook in `nacht`?"
         options:
-          - { text: "`zon.md`", feedback: "`zon.md` staat in `dag`. Ga eerst terug naar `oefenmap`." }
-          - { text: "`maan.md`", correct: true, feedback: "De huidige map is nu `nacht`." }
-      hint: "Typ `cd dag`, dan `cd ..`, dan `cd nacht` en als laatste `ls`."
+          - { text: "`zon.md`", feedback: "`zon.md` staat in je notitie over `dag`. Kijk of je `zon.md` ook in `nacht` ziet." }
+          - { text: "`wolk.md`", correct: true, feedback: "`wolk.md` staat in je notitie over `dag`. Je ziet `wolk.md` ook in `nacht`." }
+          - { text: "`maan.md`", feedback: "`maan.md` staat in `nacht`. Kijk of `maan.md` ook in je notitie over `dag` staat." }
+      needs:
+        - { folder: nacht }
+      hint: "Typ `cd ..`, dan `cd nacht` en als laatste `ls`."

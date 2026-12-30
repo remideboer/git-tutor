@@ -10,23 +10,23 @@ setup:
 do:
   what: "Zet de wijziging in `lijst.md` klaar met `git add`. Maak daarna een commit."
   where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`. Je gebruikt twee commando's."
-  result: "In de tekening staat bovenaan een nieuwe cirkel. In de vakken working directory en staging area staat: `geen wijzigingen`."
+  result: "In het vak repository van de afbeelding staat bovenaan een nieuwe cirkel. In de vakken working directory en staging area staat: `geen wijzigingen`."
 after: { working: [], staged: [], commits: [jouw bericht, Voeg paklijst toe] }
 check: { all: [{ fileCommitted: lijst.md }, { newCommits: { min: 1 } }] }
 diagnose:
   - when: { fileInWorkingDirectory: lijst.md }
-    text: "`lijst.md` staat nog in het vak working directory. De wijziging staat dus nog niet klaar."
+    text: "`lijst.md` staat nog in het vak working directory van de afbeelding. De wijziging staat dus nog niet klaar."
   - when: { fileStaged: lijst.md }
-    text: "`lijst.md` staat in het vak staging area. De wijziging staat dus klaar. Er staat nog maar één cirkel in het vak repository. Er is dus nog geen nieuwe commit."
-success: "Bovenaan in het vak repository staat nu een cirkel met jouw bericht. De nieuwste commit staat altijd bovenaan. Je wijziging is dus bewaard."
+    text: "`lijst.md` staat in het vak staging area van de afbeelding. De wijziging staat dus klaar. Er staat nog maar één cirkel in het vak repository. Er is dus nog geen nieuwe commit."
+success: "Bovenaan in het vak repository van de afbeelding staat nu een cirkel met jouw bericht. De nieuwste commit staat altijd bovenaan. Je wijziging is dus bewaard."
 gitSays:
   - line: "[main e97d5df] Zet oplader op de paklijst"
     meaning: "Je ziet hier geen `root-commit` meer. Dat betekent: dit is niet de eerste commit. Vlak voor het haakje `]` staat weer de hash. Achter het haakje `]` staat jouw bericht."
   - line: "1 file changed, 1 insertion(+)"
     meaning: "`1 insertion(+)` betekent: er is één regel bij gekomen. Je ziet weer het plusteken `+`."
 help:
-  question: "In welk vak van de tekening staat `lijst.md` nu?"
-  look: "Kijk naar de drie vakken. In de tekening komt een wijziging bij elke stap één vak verder naar rechts."
+  question: "In welk vak van de afbeelding staat `lijst.md` nu?"
+  look: "Kijk naar de drie vakken van de afbeelding. Een wijziging gaat eerst van het vak working directory naar het vak staging area. Daarna gaat de wijziging naar het vak repository."
   hint: "Je hebt twee stappen nodig: eerst klaarzetten, daarna bewaren."
   choice:
     text: "Welke volgorde is juist?"
@@ -34,12 +34,12 @@ help:
       - { text: "Eerst `git commit`, daarna `git add`", feedback: "Bij de commit staat er dan nog niets klaar." }
       - { text: "Alleen `git add`", feedback: "Dan staat de wijziging klaar, maar is er nog geen commit." }
       - { text: "Eerst `git add`, daarna `git commit`", correct: true, feedback: "Eerst zet je de wijziging klaar. Daarna bewaar je haar." }
-  smallerStep: "Doe eerst alleen de eerste stap: zet `lijst.md` klaar. Kijk daarna naar de tekening."
+  smallerStep: "Doe eerst alleen de eerste stap: zet `lijst.md` klaar. Kijk daarna naar de afbeelding."
 demo:
   - command: git add lijst.md
-    explain: "`lijst.md` gaat naar het vak staging area. De wijziging staat nu klaar."
+    explain: "`lijst.md` gaat naar het vak staging area van de afbeelding. De wijziging staat nu klaar."
   - command: git commit -m "Zet oplader op de paklijst"
-    explain: "Bovenaan staat een nieuwe cirkel. Dat is de nieuwe commit. In het vak staging area staat weer: `geen wijzigingen`."
+    explain: "Bovenaan in het vak repository van de afbeelding staat een nieuwe cirkel. Dat is de nieuwe commit. In het vak staging area staat weer: `geen wijzigingen`."
 followUp:
   title: Bewaar een nieuw recept
   setup:
@@ -57,7 +57,7 @@ followUp:
       do:
         what: "Zet de wijziging in `recept.md` klaar."
         where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
-        result: "In de tekening staat `recept.md` in het vak staging area."
+        result: "In de afbeelding staat `recept.md` in het vak staging area."
       check: { any: [{ fileStaged: recept.md }, { newCommits: { min: 1 } }] }
       hint: "Gebruik `git add recept.md`."
     - question:
@@ -68,6 +68,6 @@ followUp:
       do:
         what: "Maak een commit met een duidelijk bericht."
         where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
-        result: "In het vak repository staat bovenaan een nieuwe cirkel met jouw bericht."
+        result: "In het vak repository van de afbeelding staat bovenaan een nieuwe cirkel met jouw bericht."
       check: { all: [{ fileCommitted: recept.md }, { newCommits: { min: 1 } }] }
       hint: "Gebruik `git commit`, daarna `-m` en daarna je bericht."

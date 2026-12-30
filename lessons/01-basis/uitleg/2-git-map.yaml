@@ -6,37 +6,37 @@ setup:
   - init: true
   - write: { path: plan.md, text: "# Plan\n\nIk leer werken met Git.\n" }
 do:
-  what: "Open de Explorer en zoek de map `.git`. Beantwoord daarna de vraag."
+  what: "Open de Explorer en zoek de map `.git`. Klik op `.git`. Lees de namen van de mappen in `.git`. Beantwoord daarna de vraag."
   where: "De Explorer is de lijst met je bestanden. Je opent hem met de knop hieronder. Je kunt ook op het bovenste pictogram links klikken."
-  result: "In de lijst staan `.git` en `plan.md`. Het pijltje voor `.git` betekent: `.git` is een map."
+  result: "In de lijst staan `.git` en `plan.md`. Klik je op `.git`? Dan zie je onder `.git` ook de namen in die map."
   openExplorer: true
 after: { working: [plan.md], staged: [], commits: [] }
 ask:
-  text: "Kijk in de Explorer. Waar staat `plan.md`?"
+  text: "Welke map staat in `.git`?"
   options:
-    - { text: "In de map `.git`", feedback: "In `.git` staan alleen bestanden van Git. Kijk onder de map `.git`." }
-    - { text: "Naast de map `.git`", correct: true, feedback: "Je eigen bestanden blijven in je gewone map. In `.git` staat wat Git bewaart." }
-    - { text: "Nergens, want `plan.md` is weg", feedback: "`git init` verwijdert geen bestanden. Kijk onder de map `.git`." }
+    - { text: "`commits`", feedback: "Er is in `.git` geen map met de naam `commits`. Klik in de Explorer op `.git` en lees de namen." }
+    - { text: "`objects`", correct: true, feedback: "In `objects` bewaart Git wat jij klaarzet en wat er in je commits zit." }
+    - { text: "`bestanden`", feedback: "Er is in `.git` geen map met de naam `bestanden`. Klik in de Explorer op `.git` en lees de namen." }
 diagnose:
   - when: { isRepository: true }
     text: "Klik nog op een antwoord op de vraag. Daarna is deze stap klaar."
   - when: { isRepository: false }
     text: "De map `.git` is er niet meer. Klik boven in dit scherm op Herstel oefenmap."
-success: "Je weet nu waar de repository staat: in de map `.git`. Je bestanden staan naast de map `.git`."
+success: "De map `.git` is de repository. In `.git` staat de map `objects`. Je eigen bestand `plan.md` staat niet in `.git`, maar ernaast."
 help:
-  question: "Welke namen zie je in de Explorer?"
-  look: "Klik op de knop om de Explorer te openen. Zie je `.git` niet? De map is er wel, maar VS Code verbergt hem soms. Zoek dan alleen `plan.md`. Zo kun je de vraag toch beantwoorden."
-  hint: "Git heeft een eigen map: `.git`. Jouw bestanden horen daar niet in."
+  question: "Welke namen zie je in de Explorer onder `.git`?"
+  look: "Klik op de knop om de Explorer te openen. Staan er geen namen onder `.git`? Klik dan nog een keer op `.git`. Zie je `.git` niet? Typ dan `ls .git` in de terminal. Dan zie je dezelfde namen."
+  hint: "De mappen in `.git` hebben Engelse namen. Git heeft die mappen gemaakt."
   choice:
     text: "Waarvoor gebruikt Git de map `.git`?"
     options:
       - { text: "Om jouw commits te bewaren", correct: true, feedback: "Alles wat Git voor jou bewaart, staat in `.git`." }
       - { text: "Om je bestanden te verplaatsen", feedback: "Je bestanden blijven op dezelfde plek staan." }
       - { text: "Om je bestanden op internet te zetten", feedback: "De map `.git` staat alleen op je eigen computer." }
-  smallerStep: "Zoek in de Explorer eerst alleen `plan.md`. Kijk daarna waar de map `.git` staat."
+  smallerStep: "Zoek in de Explorer eerst alleen de map `.git`. Klik daarna op `.git`."
 demo:
-  - explain: "Open de Explorer. Bovenaan staat de map `.git`. Git heeft die map gemaakt bij `git init`."
-  - explain: "Onder `.git` staat `plan.md`. Een bestand in een map staat verder naar rechts. Dat zie je bij `plan.md` niet. Het bestand staat dus naast `.git`."
+  - explain: "Open de Explorer. Bovenaan staat de map `.git`. Git heeft die map gemaakt bij `git init`. Klik op `.git`. In `.git` staat onder andere de map `objects`."
+  - explain: "Onderaan staat `plan.md`. Een bestand in een map staat verder naar rechts. Dat zie je bij `plan.md` niet. Het bestand staat dus naast `.git`."
 followUp:
   title: Maak zelf een map .git
   setup:

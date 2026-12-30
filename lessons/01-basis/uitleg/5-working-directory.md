@@ -1,4 +1,4 @@
-De **working directory** is de map waarin je werkt. Hier open, maak en verander je bestanden. In de tekening is dat het vak working directory.
+De **working directory** is de map waarin je werkt. Hier open, maak en verander je bestanden. In de afbeelding is dat het vak working directory.
 
 Sla je een veranderd bestand op? Dan staat de wijziging in je working directory. Git bewaart die wijziging nog niet vanzelf. Zo kun je eerst iets uitproberen.
 

@@ -15,8 +15,11 @@ ask:
     - { text: "`oefenmap` en daarna `planten`", feedback: "Dan is `planten` de huidige map. Klik op Herstel oefenmap en typ `cd dieren`." }
     - { text: "`dieren` en daarna `oefenmap`", feedback: "Kijk naar de volgorde. De naam van de huidige map staat als laatste." }
     - { text: "`oefenmap` en daarna `dieren`", correct: true, feedback: "`dieren` staat achter `oefenmap`. Dat betekent: `dieren` staat in `oefenmap`." }
+needs:
+  - { folder: dieren }
+  - { commands: 2, text: "Typ eerst het commando dat het pad van de huidige map toont. Klik daarna nog een keer op je antwoord." }
 diagnose: []
-success: "Je las het pad van een map. De laatste naam is de naam van de huidige map."
+success: "Het pad eindigt op `oefenmap` en daarna `dieren`. De laatste naam is de naam van de huidige map."
 help:
   question: "Met welk commando zie je de huidige map?"
   look: "Kijk naar het pad onder je commando. Lees de laatste twee namen van links naar rechts. Eindigt het pad op drie puntjes? Lees dan het pad op de onderste regel, vlak voor `{teken}`."
@@ -53,4 +56,7 @@ followUp:
         options:
           - { text: "`werk`", correct: true, feedback: "Dat is de huidige map." }
           - { text: "`oefenmap`", feedback: "Dan is `oefenmap` nog de huidige map. Typ eerst `cd werk`." }
+      needs:
+        - { folder: werk }
+        - { commands: 2, text: "Typ eerst het commando dat het pad van de huidige map toont. Klik daarna nog een keer op je antwoord." }
       hint: "Typ `cd werk`. Typ daarna `pwd`."

@@ -5,45 +5,52 @@ newConcept: "`git diff --staged`"
 setup:
   - init: true
   - write: { path: menu.md, text: "Soep: ui\nToetje: ijs\n" }
+  - write: { path: drank.md, text: "Warm: koffie\nKoud: water\n" }
   - stage: menu.md
-  - commit: Voeg menu toe
+  - stage: drank.md
+  - commit: Voeg menu en drank toe
   - write: { path: menu.md, text: "Soep: ui\nToetje: taart\n" }
   - stage: menu.md
+  - write: { path: drank.md, text: "Warm: koffie\nKoud: melk\n" }
 do:
-  what: "Typ eerst `git diff`. Typ daarna `git diff --staged`. Beantwoord dan de vraag."
+  what: "Typ eerst `git diff`. Lees de regel met een `+` ervoor. Typ daarna `git diff --staged` en lees ook daar de regel met een `+`. Beantwoord dan de vraag."
   where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`. Je gebruikt twee commando's."
-  result: "Na `git diff` zie je alleen een nieuwe regel met `{teken}`. Na `git diff --staged` zie je een regel met `-` en een regel met `+`."
-after: { working: [], staged: [menu.md], commits: [Voeg menu toe] }
+  result: "Na `git diff` zie je de wijziging in `drank.md`. Na `git diff --staged` zie je de wijziging in `menu.md`."
+after: { working: [drank.md], staged: [menu.md], commits: [Voeg menu en drank toe] }
 ask:
-  text: "Welk toetje komt er in de volgende commit?"
+  text: "Welke nieuwe regel komt in de volgende commit? En welke nieuwe regel nog niet?"
   options:
-    - { text: "`Toetje: ijs`", feedback: "Voor deze regel staat een `-`. Dit is de oude regel." }
-    - { text: "`Toetje: taart`", correct: true, feedback: "Voor deze regel staat een `+`. De wijziging staat klaar voor de volgende commit." }
-    - { text: "Er komt niets in de volgende commit.", feedback: "Zag je alleen een nieuwe regel met `{teken}`? Typ dan ook `git diff --staged`." }
+    - { text: "Wel: `Koud: melk`. Nog niet: `Toetje: taart`.", feedback: "`Koud: melk` zie je na `git diff`. Die regel staat dus nog niet klaar." }
+    - { text: "Wel: `Toetje: taart`. Nog niet: `Koud: melk`.", correct: true, feedback: "`Toetje: taart` zie je na `git diff --staged`. Die regel staat klaar. `Koud: melk` zie je na `git diff`." }
+    - { text: "Wel: `Toetje: ijs`. Nog niet: `Koud: water`.", feedback: "Voor `Toetje: ijs` en `Koud: water` staat een `-`. Dat zijn de oude regels." }
+needs:
+  - { git: ["diff !--staged"], text: "Typ ook `git diff` in de terminal, zonder `--staged`. Klik daarna nog een keer op je antwoord." }
+  - { git: ["diff --staged", "status -v"], text: "Typ ook `git diff --staged` in de terminal. Klik daarna nog een keer op je antwoord." }
 diagnose: []
-success: "Met `--staged` zag je de wijziging die klaarstaat. Zo controleer je wat er in je volgende commit komt."
+success: "`Toetje: taart` staat klaar voor de volgende commit. `Koud: melk` staat nog niet klaar. Met `git diff --staged` controleer je wat er in je volgende commit komt."
 gitSays:
-  - meaning: "Na `git diff` zag je alleen een nieuwe regel met `{teken}`. Dat betekent: alle wijzigingen staan al klaar."
+  - line: "+Koud: melk"
+    meaning: "Deze regel zie je na `git diff`. De wijziging staat nog in de working directory."
   - line: "-Toetje: ijs"
-    meaning: "Er staat een `-` voor. Dit staat in je laatste commit."
+    meaning: "Deze regel zie je na `git diff --staged`. Er staat een `-` voor. Dit staat in je laatste commit."
   - line: "+Toetje: taart"
-    meaning: "Er staat een `+` voor. Dit komt in de volgende commit."
+    meaning: "Deze regel zie je na `git diff --staged`. Er staat een `+` voor. Dit komt in de volgende commit."
 help:
-  question: "In welk vak van de tekening staat `menu.md`?"
+  question: "In welk vak van de afbeelding staat `menu.md`? En in welk vak staat `drank.md`?"
   look: "Kijk in de terminal waar je `git diff --staged` typte. Staan er twee streepjes voor `staged`? Staat er een spatie voor die twee streepjes?"
-  hint: "`menu.md` staat al klaar. Gebruik dus het commando dat de staging area toont."
+  hint: "`git diff` toont wat nog niet klaarstaat. `git diff --staged` toont wat wel klaarstaat."
   choice:
-    text: "Waarom zie je na `git diff` hier geen wijziging?"
+    text: "Waarom zie je de wijziging in `menu.md` niet na `git diff`?"
     options:
-      - { text: "Het bestand is niet veranderd.", feedback: "Er is wel iets veranderd. Dat zie je in het vak staging area van de tekening." }
-      - { text: "De wijziging staat al klaar.", correct: true, feedback: "Daarvoor gebruik je `git diff --staged`." }
+      - { text: "`menu.md` is niet veranderd.", feedback: "`menu.md` is wel veranderd. Het bestand staat in het vak staging area van de afbeelding." }
+      - { text: "De wijziging in `menu.md` staat al klaar.", correct: true, feedback: "Daarvoor gebruik je `git diff --staged`." }
       - { text: "Git werkt niet goed.", feedback: "Er staat geen melding. Git werkt dus goed." }
-  smallerStep: "Typ alleen `git diff --staged`. Zoek daarna de regel met een `+` ervoor."
+  smallerStep: "Typ alleen `git diff`. Schrijf de regel met een `+` op. Typ daarna `git diff --staged` en schrijf ook daar de regel met een `+` op."
 demo:
   - command: git diff
-    explain: "Je ziet alleen een nieuwe regel met `{teken}`. Er staan dus geen wijzigingen in de working directory."
+    explain: "Voor `Koud: melk` staat een `+`. Deze wijziging staat nog in de working directory."
   - command: git diff --staged
-    explain: "Voor `Toetje: ijs` staat een `-`. Voor `Toetje: taart` staat een `+`. Het nieuwe toetje staat klaar."
+    explain: "Voor `Toetje: taart` staat een `+`. Deze wijziging staat klaar en komt in de volgende commit."
 followUp:
   title: Bekijk je klaargezette brief
   setup:
@@ -68,4 +75,6 @@ followUp:
         options:
           - { text: "Zondag", correct: true, feedback: "Voor die regel staat een `+`." }
           - { text: "Zaterdag", feedback: "Voor die regel staat een `-`. Dat is de oude regel." }
+      needs:
+        - { git: ["diff --staged", "status -v"], text: "Bekijk eerst in de terminal de wijziging die klaarstaat. Klik daarna nog een keer op je antwoord." }
       hint: "Gebruik `git diff` met `--staged` erachter."

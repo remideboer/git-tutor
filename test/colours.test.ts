@@ -109,9 +109,9 @@ test("a box always has its own colour and always its name", () => {
 });
 
 test("boxes that do not exist yet have no colour", () => {
-  assert.equal(renderPicture({ repository: false, working: ["a.md"] }).match(/class="zone off"/g)?.length, 2);
+  assert.equal(renderPicture({ repository: false, working: ["a.md"] }).match(/class="zone off"/g)?.length, 4, "two boxes, in the wide and in the narrow shape");
 });
 
 test("the edges of answers and text fields do not use the pale borders of the theme", () => {
-  for (const rule of [/^\.option \{.*$/m, /^textarea \{.*$/m]) assert.match(rule.exec(css)![0], /border: 1px solid var\(--vscode-descriptionForeground\)/);
+  for (const rule of [/^\.option \{.*$/m, /^textarea, input\[type="text"\] \{.*$/m]) assert.match(rule.exec(css)![0], /border: 1px solid var\(--vscode-descriptionForeground\)/);
 });

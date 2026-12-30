@@ -5,22 +5,25 @@ setup:
   - write: { path: boeken/roman.md, text: "# Roman\n" }
   - write: { path: brieven/oma.md, text: "# Brief\n" }
   - write: { path: adres.md, text: "# Adres\n" }
+hide: [boeken/roman.md, brieven/oma.md, adres.md]
 do:
   what: "Bekijk met `ls` wat er in `oefenmap` staat. Beantwoord daarna de vraag."
   where: "In de terminal, onder aan je scherm. Aan het begin is `oefenmap` de huidige map."
-  result: "Je ziet drie namen."
+  result: "Je ziet drie namen: twee mappen en één bestand."
 after: { here: ".", tree: [adres.md, boeken/, boeken/roman.md, brieven/, brieven/oma.md] }
 ask:
-  text: "Hoeveel mappen zie je in de lijst?"
+  text: "Welk bestand staat in `oefenmap`?"
   options:
-    - { text: "Eén", feedback: "Zoek alle namen zonder `.md`. Dat zijn hier de mappen." }
-    - { text: "Twee", correct: true, feedback: "`boeken` en `brieven` zijn mappen. `adres.md` is een bestand." }
-    - { text: "Drie", feedback: "Eén van de drie namen eindigt op `.md`. Dat is een bestand." }
+    - { text: "`brieven`", feedback: "`brieven` heeft geen `.md` aan het einde. Dat is een map." }
+    - { text: "`adres.md`", correct: true, feedback: "`adres.md` eindigt op `.md`. De andere twee namen zijn mappen." }
+    - { text: "`roman.md`", feedback: "`roman.md` staat in de map `boeken`. Lees de namen onder `ls` nog eens." }
+needs:
+  - { commands: 1, text: "Typ eerst `ls` in de terminal en druk op Enter. Klik daarna nog een keer op je antwoord." }
 diagnose: []
-success: "Je zag twee mappen en één bestand. Je lette op `.md` aan het einde van de naam."
+success: "In `oefenmap` staan twee mappen en één bestand: `adres.md`. Aan `.md` zie je dat het een bestand is."
 help:
   question: "Welke namen in de lijst eindigen op `.md`?"
-  look: "Kijk in de terminal onder `ls`. Tel de namen zonder `.md`."
+  look: "Kijk in de terminal onder `ls`. Zoek de naam met `.md` aan het einde."
   hint: "Een naam zonder `.md` is hier een map."
   choice:
     text: "Is `adres.md` een map of een bestand?"
@@ -32,11 +35,12 @@ demo:
   - command: ls
     explain: "Je ziet `adres.md`, `boeken` en `brieven`. Alleen `adres.md` is een bestand."
 followUp:
-  title: Tel de bestanden
+  title: Zoek de twee bestanden
   setup:
     - write: { path: taarten/appel.md, text: "# Appel\n" }
     - write: { path: brood.md, text: "# Brood\n" }
     - write: { path: koek.md, text: "# Koek\n" }
+  hide: [taarten/appel.md, brood.md, koek.md]
   steps:
     - question:
         text: "Waarom gebruik je `ls` en niet `cd`?"
@@ -48,8 +52,11 @@ followUp:
         where: "In de terminal, onder aan je scherm. Aan het begin is `oefenmap` de huidige map."
         result: "Je ziet drie namen."
       ask:
-        text: "Hoeveel bestanden zie je?"
+        text: "Welke twee bestanden staan in `oefenmap`?"
         options:
-          - { text: "Twee", correct: true, feedback: "`brood.md` en `koek.md` zijn bestanden." }
-          - { text: "Drie", feedback: "`taarten` heeft geen `.md`. Dat is een map." }
-      hint: "Tel de namen die eindigen op `.md`."
+          - { text: "`brood.md` en `koek.md`", correct: true, feedback: "De namen `brood.md` en `koek.md` eindigen op `.md`." }
+          - { text: "`brood.md` en `appel.md`", feedback: "`appel.md` staat in de map `taarten`. `ls` toont die naam nu niet." }
+          - { text: "`koek.md` en `taarten`", feedback: "`taarten` heeft geen `.md` aan het einde. Dat is een map." }
+      needs:
+        - { commands: 1, text: "Bekijk eerst in de terminal wat er in `oefenmap` staat. Klik daarna nog een keer op je antwoord." }
+      hint: "Typ `ls`. Zoek de namen die eindigen op `.md`."

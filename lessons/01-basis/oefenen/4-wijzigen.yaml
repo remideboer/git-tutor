@@ -9,18 +9,18 @@ setup:
 do:
   what: "Typ onderaan in `notities.md` een nieuwe regel. Bedenk zelf de tekst. Sla het bestand op. Zet de wijziging klaar. Maak een commit."
   where: "Begin in de editor, naast deze uitleg. De knop hieronder opent `notities.md`. Klik daarna in de terminal, onder aan je scherm."
-  result: "In de tekening staat bovenaan een nieuwe cirkel. In de vakken working directory en staging area staat: `geen wijzigingen`."
+  result: "In het vak repository van de afbeelding staat bovenaan een nieuwe cirkel. In de vakken working directory en staging area staat: `geen wijzigingen`."
   openFile: notities.md
 after: { working: [], staged: [], commits: [jouw bericht, Voeg notities toe] }
 check: { all: [{ fileCommitted: notities.md }, { newCommits: { min: 1 } }] }
 diagnose:
   - when: { fileInWorkingDirectory: notities.md }
-    text: "`notities.md` staat in het vak working directory. Het bestand is dus opgeslagen. De wijziging staat nog niet klaar."
+    text: "`notities.md` staat in het vak working directory van de afbeelding. Het bestand is dus opgeslagen. De wijziging staat nog niet klaar."
   - when: { fileStaged: notities.md }
-    text: "`notities.md` staat in het vak staging area. De wijziging staat dus klaar. Er staat nog maar één cirkel in het vak repository. Er is dus nog geen nieuwe commit."
+    text: "`notities.md` staat in het vak staging area van de afbeelding. De wijziging staat dus klaar. Er staat nog maar één cirkel in het vak repository. Er is dus nog geen nieuwe commit."
   - when: { nothingStaged: true }
-    text: "In het vak working directory staat nog: `geen wijzigingen`. Zie je een rondje `●` naast `notities.md`? Dan is het bestand nog niet opgeslagen."
-success: "Bovenaan in het vak repository staat nu een cirkel met jouw bericht. Je wijziging stond eerst in de working directory. Daarna stond ze in de staging area. Nu zit ze in een commit."
+    text: "In het vak working directory van de afbeelding staat nog: `geen wijzigingen`. Zie je een rondje `●` naast `notities.md`? Dan is het bestand nog niet opgeslagen."
+success: "Bovenaan in het vak repository van de afbeelding staat nu een cirkel met jouw bericht. Je wijziging zit nu in die commit. Zo is je wijziging bewaard."
 gitSays:
   - line: "1 file changed, 1 insertion(+)"
     meaning: "Dit is de regel onder je bericht. `1 insertion(+)` betekent: er is één regel bij gekomen."
@@ -36,14 +36,14 @@ help:
       - { text: "Het bestand opnieuw opslaan", feedback: "Het bestand is al opgeslagen. Je kunt de volgende stap doen." }
       - { text: "De wijziging klaarzetten", correct: true, feedback: "Daarvoor gebruik je `git add`." }
       - { text: "Een repository maken", feedback: "`oefenmap` is al een repository." }
-  smallerStep: "Doe eerst alleen dit: voeg een regel toe en sla op. Kijk daarna naar de tekening."
+  smallerStep: "Doe eerst alleen dit: voeg een regel toe en sla op. Kijk daarna naar de afbeelding."
 demo:
   - write: { path: notities.md, text: "# Notities\n\nLes 1: een commit is een bewaard moment.\nLes 2: met git add zet je iets klaar.\n" }
-    explain: "Het bestand is veranderd en opgeslagen. Daarom staat `notities.md` nu in het vak working directory."
+    explain: "Het bestand is veranderd en opgeslagen. Daarom staat `notities.md` nu in het vak working directory van de afbeelding."
   - command: git add notities.md
-    explain: "`notities.md` staat nu in het vak staging area. De wijziging staat klaar."
+    explain: "`notities.md` staat nu in het vak staging area van de afbeelding. De wijziging staat klaar."
   - command: git commit -m "Voeg notities van les 2 toe"
-    explain: "Bovenaan in het vak repository staat een nieuwe cirkel. De wijziging zit nu in die commit."
+    explain: "Bovenaan in het vak repository van de afbeelding staat een nieuwe cirkel. De wijziging zit nu in die commit."
 followUp:
   title: Verander en bewaar je logboek
   setup:
@@ -53,14 +53,14 @@ followUp:
     - commit: Voeg logboek toe
   steps:
     - question:
-        text: "Wanneer komt `logboek.md` in het vak working directory?"
+        text: "Wanneer komt `logboek.md` in het vak working directory van de afbeelding?"
         options:
           - { text: "Als je het bestand hebt opgeslagen", correct: true, feedback: "Daarna staat de wijziging in de working directory." }
           - { text: "Als je het bestand hebt geopend", feedback: "Openen verandert niets aan het bestand." }
       do:
         what: "Typ onderaan in `logboek.md` een nieuwe regel. Bedenk zelf de tekst. Sla het bestand op."
         where: "In de editor, naast deze uitleg. De knop hieronder opent `logboek.md`."
-        result: "In de tekening staat `logboek.md` in het vak working directory."
+        result: "In de afbeelding staat `logboek.md` in het vak working directory."
         openFile: logboek.md
       check: { any: [{ filePending: logboek.md }, { newCommits: { min: 1 } }] }
       hint: "Zie je een rondje `●` naast de bestandsnaam? Sla het bestand dan op met Ctrl+S (Mac: Cmd+S)."
@@ -72,7 +72,7 @@ followUp:
       do:
         what: "Zet de wijziging in `logboek.md` klaar."
         where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
-        result: "In de tekening staat `logboek.md` in het vak staging area."
+        result: "In de afbeelding staat `logboek.md` in het vak staging area."
       check: { any: [{ fileStaged: logboek.md }, { newCommits: { min: 1 } }] }
       hint: "Gebruik `git add logboek.md`."
     - question:
@@ -83,6 +83,6 @@ followUp:
       do:
         what: "Maak een commit met een duidelijk bericht."
         where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
-        result: "In het vak repository staat bovenaan een nieuwe cirkel met jouw bericht."
+        result: "In het vak repository van de afbeelding staat bovenaan een nieuwe cirkel met jouw bericht."
       check: { all: [{ fileCommitted: logboek.md }, { newCommits: { min: 1 } }] }
       hint: "Gebruik `git commit`, daarna `-m` en daarna je bericht."

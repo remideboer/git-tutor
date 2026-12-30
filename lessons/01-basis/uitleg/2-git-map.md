@@ -14,5 +14,5 @@ Verander of verwijder niets in `.git`. Zonder `.git` zijn al je commits weg. Je 
 - In deze oefenmap laat VS Code `.git` wel zien. In andere mappen zie je `.git` meestal niet. De map `.git` is er dan wel.
 - De bestanden in `.git` zijn voor Git. Je hoeft ze niet te begrijpen.
 - Elk project heeft één map `.git`.
-- In de tekening horen de vakken staging area en repository bij `.git`.
+- In de afbeelding horen de vakken staging area en repository bij `.git`.
 - Een map met `.git` erin noemen we vaak ook een repository. Dat doen we in deze lessen ook.

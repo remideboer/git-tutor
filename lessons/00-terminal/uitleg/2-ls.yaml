@@ -27,9 +27,11 @@ after: { here: ".", tree: [foto/, foto/bos.md, foto/strand.md, plan.md] }
 ask:
   text: "Welke van de twee namen is een map?"
   options:
-    - { text: "`foto`", correct: true, feedback: "`foto` is een map. In de tekening heeft `foto` ook een randje erboven." }
+    - { text: "`foto`", correct: true, feedback: "`foto` is een map. In de afbeelding heeft `foto` ook een randje erboven." }
     - { text: "`plan.md`", feedback: "`.md` aan het einde betekent hier: dit is een bestand." }
     - { text: "Allebei", feedback: "Eén naam eindigt op `.md`. Dat is een bestand." }
+needs:
+  - { commands: 1, text: "Typ eerst `ls` in de terminal en druk op Enter. Klik daarna nog een keer op je antwoord." }
 diagnose: []
 success: "Je ziet nu wat er in `oefenmap` staat: de map `foto` en het bestand `plan.md`."
 gitSays:
@@ -71,6 +73,7 @@ followUp:
   setup:
     - write: { path: spellen/schaken.md, text: "# Schaken\n" }
     - write: { path: scores.md, text: "# Scores\n" }
+  hide: [spellen/schaken.md, scores.md]
   steps:
     - question:
         text: "Wat doet `ls`?"
@@ -86,4 +89,7 @@ followUp:
         options:
           - { text: "`scores.md`", correct: true, feedback: "Je ziet `.md` aan het einde. Het is dus een bestand." }
           - { text: "`spellen`", feedback: "`spellen` heeft geen `.md` aan het einde. Dat is een map." }
+          - { text: "`schaken.md`", feedback: "`schaken.md` staat in de map `spellen`. `ls` toont die naam nu niet." }
+      needs:
+        - { commands: 1, text: "Typ eerst `ls` in de terminal en druk op Enter. Klik daarna nog een keer op je antwoord." }
       hint: "Zoek een naam met `.md` aan het einde."

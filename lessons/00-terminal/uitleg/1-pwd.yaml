@@ -25,9 +25,11 @@ ask:
   options:
     - { text: "`foto`", feedback: "`foto` staat in de huidige map. Kijk naar het einde van het pad." }
     - { text: "`oefenmap`", correct: true, feedback: "De laatste naam is de naam van de huidige map. Dat is `oefenmap`." }
-    - { text: "`pwd`", feedback: "`pwd` is het commando dat je typte. Kijk op de regel eronder." }
+    - { text: "`pwd`", feedback: "`pwd` is het commando zelf. Kijk op de regel onder `pwd`." }
+needs:
+  - { commands: 1, text: "Typ eerst `pwd` in de terminal en druk op Enter. Klik daarna nog een keer op je antwoord." }
 diagnose: []
-success: "De huidige map is `oefenmap`. Dat zag je aan de laatste naam in het pad."
+success: "De huidige map is `oefenmap`. Dat is de laatste naam in het pad."
 gitSays:
   - shell: [powershell]
     line: "Path"
@@ -71,4 +73,6 @@ followUp:
         options:
           - { text: "`recepten`", feedback: "`recepten` staat in de huidige map. Lees de laatste naam in het pad." }
           - { text: "`oefenmap`", correct: true, feedback: "`oefenmap` is de laatste naam in het pad." }
+      needs:
+        - { commands: 1, text: "Typ eerst `pwd` in de terminal en druk op Enter. Klik daarna nog een keer op je antwoord." }
       hint: "Lees de laatste naam in het pad onder `pwd`."

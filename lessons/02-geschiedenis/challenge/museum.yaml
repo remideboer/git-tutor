@@ -19,7 +19,7 @@ setup:
 do:
   what: "In de commit `Verander tijd zondag` is de tijd van zondag veranderd. Dat was niet de bedoeling. Zoek de oude tijd in die commit. Zet de oude tijd terug in `tijden.md` en sla het bestand op. Maak een commit met alleen `tijden.md`."
   where: "De terminal staat onder aan je scherm. De huidige map is `oefenmap`. De knop hieronder opent `tijden.md`. Bedenk zelf welke stappen je doet."
-  result: "Bovenaan in het vak repository staat een nieuwe cirkel. `nieuws.md` staat nog in het vak working directory."
+  result: "Bovenaan in het vak repository van de afbeelding staat een nieuwe cirkel. `nieuws.md` staat nog in het vak working directory."
   openFile: tijden.md
 check:
   all:
@@ -31,7 +31,7 @@ check:
     - filePending: nieuws.md
 diagnose:
   - when: { all: [{ newCommits: { min: 1 } }, { not: { filePending: nieuws.md } }] }
-    text: "`nieuws.md` staat niet meer in het vak working directory. Het bestand zit nu ook in een commit. Klik boven in dit scherm op Herstel oefenmap en begin opnieuw."
+    text: "`nieuws.md` staat niet meer in het vak working directory van de afbeelding. Het bestand zit nu ook in een commit. Klik boven in dit scherm op Herstel oefenmap en begin opnieuw."
   - when: { newCommits: { min: 2 } }
     text: "Er zijn meer dan vijf commits. Je maakte dus meer dan één nieuwe commit. Klik boven in dit scherm op Herstel oefenmap en begin opnieuw."
   - when: { all: [{ newCommits: { is: 1 } }, { not: { headFileContains: { path: tijden.md, text: "Maandag: gesloten" } } }] }
@@ -39,35 +39,35 @@ diagnose:
   - when: { newCommits: { is: 1 } }
     text: "In de nieuwe commit staat de oude tijd nog niet. Bekijk nog eens de commit `Verander tijd zondag`. Klik daarna boven in dit scherm op Herstel oefenmap en begin opnieuw."
   - when: { fileStaged: nieuws.md }
-    text: "`nieuws.md` staat in het vak staging area. Het bestand staat dus ook klaar. Klik boven in dit scherm op Herstel oefenmap en begin opnieuw."
+    text: "`nieuws.md` staat in het vak staging area van de afbeelding. Het bestand staat dus ook klaar. Klik boven in dit scherm op Herstel oefenmap en begin opnieuw."
   - when: { not: { filePending: tijden.md } }
-    text: "`tijden.md` staat nog niet in het vak working directory. Heb je het bestand al veranderd en opgeslagen? Zoek eerst de oude tijd in de geschiedenis."
+    text: "`tijden.md` staat nog niet in het vak working directory van de afbeelding. Heb je het bestand al veranderd en opgeslagen? Zoek eerst de oude tijd in de geschiedenis."
   - when: { not: { workingFileContains: { path: tijden.md, text: "Zondag: 12 uur" } } }
     text: "In `tijden.md` staat nog niet de oude tijd. Kijk in de commit `Verander tijd zondag` naar de regel met een `-` ervoor."
   - when: { nothingStaged: true }
-    text: "In het vak staging area staat: `geen wijzigingen`. Er staat dus nog niets klaar."
+    text: "In het vak staging area van de afbeelding staat: `geen wijzigingen`. Er staat dus nog niets klaar."
   - when: { newCommits: { is: 0 } }
-    text: "`tijden.md` staat in het vak staging area. Het bestand staat dus klaar. Er is nog geen nieuwe cirkel in het vak repository."
-success: "Je vond de oude tijd terug in de geschiedenis. In het vak working directory staat alleen nog `nieuws.md`. Je bedacht zelf welke commando's je nodig had."
+    text: "`tijden.md` staat in het vak staging area van de afbeelding. Het bestand staat dus klaar. Er is nog geen nieuwe cirkel in het vak repository."
+success: "In `tijden.md` staat weer: `Zondag: 12 uur`. In het vak working directory van de afbeelding staat alleen nog `nieuws.md`. Welke commando's nodig waren, stond niet in de opdracht."
 questions:
-  - text: "Je zocht wat er in één oude commit veranderde. Waarom had je daarvoor een hash nodig?"
+  - text: "Je wilt zien wat er in één oude commit veranderde. Waarom gebruik je dan een hash?"
     options:
-      - { text: "De hash zet het bestand vanzelf terug.", feedback: "Je zette de regel zelf terug. Met de hash bekeek je alleen de commit." }
-      - { text: "De hash wijst precies één commit aan.", correct: true, feedback: "Daardoor toonde Git de commit die jij wilde zien." }
+      - { text: "De hash zet het bestand vanzelf terug.", feedback: "Een hash verandert niets in je bestand. Met de hash bekijk je alleen de commit." }
+      - { text: "De hash wijst precies één commit aan.", correct: true, feedback: "Met die hash toont `git show` precies de commit die jij wilt zien." }
       - { text: "De hash is het bericht van de commit.", feedback: "Het bericht schrijf je zelf. De hash maakt Git." }
   - text: "Je nieuwste commit heeft de hash `{hash1}`. Wat zie je als je die bekijkt met `git show`?"
     options:
       - { text: "Alleen de namen van alle bestanden in de map", feedback: "`git show` laat zien wat er in één commit veranderde." }
       - { text: "De wijziging in `nieuws.md`", feedback: "`nieuws.md` zit niet in je commit. Het bestand staat nog in de working directory." }
       - { text: "De regel in `tijden.md` die jij hebt teruggezet", correct: true, feedback: "Die regel heeft een `+`. De regel die je weghaalde, heeft een `-`." }
-  - text: "In de tekening staat {pending} nog in de working directory. Met welk commando zie je dat in de terminal?"
+  - text: "In de afbeelding staat {pending} nog in de working directory. Met welk commando zie je dat in de terminal?"
     options:
       - { text: "`git status`", correct: true, feedback: "Je ziet het bestand onder `Changes not staged for commit:`." }
       - { text: "`git log`", feedback: "Daarmee zie je alleen commits. Deze wijziging zit niet in een commit." }
       - { text: "`git init`", feedback: "Daarmee maak je een repository. Die is er al." }
 help:
   question: "In welke commit is de regel veranderd? Hoe kun je in die commit kijken?"
-  look: "Kijk in de tekening of met `git log --oneline` naar `Verander tijd zondag`. Welke hash hoort erbij? Zie je onderaan `:`? Dan is er nog meer tekst. Druk op de pijl omlaag om verder te lezen en op `q` om te stoppen."
+  look: "Kijk in de afbeelding of met `git log --oneline` naar `Verander tijd zondag`. Welke hash hoort erbij? Zie je onderaan `:`? Dan is er nog meer tekst. Druk op de pijl omlaag om verder te lezen en op `q` om te stoppen."
   hint: "Je hebt drie delen: de oude regel zoeken, het bestand veranderen en een commit maken. Zet alleen `tijden.md` klaar."
   choice:
     text: "Je bekijkt de commit `Verander tijd zondag`. Waar staat de oude tijd?"
@@ -84,9 +84,9 @@ demo:
   - write: { path: tijden.md, text: "Zaterdag: 10 uur\nZondag: 12 uur\nMaandag: gesloten\n" }
     explain: "`Zondag: 12 uur` staat weer in `tijden.md`. De andere regels zijn hetzelfde gebleven."
   - command: git add tijden.md
-    explain: "Alleen `tijden.md` staat in het vak staging area. `nieuws.md` blijft in het vak working directory."
+    explain: "Alleen `tijden.md` staat in het vak staging area van de afbeelding. `nieuws.md` blijft in het vak working directory."
   - command: git commit -m "Zet oude tijd van zondag terug"
-    explain: "Bovenaan staat een nieuwe cirkel. De oude commits staan er ook nog. De geschiedenis blijft dus compleet."
+    explain: "Bovenaan in het vak repository van de afbeelding staat een nieuwe cirkel. De oude commits staan er ook nog. De geschiedenis blijft dus compleet."
 followUp:
   title: Zoek een oude film voor een bioscoop
   setup:
@@ -113,6 +113,8 @@ followUp:
         options:
           - { text: "`Zaal 1: De Storm`", feedback: "Voor deze regel staat een `+`. Dat is de nieuwe regel." }
           - { text: "`Zaal 1: De Reis`", correct: true, feedback: "Voor deze regel staat een `-`. Dat is de oude regel." }
+      needs:
+        - { git: ["show", "log -p", "log --patch"], text: "Bekijk eerst de commit `Verander film` in de terminal. Klik daarna nog een keer op je antwoord." }
       hint: "Zoek de hash met `git log --oneline`. Gebruik die achter `git show`."
     - question:
         text: "Je zet de oude regel terug. Verandert de oude commit daardoor?"
@@ -122,7 +124,7 @@ followUp:
       do:
         what: "Zoek in `zalen.md` de regel `Zaal 1: De Storm`. Verander die regel in `Zaal 1: De Reis`. Sla het bestand op."
         where: "In de editor, naast deze uitleg. De knop hieronder opent `zalen.md`."
-        result: "In de tekening staat `zalen.md` in het vak working directory."
+        result: "In de afbeelding staat `zalen.md` in het vak working directory."
         openFile: zalen.md
       check: { workingFileContains: { path: zalen.md, text: "Zaal 1: De Reis" } }
       hint: "Zie je een rondje `●` naast de bestandsnaam? Sla het bestand dan op met Ctrl+S (Mac: Cmd+S)."
@@ -134,7 +136,7 @@ followUp:
       do:
         what: "Zet `zalen.md` klaar. Zet `posters.md` niet klaar."
         where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
-        result: "In de tekening staat `zalen.md` in het vak staging area."
+        result: "In de afbeelding staat `zalen.md` in het vak staging area."
       check:
         any:
           - all: [{ fileStaged: zalen.md }, { not: { fileStaged: posters.md } }]
@@ -148,6 +150,6 @@ followUp:
       do:
         what: "Maak een commit met een duidelijk bericht."
         where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
-        result: "Bovenaan in het vak repository staat een nieuwe cirkel met jouw bericht."
+        result: "Bovenaan in het vak repository van de afbeelding staat een nieuwe cirkel met jouw bericht."
       check: { all: [{ headCommitFiles: [zalen.md] }, { newCommits: { min: 1 } }] }
       hint: "Gebruik `git commit`, daarna `-m` en daarna je bericht."

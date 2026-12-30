@@ -23,6 +23,8 @@ ask:
     - { text: "`Schrijf het einde`", feedback: "Dit bericht staat bovenaan. Dat is de nieuwste commit." }
     - { text: "`Schrijf het begin`", feedback: "Dit bericht staat onderaan. Dat is de eerste commit zelf." }
     - { text: "`Voeg storm toe`", correct: true, feedback: "Dit bericht staat vlak boven de onderste commit. Je leest de lijst van onder naar boven." }
+needs:
+  - { git: ["log"], text: "Bekijk eerst alle commits in de terminal. Klik daarna nog een keer op je antwoord." }
 diagnose: []
 success: "`Schrijf het begin` staat onderaan. Dat is de eerste commit. Vlak daarboven staat `Voeg storm toe`. Van onder naar boven lees je dus wat er na elkaar gebeurde."
 help:
@@ -67,4 +69,6 @@ followUp:
           - { text: "Het dak", feedback: "Dat bericht staat bovenaan. Dat is de nieuwste commit." }
           - { text: "Het raam", correct: true, feedback: "Dat bericht staat vlak boven de onderste commit." }
           - { text: "De deur", feedback: "Dat bericht staat onderaan. Dat is de eerste commit." }
+      needs:
+        - { git: ["log"], text: "Bekijk eerst alle commits in de terminal. Klik daarna nog een keer op je antwoord." }
       hint: "Begin onderaan in de lijst. Lees daarna het bericht dat erboven staat."

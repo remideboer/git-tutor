@@ -8,7 +8,7 @@ setup:
 do:
   what: "Typ `git add plan.md` en druk op Enter."
   where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
-  result: "In de tekening staat `plan.md` in het vak staging area."
+  result: "In de afbeelding staat `plan.md` in het vak staging area."
 after: { working: [], staged: [plan.md], commits: [] }
 check:
   any:
@@ -16,14 +16,14 @@ check:
     - all: [{ fileCommitted: plan.md }, { newCommits: { min: 1 } }]
 diagnose:
   - when: { fileInWorkingDirectory: plan.md }
-    text: "`plan.md` staat nog in het vak working directory van de tekening."
-success: "`plan.md` staat nu in het vak staging area van de tekening. Dat betekent: het bestand staat klaar. Het komt in je volgende commit."
+    text: "`plan.md` staat nog in het vak working directory van de afbeelding."
+success: "`plan.md` staat nu in het vak staging area van de afbeelding. Dat betekent: het bestand staat klaar. Het komt in je volgende commit."
 gitSays:
   - meaning: "Op de nieuwe regel staat weer het teken `{teken}`. Het teken `{teken}` betekent: het commando is klaar. Er staat geen melding onder `git add`. Het ging dus goed."
-  - meaning: "In de tekening zie je dat het is gelukt. `plan.md` staat in het vak staging area."
+  - meaning: "In de afbeelding zie je dat het is gelukt. `plan.md` staat in het vak staging area."
 help:
-  question: "Kijk naar de tekening. In welk vak staat `plan.md` nu?"
-  look: "Kijk in de terminal. Is de bestandsnaam precies hetzelfde als in de tekening?"
+  question: "Kijk naar de afbeelding. In welk vak staat `plan.md` nu?"
+  look: "Kijk in de terminal. Is de bestandsnaam precies hetzelfde als in de afbeelding?"
   hint: "Met `git add` zet je een bestand klaar. Daarom typ je de bestandsnaam achter `git add`."
   choice:
     text: "Wat typ je na `git add` om `plan.md` klaar te zetten?"
@@ -34,7 +34,7 @@ help:
   smallerStep: "Typ eerst alleen `git add` en een spatie. Typ daarna de naam van het bestand."
 demo:
   - command: git add plan.md
-    explain: "`plan.md` gaat naar het vak staging area. Het staat nu klaar voor de volgende commit."
+    explain: "`plan.md` gaat naar het vak staging area van de afbeelding. Het staat nu klaar voor de volgende commit."
 followUp:
   title: Zet je rooster klaar
   setup:
@@ -50,6 +50,6 @@ followUp:
       do:
         what: "Zet `rooster.md` klaar."
         where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
-        result: "In de tekening staat `rooster.md` in het vak staging area."
+        result: "In de afbeelding staat `rooster.md` in het vak staging area."
       check: { any: [{ fileStaged: rooster.md }, { all: [{ fileCommitted: rooster.md }, { newCommits: { min: 1 } }] }] }
       hint: "Gebruik `git add rooster.md`."

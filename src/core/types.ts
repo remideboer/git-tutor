@@ -42,6 +42,8 @@ export interface Picture {
   tree?: string[];
   /** The folder the terminal is in, seen from the practice folder; "." is the practice folder itself. */
   here?: string;
+  /** Files that the student has to look up. Their names are not in the picture yet. */
+  hidden?: string[];
 }
 
 /** Two versions of one file next to each other. The lines that differ get a minus or plus sign. */
@@ -59,9 +61,43 @@ export interface Help {
 
 export interface DemoStep { command?: string; write?: { path: string; text: string }; explain: string }
 
-/** `ask` replaces `check` for a step that leaves no trace in the folder. */
-export interface FollowUpStep { question: Question; do: Instruction; check?: Check; ask?: Question; hint: string }
-export interface FollowUp { title: string; setup: SetupStep[]; steps: FollowUpStep[] }
+/**
+ * What the student does before an answer or note counts, so no step of the task can be left out. One object holds one kind of need.
+ * VS Code cannot always tell the folder of the terminal. Then `folder`, `visited` and `commands` are not checked.
+ */
+export interface Need {
+  /** This is the current folder. */
+  folder?: string;
+  /** This was the current folder at some moment in this step. */
+  visited?: string;
+  /** At least this many commands were run in this step. */
+  commands?: number;
+  /** One of these Git commands was run in this step. Other options may be present, so other solutions stay right. "diff !--staged" means: without that option. */
+  git?: string[];
+  /** With `git`: the command was run after the last change in the folder. */
+  fresh?: boolean;
+  /** Says what to do first. Only a need with `folder` has a standard text. */
+  text?: string;
+}
+
+/** The first part of a task: the student writes down what is found. The note stays on the screen in the next part, which needs it. */
+export interface Note {
+  /** Only for the note of a task. A follow-up step has its own `do`. */
+  do?: Instruction;
+  label: string;
+  /** The names that have to be in the note, in any order. */
+  answer: string[];
+  wrong: string;
+  /** The text of the saved note. Only this text is stored, never what the student typed. */
+  saved: string;
+  /** The names of the hidden files in this folder appear in the picture when the note is saved. */
+  folder?: string;
+  needs?: Need[];
+}
+
+/** `ask` or `note` replaces `check` for a step that leaves no trace in the folder. */
+export interface FollowUpStep { question: Question; do: Instruction; check?: Check; ask?: Question; note?: Note; needs?: Need[]; hint: string }
+export interface FollowUp { title: string; setup: SetupStep[]; hide?: string[]; steps: FollowUpStep[] }
 
 /** One line that Git or the terminal prints, and what it means. Without a line: Git prints nothing, or a general remark. */
 export interface GitLine { line?: string; meaning: string; shell?: Shell[] }
@@ -84,6 +120,12 @@ export interface Task {
   check: Check;
   /** The task is finished by the right answer, for a step that leaves no trace in the repository. With a `check` too, both are needed. */
   ask?: Question;
+  /** What the student does before the answer to `ask` counts. */
+  needs?: Need[];
+  /** The first part of a task with two parts. `do` and `ask` or `check` are the second part. */
+  note?: Note;
+  /** Files whose names the picture shows only after the task, because the student has to look them up. */
+  hide?: string[];
   diagnose: { when: Check; text: string }[];
   success: string;
   gitSays?: GitLine[];
@@ -192,6 +234,14 @@ export interface Run {
   questionAnswered: boolean;
   /** The question after a follow-up action is answered. */
   confirmed?: boolean;
+  /** The saved notes of this step: texts from the lesson, not what the student typed. */
+  notes?: string[];
+  /** Folders that were the current folder in this step. */
+  visited?: string[];
+  /** Number of commands in this step. */
+  ran?: number;
+  /** Git commands in this step that only show something, with their options. An empty text marks a change in the folder. */
+  looked?: string[];
   dialogue?: DialogueTurn[];
 }
 

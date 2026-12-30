@@ -9,13 +9,13 @@ setup:
 do:
   what: "Typ `git commit -m \"Voeg plan toe\"` en druk op Enter."
   where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
-  result: "In het vak repository staat een cirkel met `Voeg plan toe`. Die cirkel is je commit."
+  result: "In het vak repository van de afbeelding staat een cirkel met `Voeg plan toe`. Die cirkel is je commit."
 after: { working: [], staged: [], commits: [Voeg plan toe] }
 check: { fileCommitted: plan.md }
 diagnose:
   - when: { fileStaged: plan.md }
-    text: "`plan.md` staat nog in het vak staging area. In het vak repository staat nog: `nog geen commits`."
-success: "In de tekening zie je een cirkel met `Voeg plan toe`. Dat is je commit. Daarin is `plan.md` bewaard. In de vakken working directory en staging area staat nu: `geen wijzigingen`. Je bestand is niet weg. Het staat nog in je map."
+    text: "`plan.md` staat nog in het vak staging area van de afbeelding. In het vak repository staat nog: `nog geen commits`."
+success: "In de afbeelding zie je een cirkel met `Voeg plan toe`. Dat is je commit. Daarin is `plan.md` bewaard. In de vakken working directory en staging area staat nu: `geen wijzigingen`. Je bestand is niet weg. Het staat nog in je map."
 gitSays:
   - line: "[main (root-commit) 74f6653] Voeg plan toe"
     meaning: "Tussen de haakjes `[` en `]` staan drie dingen. Het eerste is `main` of `master`. Wat `main` is, leer je in het onderdeel Branches."
@@ -40,7 +40,7 @@ help:
   smallerStep: "Typ alleen `git commit -m` en een spatie. Typ daarna je bericht tussen dubbele aanhalingstekens."
 demo:
   - command: git commit -m "Voeg plan toe"
-    explain: "In het vak repository komt een cirkel. Dat is de commit met `plan.md`. Naast de cirkel staat het bericht."
+    explain: "In het vak repository van de afbeelding komt een cirkel. Dat is de commit met `plan.md`. Naast de cirkel staat het bericht."
 followUp:
   title: Maak een commit van een boekenlijst
   setup:
@@ -57,6 +57,6 @@ followUp:
       do:
         what: "Maak een commit met het bericht: Voeg boekenlijst toe."
         where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
-        result: "In het vak repository staat een cirkel met jouw bericht. Die cirkel is je commit."
+        result: "In het vak repository van de afbeelding staat een cirkel met jouw bericht. Die cirkel is je commit."
       check: { fileCommitted: boeken.md }
       hint: "Gebruik hetzelfde commando als in het voorbeeld. Verander alleen het bericht."

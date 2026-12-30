@@ -23,8 +23,10 @@ ask:
     - { text: "`Zaal: Het Dok`", feedback: "Voor deze regel staat een `+`. Dit is de nieuwe zaal." }
     - { text: "`Zaal: De Linde`", correct: true, feedback: "Voor deze regel staat een `-`. Dit is de oude zaal." }
     - { text: "Er stond nog geen zaal.", feedback: "Kijk of in de terminal het bericht `Kies andere zaal` staat. Zoek daarna een regel met `-`." }
+needs:
+  - { git: ["show", "log -p", "log --patch"], text: "Bekijk eerst de commit `Kies andere zaal` in de terminal. Klik daarna nog een keer op je antwoord." }
 diagnose: []
-success: "De oude zaal staat niet meer in `feest.md`. In de geschiedenis vond je die terug. Je zocht eerst de hash en keek daarna in de commit."
+success: "De oude zaal staat niet meer in `feest.md`. In de geschiedenis staat de oude zaal nog wel. Met de hash bekijk je de commit waarin de zaal veranderde."
 gitSays:
   - line: "Kies andere zaal"
     meaning: "Dit is het bericht. Zo zie je dat je de goede commit bekijkt."
@@ -34,7 +36,7 @@ gitSays:
     meaning: "Er staat een `+` voor. Dit is de nieuwe zaal."
 help:
   question: "Welke twee dingen heb je nodig om in een commit te kijken?"
-  look: "Kijk in de tekening naar `Kies andere zaal`. Welke tekens staan ervoor? Staan dezelfde tekens in je commando? Zie je onderaan `:`? Dan is er nog meer tekst. Druk op de pijl omlaag om verder te lezen en op `q` om te stoppen."
+  look: "Kijk in de afbeelding naar `Kies andere zaal`. Welke tekens staan ervoor? Staan dezelfde tekens in je commando? Zie je onderaan `:`? Dan is er nog meer tekst. Druk op de pijl omlaag om verder te lezen en op `q` om te stoppen."
   hint: "Zoek eerst de hash met `git log --oneline`. Gebruik die hash daarna achter `git show`."
   choice:
     text: "Welke hash hoort bij `Kies andere zaal`?"
@@ -76,4 +78,6 @@ followUp:
         options:
           - { text: "Max", feedback: "Voor `Naam: Max` staat een `+`. Dat is de nieuwe naam." }
           - { text: "Boris", correct: true, feedback: "Voor `Naam: Boris` staat een `-`. Dat is de oude naam." }
+      needs:
+        - { git: ["show", "log -p", "log --patch"], text: "Bekijk eerst de commit `Verander naam` in de terminal. Klik daarna nog een keer op je antwoord." }
       hint: "Gebruik `git show` met de hash van `Verander naam`."
