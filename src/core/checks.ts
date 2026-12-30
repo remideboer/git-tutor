@@ -3,7 +3,7 @@ import type { Check } from "./types.ts";
 
 export const CHECK_NAMES = [
   "all", "any", "not", "isRepository", "newCommits", "headCommitFiles", "fileCommitted", "fileStaged",
-  "filePending", "fileInWorkingDirectory", "nothingStaged", "fileInHead", "headFileContains", "workingFileContains",
+  "filePending", "fileInWorkingDirectory", "nothingStaged", "fileInHead", "headFileContains", "workingFileContains", "folderExists",
 ] as const;
 
 const includes = (text: string | undefined, part: string) => (text ?? "").toLowerCase().includes(part.toLowerCase());
@@ -36,5 +36,6 @@ export function evaluate(check: Check, state: RepoState, baseCommits: number): b
   if ("workingFileContains" in check) {
     return includes(state.workingFiles[check.workingFileContains.path], check.workingFileContains.text);
   }
+  if ("folderExists" in check) return state.folders.includes(check.folderExists);
   return false;
 }

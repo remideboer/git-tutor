@@ -1,0 +1,56 @@
+id: oefenen-cd
+title: Kijk in een andere map
+learningGoals: [lopen, kijken]
+setup:
+  - write: { path: school/toets.md, text: "# Toets\n" }
+  - write: { path: vrienden/feest.md, text: "# Feest\n" }
+  - write: { path: menu.md, text: "# Menu\n" }
+do:
+  what: "Ga naar de map `school`. Bekijk wat daar staat. Beantwoord daarna de vraag."
+  where: "In de terminal. Je gebruikt twee commando's."
+  result: "Je ziet de naam van één bestand."
+after: { here: school, tree: [menu.md, school/, school/toets.md, vrienden/, vrienden/feest.md] }
+ask:
+  text: "Welk bestand staat in de map `school`?"
+  options:
+    - { text: "`menu.md`", feedback: "`menu.md` staat in `oefenmap`. Ga eerst naar de map `school`." }
+    - { text: "`toets.md`", correct: true, feedback: "Je was in `school`. Daarom toonde `ls` het bestand `toets.md`." }
+    - { text: "`feest.md`", feedback: "`feest.md` staat in de map `vrienden`." }
+diagnose: []
+success: "Je ging naar `school` en zag daar `toets.md`. Je gebruikte `cd` en daarna `ls`."
+help:
+  question: "In welke map ben je nu? Hoe zie je dat?"
+  look: "Kijk naar de naam vlak voor `{teken}`. Staat daar `school`?"
+  hint: "Je gaat eerst naar de map. Daarna vraag je de lijst."
+  choice:
+    text: "Welke volgorde past bij deze opdracht?"
+    options:
+      - { text: "Eerst `ls`, dan `cd school`", feedback: "Dan zie je de lijst van `oefenmap`." }
+      - { text: "Eerst `cd school`, dan `ls`", correct: true, feedback: "Dan zie je de lijst van `school`." }
+  smallerStep: "Doe eerst alleen de eerste stap: ga naar de map `school`."
+demo:
+  - command: cd school
+    explain: "De terminal is nu in `school`. De pijl in de tekening wijst naar `school`."
+  - command: ls
+    explain: "In de lijst staat `toets.md`. Dat is het enige bestand in `school`."
+followUp:
+  title: Kijk in de map met kleuren
+  setup:
+    - write: { path: kleuren/blauw.md, text: "# Blauw\n" }
+    - write: { path: vormen/rond.md, text: "# Rond\n" }
+  steps:
+    - question:
+        text: "Waarom ga je eerst naar `kleuren` en typ je daarna pas `ls`?"
+        options:
+          - { text: "`ls` toont de map waarin je bent.", correct: true, feedback: "Je moet dus eerst in de goede map zijn." }
+          - { text: "`ls` werkt maar één keer.", feedback: "Je kunt `ls` zo vaak typen als je wilt." }
+      do:
+        what: "Ga naar de map `kleuren`. Bekijk wat daar staat."
+        where: "In de terminal."
+        result: "Je ziet de naam van één bestand."
+      ask:
+        text: "Welk bestand staat in `kleuren`?"
+        options:
+          - { text: "`rond.md`", feedback: "`rond.md` staat in de map `vormen`." }
+          - { text: "`blauw.md`", correct: true, feedback: "Dat zag je met `ls` in de map `kleuren`." }
+      hint: "Typ `cd kleuren`. Typ daarna `ls`."

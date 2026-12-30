@@ -1,5 +1,6 @@
 import { randomBytes } from "node:crypto";
 import * as vscode from "vscode";
+import type { Look } from "../core/colours.ts";
 import { T } from "../core/text.ts";
 
 export type PanelMessage = { type: string; [key: string]: unknown };
@@ -9,6 +10,9 @@ export class LessonPanel implements vscode.Disposable {
   onMessage: (message: PanelMessage) => void = () => {};
   private panel: vscode.WebviewPanel | undefined;
   private latest = { html: "", announce: "" };
+  /** A screen over the lesson, such as the choice of colours. The lesson goes on underneath. */
+  private over: { html: string; announce: string } | undefined;
+  private look: Look | undefined;
   private readonly extensionUri: vscode.Uri;
 
   constructor(extensionUri: vscode.Uri) { this.extensionUri = extensionUri; }
@@ -16,8 +20,28 @@ export class LessonPanel implements vscode.Disposable {
   show(html: string, announce = ""): void {
     this.latest = { html, announce };
     if (!this.panel) this.create();
-    void this.panel!.webview.postMessage(this.latest);
+    if (!this.over) this.send();
   }
+
+  closeOver(): void {
+    this.over = undefined;
+    this.send();
+  }
+
+  showOver(html: string, announce = ""): void {
+    this.over = { html, announce };
+    if (!this.panel) this.create();
+    this.send();
+  }
+
+  get isOver(): boolean { return !!this.over; }
+
+  setLook(look: Look): void {
+    this.look = look;
+    if (this.panel) this.send();
+  }
+
+  private send(): void { void this.panel?.webview.postMessage({ ...(this.over ?? this.latest), look: this.look }); }
 
   reveal(): void {
     if (!this.panel) this.create();
@@ -38,9 +62,9 @@ export class LessonPanel implements vscode.Disposable {
     const panel = vscode.window.createWebviewPanel("gitTutor.lesson", T.course, { viewColumn: column, preserveFocus: true },
       { enableScripts: true, localResourceRoots: roots, retainContextWhenHidden: true });
     this.panel = panel;
-    panel.onDidDispose(() => { this.panel = undefined; });
+    panel.onDidDispose(() => { this.panel = undefined; this.over = undefined; });
     panel.webview.onDidReceiveMessage((message: PanelMessage) => {
-      if (message.type === "ready") void panel.webview.postMessage(this.latest);
+      if (message.type === "ready") this.send();
       else this.onMessage(message);
     });
     const nonce = randomBytes(16).toString("hex");

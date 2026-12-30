@@ -19,7 +19,7 @@ diagnose:
     text: "`plan.md` staat nog in het eerste vak van de tekening."
 success: "`plan.md` staat nu in het tweede vak van de tekening. Dat betekent: het bestand staat klaar. Het komt in je volgende commit."
 gitSays:
-  - meaning: "Dat is goed. Je ziet alleen weer het teken `>` of `$`. Dat betekent: het commando is klaar, zonder problemen."
+  - meaning: "Dat is goed. Je ziet alleen weer het teken `{teken}`. Dat betekent: het commando is klaar, zonder problemen."
   - meaning: "In de tekening zie je dat het is gelukt. `plan.md` staat in het tweede vak."
 help:
   question: "Kijk naar de tekening. In welk vak staat `plan.md` nu?"

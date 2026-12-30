@@ -1,5 +1,7 @@
-# De volgorde van de onderdelen. Een onderdeel zonder "folder" staat als "Komt later" in het overzicht.
+# De volgorde van de onderdelen. Een onderdeel met "preparation: true" komt voor onderdeel 1 en heeft geen nummer.
+# Een onderdeel zonder "folder" staat als "Komt later" in het overzicht.
 sections:
+  - { id: terminal, title: De terminal, folder: 00-terminal, preparation: true }
   - { id: basis, title: Basis, folder: 01-basis }
   - { id: geschiedenis, title: Geschiedenis bekijken }
   - { id: remote, title: Werken met een remote }

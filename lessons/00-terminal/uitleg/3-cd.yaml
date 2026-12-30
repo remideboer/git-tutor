@@ -1,0 +1,59 @@
+id: uitleg-cd
+title: Ga naar een andere map
+learningGoals: [lopen]
+newConcept: "`cd` met de naam van een map"
+setup:
+  - write: { path: foto/strand.md, text: "# Strand\n" }
+  - write: { path: foto/bos.md, text: "# Bos\n" }
+  - write: { path: plan.md, text: "# Plan\n" }
+do:
+  what: "Typ `cd foto` en druk op Enter. Beantwoord daarna de vraag."
+  where: "In de terminal, achter het teken `{teken}`."
+  result: "Er komt geen tekst bij. Wel verandert de naam vlak voor `{teken}`."
+after: { here: foto, tree: [foto/, foto/bos.md, foto/strand.md, plan.md] }
+ask:
+  text: "Welke naam staat nu vlak voor `{teken}`?"
+  options:
+    - { text: "`oefenmap`", feedback: "Kijk op de onderste regel. Zie je daar nog `oefenmap`? Typ dan `cd foto`." }
+    - { text: "`plan.md`", feedback: "`plan.md` is een bestand. Kijk op de onderste regel." }
+    - { text: "`foto`", correct: true, feedback: "Daaraan zie je dat de terminal nu in `foto` is." }
+diagnose: []
+success: "De terminal is nu in de map `foto`. Dat zie je aan de naam vlak voor `{teken}`."
+gitSays:
+  - meaning: "Zie je alleen een nieuwe regel met `{teken}`? Dat betekent: het is gelukt."
+  - meaning: "Veel commando's zeggen niets als alles goed gaat. Dat is normaal."
+help:
+  question: "Welke naam staat er op de onderste regel van de terminal?"
+  look: "Kijk vlak voor het laatste teken `{teken}`. Vergelijk die naam met de regel erboven. Staat daar geen naam? Typ dan `pwd`."
+  hint: "De naam voor `{teken}` is de map waarin je bent."
+  choice:
+    text: "Welk commando gaat naar de map `foto`?"
+    options:
+      - { text: "`foto`", feedback: "Dit is alleen de naam. Begin met het commando." }
+      - { text: "`cd foto`", correct: true, feedback: "Eerst het commando, dan een spatie, dan de naam." }
+      - { text: "`ls foto`", feedback: "Hiermee kijk je in `foto`. Je gaat er niet heen." }
+  smallerStep: "Typ eerst `cd` en een spatie. Typ daarna `foto` en druk op Enter."
+demo:
+  - command: cd foto
+    explain: "De terminal gaat naar de map `foto`. De naam vlak voor `{teken}` is nu `foto`."
+followUp:
+  title: Ga naar de map met muziek
+  setup:
+    - write: { path: muziek/jazz.md, text: "# Jazz\n" }
+    - write: { path: lijst.md, text: "# Lijst\n" }
+  steps:
+    - question:
+        text: "Wat verandert er als je `cd muziek` typt?"
+        options:
+          - { text: "De map waarin de terminal is", correct: true, feedback: "Je bestanden blijven precies hetzelfde." }
+          - { text: "De naam van de map `muziek`", feedback: "`cd` verandert geen namen." }
+      do:
+        what: "Ga naar de map `muziek`. Typ daarna `ls` en beantwoord de vraag."
+        where: "In de terminal."
+        result: "Je ziet de naam van één bestand."
+      ask:
+        text: "Welk bestand staat in `muziek`?"
+        options:
+          - { text: "`lijst.md`", feedback: "Dit bestand staat in `oefenmap`. Typ eerst `cd muziek`." }
+          - { text: "`jazz.md`", correct: true, feedback: "`ls` toont nu de inhoud van `muziek`." }
+      hint: "Typ `cd`, een spatie en de naam van de map. Typ daarna `ls`."

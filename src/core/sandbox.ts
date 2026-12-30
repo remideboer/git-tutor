@@ -16,6 +16,8 @@ async function realFolder(folder: string): Promise<string> {
   return process.platform === "win32" ? real.toLowerCase() : real;
 }
 
+export const DEMO_COMMANDS = ["git", "pwd", "ls", "cd", "mkdir"];
+
 /** Splits a demo command from the lesson content. Quotes group words; there is no shell. */
 export function splitCommand(command: string): string[] {
   return [...command.matchAll(/"([^"]*)"|(\S+)/g)].map((m) => m[1] ?? m[2] ?? "");
@@ -31,6 +33,8 @@ export class Sandbox {
   readonly traceFile: string;
   /** Lets the editor close open practice files before they are replaced. */
   beforeRebuild: () => Promise<void> = async () => {};
+  /** Where a demonstration of terminal commands is, seen from the practice folder. */
+  demoFolder = ".";
 
   constructor(root: string) {
     this.root = path.resolve(root);
@@ -74,12 +78,14 @@ export class Sandbox {
   async build(steps: SetupStep[]): Promise<void> {
     await this.assertOwned();
     await this.beforeRebuild();
+    this.demoFolder = ".";
     for (const name of await fs.readdir(this.env.practiceDir)) {
       await fs.rm(path.join(this.env.practiceDir, name), { recursive: true, force: true, maxRetries: 8, retryDelay: 100 });
     }
     for (const step of steps) {
       if ("init" in step) await this.git(["init", "-q"]);
       else if ("write" in step) await this.write(step.write.path, step.write.text);
+      else if ("folder" in step) await fs.mkdir(this.filePath(step.folder), { recursive: true });
       else if ("stage" in step) await this.git(["add", "--", step.stage]);
       else await this.git(["commit", "-q", "-m", step.commit]);
     }
@@ -90,8 +96,15 @@ export class Sandbox {
     if (step.write) await this.write(step.write.path, step.write.text);
     if (step.command) {
       const [program, ...args] = splitCommand(step.command);
-      if (program !== "git") throw new Error(`A demo may only run git: ${step.command}`);
-      await this.git(args);
+      if (program === "git") return this.git(args);
+      if (!DEMO_COMMANDS.includes(program ?? "")) throw new Error(`A demo may not run: ${step.command}`);
+      // No shell: `cd` and `mkdir` are imitated inside the practice folder, `ls` and `pwd` change nothing.
+      const target = path.posix.join(this.demoFolder, args[0] ?? ".");
+      if (program === "mkdir") await fs.mkdir(this.filePath(target));
+      if (program === "cd") {
+        if (target !== ".") await fs.access(this.filePath(target));
+        this.demoFolder = target;
+      }
     }
   }
 

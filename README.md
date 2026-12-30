@@ -3,7 +3,7 @@
 VS Code extension that teaches first-year HBO-ICT students Git and GitLab by doing.
 Student-facing text is Dutch (level 2F). Code and technical documentation are English.
 
-Status: section 1 (Basis) is complete and ready for a test with students.
+Status: the preparation (De terminal) and section 1 (Basis) are complete and ready for a test with students.
 Approved design (Dutch): https://claude.ai/artifact/TkAcmY8iuUWW2kH31TtccR
 
 ## Commands
@@ -35,12 +35,21 @@ Requires Node 22.18 or newer. Students need Git 2.23 or newer.
   `.code-workspace` file. The lesson starts there and no other window opens. Any other window shows only a
   short text and a start button in the sidebar (`viewsWelcome` in `package.json`), no lessons or progress. Without that file the workspace
   settings, such as `github.copilot.enable` off and a visible `.git` folder, do not apply. The extension does not write them elsewhere.
-- **Checks.** Only the state of the repository decides whether a task is finished.
+- **Checks.** Only the state of the repository decides whether a task is finished. A command that leaves no trace,
+  such as `ls` or `cd`, is finished by a question about what the student sees.
+- **Terminal section.** The start check opens Basis at once. The lesson never depends on shell integration, because the
+  default policy of Windows PowerShell can block it. When it works, the picture follows the folder of the terminal.
+  Each step opens a new terminal, because Windows cannot delete a folder that a terminal is in. With `cmd` as default
+  shell, the practice terminal uses PowerShell.
 - **Git log.** The practice terminal sets `GIT_TRACE2_EVENT`. The extension uses that log to explain error
   messages. It stays local, is deleted when a lesson opens or the window closes, and is not part of progress.
 - **Student settings.** The global Git configuration is never changed. Identity comes from environment
   variables and a repository template.
 - **Copilot.** `socratic.ts` builds the prompt without commit messages, unknown file names, addresses or
   tokens. A reply is shown only if it is one short question without a Git command.
+- **Colours.** The values are in `lessons/gedeeld/kleuren.yaml`, not in the style sheet. A student chooses a theme or own
+  colours in the screen "Uiterlijk" or in the VS Code settings `gitTutor.*`; both use the same settings. The panel script
+  measures each colour on the real background and makes it lighter or darker until it has 4.5:1 contrast (7:1 in high contrast).
+  The theme "Game" lives in `media/style.css` under `data-look="game"`. It has no motion or sound.
 - **Progress.** Stored in the `globalState` of the extension and kept across sessions.
   `loadProgress` converts progress of older versions. A stored place follows the task id, not the position.

@@ -1,7 +1,8 @@
 // Every exercise with real Git: a correct, an incorrect and an alternative solution.
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
-import { problems, section, Student } from "./helpers.ts";
+import { toTree } from "../src/core/git.ts";
+import { problems, section, Student, terminal } from "./helpers.ts";
 
 /** The correct solution is the demonstration from the lesson itself. */
 const CASES: Record<string, { incorrect: string[]; alternative: string[] }> = {
@@ -26,16 +27,34 @@ const CASES: Record<string, { incorrect: string[]; alternative: string[] }> = {
   },
 };
 
-const tasks = [...section.explanation, ...section.practice, ...section.challenges];
+const TERMINAL: typeof CASES = {
+  "uitleg-pwd": { incorrect: ["wrong answer"], alternative: ["ls", "wrong answer", "right answer"] },
+  "uitleg-ls": { incorrect: ["wrong answer"], alternative: ["ls", "right answer"] },
+  "uitleg-cd": { incorrect: ["wrong answer"], alternative: ["cd foto", "right answer"] },
+  "uitleg-terug": { incorrect: ["cd foto", "wrong answer"], alternative: ["cd foto", "cd ../foto", "cd ..", "right answer"] },
+  "uitleg-mkdir": { incorrect: ["cd foto", "mkdir video"], alternative: ["cd foto", "mkdir ../video"] },
+  "oefenen-ls": { incorrect: ["wrong answer"], alternative: ["ls", "right answer"] },
+  "oefenen-pwd": { incorrect: ["cd planten", "wrong answer"], alternative: ["cd dieren", "right answer"] },
+  "oefenen-cd": { incorrect: ["wrong answer"], alternative: ["ls school", "right answer"] },
+  "oefenen-terug": { incorrect: ["cd links", "wrong answer"], alternative: ["cd rechts", "right answer"] },
+  "oefenen-mkdir": { incorrect: ["mkdir week1"], alternative: ["cd vakken/taal", "mkdir week1"] },
+  "challenge-website": { incorrect: ["mkdir kleuren", "mkdir logo"], alternative: ["mkdir website/beeld/logo", "cd website/stijl", "mkdir kleuren"] },
+  "challenge-band": { incorrect: ["cd band", "cd muziek", "mkdir demo", "mkdir zomer"], alternative: ["cd band/optredens", "mkdir zomer", "cd ../muziek", "mkdir demo"] },
+};
+Object.assign(CASES, TERMINAL);
+
+const tasks = [section, terminal].flatMap((s) => [...s.explanation, ...s.practice, ...s.challenges]);
 const finished = (s: Student) => s.engine.run.mode === "done" || s.engine.run.mode === "questions";
 
 test("lesson content has no problems", () => assert.deepEqual(problems, []));
 test("every exercise has test cases", () => assert.deepEqual(tasks.map((t) => t.id).sort(), Object.keys(CASES).sort()));
 
 for (const task of tasks) {
+  const sectionId = task.id in TERMINAL ? "terminal" : "basis";
+  const student = () => new Student({ sectionId }).start();
   describe(task.id, { concurrency: true }, () => {
     test("correct solution", async () => {
-      const s = await new Student().start();
+      const s = await student();
       await s.goTo(task.id);
       assert.equal(finished(s), false, "must not be finished at the start");
       for (const step of task.demo) {
@@ -49,31 +68,35 @@ for (const task of tasks) {
       }
       assert.equal(finished(s), true);
       if (task.after?.commits) assert.equal(s.engine.state!.commits.length, task.after.commits.length, "picture shows the right number of commits");
-      if (task.after) {
+      if (task.after?.tree) assert.deepEqual(toTree(s.engine.state!, s.folder), { tree: task.after.tree, here: task.after.here });
+      else if (task.after) {
         assert.deepEqual(s.engine.state!.staged.map((f) => f.path), task.after.staged);
         assert.deepEqual(s.engine.state!.working.map((f) => f.path), task.after.working);
       }
     });
 
     test("incorrect solution gives a specific explanation", async () => {
-      const s = await new Student().start();
+      const s = await student();
       await s.goTo(task.id);
       for (const line of CASES[task.id]!.incorrect) await s.act(line);
       assert.equal(finished(s), false);
       await s.engine.dispatch({ type: "check" });
       assert.equal(finished(s), false);
-      assert.ok(task.diagnose.some((d) => d.text === s.engine.moment.notYet), `got: ${s.engine.moment.notYet}`);
+      const texts = task.diagnose.map((d) => d.text);
+      // Looking leaves no trace, so there the feedback on the answer is the explanation.
+      if (texts.length) assert.ok(texts.includes(s.engine.moment.notYet!), `got: ${s.engine.moment.notYet}`);
+      else assert.ok(task.ask);
     });
 
     test("alternative solution", async () => {
-      const s = await new Student().start();
+      const s = await student();
       await s.goTo(task.id);
       for (const line of CASES[task.id]!.alternative) await s.act(line);
       assert.equal(finished(s), true);
     });
 
     test("demonstration and similar exercise", async () => {
-      const s = await new Student().start();
+      const s = await student();
       const { engine } = s;
       await s.goTo(task.id);
       await s.getStuck();
@@ -91,6 +114,17 @@ for (const task of tasks) {
         assert.equal(engine.run.questionAnswered, false);
         await s.answerRight();
         assert.equal(engine.run.step, i, `step ${i} must need an action`);
+        if (step.ask) {
+          await s.answerWrong();
+          assert.equal(engine.run.step, i, "a wrong answer does not finish the step");
+          await s.answerRight();
+          continue;
+        }
+        if ("folderExists" in step.check!) {
+          await s.sandbox.runDemoStep({ command: `mkdir ${step.check.folderExists}`, explain: "" });
+          await engine.repositoryChanged();
+          continue;
+        }
         const all = JSON.stringify(step.check);
         const last = i === task.followUp.steps.length - 1 || !/fileStaged|filePending|isRepository/.test(all);
         if (/isRepository/.test(all)) await s.type("git init");

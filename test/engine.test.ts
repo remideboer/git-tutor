@@ -205,7 +205,7 @@ test("practice tasks explain the signs in the real commit output", async () => {
 });
 
 test("the next section opens after the practice tasks, with or without help", async () => {
-  const twoSections: Course = { ...course, sections: [course.sections[0]!, { id: "x", number: 2, title: "X", section: { ...section, id: "x" } }] };
+  const twoSections: Course = { ...course, sections: [{ id: "basis", number: 1, title: "Basis", section }, { id: "x", number: 2, title: "X", section: { ...section, id: "x" } }] };
   const s = await new Student().start();
   assert.equal(tasksUntilOpen(twoSections, 1, s.engine.progress), 6);
   await toQuiz(s);

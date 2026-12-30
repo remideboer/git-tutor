@@ -1,0 +1,66 @@
+id: uitleg-pwd
+title: Kijk in welke map je bent
+learningGoals: [plek]
+newConcept: "`pwd`"
+setup:
+  - write: { path: foto/strand.md, text: "# Strand\n" }
+  - write: { path: foto/bos.md, text: "# Bos\n" }
+  - write: { path: plan.md, text: "# Plan\n" }
+do:
+  what: "Typ `pwd` en druk op Enter. Beantwoord daarna de vraag."
+  where: "In de terminal, onder aan je scherm. Klik daar eerst in."
+  result: "Je ziet een regel met namen van mappen. Het laatste woord is de map waarin je bent."
+after: { here: ".", tree: [foto/, foto/bos.md, foto/strand.md, plan.md] }
+ask:
+  text: "Wat is het laatste woord van de plek die je ziet?"
+  options:
+    - { text: "`foto`", feedback: "`foto` staat in deze map. Kijk naar het einde van de regel." }
+    - { text: "`oefenmap`", correct: true, feedback: "Het laatste woord is de map waarin je bent. Dat is `oefenmap`." }
+    - { text: "`pwd`", feedback: "`pwd` is het commando dat je typte. Kijk op de regel eronder." }
+diagnose: []
+success: "Je weet nu waar je bent: in `oefenmap`. Dat zag je aan het laatste woord."
+gitSays:
+  - shell: [powershell]
+    line: "Path\n----\nC:\\Users\\...\\oefenmap"
+    meaning: "`Path` betekent *plek*. Daaronder staat de plek van je map."
+  - shell: [powershell]
+    meaning: "Tussen de namen staat steeds `\\`. De map rechts staat in de map links ervan."
+  - shell: [zsh, bash]
+    line: "/.../oefenmap"
+    meaning: "Dit is de plek van je map."
+  - shell: [zsh, bash]
+    meaning: "Tussen de namen staat steeds `/`. De map rechts staat in de map links ervan."
+  - meaning: "Het laatste woord is `oefenmap`. Dat betekent: de terminal is in die map."
+help:
+  question: "Welke regel kwam erbij nadat je op Enter drukte?"
+  look: "Kijk in de terminal onder het woord `pwd`. Zie je een lange regel? Lees dan het laatste woord."
+  hint: "De plek bestaat uit namen van mappen. De laatste naam is de map waarin je bent."
+  choice:
+    text: "Waar vraag je naar met `pwd`?"
+    options:
+      - { text: "Naar de map waarin ik ben", correct: true, feedback: "Het antwoord staat aan het einde van de regel." }
+      - { text: "Naar de bestanden in de map", feedback: "Daarvoor leer je straks een ander commando." }
+  smallerStep: "Klik in de terminal. Typ alleen de drie letters `pwd`. Druk op Enter."
+demo:
+  - command: pwd
+    explain: "De terminal toont de plek van de map. Het laatste woord is `oefenmap`."
+followUp:
+  title: Kijk nog een keer waar je bent
+  setup:
+    - write: { path: recepten/soep.md, text: "# Soep\n" }
+  steps:
+    - question:
+        text: "Waarom typ je `pwd`?"
+        options:
+          - { text: "Om een nieuwe map te maken", feedback: "`pwd` laat alleen iets zien." }
+          - { text: "Om te zien in welke map ik ben", correct: true, feedback: "Commando's werken in de map waarin je bent." }
+      do:
+        what: "Typ `pwd` en druk op Enter. Beantwoord daarna de vraag."
+        where: "In de terminal."
+        result: "Je ziet de plek van de map waarin je bent."
+      ask:
+        text: "In welke map ben je?"
+        options:
+          - { text: "In `recepten`", feedback: "`recepten` staat in deze map. Lees het laatste woord van de regel." }
+          - { text: "In `oefenmap`", correct: true, feedback: "`oefenmap` is het laatste woord van de regel." }
+      hint: "Lees het laatste woord van de regel onder `pwd`."

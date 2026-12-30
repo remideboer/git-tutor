@@ -1,0 +1,54 @@
+id: oefenen-mkdir
+title: Maak een map op de juiste plek
+learningGoals: [maken, lopen]
+setup:
+  - write: { path: vakken/taal/les.md, text: "# Les\n" }
+  - write: { path: vakken/lijst.md, text: "# Lijst\n" }
+do:
+  what: "Maak de map `week1` in de map `taal`. De map `taal` staat in `vakken`."
+  where: "In de terminal. Je begint in `oefenmap`."
+  result: "In de tekening staat `week1` onder `taal`."
+after: { here: vakken/taal, tree: [vakken/, vakken/lijst.md, vakken/taal/, vakken/taal/les.md, vakken/taal/week1/] }
+check: { folderExists: vakken/taal/week1 }
+diagnose:
+  - when: { folderExists: week1 }
+    text: "In de tekening staat `week1` in `oefenmap`. Ga nu eerst naar `taal` en maak de map daar."
+  - when: { folderExists: vakken/week1 }
+    text: "In de tekening staat `week1` in `vakken`. Ga nog één map verder en maak de map daar."
+  - when: { not: { folderExists: vakken/taal/week1 } }
+    text: "In de tekening staat nog geen map `week1`. In welke map is de terminal nu?"
+success: "In de tekening staat `week1` in `taal`. Je ging eerst naar de juiste map."
+help:
+  question: "In welke map moet de nieuwe map komen? Ben je daar al?"
+  look: "Kijk in de tekening welke mappen boven `taal` staan. Kijk daarna naar de naam vlak voor `{teken}`."
+  hint: "Je gaat eerst naar `vakken` en dan naar `taal`. Daarna pas maak je de map."
+  choice:
+    text: "Je bent in `oefenmap`. Welk commando typ je eerst?"
+    options:
+      - { text: "`mkdir week1`", feedback: "Dan komt de map in `oefenmap`." }
+      - { text: "`cd vakken`", correct: true, feedback: "Daarna kun je naar `taal`." }
+      - { text: "`cd ..`", feedback: "Dan ga je omhoog. `taal` staat juist dieper." }
+  smallerStep: "Ga eerst alleen naar `taal`. Gebruik twee keer `cd`."
+demo:
+  - command: cd vakken
+    explain: "De terminal is nu in `vakken`."
+  - command: cd taal
+    explain: "De terminal is nu in `taal`. De nieuwe map komt dus hier."
+  - command: mkdir week1
+    explain: "In de tekening staat `week1` nu in `taal`."
+followUp:
+  title: Maak een map voor foto's
+  setup:
+    - write: { path: reizen/spanje/verslag.md, text: "# Verslag\n" }
+  steps:
+    - question:
+        text: "Waarom ga je eerst naar `spanje`?"
+        options:
+          - { text: "`mkdir` maakt de map in de map waarin ik ben.", correct: true, feedback: "Zo komt de nieuwe map op de juiste plek." }
+          - { text: "`mkdir` werkt alleen in een lege map.", feedback: "Een map mag al bestanden hebben." }
+      do:
+        what: "Maak de map `kaarten` in de map `spanje`. De map `spanje` staat in `reizen`."
+        where: "In de terminal."
+        result: "In de tekening staat `kaarten` onder `spanje`."
+      check: { folderExists: reizen/spanje/kaarten }
+      hint: "Gebruik twee keer `cd` en daarna één keer `mkdir`."

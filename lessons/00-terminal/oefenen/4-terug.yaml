@@ -1,0 +1,58 @@
+id: oefenen-terug
+title: Ga van de ene map naar de andere
+learningGoals: [lopen]
+setup:
+  - write: { path: links/deur.md, text: "# Deur\n" }
+  - write: { path: rechts/raam.md, text: "# Raam\n" }
+do:
+  what: "Ga naar de map `links`. Ga daarna terug en ga naar de map `rechts`. Bekijk wat daar staat."
+  where: "In de terminal. Kijk na elke stap naar de naam vlak voor `{teken}`."
+  result: "Je ziet de naam van het bestand in `rechts`."
+after: { here: rechts, tree: [links/, links/deur.md, rechts/, rechts/raam.md] }
+ask:
+  text: "Welk bestand staat in de map `rechts`?"
+  options:
+    - { text: "`raam.md`", correct: true, feedback: "Je liep via `oefenmap` van `links` naar `rechts`." }
+    - { text: "`deur.md`", feedback: "`deur.md` staat in `links`. Ga eerst terug naar `oefenmap`." }
+diagnose: []
+success: "Je ging van `links` naar `rechts`. Daarvoor ging je eerst terug naar `oefenmap`."
+help:
+  question: "In welke map staan `links` en `rechts` allebei?"
+  look: "Kijk in de tekening. De mappen `links` en `rechts` staan onder elkaar, in `oefenmap`."
+  hint: "Je kunt niet meteen van `links` naar `rechts`. Je gaat eerst naar de map erboven."
+  choice:
+    text: "Je bent in `links`. Wat typ je om terug te gaan?"
+    options:
+      - { text: "`cd rechts`", feedback: "`rechts` staat niet in `links`. Ga eerst terug." }
+      - { text: "`cd ..`", correct: true, feedback: "Daarna ben je in `oefenmap`. Dan kun je naar `rechts`." }
+  smallerStep: "Typ `cd links` en daarna `cd ..`. Controleer of je weer in `oefenmap` bent."
+demo:
+  - command: cd links
+    explain: "De terminal is nu in `links`."
+  - command: cd ..
+    explain: "De terminal is weer in `oefenmap`. Van hier zie je `links` en `rechts`."
+  - command: cd rechts
+    explain: "De terminal is nu in `rechts`."
+  - command: ls
+    explain: "In de lijst staat `raam.md`."
+followUp:
+  title: Ga van dag naar nacht
+  setup:
+    - write: { path: dag/zon.md, text: "# Zon\n" }
+    - write: { path: nacht/maan.md, text: "# Maan\n" }
+  steps:
+    - question:
+        text: "Je bent in `dag`. Waarom werkt `cd nacht` daar niet?"
+        options:
+          - { text: "`nacht` staat niet in de map `dag`.", correct: true, feedback: "De terminal zoekt in de map waarin je bent." }
+          - { text: "Je mag maar één keer `cd` typen.", feedback: "Je kunt `cd` zo vaak typen als je wilt." }
+      do:
+        what: "Ga naar `dag`. Ga daarna via `oefenmap` naar `nacht` en bekijk wat daar staat."
+        where: "In de terminal."
+        result: "Je ziet de naam van het bestand in `nacht`."
+      ask:
+        text: "Welk bestand staat in `nacht`?"
+        options:
+          - { text: "`zon.md`", feedback: "`zon.md` staat in `dag`. Ga eerst terug naar `oefenmap`." }
+          - { text: "`maan.md`", correct: true, feedback: "Je bent nu in de map `nacht`." }
+      hint: "Typ `cd dag`, dan `cd ..`, dan `cd nacht` en als laatste `ls`."

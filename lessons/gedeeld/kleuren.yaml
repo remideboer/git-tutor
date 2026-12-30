@@ -1,0 +1,15 @@
+# De kleuren van de lessen. Een docent kan ze hier aanpassen, zonder te programmeren.
+# Elke kleur heeft in alle onderdelen dezelfde betekenis. Schrijf een kleur als # met zes tekens.
+# "light" is voor een licht thema van VS Code en "dark" voor een donker thema.
+# Is een kleur moeilijk te lezen? Dan maakt de extensie hem vanzelf iets lichter of donkerder.
+themes:
+  - id: standaard
+    title: Standaard
+    description: "Rustig. Dit past bij de kleuren van VS Code."
+    light: { working: "#a34a00", staged: "#0b6a83", repository: "#7135ad", good: "#256b29" }
+    dark: { working: "#f0a656", staged: "#56c7de", repository: "#c79bf2", good: "#83cf87" }
+  - id: game
+    title: Game
+    description: "Dit lijkt op een oud computerspel. Je ziet ook je level, stap en badges."
+    light: { working: "#a63c00", staged: "#00658a", repository: "#7a2bb0", good: "#1f6b2c" }
+    dark: { working: "#ffb14a", staged: "#4fd8ee", repository: "#d59bff", good: "#7be28a" }

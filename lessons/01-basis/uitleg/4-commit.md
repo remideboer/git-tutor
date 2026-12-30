@@ -11,7 +11,7 @@ In de vorige stap heb je `plan.md` klaargezet. Nu maak je de commit.
 - `-m` betekent: hierna komt het bericht. De `m` komt van het woord *message*.
 - Het bericht staat tussen dubbele aanhalingstekens: `"`.
 
-**Zie je `>>` of alleen `>`?**
+**Zie je `{wacht}`?**
 
 Dan mist er een aanhalingsteken. De terminal wacht tot je dat typt. Druk op Ctrl+C. Typ het commando daarna opnieuw.
 

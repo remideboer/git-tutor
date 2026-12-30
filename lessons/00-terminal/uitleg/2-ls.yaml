@@ -1,0 +1,68 @@
+id: uitleg-ls
+title: Bekijk wat er in de map staat
+learningGoals: [kijken]
+newConcept: "`ls`"
+setup:
+  - write: { path: foto/strand.md, text: "# Strand\n" }
+  - write: { path: foto/bos.md, text: "# Bos\n" }
+  - write: { path: plan.md, text: "# Plan\n" }
+do:
+  what: "Typ `ls` en druk op Enter. Beantwoord daarna de vraag."
+  where: "In de terminal, achter het teken `{teken}`."
+  result: "Je ziet twee namen: `foto` en `plan.md`."
+after: { here: ".", tree: [foto/, foto/bos.md, foto/strand.md, plan.md] }
+ask:
+  text: "Welke van de twee namen is een map?"
+  options:
+    - { text: "`foto`", correct: true, feedback: "`foto` is een map. In de tekening heeft `foto` ook een randje erboven." }
+    - { text: "`plan.md`", feedback: "`.md` aan het einde betekent hier: dit is een bestand." }
+    - { text: "Allebei", feedback: "Eén naam eindigt op `.md`. Dat is een bestand." }
+diagnose: []
+success: "Je ziet nu wat er in `oefenmap` staat: de map `foto` en het bestand `plan.md`."
+gitSays:
+  - shell: [powershell]
+    line: "d-----    30-12-2026    10:00           foto"
+    meaning: "De regel begint met `d`. Dat betekent: `foto` is een map."
+  - shell: [powershell]
+    line: "-a----    30-12-2026    10:00        8  plan.md"
+    meaning: "De regel begint met `-`. Dat betekent: `plan.md` is een bestand."
+  - shell: [zsh, bash]
+    line: "foto  plan.md"
+    meaning: "Je ziet twee namen. De terminal zegt er niet bij wat een map is."
+  - shell: [zsh, bash]
+    meaning: "`plan.md` eindigt op `.md`. Daaraan zie je dat het een bestand is."
+  - meaning: "`strand.md` en `bos.md` zie je niet. Ze staan in `foto`. `ls` kijkt alleen in de map waarin je bent."
+help:
+  question: "Welke namen kwamen erbij nadat je op Enter drukte?"
+  look: "Kijk in de terminal onder `ls`. Zoek daar `foto` en `plan.md`."
+  hint: "Een bestand heeft hier `.md` aan het einde van de naam."
+  choice:
+    text: "Wat betekent `.md` aan het einde van een naam?"
+    options:
+      - { text: "Dit is een map.", feedback: "Onze mappen hebben geen punt in de naam." }
+      - { text: "Dit is een tekstbestand.", correct: true, feedback: "De andere naam is dus een map." }
+  smallerStep: "Typ een kleine letter L en daarna een kleine letter S. Druk op Enter."
+demo:
+  - command: ls
+    explain: "De terminal toont twee namen. `foto` is een map. `plan.md` is een bestand."
+followUp:
+  title: Bekijk een andere map
+  setup:
+    - write: { path: spellen/schaken.md, text: "# Schaken\n" }
+    - write: { path: scores.md, text: "# Scores\n" }
+  steps:
+    - question:
+        text: "Wat doet `ls`?"
+        options:
+          - { text: "Het toont wat er in deze map staat.", correct: true, feedback: "Er verandert niets in je map." }
+          - { text: "Het opent alle bestanden.", feedback: "`ls` toont alleen de namen." }
+      do:
+        what: "Typ `ls` en druk op Enter. Beantwoord daarna de vraag."
+        where: "In de terminal."
+        result: "Je ziet twee namen."
+      ask:
+        text: "Welk bestand staat in deze map?"
+        options:
+          - { text: "`scores.md`", correct: true, feedback: "Je ziet `.md` aan het einde. Het is dus een bestand." }
+          - { text: "`spellen`", feedback: "`spellen` heeft geen `.md` aan het einde. Dat is een map." }
+      hint: "Zoek een naam met `.md` aan het einde."

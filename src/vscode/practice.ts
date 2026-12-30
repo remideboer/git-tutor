@@ -1,3 +1,4 @@
+import { realpathSync } from "node:fs";
 import * as fs from "node:fs/promises";
 import * as path from "node:path";
 import * as vscode from "vscode";
@@ -8,16 +9,27 @@ import type { ProgressStore } from "../core/progress.ts";
 import type { Sandbox } from "../core/sandbox.ts";
 import type { TutorModel } from "../core/socratic.ts";
 import { TraceReader } from "../core/trace.ts";
-import type { Course } from "../core/types.ts";
+import type { Course, Shell } from "../core/types.ts";
 import type { LessonPanel } from "./panel.ts";
 
 const POLL_MS = 400;
+const FOLDERS_MS = 1500;
 const TERMINAL_NAME = "Oefenmap";
 
 /** Folders of this window that are the practice folder. It does not matter how the window was opened. */
 export function openPracticeFolders(sandbox: Sandbox): Promise<string[]> {
   const folders = (vscode.workspace.workspaceFolders ?? []).filter((f) => f.uri.scheme === "file");
   return sandbox.practiceFolders(folders.map((f) => f.uri.fsPath));
+}
+
+/** The shell that VS Code uses by default. The lessons do not cover cmd, so the practice terminal then uses PowerShell. */
+export function practiceShell(program: string | undefined): { shell: Shell; shellPath?: string } {
+  const name = (program ?? "").split(/[\\/]/).at(-1)!.toLowerCase().replace(/\.exe$/, "");
+  if (name === "pwsh" || name === "powershell") return { shell: "powershell" };
+  if (name === "cmd") return { shell: "powershell", shellPath: "powershell.exe" };
+  if (name === "zsh") return { shell: "zsh" };
+  if (name) return { shell: "bash" };
+  return { shell: process.platform === "win32" ? "powershell" : process.platform === "darwin" ? "zsh" : "bash" };
 }
 
 /** Connects the lesson engine to the terminal, the editor and the lesson panel in the practice window. */
@@ -34,7 +46,7 @@ export class Practice implements vscode.Disposable {
   constructor(input: Practice["input"]) {
     this.input = input;
     const { sandbox } = input;
-    sandbox.beforeRebuild = () => this.closePracticeFiles();
+    sandbox.beforeRebuild = async () => { await this.closePracticeFiles(); await this.freshTerminal(); };
     const watcher = vscode.workspace.createFileSystemWatcher(new vscode.RelativePattern(vscode.Uri.file(sandbox.env.practiceDir), "**"));
     let timer: NodeJS.Timeout | undefined;
     const changed = () => {
@@ -45,8 +57,11 @@ export class Practice implements vscode.Disposable {
     watcher.onDidCreate(changed);
     watcher.onDidDelete(changed);
     const poll = setInterval(() => void this.readTrace(), POLL_MS);
-    this.subscriptions.push(watcher, new vscode.Disposable(() => { clearInterval(poll); clearTimeout(timer); }),
-      vscode.window.onDidCloseTerminal((t) => { if (t === this.terminal) this.terminal = undefined; }));
+    const look = setInterval(() => void this.lookAtFolders(), FOLDERS_MS);
+    this.subscriptions.push(watcher, new vscode.Disposable(() => { clearInterval(poll); clearInterval(look); clearTimeout(timer); }),
+      vscode.window.onDidCloseTerminal((t) => { if (t === this.terminal) { this.terminal = undefined; this.engine?.movedTo(undefined); } }),
+      vscode.window.onDidChangeTerminalShellIntegration((e) => this.follow(e.terminal)),
+      vscode.window.onDidEndTerminalShellExecution((e) => this.follow(e.terminal)));
   }
 
   async open(sectionId: string): Promise<void> {
@@ -56,6 +71,7 @@ export class Practice implements vscode.Disposable {
     this.offset = 0;
     this.reader = new TraceReader();
     const engine = new Engine({ course: this.input.course, sectionId, sandbox: this.input.sandbox, store: this.input.store, model: this.input.model });
+    engine.shell = practiceShell(vscode.env.shell).shell;
     engine.onChange = () => { if (engine === this.engine) this.show(); };
     this.engine = engine;
     await engine.start();
@@ -94,9 +110,36 @@ export class Practice implements vscode.Disposable {
     await this.engine?.repositoryChanged();
   }
 
+  private async lookAtFolders(): Promise<void> {
+    if (this.engine?.section.picture !== "folders" || this.rebuilding) return;
+    if (await this.engine.isBehind().catch(() => false)) await this.changed();
+  }
+
+  /** Shows in the picture where the terminal is, when VS Code knows it. Some computers block this; the lesson works without it. */
+  private follow(terminal: vscode.Terminal): void {
+    const cwd = terminal.shellIntegration?.cwd?.fsPath;
+    if (terminal !== this.terminal || !cwd) return;
+    const real = (folder: string) => { try { return realpathSync.native(folder); } catch { return folder; } };
+    this.engine?.movedTo(path.relative(real(this.input.sandbox.env.practiceDir), real(cwd)).replaceAll("\\", "/") || ".");
+  }
+
+  /** A step always starts in the practice folder itself. Windows also refuses to delete a folder that a terminal is in. */
+  private async freshTerminal(): Promise<void> {
+    const old = this.terminal;
+    if (!old) return;
+    const entries = await fs.readdir(this.input.sandbox.env.practiceDir, { withFileTypes: true });
+    const moved = this.engine?.here !== undefined && this.engine.here !== ".";
+    if (!moved && !entries.some((entry) => entry.isDirectory() && entry.name !== ".git")) return;
+    this.terminal = undefined;
+    this.engine?.movedTo(undefined);
+    this.openTerminal(true);
+    old.dispose();
+  }
+
   private openTerminal(preserveFocus: boolean): void {
     const { sandbox } = this.input;
     this.terminal ??= vscode.window.createTerminal({
+      shellPath: practiceShell(vscode.env.shell).shellPath,
       name: TERMINAL_NAME,
       cwd: sandbox.env.practiceDir,
       env: { ...gitVariables(sandbox.env), GIT_TRACE2_EVENT: sandbox.traceFile },

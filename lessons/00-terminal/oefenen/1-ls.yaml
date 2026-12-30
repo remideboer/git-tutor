@@ -1,0 +1,55 @@
+id: oefenen-ls
+title: Zoek het bestand
+learningGoals: [kijken]
+setup:
+  - write: { path: boeken/roman.md, text: "# Roman\n" }
+  - write: { path: brieven/oma.md, text: "# Brief\n" }
+  - write: { path: adres.md, text: "# Adres\n" }
+do:
+  what: "Bekijk met `ls` wat er in deze map staat. Beantwoord daarna de vraag."
+  where: "In de terminal."
+  result: "Je ziet drie namen."
+after: { here: ".", tree: [adres.md, boeken/, boeken/roman.md, brieven/, brieven/oma.md] }
+ask:
+  text: "Hoeveel mappen zie je in de lijst?"
+  options:
+    - { text: "Eén", feedback: "Zoek alle namen zonder `.md`. Dat zijn hier de mappen." }
+    - { text: "Twee", correct: true, feedback: "`boeken` en `brieven` zijn mappen. `adres.md` is een bestand." }
+    - { text: "Drie", feedback: "Eén van de drie namen eindigt op `.md`. Dat is een bestand." }
+diagnose: []
+success: "Je zag twee mappen en één bestand. Je lette op `.md` aan het einde van de naam."
+help:
+  question: "Welke namen in de lijst eindigen op `.md`?"
+  look: "Kijk in de terminal onder `ls`. Tel de namen zonder `.md`."
+  hint: "Een naam zonder `.md` is hier een map."
+  choice:
+    text: "Is `adres.md` een map of een bestand?"
+    options:
+      - { text: "Een map", feedback: "De naam eindigt op `.md`. Mappen hebben dat hier niet." }
+      - { text: "Een bestand", correct: true, feedback: "De andere namen zijn dus mappen." }
+  smallerStep: "Typ `ls`. Schrijf de drie namen op. Zet een streep door de naam met `.md`."
+demo:
+  - command: ls
+    explain: "Je ziet `adres.md`, `boeken` en `brieven`. Alleen `adres.md` is een bestand."
+followUp:
+  title: Tel de bestanden
+  setup:
+    - write: { path: taarten/appel.md, text: "# Appel\n" }
+    - write: { path: brood.md, text: "# Brood\n" }
+    - write: { path: koek.md, text: "# Koek\n" }
+  steps:
+    - question:
+        text: "Waarom gebruik je `ls` en niet `cd`?"
+        options:
+          - { text: "Ik wil kijken. Ik wil niet naar een andere map.", correct: true, feedback: "`ls` kijkt en `cd` gaat ergens heen." }
+          - { text: "Ik wil een map maken.", feedback: "Daarvoor gebruik je `mkdir`." }
+      do:
+        what: "Bekijk wat er in deze map staat. Beantwoord daarna de vraag."
+        where: "In de terminal."
+        result: "Je ziet drie namen."
+      ask:
+        text: "Hoeveel bestanden zie je?"
+        options:
+          - { text: "Twee", correct: true, feedback: "`brood.md` en `koek.md` zijn bestanden." }
+          - { text: "Drie", feedback: "`taarten` heeft geen `.md`. Dat is een map." }
+      hint: "Tel de namen die eindigen op `.md`."

@@ -16,7 +16,7 @@ const vscode: Record<string, any> = {
   Disposable, ViewColumn: { One: 1, Two: 2, Beside: -2 }, TabInputText: class {}, RelativePattern: class {}, ThemeIcon: class {}, TreeItem: class {},
   EventEmitter: class { event = event; fire() {} }, TreeItemCollapsibleState: { None: 0, Expanded: 2 },
   Uri: { file: uri, parse: (text: string) => text, joinPath: (base: { fsPath: string }, ...parts: string[]) => uri(path.join(base.fsPath, ...parts)) },
-  LanguageModelChatMessage: {}, CancellationTokenSource: class {}, lm: {}, env: {}, window: {}, workspace: {}, commands: {},
+  LanguageModelChatMessage: {}, CancellationTokenSource: class {}, lm: {}, env: {}, window: {}, workspace: {}, commands: {}, ConfigurationTarget: { Global: 1 },
 };
 (globalThis as any).vscodeImitation = vscode;
 registerHooks({
@@ -25,6 +25,7 @@ registerHooks({
     : next(name, context),
 });
 const { activate } = await import("../src/vscode/extension.ts");
+const { practiceShell } = await import("../src/vscode/practice.ts");
 
 const { contributes } = JSON.parse(fs.readFileSync(path.resolve(import.meta.dirname, "../package.json"), "utf8"));
 const VIEW = "gitTutor.overview";
@@ -35,13 +36,15 @@ const practiceFolder = (root: string) => path.join(root, "oefenomgeving", "oefen
 /** Opens a VS Code window with these folders and starts the extension. */
 async function openWindow(root: string, folders: string[], options: { workspaceFile?: string; trusted?: boolean; saved?: Map<string, unknown> } = {}) {
   const saved = options.saved ?? new Map<string, unknown>();
-  const seen = { html: "", opened: [] as unknown[][], ran: [] as string[], terminals: [] as any[] };
+  const seen = { html: "", opened: [] as unknown[][], ran: [] as string[], terminals: [] as any[], look: undefined as any, settings: {} as Record<string, unknown> };
+  let configured: (e: object) => void = () => {};
   const keys: Record<string, unknown> = {};
   const view = { title: "", dispose() {} };
   let tree: { getChildren(): { label: string }[] } | undefined;
   const commands = new Map<string, (...args: any[]) => unknown>();
   let send: (message: object) => void = () => {};
   let trust: () => void = () => {};
+  let moved: (e: object) => void = () => {};
   Object.assign(vscode.commands, {
     registerCommand: (id: string, run: () => unknown) => { commands.set(id, run); return event(); },
     executeCommand: async (id: string, ...args: unknown[]) => {
@@ -55,6 +58,14 @@ async function openWindow(root: string, folders: string[], options: { workspaceF
     workspaceFolders: folders.length ? folders.map((f) => ({ uri: uri(f) })) : undefined,
     workspaceFile: options.workspaceFile && uri(options.workspaceFile),
     isTrusted: options.trusted ?? true,
+    getConfiguration: () => ({
+      get: (key: string) => seen.settings[key],
+      update: async (key: string, value: unknown) => {
+        if (value === undefined) delete seen.settings[key]; else seen.settings[key] = value;
+        configured({ affectsConfiguration: () => true });
+      },
+    }),
+    onDidChangeConfiguration: (run: (e: object) => void) => { configured = run; return event(); },
     onDidGrantWorkspaceTrust: (run: () => void) => { trust = run; return event(); },
     onDidChangeWorkspaceFolders: event,
     createFileSystemWatcher: () => ({ onDidChange: event, onDidCreate: event, onDidDelete: event, dispose() {} }),
@@ -66,13 +77,14 @@ async function openWindow(root: string, folders: string[], options: { workspaceF
       tree = options.treeDataProvider;
       return view;
     },
-    tabGroups: { all: [] }, onDidCloseTerminal: event,
-    createTerminal: (terminal: object) => { seen.terminals.push(terminal); return { show() {} }; },
+    tabGroups: { all: [] }, onDidCloseTerminal: event, onDidChangeTerminalShellIntegration: event,
+    onDidEndTerminalShellExecution: (run: (e: object) => void) => { moved = run; return event(); },
+    createTerminal: (terminal: object) => { const made = { ...terminal, closed: false, show() {}, dispose() { made.closed = true; } }; seen.terminals.push(made); return made; },
     createWebviewPanel: () => ({
       onDidDispose: event, reveal() {}, dispose() {},
       webview: {
         cspSource: "", asWebviewUri: String,
-        postMessage: async (m: { html: string }) => { seen.html = m.html; },
+        postMessage: async (m: { html: string; look: object }) => { seen.html = m.html; seen.look = m.look; },
         onDidReceiveMessage: (run: (message: object) => void) => { send = run; return event(); },
       },
     }),
@@ -85,8 +97,10 @@ async function openWindow(root: string, folders: string[], options: { workspaceF
   return {
     seen, saved, keys, view,
     tree: () => tree!.getChildren().map((n) => n.label),
-    run: (id: string) => commands.get(id)!(),
-    click: (type: string) => send({ type }),
+    run: (id: string, ...args: unknown[]) => commands.get(id)!(...args),
+    click: (type: string, rest: object = {}) => send({ type, ...rest }),
+    /** VS Code reports the folder of the newest terminal. */
+    move: (folder: string) => { const terminal = seen.terminals.at(-1); terminal.shellIntegration = { cwd: uri(folder) }; moved({ terminal }); },
     grantTrust: () => { vscode.workspace.isTrusted = true; trust(); },
     close: () => context.subscriptions.forEach((s) => s.dispose()),
   };
@@ -124,6 +138,7 @@ for (const [how, file] of [["the folder itself", undefined], ["the .code-workspa
     assert.equal(w.view.title, contributes.views.gitTutor[0].name);
     const numbers = w.tree().filter((label) => /^\d\. /.test(label));
     assert.deepEqual([numbers.length, numbers[0], numbers[8]], [9, "1. Basis", "9. Eindopdracht"], "all sections");
+    assert.equal(w.tree()[1], "Start: De terminal", "the preparation comes first and does not change the numbers");
     assert.ok(w.tree().includes(T.badges));
     await w.run("gitTutor.openWindow");
     assert.ok(w.seen.html.includes(T.goalHeading), "the sidebar command shows the lesson");
@@ -132,12 +147,13 @@ for (const [how, file] of [["the folder itself", undefined], ["the .code-workspa
     assert.equal(w.seen.html.includes(T.start.button), false);
     w.click("openWindow"); // a button from an old screen
     w.click("next");
+    w.click("learn");
     await until(() => fs.existsSync(path.join(folder, "plan.md")), "the first step is prepared");
     fs.rmSync(path.join(folder, "plan.md"));
     await w.run("gitTutor.restore");
     assert.ok(fs.existsSync(path.join(folder, "plan.md")), "restore works");
     assert.deepEqual(w.seen.opened, [], "no other window");
-    assert.deepEqual(fs.readdirSync(folder), ["plan.md"], "no settings in the practice folder");
+    assert.deepEqual(fs.readdirSync(folder), ["foto", "plan.md"], "no settings in the practice folder");
     w.close();
 
     const later = await openWindow(root, [folder], { ...options, saved: w.saved });
@@ -232,5 +248,69 @@ test("a practice folder that is not trusted asks for trust first, also when open
   w.grantTrust();
   await until(() => w.seen.html.includes(T.goalHeading), "the lesson starts after trust");
   assert.deepEqual(w.seen.opened, []);
+  w.close();
+});
+
+test("a step starts in a new terminal when the old one can be in another folder, and the picture follows the student", async () => {
+  const root = storage();
+  const folder = practiceFolder(root);
+  const w = await openWindow(root, [folder]);
+  w.click("next");
+  w.click("learn");
+  await until(() => fs.existsSync(path.join(folder, "foto")), "the first step is prepared");
+  assert.equal(w.seen.terminals.length, 1, "nobody can be in another folder yet");
+  w.move(path.join(folder, "foto"));
+  await until(() => w.seen.html.includes("Je bent in de map foto"), "the picture shows the folder of the terminal");
+  w.move(path.dirname(folder));
+  await until(() => w.seen.html.includes("Je bent nu buiten"), "outside the practice folder");
+  await w.run("gitTutor.restore");
+  assert.deepEqual(w.seen.terminals.map((t) => t.closed), [true, false], "the old terminal closes after the new one opens");
+  assert.equal(w.seen.terminals[1].cwd, folder);
+  assert.equal(w.seen.html.includes("Je bent nu buiten"), false);
+  w.close();
+});
+
+test("the start check opens Basis, and its button goes there", async () => {
+  const root = storage();
+  const w = await openWindow(root, [practiceFolder(root)]);
+  assert.match(w.tree()[2]!, /^1\. Basis$/);
+  w.click("openSection", { id: "basis" });
+  await new Promise((r) => setTimeout(r, 50));
+  assert.ok(w.seen.html.includes("De terminal"), "Basis is still closed");
+  w.close();
+  const saved = structuredClone(w.saved.get("progress")) as any;
+  saved.opened.push("basis");
+  saved.sections.terminal.known = ["plek", "kijken", "lopen", "maken"];
+  const later = await openWindow(root, [practiceFolder(root)], { saved: new Map([["progress", saved]]) });
+  await later.run("gitTutor.openSection", "basis");
+  assert.ok(later.seen.html.includes("momenten van je werk"), "Basis is open");
+  later.close();
+});
+
+test("the shell of the student decides which texts are shown", () => {
+  for (const [program, shell] of [
+    ["C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe", "powershell"], ["C:\\Program Files\\PowerShell\\7\\pwsh.exe", "powershell"],
+    ["C:\\Program Files\\Git\\bin\\bash.exe", "bash"], ["/bin/zsh", "zsh"], ["/usr/bin/bash", "bash"], ["/usr/bin/fish", "bash"],
+  ] as const) assert.deepEqual(practiceShell(program), { shell }, program);
+  assert.deepEqual(practiceShell("C:\\Windows\\System32\\cmd.exe"), { shell: "powershell", shellPath: "powershell.exe" });
+});
+
+test("a student chooses a theme and colours, and the lesson stays where it was", async () => {
+  const root = storage();
+  const w = await openWindow(root, [practiceFolder(root)]);
+  assert.equal(w.seen.look.theme.id, "standaard");
+  await w.run("gitTutor.look");
+  assert.ok(w.seen.html.includes(T.look.themes));
+  w.click("theme", { id: "game" });
+  w.click("colour", { name: "working", value: "#123456" });
+  w.click("colour", { name: "staged", value: "red; }" });
+  await until(() => w.seen.look.own.working === "#123456", "the colour is used at once");
+  assert.equal(w.seen.look.theme.id, "game");
+  assert.deepEqual(w.seen.settings, { theme: "game", "colors.workingDirectory": "#123456" }, "only a real colour is saved");
+  w.click("resetColours");
+  await until(() => !Object.keys(w.seen.look.own).length, "back to the theme");
+  assert.ok(w.seen.html.includes(T.look.themes), "the screen stays open");
+  w.click("closeLook");
+  assert.ok(w.seen.html.includes(T.goalHeading), "back to the lesson");
   w.close();
 });

@@ -2,8 +2,9 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import { isMap, isScalar, isSeq, LineCounter, parseDocument, type Document } from "yaml";
 import { CHECK_NAMES } from "./checks.ts";
-import { splitCommand } from "./sandbox.ts";
-import type { Badge, Course, GitErrorRule, QuizItem, Section, Task } from "./types.ts";
+import { COLOUR_NAMES, isColour, type Theme } from "./colours.ts";
+import { DEMO_COMMANDS, splitCommand } from "./sandbox.ts";
+import type { Badge, Course, GitErrorRule, QuizItem, Section, StartCheck, Task } from "./types.ts";
 
 type Path = (string | number)[];
 
@@ -83,7 +84,7 @@ function validateInstruction(s: Source, at: Path): void {
 function validateSetup(s: Source, at: Path): void {
   for (const i of s.list(at)) {
     const key = Object.keys(s.get([...at, i]) ?? {})[0] ?? "";
-    if (!["init", "write", "stage", "commit"].includes(key)) s.fail([...at, i], `unknown setup step "${key}"`);
+    if (!["init", "write", "folder", "stage", "commit"].includes(key)) s.fail([...at, i], `unknown setup step "${key}"`);
   }
 }
 
@@ -100,13 +101,14 @@ function loadTask(root: string, file: string, problems: string[], challenge = fa
   } else validateCheck(s, ["check"]);
   if (s.get(["gitSays"]) !== undefined) for (const i of s.list(["gitSays"])) s.text("gitSays", i, "meaning");
   if (!challenge && !s.get(["after"])) s.fail(["after"], "a picture of the situation after the task is missing");
+  if (s.get(["halfway"])) s.text("halfway", "title");
   for (const key of ["question", "look", "hint", "smallerStep"]) s.text("help", key);
   validateQuestion(s, ["help", "choice"]);
   for (const i of s.list(["demo"])) {
     s.text("demo", i, "explain");
     const command = s.get(["demo", i, "command"]);
     if (!command && !ask && !s.get(["demo", i, "write"])) s.fail(["demo", i], "needs a command or a write step");
-    if (command && splitCommand(command)[0] !== "git") s.fail(["demo", i], "a demo may only run git");
+    if (command && !DEMO_COMMANDS.includes(splitCommand(command)[0]!)) s.fail(["demo", i], `a demo may only run: ${DEMO_COMMANDS.join(", ")}`);
   }
   s.text("followUp", "title");
   validateSetup(s, ["followUp", "setup"]);
@@ -114,7 +116,8 @@ function loadTask(root: string, file: string, problems: string[], challenge = fa
     const at: Path = ["followUp", "steps", i];
     validateQuestion(s, [...at, "question"]);
     validateInstruction(s, [...at, "do"]);
-    validateCheck(s, [...at, "check"]);
+    if (s.get([...at, "ask"])) validateQuestion(s, [...at, "ask"]);
+    else validateCheck(s, [...at, "check"]);
     s.text(...at, "hint");
   }
   (s.get(["diagnose"]) ?? []).forEach((_: unknown, i: number) => {
@@ -127,10 +130,31 @@ function loadTask(root: string, file: string, problems: string[], challenge = fa
   return { diagnose: [], questions: [], ...(ask ? { check: { all: [] } } : {}), ...s.data, ...(text ? { text } : {}) };
 }
 
+function loadStartCheck(root: string, file: string, problems: string[]): StartCheck {
+  const s = new Source(root, file, problems);
+  validateSetup(s, ["setup"]);
+  for (const i of s.list(["items"])) {
+    s.text("items", i, "id");
+    s.list(["items", i, "learningGoals"]);
+    if (s.get(["items", i, "variants"])) {
+      for (const v of s.list(["items", i, "variants"], 2)) validateQuestion(s, ["items", i, "variants", v]);
+      continue;
+    }
+    validateInstruction(s, ["items", i, "do"]);
+    validateCheck(s, ["items", i, "check"]);
+    s.text("items", i, "success");
+    for (const d of s.list(["items", i, "diagnose"])) {
+      validateCheck(s, ["items", i, "diagnose", d, "when"]);
+      s.text("items", i, "diagnose", d, "text");
+    }
+  }
+  return s.data as StartCheck;
+}
+
 function loadSection(root: string, folder: string, problems: string[]): Section {
   const dir = path.join(root, folder);
   const s = new Source(root, path.join(dir, "onderdeel.yaml"), problems);
-  for (const key of ["id", "title", "goal", "duration", "nextStep"]) s.text(key);
+  for (const key of ["id", "title", "goal", "duration", "intro", "nextStep"]) s.text(key);
   const load = (key: string, sub: string, challenge = false) =>
     s.list([key]).map((i) => loadTask(root, path.join(dir, sub, `${s.get([key, i])}.yaml`), problems, challenge));
   const section: Section = {
@@ -149,17 +173,21 @@ function loadSection(root: string, folder: string, problems: string[]): Section 
   }
   section.quiz = (quiz.data.questions ?? []) as QuizItem[];
 
+  if (s.data.startCheck) section.startCheck = loadStartCheck(root, path.join(dir, `${s.data.startCheck}.yaml`), problems);
+  const start = section.startCheck?.items ?? [];
+
   const goals = new Set((section.learningGoals ?? []).map((g) => g.id));
   const tasks = [...section.explanation, ...section.practice, ...section.challenges];
-  const ids = [...tasks.map((t) => t.id), ...section.quiz.map((q) => q.id)];
+  const ids = [...tasks.map((t) => t.id), ...section.quiz.map((q) => q.id), ...start.map((i) => i.id)];
   for (const id of ids.filter((x, i) => ids.indexOf(x) !== i)) problems.push(`${folder}: id "${id}" is used twice`);
-  const used = [...tasks.flatMap((t) => t.learningGoals ?? []), ...section.quiz.map((q) => q.learningGoal)];
+  const used = [...tasks.flatMap((t) => t.learningGoals ?? []), ...section.quiz.map((q) => q.learningGoal), ...start.flatMap((i) => i.learningGoals ?? [])];
   for (const goal of new Set(used)) if (!goals.has(goal)) problems.push(`${folder}: unknown learning goal "${goal}"`);
   (section.learningGoals ?? []).forEach((goal, i) => {
     s.text("learningGoals", i, "name");
     s.text("learningGoals", i, "text");
     if (!section.quiz.some((q) => q.learningGoal === goal.id)) s.fail(["learningGoals", i], "has no quiz question");
     if (!section.practice.some((t) => t.id === goal.exercise)) s.fail(["learningGoals", i], "exercise is not a practice task");
+    if (start.length && !start.some((item) => item.learningGoals?.includes(goal.id))) s.fail(["learningGoals", i], "is not part of the start check");
     for (const c of section.challenges) if (!c.learningGoals?.includes(goal.id)) s.fail(["learningGoals", i], `is not part of challenge ${c.id}`);
   });
   return section;
@@ -169,17 +197,28 @@ function loadSection(root: string, folder: string, problems: string[]): Section 
 export function loadCourse(root: string): { course: Course; problems: string[] } {
   const problems: string[] = [];
   const index = new Source(root, path.join(root, "onderdelen.yaml"), problems);
+  let count = 0;
   const sections = index.list(["sections"]).map((i) => {
     index.text("sections", i, "title");
     const { folder, ...entry } = index.get(["sections", i]);
-    return { number: i + 1, ...entry, ...(folder ? { section: { ...loadSection(root, folder, problems), number: i + 1 } } : {}) };
+    // A preparation comes before section 1 and does not change the numbers of the other sections.
+    const number = entry.preparation ? 0 : ++count;
+    return { ...entry, number, ...(folder ? { section: { ...loadSection(root, folder, problems), number } } : {}) };
   });
   const errors = new Source(root, path.join(root, "gedeeld", "git-meldingen.yaml"), problems);
   for (const i of errors.list(["errors"])) for (const key of ["id", "meaning", "firstStep"]) errors.text("errors", i, key);
   const badges = new Source(root, path.join(root, "gedeeld", "badges.yaml"), problems);
   for (const i of badges.list(["badges"])) for (const key of ["id", "title", "description"]) badges.text("badges", i, key);
+  const colours = new Source(root, path.join(root, "gedeeld", "kleuren.yaml"), problems);
+  for (const i of colours.list(["themes"])) {
+    for (const key of ["id", "title", "description"]) colours.text("themes", i, key);
+    for (const kind of ["light", "dark"]) for (const name of COLOUR_NAMES) {
+      const at: Path = ["themes", i, kind, name];
+      if (!isColour(colours.get(at))) colours.fail(at, `"${name}" needs a colour such as "#a34a00"`);
+    }
+  }
   return {
-    course: { sections, errors: (errors.data.errors ?? []) as GitErrorRule[], badges: (badges.data.badges ?? []) as Badge[] },
+    course: { sections, errors: (errors.data.errors ?? []) as GitErrorRule[], badges: (badges.data.badges ?? []) as Badge[], themes: (colours.data.themes ?? []) as Theme[] },
     problems,
   };
 }

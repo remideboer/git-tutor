@@ -1,4 +1,4 @@
-import type { Course, GoalStatus, Place, Progress, Run, Section, SectionProgress, TaskProgress } from "./types.ts";
+import type { Course, GoalStatus, Place, Progress, Run, Section, SectionProgress, Task, TaskProgress } from "./types.ts";
 
 export interface ProgressStore { load(): Progress | undefined; save(progress: Progress): Promise<void> }
 
@@ -15,6 +15,8 @@ export function loadProgress(store: ProgressStore): Progress {
   const basis = progress.sections.basis;
   if ((progress.version as number) === 1 && basis) fromVersion1(basis);
   progress.version = 2;
+  // A section with progress is never locked again, also when a new section comes before it.
+  for (const id of Object.keys(progress.sections)) if (!progress.opened.includes(id)) progress.opened.push(id);
   return progress;
 }
 
@@ -37,10 +39,20 @@ function fromVersion1(basis: SectionProgress): void {
   }
 }
 
+/** The student showed every learning goal of this task in the start check. */
+export const isKnown = (task: Task, p: SectionProgress | undefined): boolean =>
+  !!p?.known?.length && task.learningGoals.every((g) => p.known!.includes(g));
+
+/** The student showed every learning goal of the section in the start check. */
+export const allKnown = (section: Section, p: SectionProgress | undefined): boolean =>
+  !!section.startCheck && section.learningGoals.every((g) => p?.known?.includes(g.id));
+
+const practisedTask = (task: Task, p: SectionProgress | undefined) => !!p?.tasks[task.id]?.done || isKnown(task, p);
+
 export interface Level { practised: boolean; explained: boolean; independent: boolean; level: number }
 
 export function levelOf(section: Section, p: SectionProgress | undefined): Level {
-  const practised = section.practice.every((t) => p?.tasks[t.id]?.done);
+  const practised = section.practice.every((t) => practisedTask(t, p));
   const explained = section.quiz.every((q) => p?.quiz[q.id]?.correct);
   const independent = p?.challengeAchieved ?? false;
   return { practised, explained, independent, level: [practised, explained, independent].filter(Boolean).length };
@@ -82,12 +94,14 @@ export function tasksUntilOpen(course: Course, index: number, progress: Progress
   if (!previous?.section) return 1;
   const own = tasksUntilOpen(course, index - 1, progress);
   const p = progress.sections[previous.id];
-  return Math.max(own, previous.section.practice.filter((t) => !p?.tasks[t.id]?.done).length);
+  return Math.max(own, previous.section.practice.filter((t) => !practisedTask(t, p)).length);
 }
 
 /** Adds newly earned badges and returns their ids. Badges are never taken away. */
 export function awardBadges(course: Course, progress: Progress, now: string): string[] {
-  const done = new Set(Object.values(progress.sections).flatMap((s) => Object.keys(s.tasks).filter((id) => s.tasks[id]!.done)));
+  const done = new Set(Object.values(progress.sections).flatMap((s) => [
+    ...Object.keys(s.tasks).filter((id) => s.tasks[id]!.done), ...Object.keys(s.check?.results ?? {}).filter((id) => s.check!.results[id]),
+  ]));
   const earned = course.badges.filter((b) => !progress.badges[b.id] && b.tasks.some((t) => done.has(t)));
   for (const badge of earned) progress.badges[badge.id] = now;
   return earned.map((b) => b.id);

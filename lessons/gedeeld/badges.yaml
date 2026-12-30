@@ -1,5 +1,9 @@
 # Een badge wordt behaald als een van de genoemde taken klaar is.
 badges:
+  - id: eerste-map
+    title: Eerste map
+    description: "Deze badge krijg je voor je eerste map met de terminal."
+    tasks: [uitleg-mkdir, start-map]
   - id: eerste-commit
     title: Eerste commit
     description: "Deze badge krijg je voor je eerste commit."

@@ -2,7 +2,7 @@
   "name": "git-tutor",
   "displayName": "Leren werken met Git en GitLab",
   "description": "Leer Git en GitLab door te doen, in een veilige oefenmap.",
-  "version": "0.1.7",
+  "version": "0.3.0",
   "publisher": "git-tutor",
   "private": true,
   "license": "UNLICENSED",
@@ -44,6 +44,11 @@
         "category": "Leren werken met Git"
       },
       {
+        "command": "gitTutor.look",
+        "title": "Kies het uiterlijk",
+        "category": "Leren werken met Git"
+      },
+      {
         "command": "gitTutor.restore",
         "title": "Herstel de oefenmap",
         "category": "Leren werken met Git"
@@ -61,6 +66,10 @@
         },
         {
           "command": "gitTutor.restore",
+          "when": "gitTutor.practice"
+        },
+        {
+          "command": "gitTutor.look",
           "when": "gitTutor.practice"
         }
       ]
@@ -88,7 +97,66 @@
         "when": "gitTutor.outside",
         "contents": "Je leert Git in een aparte oefenmap. De lessen openen in een eigen venster van VS Code.\n[Open de oefenomgeving](command:gitTutor.openWindow)\nIn dat venster zie je ook alle onderdelen en jouw voortgang.\nVS Code kan vragen of je de makers van de map vertrouwt. Klik dan op Yes (Ja)."
       }
-    ]
+    ],
+    "configuration": {
+      "title": "Leren werken met Git",
+      "properties": {
+        "gitTutor.theme": {
+          "type": "string",
+          "enum": [
+            "standaard",
+            "game"
+          ],
+          "enumItemLabels": [
+            "Standaard",
+            "Game"
+          ],
+          "enumDescriptions": [
+            "Rustig. Dit past bij de kleuren van VS Code.",
+            "Dit lijkt op een oud computerspel. Je ziet ook je level, stap en badges."
+          ],
+          "default": "standaard",
+          "order": 1,
+          "description": "Kies hoe de lessen eruitzien."
+        },
+        "gitTutor.colors.workingDirectory": {
+          "type": "string",
+          "default": "",
+          "format": "color-hex",
+          "pattern": "^(#[0-9a-fA-F]{6})?$",
+          "patternErrorMessage": "Schrijf een kleur als # met zes tekens, zoals #a34a00.",
+          "order": 2,
+          "markdownDescription": "Eigen kleur voor: de working directory. Laat dit leeg voor de kleur van het thema."
+        },
+        "gitTutor.colors.stagingArea": {
+          "type": "string",
+          "default": "",
+          "format": "color-hex",
+          "pattern": "^(#[0-9a-fA-F]{6})?$",
+          "patternErrorMessage": "Schrijf een kleur als # met zes tekens, zoals #a34a00.",
+          "order": 3,
+          "markdownDescription": "Eigen kleur voor: de staging area. Laat dit leeg voor de kleur van het thema."
+        },
+        "gitTutor.colors.repository": {
+          "type": "string",
+          "default": "",
+          "format": "color-hex",
+          "pattern": "^(#[0-9a-fA-F]{6})?$",
+          "patternErrorMessage": "Schrijf een kleur als # met zes tekens, zoals #a34a00.",
+          "order": 4,
+          "markdownDescription": "Eigen kleur voor: de repository en de commits. Laat dit leeg voor de kleur van het thema."
+        },
+        "gitTutor.colors.done": {
+          "type": "string",
+          "default": "",
+          "format": "color-hex",
+          "pattern": "^(#[0-9a-fA-F]{6})?$",
+          "patternErrorMessage": "Schrijf een kleur als # met zes tekens, zoals #a34a00.",
+          "order": 5,
+          "markdownDescription": "Eigen kleur voor: wat gelukt is. Laat dit leeg voor de kleur van het thema."
+        }
+      }
+    }
   },
   "scripts": {
     "check": "tsc --noEmit",

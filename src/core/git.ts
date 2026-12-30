@@ -15,6 +15,8 @@ export interface RepoState {
   staged: PendingFile[];
   commits: Commit[];
   workingFiles: Record<string, string>;
+  /** Every folder except .git, also an empty one. */
+  folders: string[];
   headFiles: Record<string, string>;
 }
 
@@ -74,12 +76,15 @@ async function exists(target: string): Promise<boolean> {
   return fs.access(target).then(() => true, () => false);
 }
 
-async function readWorkingFiles(root: string, sub = ""): Promise<Record<string, string>> {
+async function readWorkingFiles(root: string, folders: string[], sub = ""): Promise<Record<string, string>> {
   const files: Record<string, string> = {};
   for (const entry of await fs.readdir(path.join(root, sub), { withFileTypes: true })) {
     if (entry.name === ".git") continue;
     const relative = sub ? `${sub}/${entry.name}` : entry.name;
-    if (entry.isDirectory()) Object.assign(files, await readWorkingFiles(root, relative));
+    if (entry.isDirectory()) {
+      folders.push(relative);
+      Object.assign(files, await readWorkingFiles(root, folders, relative));
+    }
     else if (entry.isFile()) files[relative] = await fs.readFile(path.join(root, relative), "utf8").catch(() => "");
   }
   return files;
@@ -91,10 +96,11 @@ function statusOf(letter: string): PendingFile["status"] {
 }
 
 export async function readState(env: GitEnvironment): Promise<RepoState> {
-  const workingFiles = await readWorkingFiles(env.practiceDir);
+  const folders: string[] = [];
+  const workingFiles = await readWorkingFiles(env.practiceDir, folders);
   const state: RepoState = {
     repository: await exists(path.join(env.practiceDir, ".git", "HEAD")),
-    working: [], staged: [], commits: [], workingFiles, headFiles: {},
+    working: [], staged: [], commits: [], workingFiles, folders: folders.sort(), headFiles: {},
   };
   if (!state.repository) return state;
 
@@ -130,4 +136,11 @@ export function toPicture(state: RepoState): Picture {
     staged: state.staged.map((f) => f.path),
     commits: state.commits.map((c) => c.message),
   };
+}
+
+/** The folder tree. Every folder comes directly before its own content. */
+export function toTree(state: RepoState, here?: string): Picture {
+  const key = (item: string) => item.replaceAll("/", "\0");
+  const tree = [...state.folders.map((f) => `${f}/`), ...Object.keys(state.workingFiles)].sort((a, b) => (key(a) < key(b) ? -1 : 1));
+  return { tree, ...(here === undefined ? {} : { here }) };
 }

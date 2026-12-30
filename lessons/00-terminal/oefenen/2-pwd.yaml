@@ -1,0 +1,56 @@
+id: oefenen-pwd
+title: Lees de plek van een map
+learningGoals: [plek]
+setup:
+  - write: { path: dieren/kat.md, text: "# Kat\n" }
+  - write: { path: planten/roos.md, text: "# Roos\n" }
+do:
+  what: "Typ `cd dieren`. Vraag daarna aan de terminal waar je bent. Beantwoord dan de vraag."
+  where: "In de terminal."
+  result: "Je ziet de plek van de map `dieren`."
+after: { here: dieren, tree: [dieren/, dieren/kat.md, planten/, planten/roos.md] }
+ask:
+  text: "Welke twee namen staan aan het einde van de plek?"
+  options:
+    - { text: "`oefenmap` en daarna `planten`", feedback: "Dan ben je in `planten`. Klik op Herstel oefenmap en typ `cd dieren`." }
+    - { text: "`dieren` en daarna `oefenmap`", feedback: "Kijk naar de volgorde. De map waarin je bent, staat als laatste." }
+    - { text: "`oefenmap` en daarna `dieren`", correct: true, feedback: "`dieren` staat achter `oefenmap`. Dat betekent: `dieren` staat in `oefenmap`." }
+diagnose: []
+success: "Je las de plek van een map. De laatste naam is de map waarin je bent."
+help:
+  question: "Met welk commando vraag je waar je bent?"
+  look: "Kijk naar de regel onder je commando. Lees de laatste twee namen van links naar rechts."
+  hint: "Het commando heeft drie letters en begint met een `p`."
+  choice:
+    text: "Welk commando toont in welke map je bent?"
+    options:
+      - { text: "`pwd`", correct: true, feedback: "Lees daarna de laatste twee namen." }
+      - { text: "`ls`", feedback: "`ls` toont wat er in de map staat." }
+      - { text: "`cd`", feedback: "`cd` gaat naar een map." }
+  smallerStep: "Typ `cd dieren` en druk op Enter. Typ daarna `pwd` en druk op Enter."
+demo:
+  - command: cd dieren
+    explain: "De terminal gaat naar de map `dieren`."
+  - command: pwd
+    explain: "Aan het einde staat `oefenmap` en daarna `dieren`. Je bent dus in `dieren`."
+followUp:
+  title: Lees de plek van je werk
+  setup:
+    - write: { path: werk/rooster.md, text: "# Rooster\n" }
+    - write: { path: thuis/taken.md, text: "# Taken\n" }
+  steps:
+    - question:
+        text: "Je typt `pwd`. Welke naam is de map waarin je bent?"
+        options:
+          - { text: "De eerste naam", feedback: "Dat is de bovenste map van je computer." }
+          - { text: "De laatste naam", correct: true, feedback: "De namen ervoor zijn de mappen erboven." }
+      do:
+        what: "Ga naar de map `werk`. Vraag daarna waar je bent."
+        where: "In de terminal."
+        result: "Je ziet de plek van de map `werk`."
+      ask:
+        text: "Welke naam staat als laatste?"
+        options:
+          - { text: "`werk`", correct: true, feedback: "Je bent in de map `werk`." }
+          - { text: "`oefenmap`", feedback: "Dan ben je nog in `oefenmap`. Typ eerst `cd werk`." }
+      hint: "Typ `cd werk`. Typ daarna `pwd`."

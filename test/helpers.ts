@@ -13,7 +13,8 @@ import type { Progress } from "../src/core/types.ts";
 
 export const lessons = path.resolve(import.meta.dirname, "../lessons");
 export const { course, problems } = loadCourse(lessons);
-export const section = course.sections[0]!.section!;
+export const section = course.sections.find((s) => s.id === "basis")!.section!;
+export const terminal = course.sections.find((s) => s.id === "terminal")!.section!;
 
 /** Keeps progress as text, like VS Code does between sessions. */
 export class MemoryStore implements ProgressStore {
@@ -31,11 +32,15 @@ export class Student {
   readonly engine: Engine;
   private reader = new TraceReader();
   private offset = 0;
+  /** The folder of the imitated terminal, seen from the practice folder. */
+  folder = ".";
 
-  constructor(options: { root?: string; store?: MemoryStore; model?: TutorModel } = {}) {
+  constructor(options: { root?: string; store?: MemoryStore; model?: TutorModel; sectionId?: string } = {}) {
     this.sandbox = new Sandbox(options.root ?? path.join(temporaryFolder(), "sandbox"));
+    // A new step opens a new terminal in the practice folder.
+    this.sandbox.beforeRebuild = async () => { this.folder = "."; };
     this.store = options.store ?? new MemoryStore();
-    this.engine = new Engine({ course, sectionId: section.id, sandbox: this.sandbox, store: this.store, model: options.model });
+    this.engine = new Engine({ course, sectionId: options.sectionId ?? section.id, sandbox: this.sandbox, store: this.store, model: options.model });
   }
 
   async start(): Promise<this> {
@@ -47,9 +52,17 @@ export class Student {
   /** Runs a line as the terminal would: real Git, with Git's own log switched on. */
   async type(line: string): Promise<void> {
     const [program, ...args] = splitCommand(line);
+    const cwd = path.join(this.sandbox.env.practiceDir, this.folder);
+    if (program === "cd" || program === "mkdir") {
+      const target = path.join(cwd, args[0]!);
+      if (program === "mkdir") fs.mkdirSync(target);
+      else if (fs.statSync(target, { throwIfNoEntry: false })?.isDirectory()) this.folder = path.relative(this.sandbox.env.practiceDir, target).replaceAll("\\", "/") || ".";
+      return this.engine.repositoryChanged();
+    }
+    if (program === "ls" || program === "pwd") return;
     try {
       execFileSync(program!, args, {
-        cwd: this.sandbox.env.practiceDir, stdio: "pipe",
+        cwd, stdio: "pipe",
         env: { ...process.env, ...gitVariables(this.sandbox.env), GIT_TRACE2_EVENT: this.sandbox.traceFile },
       });
     } catch { /* the message is in Git's log */ }
@@ -73,6 +86,7 @@ export class Student {
   }
 
   async goTo(taskId: string): Promise<void> {
+    const { section } = this.engine;
     for (const [phase, list] of [["explain", section.explanation], ["practice", section.practice]] as const) {
       const index = list.findIndex((t) => t.id === taskId);
       if (index >= 0) this.engine.own.run = { ...this.engine.run, place: { phase, index } };
@@ -85,18 +99,23 @@ export class Student {
     await this.engine.dispatch({ type: "again" });
   }
 
+  private get followUpQuestion() {
+    const step = this.engine.followUpStep!;
+    return step.ask && this.engine.run.questionAnswered ? step.ask : step.question;
+  }
+
   answerRight(): Promise<void> {
     const { engine } = this;
     const question = engine.run.place.phase === "quiz" ? engine.quizVariant(engine.quizItem!)
       : engine.run.mode === "questions" ? engine.task!.questions[engine.run.step]!
-      : engine.run.mode === "do" ? engine.task!.ask! : engine.followUpStep!.question;
+      : engine.run.mode === "do" ? engine.task!.ask! : this.followUpQuestion;
     return engine.dispatch({ type: "answer", option: question.options.findIndex((o) => o.correct) });
   }
 
   answerWrong(): Promise<void> {
     const { engine } = this;
     const question = engine.run.place.phase === "quiz" ? engine.quizVariant(engine.quizItem!)
-      : engine.run.mode === "do" ? engine.task!.ask! : engine.followUpStep!.question;
+      : engine.run.mode === "do" ? engine.task!.ask! : this.followUpQuestion;
     return engine.dispatch({ type: "answer", option: question.options.findIndex((o) => !o.correct) });
   }
 

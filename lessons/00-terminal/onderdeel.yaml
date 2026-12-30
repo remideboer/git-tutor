@@ -1,0 +1,28 @@
+id: terminal
+title: De terminal
+goal: "Je kunt met de terminal door je mappen lopen. Je kunt ook een map maken."
+duration: "20 minuten"
+intro: "In de **terminal** typ je opdrachten voor je computer. Zo'n opdracht heet een **commando**. Git gebruik je straks ook in de terminal."
+picture: folders
+startCheck: startcheck
+learningGoals:
+  - id: plek
+    name: Weten waar je bent
+    text: "Je ziet in welke map de terminal is."
+    exercise: oefenen-pwd
+  - id: kijken
+    name: Kijken in een map
+    text: "Je bekijkt met `ls` wat er in een map staat."
+    exercise: oefenen-ls
+  - id: lopen
+    name: Naar een andere map gaan
+    text: "Je gaat met `cd` een map in en weer terug."
+    exercise: oefenen-cd
+  - id: maken
+    name: Een map maken
+    text: "Je maakt met `mkdir` een map op de juiste plek."
+    exercise: oefenen-mkdir
+explanation: [1-pwd, 2-ls, 3-cd, 4-terug, 5-mkdir]
+practice: [1-ls, 2-pwd, 3-cd, 4-terug, 5-mkdir]
+challenges: [website, band]
+nextStep: "Je hebt de terminal onder controle. In het volgende onderdeel gebruik je hem voor Git."

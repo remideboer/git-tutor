@@ -1,0 +1,94 @@
+id: challenge-band
+title: Maak mappen voor een band
+learningGoals: [plek, kijken, lopen, maken]
+setup:
+  - write: { path: band/muziek/nummers.md, text: "# Tekst\n" }
+  - write: { path: band/optredens/data.md, text: "# Tekst\n" }
+  - write: { path: contact.md, text: "# Contact\n" }
+do:
+  what: "Maak de map `demo` in `muziek`. Maak daarna de map `zomer` in `optredens`. Zoek zelf op waar `muziek` en `optredens` staan."
+  where: "In de terminal. Je begint in `oefenmap`. Je kiest zelf de volgorde van de stappen."
+  result: "In de tekening staat `demo` onder `muziek` en `zomer` onder `optredens`."
+check:
+  all:
+    - folderExists: band/muziek/demo
+    - folderExists: band/optredens/zomer
+diagnose:
+  - when: { any: [{ folderExists: demo }, { folderExists: zomer }, { folderExists: band/demo }, { folderExists: band/zomer }] }
+    text: "Een nieuwe map staat nog niet op de juiste plek. Kijk in de tekening welke map erboven staat."
+  - when: { any: [{ folderExists: band/muziek/zomer }, { folderExists: band/optredens/demo }] }
+    text: "Een nieuwe map staat in een andere map dan gevraagd. Lees de opdracht nog eens en kijk naar de tekening."
+  - when: { folderExists: band/muziek/demo }
+    text: "In de tekening staat `demo` al op de juiste plek. De map `zomer` is er nog niet."
+  - when: { folderExists: band/optredens/zomer }
+    text: "In de tekening staat `zomer` al op de juiste plek. De map `demo` is er nog niet."
+  - when: { not: { folderExists: band/muziek/demo } }
+    text: "In de tekening staan de nieuwe mappen nog niet. In welke map is de terminal nu?"
+success: "De twee nieuwe mappen staan op de juiste plek. Je koos zelf je stappen."
+questions:
+  - text: "Je maakte {made}. Hoe wist de terminal waar elke map moest komen?"
+    options:
+      - { text: "De terminal koos de map met de meeste ruimte.", feedback: "De terminal kiest niet zelf." }
+      - { text: "Een nieuwe map komt in de map waarin ik ben.", correct: true, feedback: "Daarom ging je eerst naar de juiste map." }
+      - { text: "De terminal las de naam van de map.", feedback: "De naam zegt niets over de plek." }
+  - text: "Je wilde van `muziek` naar `optredens`. Waarom ga je eerst omhoog?"
+    options:
+      - { text: "`optredens` staat niet in `muziek`, maar ernaast.", correct: true, feedback: "Ze staan allebei in `band`. Daar kun je kiezen." }
+      - { text: "`muziek` wordt anders verwijderd.", feedback: "`cd` verwijdert niets." }
+      - { text: "Je moet altijd terug naar `oefenmap`.", feedback: "Dat hoeft niet. `band` is al genoeg." }
+  - text: "Je weet niet meer in welke map je bent. Wat helpt je dan?"
+    options:
+      - { text: "`mkdir`", feedback: "Dan komt er een map bij. Je weet nog niet waar je bent." }
+      - { text: "`pwd`", correct: true, feedback: "Het laatste woord is de map waarin je bent." }
+      - { text: "`clear`", feedback: "Dan wordt alleen het scherm van de terminal leeg." }
+help:
+  question: "Welke mappen zie je vanuit `oefenmap`?"
+  look: "Kijk in de tekening waar `muziek` en `optredens` staan. Kijk na elke stap naar de naam vlak voor `{teken}`."
+  hint: "Ga eerst naar `muziek` en maak daar een map. Ga dan één map omhoog en naar `optredens`."
+  choice:
+    text: "Je bent in `muziek` en wilt naar `optredens`. Wat doe je?"
+    options:
+      - { text: "Ik typ meteen `cd optredens`.", feedback: "`optredens` staat niet in `muziek`. Ga eerst omhoog." }
+      - { text: "Ik typ `cd ..` en daarna `cd optredens`.", correct: true, feedback: "Via `band` kom je in `optredens`." }
+  smallerStep: "Doe één stap tegelijk. Ga eerst naar `band` en typ daar `ls`."
+demo:
+  - command: cd band
+    explain: "De terminal is nu in `band`. Hier staan `muziek` en `optredens`."
+  - command: cd muziek
+    explain: "De terminal is nu in `muziek`. Hier moet de eerste map komen."
+  - command: mkdir demo
+    explain: "In de tekening staat `demo` nu in `muziek`."
+  - command: cd ..
+    explain: "De terminal is weer in `band`."
+  - command: cd optredens
+    explain: "De terminal is nu in `optredens`."
+  - command: mkdir zomer
+    explain: "In de tekening staat `zomer` nu in `optredens`. De twee mappen staan op de juiste plek."
+followUp:
+  title: Maak mappen voor een club
+  setup:
+    - write: { path: club/leden/een.md, text: "# Een\n" }
+    - write: { path: club/toernooi/twee.md, text: "# Twee\n" }
+  steps:
+    - question:
+        text: "Je begint in `oefenmap`. Hoe kom je in `leden`?"
+        options:
+          - { text: "Eerst naar `club`, dan naar `leden`", correct: true, feedback: "`leden` staat in `club`." }
+          - { text: "Met `cd ..`", feedback: "Dan ga je omhoog. `leden` staat juist dieper." }
+      do:
+        what: "Maak de map `jeugd` in de map `leden`."
+        where: "In de terminal."
+        result: "In de tekening staat `jeugd` onder `leden`."
+      check: { folderExists: club/leden/jeugd }
+      hint: "Gebruik twee keer `cd` en daarna `mkdir`."
+    - question:
+        text: "Je bent in `leden`. Wat is je eerste stap naar `toernooi`?"
+        options:
+          - { text: "Een map maken", feedback: "`toernooi` is er al. Je moet er alleen nog heen." }
+          - { text: "Naar de map erboven gaan", correct: true, feedback: "Vanuit `club` kun je naar `toernooi`." }
+      do:
+        what: "Maak de map `finale` in de map `toernooi`."
+        where: "In de terminal."
+        result: "In de tekening staat `finale` onder `toernooi`."
+      check: { folderExists: club/toernooi/finale }
+      hint: "Typ eerst `cd ..`. Ga daarna naar `toernooi` en maak daar de map."

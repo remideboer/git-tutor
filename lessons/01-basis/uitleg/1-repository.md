@@ -4,15 +4,13 @@ Met `git init` maak je van een gewone map een repository. Dat doe je maar één 
 
 Deze map is nog een gewone map. Het bestand `plan.md` staat er al in. Maak van deze map nu een repository.
 
-## Zo werkt de terminal
+## Zo typ je het commando
 
-In de **terminal** typ je opdrachten voor je computer. Zo'n opdracht heet een **commando**.
+1. Klik in de terminal.
+2. Typ het commando achter het teken `{teken}` en druk op Enter.
+3. Zie je onderaan weer `{teken}`? Dan is het commando klaar.
 
-1. Klik eerst in de terminal. Daarna kun je er typen.
-2. Zoek het woord `oefenmap`. Dat is de map waarin je werkt.
-3. Daarna staat het teken `>` of `$`. Dat betekent: je kunt nu typen.
-4. Typ je commando achter dat teken en druk op Enter.
-5. Zie je onderaan weer `>` of `$`? Dan is het commando klaar.
+Is de terminal nog nieuw voor je? Kies dan links in de zijbalk *Start: De terminal*.
 
 ## Meer weten
 

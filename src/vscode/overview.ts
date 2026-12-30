@@ -1,5 +1,5 @@
 import * as vscode from "vscode";
-import { goalStatus, levelOf, loadProgress, sectionStatus, tasksUntilOpen, type ProgressStore } from "../core/progress.ts";
+import { allKnown, goalStatus, levelOf, loadProgress, sectionStatus, tasksUntilOpen, type ProgressStore } from "../core/progress.ts";
 import { fill, T } from "../core/text.ts";
 import type { Course, GoalStatus } from "../core/types.ts";
 
@@ -41,7 +41,7 @@ export class Overview implements vscode.TreeDataProvider<Node> {
     const progress = loadProgress(this.store);
     const open: vscode.Command = { command: "gitTutor.open", title: T.tree.continue };
     const sections = this.course.sections.map((entry, index): Node => {
-      const label = `${entry.number}. ${entry.title}`;
+      const label = entry.number ? `${entry.number}. ${entry.title}` : fill(T.tree.preparation, { title: entry.title });
       const { section } = entry;
       if (!section) return { label, description: T.tree.later, icon: "circle-slash" };
       const left = tasksUntilOpen(this.course, index, progress);
@@ -51,13 +51,15 @@ export class Overview implements vscode.TreeDataProvider<Node> {
       }
       const own = progress.sections[entry.id];
       const status = sectionStatus(section, own);
+      const passed = status !== "underControl" && allKnown(section, own);
       return {
-        label, icon: ICONS[status],
-        description: `${T.status[status]} · ${fill(T.levelLine, { level: levelOf(section, own).level })}`,
+        label, icon: passed ? ICONS.underControl : ICONS[status],
+        description: `${passed ? T.startPassed : T.status[status]} · ${fill(T.levelLine, { level: levelOf(section, own).level })}`,
         command: { command: "gitTutor.openSection", title: entry.title, arguments: [entry.id] },
         children: section.learningGoals.map((goal) => {
           const s = goalStatus(section, goal.id, own);
-          return { label: goal.name, description: T.status[s], tooltip: goal.text, icon: ICONS[s] };
+          const known = s !== "underControl" && own?.known?.includes(goal.id);
+          return { label: goal.name, description: known ? T.startKnown : T.status[s], tooltip: goal.text, icon: known ? ICONS.underControl : ICONS[s] };
         }),
       };
     });
@@ -69,6 +71,7 @@ export class Overview implements vscode.TreeDataProvider<Node> {
       { label: progress.current ? T.tree.continue : T.tree.start, icon: "play", command: open },
       ...sections,
       { label: T.badges, icon: "verified", children: badges },
+      { label: T.look.title, icon: "symbol-color", command: { command: "gitTutor.look", title: T.look.title } },
     ];
   }
 }

@@ -1,17 +1,19 @@
 import { evaluate } from "./checks.ts";
-import { toPicture, type RepoState } from "./git.ts";
+import { toPicture, toTree, type RepoState } from "./git.ts";
 import { describeChange } from "./picture.ts";
-import { awardBadges, emptySection, emptyTask, levelOf, loadProgress, newRun, tasksUntilOpen, type ProgressStore } from "./progress.ts";
+import { allKnown, awardBadges, emptySection, emptyTask, isKnown, levelOf, loadProgress, newRun, tasksUntilOpen, type ProgressStore } from "./progress.ts";
 import type { Sandbox } from "./sandbox.ts";
 import { acceptQuestion, buildPrompt, fallbackQuestion, MAX_TURNS, type TutorModel } from "./socratic.ts";
 import { T } from "./text.ts";
 import { explainError, type Explanation, type GitCommand } from "./trace.ts";
 import type {
-  Check, Course, FollowUpStep, Option, Place, Progress, Question, QuizItem, Run, Section, SectionProgress, SetupStep, Task, TaskProgress,
+  Check, Course, FollowUpStep, Option, Picture, Place, Progress, Question, QuizItem, Run, Section, SectionEntry, SectionProgress, SetupStep,
+  Shell, StartItem, Task, TaskProgress,
 } from "./types.ts";
 
 export type Action =
   | { type: "next" | "previous" | "check" | "help" | "restore" | "again" | "think" | "stopThinking" | "show" | "demoNext" | "newChallenge" }
+  | { type: "startCheck" | "skipItem" | "nextItem" | "learn" }
   | { type: "goto"; phase: "practice" | "quiz" | "challenge" | "result"; index?: number }
   | { type: "answer"; option: number }
   | { type: "choice"; option: number }
@@ -26,6 +28,8 @@ export interface Moment {
   feedback?: { kind: "answer" | "choice"; correct: boolean; text: string; option: number; returns?: boolean };
   /** The quiz question that belongs to the feedback. */
   answered?: { item: QuizItem; question: Question };
+  /** The start check item that was just answered or done. */
+  item?: { item: StartItem; question?: Question };
   approach?: string;
   welcome?: boolean;
   badges: string[];
@@ -43,6 +47,10 @@ export class Engine {
   previousState: RepoState | undefined;
   moment: Moment = { changes: [], badges: [] };
   onChange: () => void = () => {};
+  /** Texts about the terminal differ per shell. */
+  shell: Shell = "bash";
+  /** The folder the terminal is in, or undefined when VS Code cannot tell. */
+  here: string | undefined;
   private readonly sandbox: Sandbox;
   private readonly store: ProgressStore;
   private readonly model: TutorModel | undefined;
@@ -77,13 +85,46 @@ export class Engine {
   get own(): SectionProgress { return (this.progress.sections[this.section.id] ??= emptySection()); }
   get run(): Run { return (this.own.run ??= newRun({ phase: "goal" })); }
 
+  /** Steps that the student already showed in the start check are left out, except the step on the screen. */
   get places(): Place[] {
+    const steps = (phase: "explain" | "practice", tasks: Task[]) => tasks.map((_, index): Place => ({ phase, index }))
+      .filter((place, index) => same(place, this.run.place) || !isKnown(tasks[index]!, this.own));
     return [
-      { phase: "goal" },
-      ...this.section.explanation.map((_, index) => ({ phase: "explain" as const, index })),
-      ...this.section.practice.map((_, index) => ({ phase: "practice" as const, index })),
+      { phase: "goal" }, ...(this.section.startCheck ? [{ phase: "check" as const }] : []),
+      ...steps("explain", this.section.explanation), ...steps("practice", this.section.practice),
       { phase: "quiz" }, { phase: "challenge" }, { phase: "result" },
     ];
+  }
+
+  /** The first open item of a running start check. */
+  get startItem(): StartItem | undefined {
+    const results = this.own.check?.results;
+    return results && this.section.startCheck?.items.find((i) => !(i.id in results));
+  }
+
+  /** Every round uses the next variant, because the feedback gave the previous answer away. */
+  startQuestion(item: StartItem): Question | undefined {
+    return item.variants?.[(this.own.check?.round ?? 0) % item.variants.length];
+  }
+
+  get startCheckDone(): boolean { return !!this.own.check && !this.startItem && !this.moment.item; }
+
+  /** The next section, when it has lessons and is open. */
+  get nextSection(): SectionEntry | undefined {
+    const index = this.course.sections.findIndex((s) => s.id === this.section.id) + 1;
+    const next = this.course.sections[index];
+    return next?.section && tasksUntilOpen(this.course, index, this.progress) === 0 ? next : undefined;
+  }
+
+  picture(state: RepoState, here?: string): Picture {
+    return this.section.picture === "folders" ? toTree(state, here) : toPicture(state);
+  }
+
+  /** The situation now. After a finished step without a signal from VS Code, the lesson knows where the student is. */
+  get now(): Picture {
+    const { mode } = this.run;
+    const here = mode === "demo" ? this.sandbox.demoFolder : this.here ?? (mode === "done" ? this.task?.after?.here : undefined);
+    return this.picture(this.state!, here);
   }
 
   get task(): Task | undefined {
@@ -115,6 +156,7 @@ export class Engine {
   get canGoOn(): boolean {
     const { place, mode } = this.run;
     if (place.phase === "goal") return true;
+    if (place.phase === "check") return this.startCheckDone && !allKnown(this.section, this.own);
     if (place.phase === "quiz") return !this.quizItem && !this.moment.answered;
     if (place.phase === "result") return false;
     return mode === "done" || (place.phase !== "challenge" && mode === "do" && !!this.taskProgress?.done);
@@ -126,9 +168,17 @@ export class Engine {
       if (!this.progress.opened.includes(this.section.id)) this.progress.opened.push(this.section.id);
       this.progress.current = this.section.id;
       // The folder can belong to another section, or be gone.
-      if (this.task && this.run.prepared !== undefined) {
+      const other = this.progress.folderOf !== undefined && this.progress.folderOf !== this.section.id;
+      if (this.run.place.phase === "check") {
+        if (this.startItem) await this.prepareStartCheck();
+      } else if (this.task && this.run.prepared !== undefined && other) {
+        // Start this step again, but keep the help that was already open.
+        const { place, helpShown, helpUsed } = this.run;
+        this.own.run = { ...newRun(place), helpShown, helpUsed };
+        if (!this.taskProgress?.done) await this.prepare();
+      } else if (this.task && this.run.prepared !== undefined) {
         this.state = await this.sandbox.read();
-        const empty = !Object.keys(this.state.workingFiles).length && !this.state.repository;
+        const empty = !Object.keys(this.state.workingFiles).length && !this.state.folders.length && !this.state.repository;
         if (empty) await this.prepare();
         // A question that was still on its way when VS Code closed will not arrive any more.
         const last = this.run.dialogue?.at(-1);
@@ -144,6 +194,11 @@ export class Engine {
   /** Called after a Git command or a change in the folder. */
   repositoryChanged(commands: GitCommand[] = []): Promise<void> {
     return this.enqueue(async () => {
+      if (this.run.place.phase === "check" && this.startItem && this.state) {
+        if (await this.refresh()) this.moment.notYet = undefined;
+        this.finishStartItem();
+        return;
+      }
       if (!this.task || this.run.prepared === undefined) return;
       this.commands.push(...commands);
       const changed = await this.refresh();
@@ -156,6 +211,18 @@ export class Engine {
       if (await this.finishIfReady()) return;
       if (error && (this.run.mode === "do" || this.run.mode === "followUp")) this.countFailure();
     });
+  }
+
+  /** True when the folder differs from the screen. The file watcher of VS Code can miss a new folder in a new folder. */
+  async isBehind(): Promise<boolean> {
+    return !!this.state && !same(this.state, await this.sandbox.read());
+  }
+
+  /** Called when VS Code reports the folder of the terminal. */
+  movedTo(here: string | undefined): void {
+    if (here === this.here) return;
+    this.here = here;
+    if (this.section.picture === "folders") this.enqueue(async () => {}).catch(() => {});
   }
 
   private enqueue(work: () => Promise<void>): Promise<void> {
@@ -186,7 +253,23 @@ export class Engine {
         if (practised || action.phase === "result") return this.goTo({ phase: action.phase });
         return;
       }
+      case "startCheck":
+        if (!this.section.startCheck || run.place.phase !== "check") return;
+        this.own.check = { round: (this.own.check?.round ?? -1) + 1, results: {} };
+        return this.prepareStartCheck();
+      case "skipItem":
+        if (this.startItem && !this.moment.item) this.recordStartItem(this.startItem, false);
+        return;
+      case "nextItem": return; // the moment is cleared above
+      case "learn":
+        this.own.known = [];
+        return this.goTo({ phase: "explain", index: 0 });
       case "check":
+        if (run.place.phase === "check" && this.startItem?.check) {
+          await this.refresh();
+          if (!this.finishStartItem()) this.moment.notYet = this.startItem.diagnose?.find((d) => this.passes(d.when))?.text ?? T.notYetDefault;
+          return;
+        }
         if (!this.task) return;
         await this.refresh();
         if (!(await this.finishIfReady())) {
@@ -224,7 +307,7 @@ export class Engine {
   }
 
   private firstOpenPractice(): number {
-    return Math.max(0, this.section.practice.findIndex((t) => !this.own.tasks[t.id]?.done));
+    return Math.max(0, this.section.practice.findIndex((t) => !this.own.tasks[t.id]?.done && !isKnown(t, this.own)));
   }
 
   private async goTo(place: Place, fresh = false): Promise<void> {
@@ -240,6 +323,35 @@ export class Engine {
     await this.prepare();
   }
 
+  private async prepareStartCheck(): Promise<void> {
+    await this.build(this.section.startCheck!.setup);
+  }
+
+  private finishStartItem(): boolean {
+    const item = this.startItem;
+    if (!item?.check || !this.passes(item.check)) return false;
+    this.moment.item = { item };
+    this.recordStartItem(item, true);
+    return true;
+  }
+
+  /** After the last item, a goal is known when every item about it went well. A good result from an earlier round stays. */
+  private recordStartItem(item: StartItem, correct: boolean): void {
+    const { own, section } = this;
+    own.check!.results[item.id] = correct;
+    this.moment.badges = awardBadges(this.course, this.progress, new Date().toISOString());
+    if (this.startItem) return;
+    const shown = section.learningGoals.map((g) => g.id)
+      .filter((g) => section.startCheck!.items.every((i) => !i.learningGoals.includes(g) || own.check!.results[i.id]));
+    own.known = [...new Set([...(own.known ?? []), ...shown])];
+    this.openNextSection();
+  }
+
+  private openNextSection(): void {
+    const next = this.nextSection;
+    if (next && !this.progress.opened.includes(next.id)) this.progress.opened.push(next.id);
+  }
+
   private async prepare(): Promise<void> {
     if (!this.task) return;
     this.own.tasks[this.task.id] ??= emptyTask();
@@ -249,9 +361,10 @@ export class Engine {
 
   private async build(steps: SetupStep[]): Promise<void> {
     await this.sandbox.build(steps);
+    this.progress.folderOf = this.section.id;
     this.state = this.previousState = await this.sandbox.read();
     this.run.baseCommits = this.state.commits.length;
-    this.run.before = toPicture(this.state);
+    this.run.before = this.picture(this.state, ".");
     this.moment.changes = [];
   }
 
@@ -298,10 +411,11 @@ export class Engine {
       return true;
     }
     const step = this.followUpStep;
-    if (step && run.questionAnswered && this.passes(step.check)) {
+    if (step && run.questionAnswered && (step.ask ? run.confirmed : this.passes(step.check!))) {
       this.taskProgress!.attempts++;
       run.failures = 0;
       run.questionAnswered = false;
+      delete run.confirmed;
       if (++run.step >= task.followUp.steps.length) this.complete();
       return true;
     }
@@ -318,11 +432,7 @@ export class Engine {
     progress.lastHelp = run.helpUsed;
     if (run.place.phase === "challenge" && run.helpUsed < 4) own.challengeAchieved = true;
     this.moment.badges = awardBadges(this.course, this.progress, new Date().toISOString());
-    const index = this.course.sections.findIndex((s) => s.id === this.section.id) + 1;
-    const next = this.course.sections[index];
-    if (next && !this.progress.opened.includes(next.id) && tasksUntilOpen(this.course, index, this.progress) === 0) {
-      this.progress.opened.push(next.id);
-    }
+    this.openNextSection();
   }
 
   private feedback(kind: "answer" | "choice", option: Option, index: number) {
@@ -342,7 +452,19 @@ export class Engine {
       if (option.correct) p.correct = true; else p.misses++;
       return;
     }
-    const question = run.mode === "questions" ? this.task?.questions[run.step] : run.mode === "do" ? this.task?.ask : this.followUpStep?.question;
+    if (run.place.phase === "check") {
+      const item = this.startItem;
+      const question = item && !this.moment.item ? this.startQuestion(item) : undefined;
+      const option = question?.options[index];
+      if (!item || !question || !option) return;
+      this.moment.item = { item, question };
+      this.moment.feedback = this.feedback("answer", option, index);
+      this.recordStartItem(item, option.correct === true);
+      return;
+    }
+    const step = this.followUpStep;
+    const question = run.mode === "questions" ? this.task?.questions[run.step] : run.mode === "do" ? this.task?.ask
+      : step?.ask && run.questionAnswered ? step.ask : step?.question;
     const option = question?.options[index];
     if (!question || !option) return;
     this.moment.feedback = this.feedback("answer", option, index);
@@ -353,6 +475,7 @@ export class Engine {
     if (run.mode === "questions") {
       if (++run.step >= this.task!.questions.length) this.complete();
     } else {
+      if (step?.ask && run.questionAnswered) run.confirmed = true;
       run.questionAnswered = true;
       await this.refresh();
       this.moment.changes = [];
@@ -362,10 +485,16 @@ export class Engine {
 
   private async restore(): Promise<void> {
     const { run, task } = this;
+    if (run.place.phase === "check" && this.startItem) {
+      await this.prepareStartCheck();
+      this.moment.notice = T.restored;
+      return;
+    }
     if (!task) { this.moment.notice = T.nothingToRestore; return; }
     if (run.mode === "followUp") {
       run.step = 0;
       run.questionAnswered = false;
+      delete run.confirmed;
       await this.build(task.followUp.setup);
     } else {
       if (run.mode === "questions" || run.mode === "done") run.mode = "do";

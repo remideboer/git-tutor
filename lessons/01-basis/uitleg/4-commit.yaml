@@ -29,7 +29,7 @@ gitSays:
     meaning: "`create` betekent *maken*. Daaraan zie je dat dit bestand nieuw is in de repository. Achteraan staat de naam: `plan.md`. Het getal `100644` heb je nu niet nodig."
 help:
   question: "Wat zie je in de terminal nadat je op Enter hebt gedrukt?"
-  look: "Kijk naar je bericht. Staat er een aanhalingsteken voor en achter? Zie je `>>` of alleen `>`? Druk dan op Ctrl+C en typ het commando opnieuw."
+  look: "Kijk naar je bericht. Staat er een aanhalingsteken voor en achter? Zie je `{wacht}`? Druk dan op Ctrl+C en typ het commando opnieuw."
   hint: "Een commit heeft altijd een bericht nodig. Dat bericht komt na `-m`."
   choice:
     text: "Welk deel van het commando maakt de commit?"

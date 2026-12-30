@@ -2,6 +2,7 @@ id: basis
 title: Basis
 goal: "Je kunt je werk stap voor stap bewaren met Git. Je kunt ook uitleggen wat elke stap doet."
 duration: "45 minuten"
+intro: "**Git** is een programma dat momenten van je werk bewaart. Zo kun je later terugzien wat je hebt veranderd."
 learningGoals:
   - id: repository
     name: Repository

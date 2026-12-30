@@ -1,6 +1,8 @@
 import * as fs from "node:fs/promises";
 import * as path from "node:path";
 import * as vscode from "vscode";
+import { renderAppearance } from "../core/appearance.ts";
+import { COLOUR_NAMES, isColour, SETTINGS, type ColourName, type Look } from "../core/colours.ts";
 import type { Action } from "../core/engine.ts";
 import { gitVersion } from "../core/git.ts";
 import { loadCourse } from "../core/loader.ts";
@@ -59,6 +61,17 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   const inPractice = async () => (await openPracticeFolders(sandbox)).length > 0;
 
   const panel = new LessonPanel(context.extensionUri);
+  /** The student's choice lives in the settings of VS Code, so it can be changed there too. */
+  const settings = () => vscode.workspace.getConfiguration("gitTutor");
+  const readLook = (): Look => {
+    const theme = course.themes.find((t) => t.id === settings().get("theme")) ?? course.themes[0]!;
+    const own = COLOUR_NAMES.map((name) => [name, settings().get(SETTINGS[name])] as const).filter(([, value]) => isColour(value));
+    return { theme, own: Object.fromEntries(own) };
+  };
+  const showLook = () => panel.showOver(renderAppearance(course.themes, readLook()), T.look.title);
+  const save = (key: string, value: string | undefined) => settings().update(key, value, vscode.ConfigurationTarget.Global);
+  const resetColours = async () => { for (const name of COLOUR_NAMES) await save(SETTINGS[name], undefined); };
+  panel.setLook(readLook());
   const overview = new Overview(course, store, await inPractice());
   if (overview.inPractice) await refreshWorkspaceFile(workspaceFile.fsPath);
   const setContexts = async (): Promise<void> => {
@@ -144,6 +157,11 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       : m.type === "trust" ? vscode.commands.executeCommand("workbench.trust.manage")
       : m.type === "website" ? vscode.env.openExternal(vscode.Uri.parse("https://git-scm.com/downloads"))
       : m.type === "retry" ? openLesson()
+      : m.type === "theme" ? save("theme", String(m["id"]))
+      : m.type === "colour" && isColour(m["value"]) ? save(SETTINGS[m["name"] as ColourName], m["value"])
+      : m.type === "resetColours" ? resetColours()
+      : m.type === "closeLook" ? panel.closeOver()
+      : m.type === "openSection" ? vscode.commands.executeCommand("gitTutor.openSection", (m as { id?: string }).id)
       : practice?.handle(m as unknown as Action);
     Promise.resolve(work).catch((error) => {
       console.error("Git Tutor:", error);
@@ -152,14 +170,21 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   };
 
   context.subscriptions.push(
-    vscode.commands.registerCommand("gitTutor.open", async () => { await openLesson(); panel.reveal(); }),
+    vscode.commands.registerCommand("gitTutor.open", async () => { panel.closeOver(); await openLesson(); panel.reveal(); }),
     vscode.commands.registerCommand("gitTutor.openWindow", async () => { if (!(await openWindow())) panel.reveal(); }),
     vscode.commands.registerCommand("gitTutor.openSection", async (id: string) => {
       const index = course.sections.findIndex((s) => s.id === id);
       if (!course.sections[index]?.section || tasksUntilOpen(course, index, loadProgress(store)) > 0) return;
       sectionId = id;
+      panel.closeOver();
       await openLesson();
       panel.reveal();
+    }),
+    vscode.commands.registerCommand("gitTutor.look", async () => { await openLesson(); showLook(); panel.reveal(); }),
+    vscode.workspace.onDidChangeConfiguration((change) => {
+      if (!change.affectsConfiguration("gitTutor")) return;
+      panel.setLook(readLook());
+      if (panel.isOver) showLook();
     }),
     vscode.commands.registerCommand("gitTutor.restore", () => practice?.handle({ type: "restore" })),
     vscode.workspace.onDidGrantWorkspaceTrust(() => void enter()),

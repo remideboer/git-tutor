@@ -1,4 +1,5 @@
 // Lesson content and progress types. No dependency on the VS Code API.
+import type { Theme } from "./colours.ts";
 
 export interface Option { text: string; correct?: boolean; feedback: string }
 export interface Question { text: string; options: Option[] }
@@ -16,19 +17,28 @@ export type Check =
   | { nothingStaged: boolean }
   | { fileInHead: string }
   | { headFileContains: { path: string; text: string } }
-  | { workingFileContains: { path: string; text: string } };
+  | { workingFileContains: { path: string; text: string } }
+  | { folderExists: string };
 
 export type SetupStep =
   | { init: true }
   | { write: { path: string; text: string } }
+  | { folder: string }
   | { stage: string }
   | { commit: string };
+
+/** The shell of the practice terminal. Its prompt and output differ, so some texts do too. */
+export type Shell = "powershell" | "zsh" | "bash";
 
 export interface Picture {
   repository?: boolean;
   working?: string[];
   staged?: string[];
   commits?: string[];
+  /** A drawing of folders instead of the three Git boxes. A folder ends with a slash. */
+  tree?: string[];
+  /** The folder the terminal is in, seen from the practice folder; "." is the practice folder itself. */
+  here?: string;
 }
 
 export interface Instruction { what: string; where: string; result: string; openFile?: string; openExplorer?: boolean }
@@ -43,11 +53,12 @@ export interface Help {
 
 export interface DemoStep { command?: string; write?: { path: string; text: string }; explain: string }
 
-export interface FollowUpStep { question: Question; do: Instruction; check: Check; hint: string }
+/** `ask` replaces `check` for a step that leaves no trace in the folder. */
+export interface FollowUpStep { question: Question; do: Instruction; check?: Check; ask?: Question; hint: string }
 export interface FollowUp { title: string; setup: SetupStep[]; steps: FollowUpStep[] }
 
-/** One line that Git prints, and what it means. Without a line: Git prints nothing, or a general remark. */
-export interface GitLine { line?: string; meaning: string }
+/** One line that Git or the terminal prints, and what it means. Without a line: Git prints nothing, or a general remark. */
+export interface GitLine { line?: string; meaning: string; shell?: Shell[] }
 
 export interface Task {
   id: string;
@@ -59,6 +70,8 @@ export interface Task {
   setup: SetupStep[];
   do: Instruction;
   after?: Picture;
+  /** An extra picture between before and after, for a task with two commands. */
+  halfway?: Picture & { title: string };
   check: Check;
   /** The task is finished by the right answer, for a step that leaves no trace in the repository. Replaces `check`. */
   ask?: Question;
@@ -73,6 +86,18 @@ export interface Task {
 }
 
 export interface QuizItem { id: string; learningGoal: string; variants: Question[] }
+/** One item of the start check: a question, or a small task that is checked in the practice folder. */
+export interface StartItem {
+  id: string;
+  learningGoals: string[];
+  variants?: Question[];
+  do?: Instruction;
+  check?: Check;
+  diagnose?: { when: Check; text: string }[];
+  success?: string;
+}
+export interface StartCheck { setup: SetupStep[]; items: StartItem[] }
+
 export interface LearningGoal { id: string; name: string; text: string; exercise: string }
 
 export interface Section {
@@ -81,6 +106,11 @@ export interface Section {
   title: string;
   goal: string;
   duration: string;
+  /** Explains the subject on the first screen. */
+  intro: string;
+  /** "folders" draws a folder tree instead of the three Git boxes. */
+  picture?: "folders";
+  startCheck?: StartCheck;
   learningGoals: LearningGoal[];
   explanation: Task[];
   practice: Task[];
@@ -89,6 +119,7 @@ export interface Section {
   nextStep: string;
 }
 
+/** The section before the first Git section has number 0. */
 export interface SectionEntry { id: string; number: number; title: string; section?: Section }
 
 export interface GitErrorRule {
@@ -104,7 +135,7 @@ export interface GitErrorRule {
 
 export interface Badge { id: string; title: string; description: string; tasks: string[] }
 
-export interface Course { sections: SectionEntry[]; errors: GitErrorRule[]; badges: Badge[] }
+export interface Course { sections: SectionEntry[]; errors: GitErrorRule[]; badges: Badge[]; themes: Theme[] }
 
 export interface TaskProgress {
   attempts: number;
@@ -122,11 +153,14 @@ export interface SectionProgress {
   quiz: Record<string, QuizProgress>;
   challengeRuns: number;
   challengeAchieved: boolean;
+  /** Learning goals that the student already showed in the start check. */
+  known?: string[];
+  check?: { round: number; results: Record<string, boolean> };
   run?: Run;
 }
 
 export type Place =
-  | { phase: "goal" } | { phase: "explain"; index: number } | { phase: "practice"; index: number }
+  | { phase: "goal" } | { phase: "check" } | { phase: "explain"; index: number } | { phase: "practice"; index: number }
   | { phase: "quiz" } | { phase: "challenge" } | { phase: "result" };
 
 export type Mode = "do" | "questions" | "demo" | "followUp" | "done";
@@ -147,6 +181,8 @@ export interface Run {
   helpUsed: number;
   stuck: boolean;
   questionAnswered: boolean;
+  /** The question after a follow-up action is answered. */
+  confirmed?: boolean;
   dialogue?: DialogueTurn[];
 }
 
@@ -157,6 +193,8 @@ export interface Progress {
   /** Sections stay open once opened. */
   opened: string[];
   current?: string;
+  /** The section whose files are in the practice folder. */
+  folderOf?: string;
 }
 
 export type GoalStatus = "notStarted" | "practising" | "underControl";

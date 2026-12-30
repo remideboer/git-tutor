@@ -5,8 +5,11 @@ Problems are reported with the file and line number.
 
 ```
 lessons/
-  onderdelen.yaml            order of the sections
+  onderdelen.yaml            order of the sections; `preparation: true` puts a section before number 1
+  00-terminal/               preparation: working with the terminal
+    startcheck.yaml          start check, see below
   gedeeld/git-meldingen.yaml explanation of Git error messages
+  gedeeld/kleuren.yaml       themes and colours
   gedeeld/badges.yaml        badges and the tasks that earn them
   01-basis/
     onderdeel.yaml           goal, learning goals and order of the tasks
@@ -20,19 +23,44 @@ lessons/
 
 | Field | Meaning |
 |---|---|
-| `setup` | Start state: `init`, `write`, `stage` and `commit` steps |
+| `setup` | Start state: `init`, `write`, `folder`, `stage` and `commit` steps |
 | `do` | `what`, `where`, `result` and optionally `openFile` or `openExplorer: true` for a button |
 | `after` | Picture of the situation after the task (not used in a challenge) |
+| `halfway` | Optional extra picture with a `title`, for a task with two commands |
 | `check` | When the task is finished |
 | `ask` | Instead of `check`, for a step that leaves no trace in the repository: one question. The right answer finishes the task. The `demo` steps may then hold only `explain` |
 | `gitSays` | What Git prints after the command: `line` is the literal text, `meaning` explains it. Leave out `line` when Git prints nothing, or to explain another part of the same line |
 | `diagnose` | Explanation for a situation that is not finished; the first match is shown |
 | `help` | `question`, `look`, `hint`, `choice` (help steps 1 to 4) and `smallerStep` |
-| `demo` | Help step 6: `command` (only `git`) or `write`, each with `explain` |
-| `followUp` | Similar exercise after the demo: per step a question, an instruction, a check and a hint |
+| `demo` | Help step 6: `command` (only `git`, `pwd`, `ls`, `cd` and `mkdir`) or `write`, each with `explain` |
+| `followUp` | Similar exercise after the demo: per step a question, an instruction, a `check` (or `ask`) and a hint |
 | `questions` | Challenge only. May use `{files}`, `{message}`, `{commits}` and `{pending}` |
 
+In `onderdeel.yaml`, `intro` explains the subject on the first screen. `picture: folders` draws a folder tree instead of the three Git boxes.
+A picture is then `{ here: foto, tree: [foto/, foto/strand.md] }`. A folder ends with `/`. `here` is the folder of the terminal; `"."` is `oefenmap`.
+
 Text after `## Meer weten` in a Markdown file becomes a collapsible part.
+
+## Differences between terminals
+
+Windows uses PowerShell, macOS zsh and Linux (and Git Bash) Bash. The extension detects the shell.
+
+- `{teken}` becomes the sign after which the student types: `>`, `%` or `$`.
+- `{wacht}` becomes the sign for a missing quotation mark: `>>`, `dquote>` or `>`.
+- In Markdown, text between `::: powershell` (or `::: zsh bash`) and `:::` is shown only in those shells.
+- In `gitSays`, `shell: [powershell]` limits a line to those shells.
+
+Use only commands that work in all three. Do not use a sign, output or message of one shell without such a mark.
+
+## Start check
+
+`startCheck: startcheck` in `onderdeel.yaml` adds a check after the first screen. A student who already knows the subject can skip the section.
+
+- `setup` is one start state for all items.
+- An item is a question with at least two `variants`, or a task with `do`, `check`, `diagnose` and `success`.
+- `learningGoals` names what the item shows. A goal is known when every item about it went well.
+- All goals known: the next section opens. Some goals known: tasks about only those goals are skipped.
+- A new round uses the next variant. A mistake has no negative result.
 
 ## Writing rule: point at the sign
 
@@ -62,6 +90,7 @@ Check with real Git output which signs a student can see, also when the student 
 | `fileInHead: a.md` | the file is part of the last commit state |
 | `headFileContains: { path, text }` | the committed file contains the text |
 | `workingFileContains: { path, text }` | the file in the folder contains the text |
+| `folderExists: a/b` | the folder exists |
 
 Combine checks with `all`, `any` and `not`. A new kind of check needs a change in `src/core/checks.ts`.
 
@@ -70,3 +99,22 @@ Keep the `id` of a task when you move it, because saved progress uses the `id`.
 
 After adding a task, add an incorrect and an alternative solution to `test/exercises.test.ts`.
 The demo is used as the correct solution.
+
+## Colour
+
+The colours have one fixed meaning in every section. Change the values in `gedeeld/kleuren.yaml`, for a light and a dark
+VS Code theme. The table shows the default. A colour that is hard to read is made lighter or darker automatically.
+A student can choose other colours too, so never write the name of a colour in a lesson.
+A new theme also needs its `id` in `package.json`, under `gitTutor.theme`.
+
+| Colour | Meaning |
+|---|---|
+| Orange | working directory |
+| Cyan | staging area |
+| Purple | repository and commits |
+| Green | done |
+| Accent of the VS Code theme | what the student does now |
+
+- Write a term in bold where it is explained, for example `**staging area**`. It then gets the colour of its box in the picture.
+- In "Wat", "Waar" and "Daarna" the terms get their colour automatically.
+- Never refer to a colour alone. Not: "Kijk in het blauwe vak." But: "Kijk in het tweede vak, de staging area."
