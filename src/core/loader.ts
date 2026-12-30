@@ -106,6 +106,7 @@ function loadTask(root: string, file: string, problems: string[], challenge = fa
     if (!["working", "staged", "repository"].includes(s.get(["compare", "newIn"]))) s.fail(["compare"], "newIn must be working, staged or repository");
   }
   if (s.get(["gitSays"]) !== undefined) for (const i of s.list(["gitSays"])) s.text("gitSays", i, "meaning");
+  if (s.get(["example"]) !== undefined) for (const i of s.list(["example"])) s.text("example", i, "text");
   if (!challenge && !s.get(["after"])) s.fail(["after"], "a picture of the situation after the task is missing");
   if (s.get(["halfway"])) s.text("halfway", "title");
   for (const key of ["question", "look", "hint", "smallerStep"]) s.text("help", key);

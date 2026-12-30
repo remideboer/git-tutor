@@ -7,21 +7,21 @@ setup:
   - write: { path: menu.md, text: "# Menu\n" }
 do:
   what: "Ga van `oefenmap` naar de map `school`. Bekijk welk bestand in `school` staat. Beantwoord daarna de vraag."
-  where: "In de terminal, onder aan je scherm. Je begint in `oefenmap`. Je gebruikt twee commando's."
+  where: "In de terminal, onder aan je scherm. Aan het begin is `oefenmap` de huidige map. Je gebruikt twee commando's. Laat Tab de naam van de map afmaken."
   result: "Je ziet de naam van één bestand."
 after: { here: school, tree: [menu.md, school/, school/toets.md, vrienden/, vrienden/feest.md] }
 ask:
   text: "Welk bestand staat in de map `school`?"
   options:
     - { text: "`menu.md`", feedback: "`menu.md` staat in `oefenmap`. Ga eerst naar de map `school`." }
-    - { text: "`toets.md`", correct: true, feedback: "Je was in `school`. Daarom toonde `ls` het bestand `toets.md`." }
+    - { text: "`toets.md`", correct: true, feedback: "De huidige map was `school`. Daarom toonde `ls` het bestand `toets.md`." }
     - { text: "`feest.md`", feedback: "`feest.md` staat in de map `vrienden`." }
 diagnose: []
 success: "Je ging naar `school` en zag daar `toets.md`. Je gebruikte `cd` en daarna `ls`."
 help:
-  question: "In welke map ben je nu? Hoe zie je dat?"
+  question: "Wat is nu de huidige map? Hoe zie je dat?"
   look: "Kijk naar de naam vlak voor `{teken}`. Staat daar `school`?"
-  hint: "Je gaat eerst naar de map. Daarna vraag je de lijst."
+  hint: "Je gaat eerst naar de map. Daarna bekijk je de lijst."
   choice:
     text: "Welke volgorde past bij deze opdracht?"
     options:
@@ -30,7 +30,7 @@ help:
   smallerStep: "Doe eerst alleen de eerste stap: ga naar de map `school`."
 demo:
   - command: cd school
-    explain: "De terminal is nu in `school`. De pijl in de tekening wijst naar `school`."
+    explain: "De huidige map is nu `school`. De pijl in de tekening wijst naar `school`."
   - command: ls
     explain: "In de lijst staat `toets.md`. Dat is het enige bestand in `school`."
 followUp:
@@ -42,11 +42,11 @@ followUp:
     - question:
         text: "Waarom ga je eerst naar `kleuren` en typ je daarna pas `ls`?"
         options:
-          - { text: "`ls` toont de map waarin je bent.", correct: true, feedback: "Je moet dus eerst in de goede map zijn." }
+          - { text: "`ls` toont wat er in de huidige map staat.", correct: true, feedback: "Daarom moet `kleuren` eerst de huidige map zijn." }
           - { text: "`ls` werkt maar één keer.", feedback: "Je kunt `ls` zo vaak typen als je wilt." }
       do:
         what: "Ga van `oefenmap` naar de map `kleuren`. Bekijk welk bestand in `kleuren` staat. Beantwoord daarna de vraag."
-        where: "In de terminal, onder aan je scherm. Je begint in `oefenmap`."
+        where: "In de terminal, onder aan je scherm. Aan het begin is `oefenmap` de huidige map."
         result: "Je ziet de naam van één bestand."
       ask:
         text: "Welk bestand staat in `kleuren`?"

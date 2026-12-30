@@ -25,7 +25,7 @@ export interface Moment {
   error?: Explanation;
   notYet?: string;
   notice?: string;
-  feedback?: { kind: "answer" | "choice"; correct: boolean; text: string; option: number; returns?: boolean };
+  feedback?: { kind: "answer" | "choice"; correct: boolean; text: string; option: number; returns?: boolean; question: Question };
   /** The quiz question that belongs to the feedback. */
   answered?: { item: QuizItem; question: Question };
   /** The start check item that was just answered or done. */
@@ -80,6 +80,14 @@ export class Engine {
     const index = tasks.findIndex((t) => t.id === prepared);
     if (index >= 0) place.index = index;
     else this.own.run = newRun({ phase: place.phase, index: 0 });
+  }
+
+  /** The practice folder as the student's terminal writes it, or as Git writes it. Only for the screen, never for the model: it can hold a name. */
+  folderPath(by: Shell | "git"): string {
+    const folder = this.sandbox.env.practiceDir.replace(/^[a-z]:/, (drive) => drive.toUpperCase());
+    if (by === "powershell") return folder;
+    const slashes = folder.replaceAll("\\", "/");
+    return by === "git" ? slashes : slashes.replace(/^([A-Z]):/, (_, drive: string) => `/${drive.toLowerCase()}`);
   }
 
   get own(): SectionProgress { return (this.progress.sections[this.section.id] ??= emptySection()); }
@@ -285,7 +293,7 @@ export class Engine {
         return;
       case "choice": {
         const option = this.task?.help.choice.options[action.option];
-        if (option) this.moment.feedback = this.feedback("choice", option, action.option);
+        if (option) this.moment.feedback = this.feedback("choice", this.task!.help.choice, action.option);
         return;
       }
       case "answer": return this.answer(action.option);
@@ -436,8 +444,9 @@ export class Engine {
     this.openNextSection();
   }
 
-  private feedback(kind: "answer" | "choice", option: Option, index: number) {
-    return { kind, correct: option.correct === true, text: option.feedback, option: index };
+  private feedback(kind: "answer" | "choice", question: Question, index: number) {
+    const option = question.options[index]!;
+    return { kind, correct: option.correct === true, text: option.feedback, option: index, question };
   }
 
   private async answer(index: number): Promise<void> {
@@ -449,7 +458,7 @@ export class Engine {
       if (!item || !question || !option) return;
       const p = (this.own.quiz[item.id] ??= { correct: false, misses: 0 });
       this.moment.answered = { item, question };
-      this.moment.feedback = { ...this.feedback("answer", option, index), returns: !option.correct };
+      this.moment.feedback = { ...this.feedback("answer", question, index), returns: !option.correct };
       if (option.correct) p.correct = true; else p.misses++;
       return;
     }
@@ -459,7 +468,7 @@ export class Engine {
       const option = question?.options[index];
       if (!item || !question || !option) return;
       this.moment.item = { item, question };
-      this.moment.feedback = this.feedback("answer", option, index);
+      this.moment.feedback = this.feedback("answer", question, index);
       this.recordStartItem(item, option.correct === true);
       return;
     }
@@ -468,7 +477,7 @@ export class Engine {
       : step?.ask && run.questionAnswered ? step.ask : step?.question;
     const option = question?.options[index];
     if (!question || !option) return;
-    this.moment.feedback = this.feedback("answer", option, index);
+    this.moment.feedback = this.feedback("answer", question, index);
     if (!option.correct) {
       if (run.mode === "do") this.countFailure();
       return;

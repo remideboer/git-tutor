@@ -2,8 +2,9 @@
   "name": "git-tutor",
   "displayName": "Leren werken met Git en GitLab",
   "description": "Leer Git en GitLab door te doen, in een veilige oefenmap.",
-  "version": "0.5.1",
+  "version": "0.5.8",
   "publisher": "git-tutor",
+  "icon": "media/icon.png",
   "private": true,
   "license": "UNLICENSED",
   "engines": {
@@ -125,45 +126,41 @@
         "gitTutor.colors.workingDirectory": {
           "type": "string",
           "default": "",
-          "format": "color-hex",
           "pattern": "^(#[0-9a-fA-F]{6})?$",
-          "patternErrorMessage": "Schrijf een kleur als # met zes tekens, zoals #a34a00.",
+          "patternErrorMessage": "Schrijf een # met zes tekens, zoals #a34a00, of laat dit vak leeg. Gebruik alleen 0 tot en met 9 en a tot en met f.",
           "order": 2,
-          "markdownDescription": "Eigen kleur voor: de working directory. Laat dit leeg voor de kleur van het thema."
+          "markdownDescription": "Eigen kleur voor: de working directory. Schrijf een `#` met zes tekens, zoals `#a34a00`. Laat dit vak leeg voor de kleur van het thema."
         },
         "gitTutor.colors.stagingArea": {
           "type": "string",
           "default": "",
-          "format": "color-hex",
           "pattern": "^(#[0-9a-fA-F]{6})?$",
-          "patternErrorMessage": "Schrijf een kleur als # met zes tekens, zoals #a34a00.",
+          "patternErrorMessage": "Schrijf een # met zes tekens, zoals #a34a00, of laat dit vak leeg. Gebruik alleen 0 tot en met 9 en a tot en met f.",
           "order": 3,
-          "markdownDescription": "Eigen kleur voor: de staging area. Laat dit leeg voor de kleur van het thema."
+          "markdownDescription": "Eigen kleur voor: de staging area. Schrijf een `#` met zes tekens, zoals `#a34a00`. Laat dit vak leeg voor de kleur van het thema."
         },
         "gitTutor.colors.repository": {
           "type": "string",
           "default": "",
-          "format": "color-hex",
           "pattern": "^(#[0-9a-fA-F]{6})?$",
-          "patternErrorMessage": "Schrijf een kleur als # met zes tekens, zoals #a34a00.",
+          "patternErrorMessage": "Schrijf een # met zes tekens, zoals #a34a00, of laat dit vak leeg. Gebruik alleen 0 tot en met 9 en a tot en met f.",
           "order": 4,
-          "markdownDescription": "Eigen kleur voor: de repository en de commits. Laat dit leeg voor de kleur van het thema."
+          "markdownDescription": "Eigen kleur voor: de repository en de commits. Schrijf een `#` met zes tekens, zoals `#a34a00`. Laat dit vak leeg voor de kleur van het thema."
         },
         "gitTutor.colors.done": {
           "type": "string",
           "default": "",
-          "format": "color-hex",
           "pattern": "^(#[0-9a-fA-F]{6})?$",
-          "patternErrorMessage": "Schrijf een kleur als # met zes tekens, zoals #a34a00.",
+          "patternErrorMessage": "Schrijf een # met zes tekens, zoals #a34a00, of laat dit vak leeg. Gebruik alleen 0 tot en met 9 en a tot en met f.",
           "order": 5,
-          "markdownDescription": "Eigen kleur voor: wat gelukt is. Laat dit leeg voor de kleur van het thema."
+          "markdownDescription": "Eigen kleur voor: wat gelukt is. Schrijf een `#` met zes tekens, zoals `#a34a00`. Laat dit vak leeg voor de kleur van het thema."
         }
       }
     }
   },
   "scripts": {
     "check": "tsc --noEmit",
-    "test": "node --experimental-strip-types --test test/*.test.ts",
+    "test": "node --experimental-strip-types --test --test-force-exit test/*.test.ts",
     "lint:content": "node --experimental-strip-types scripts/check-content.ts",
     "build": "node esbuild.mjs",
     "package": "npm run check && npm run lint:content && npm test && npm run build && vsce package --no-dependencies --allow-missing-repository --skip-license"

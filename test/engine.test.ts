@@ -58,7 +58,7 @@ test("a student can finish the whole section without Copilot", async () => {
   assert.equal(sectionStatus(section, engine.own), "underControl");
   assert.deepEqual(Object.keys(engine.progress.badges).sort(), ["bewuste-keuze", "eerste-commit"]);
   await engine.dispatch({ type: "next" });
-  assert.match(renderScreen(engine), /Onder controle/);
+  assert.match(renderScreen(engine), /Zelfstandig gelukt/);
 });
 
 test("progress and place survive a restart", async () => {
@@ -145,6 +145,8 @@ test("a task with a question is finished only by the right answer", async () => 
   assert.equal(engine.run.mode, "do");
   assert.equal(engine.moment.feedback!.correct, false);
   assert.match(renderScreen(engine), new RegExp(T.tryAnother));
+  assert.match(renderScreen(engine), new RegExp(`${T.notRight}.*${T.yourAnswer}`, "s"), "the answer stands right above the feedback about it");
+  assert.equal(renderScreen(engine).includes(T.yourQuestion), false, "the question itself is still on the screen");
   await s.answerWrong();
   assert.equal(engine.needsSmallerStep, true);
   for (let i = 0; i < 4; i++) await engine.dispatch({ type: "help" });
@@ -155,6 +157,7 @@ test("a task with a question is finished only by the right answer", async () => 
   assert.equal(engine.run.stuck, true);
   await s.answerRight();
   assert.equal(engine.run.mode, "done");
+  assert.match(renderScreen(engine), new RegExp(`${T.right}.*${T.yourQuestion}.*${T.yourAnswer}`, "s"), "the question has left the screen, so the feedback repeats it");
   await engine.dispatch({ type: "restore" });
   assert.equal(engine.run.mode, "do", "after restoring the question is open again");
 });
@@ -168,7 +171,7 @@ test("after a command the screen explains what Git really prints", async () => {
     const [program, ...args] = splitCommand(task.demo[0]!.command!);
     const output = execFileSync(program!, args, { cwd: s.sandbox.env.practiceDir, encoding: "utf8", env: { ...process.env, ...gitVariables(s.sandbox.env) } });
     const real = output.split("\n").map(same).filter(Boolean);
-    assert.deepEqual(task.gitSays!.filter((l) => l.line).map((l) => same(l.line!)), real, task.id);
+    assert.deepEqual(task.gitSays!.filter((l) => l.line).map((l) => same(l.line!.replace("{gitpad}", s.engine.folderPath("git")))), real, task.id);
     await s.engine.repositoryChanged();
     const html = renderScreen(s.engine);
     assert.ok(html.includes(T.gitSays), task.id);

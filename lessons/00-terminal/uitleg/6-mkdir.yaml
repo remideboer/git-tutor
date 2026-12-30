@@ -14,17 +14,23 @@ after: { here: ".", tree: [foto/, foto/bos.md, foto/strand.md, plan.md, video/] 
 check: { folderExists: video }
 diagnose:
   - when: { folderExists: foto/video }
-    text: "De map `video` staat in `foto`. Klik boven in dit scherm op Herstel oefenmap. Dan begin je in `oefenmap`."
+    text: "De map `video` staat in `foto`. Klik boven in dit scherm op Herstel oefenmap. Dan is `oefenmap` weer de huidige map."
   - when: { not: { folderExists: video } }
     text: "In de tekening staat nog geen map `video`. Lees de naam in de terminal nog eens."
-success: "In de tekening staat nu de map `video`. Hij staat in `oefenmap`, want daar was je."
+success: "In de tekening staat nu de map `video`. Hij staat in `oefenmap`, want dat is de huidige map."
 gitSays:
   - shell: [powershell]
-    line: "d-----    30-12-2026    10:00           video"
-    meaning: "PowerShell toont de nieuwe map. De `d` vooraan betekent: dit is een map."
+    line: "    Directory: {pad}"
+    meaning: "*Directory* is Engels voor map. Achter `Directory:` staat het pad van de huidige map."
+  - shell: [powershell]
+    line: "Mode                 LastWriteTime         Length Name\n----                 -------------         ------ ----"
+    meaning: "Dit zijn dezelfde kolommen als bij `ls`."
+  - shell: [powershell]
+    line: "d-----        30-12-2026     10:00                video"
+    meaning: "Dit is de nieuwe map. De `d` vooraan betekent: dit is een map. De datum en de tijd zijn op jouw scherm anders."
   - shell: [zsh, bash]
-    meaning: "Zie je alleen een nieuwe regel met `{teken}`? Dat betekent: het is gelukt."
-  - meaning: "Vlak voor `{teken}` staat nog `oefenmap`. Dat betekent: je bent niet naar `video` gegaan."
+    meaning: "Er staat geen melding onder `mkdir video`. Dat betekent: het is gelukt."
+  - meaning: "Vlak voor `{teken}` staat nog `oefenmap`. Dat is dus nog de huidige map."
 help:
   question: "Welke mappen zie je nu in de tekening?"
   look: "Kijk in de terminal naar je commando. Staat er een spatie tussen `mkdir` en `video`?"
@@ -45,13 +51,13 @@ followUp:
     - write: { path: films/komedie.md, text: "# Komedie\n" }
   steps:
     - question:
-        text: "Je bent in `oefenmap` en typt `mkdir muziek`. Waar komt de map?"
+        text: "De huidige map is `oefenmap`. Je typt `mkdir muziek`. Waar komt de map?"
         options:
-          - { text: "In `films`", feedback: "Je bent niet in `films`. De map komt in de map waarin je bent." }
-          - { text: "In `oefenmap`", correct: true, feedback: "Een nieuwe map komt in de map waarin je bent." }
+          - { text: "In `films`", feedback: "De huidige map is niet `films`. De nieuwe map komt in de huidige map." }
+          - { text: "In `oefenmap`", correct: true, feedback: "Een nieuwe map komt in de huidige map." }
       do:
         what: "Maak in `oefenmap` een map met de naam `muziek`."
-        where: "In de terminal, onder aan je scherm. Je begint in `oefenmap`."
+        where: "In de terminal, onder aan je scherm. Aan het begin is `oefenmap` de huidige map."
         result: "In de tekening staat de nieuwe map `muziek`."
       check: { folderExists: muziek }
       hint: "Typ `mkdir`, een spatie en de naam van de map."

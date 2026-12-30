@@ -2,24 +2,24 @@ questions:
   - id: quiz-plek
     learningGoal: plek
     variants:
-      - text: "Je opent een terminal. Je weet niet in welke map je bent. Wat doe je?"
+      - text: "Je opent een terminal. Je weet niet wat de huidige map is. Wat doe je?"
         options:
-          - { text: "Ik typ `pwd`.", correct: true, feedback: "`pwd` toont in welke map je bent." }
-          - { text: "Ik typ `mkdir`.", feedback: "`mkdir` maakt een map. Het toont niet waar je bent." }
-          - { text: "Ik sluit de terminal.", feedback: "Dat is niet nodig. Je kunt het aan de terminal vragen." }
-      - text: "Waarom is het handig om te weten in welke map je bent?"
+          - { text: "Ik typ `pwd`.", correct: true, feedback: "`pwd` toont het pad van de huidige map." }
+          - { text: "Ik typ `mkdir`.", feedback: "`mkdir` maakt een map. Het toont niet wat de huidige map is." }
+          - { text: "Ik sluit de terminal.", feedback: "Dat is niet nodig. Met `pwd` zie je wat de huidige map is." }
+      - text: "Waarom is het handig om te weten wat de huidige map is?"
         options:
-          - { text: "Een commando werkt in de map waarin je bent.", correct: true, feedback: "Zo komt een nieuwe map op de juiste plek." }
-          - { text: "Anders kun je niets typen.", feedback: "Typen kan altijd. Het gaat om de plek waar iets gebeurt." }
-          - { text: "Anders verdwijnen je bestanden.", feedback: "Je bestanden blijven staan. Je werkt dan alleen op een andere plek." }
+          - { text: "Een commando werkt met de huidige map.", correct: true, feedback: "Zo komt een nieuwe map op de juiste plek." }
+          - { text: "Anders kun je niets typen.", feedback: "Typen kan altijd. Het commando werkt dan misschien met de verkeerde map." }
+          - { text: "Anders verdwijnen je bestanden.", feedback: "Je bestanden blijven staan. Je commando werkt dan alleen met een andere map." }
   - id: quiz-kijken
     learningGoal: kijken
     variants:
-      - text: "Je wilt weten welke bestanden staan in de map waarin je bent. Welk commando gebruik je?"
+      - text: "Je wilt weten welke bestanden in de huidige map staan. Welk commando gebruik je?"
         options:
           - { text: "`cd`", feedback: "Met `cd` ga je naar een andere map." }
-          - { text: "`ls`", correct: true, feedback: "`ls` toont de bestanden en mappen in de map waarin je bent." }
-          - { text: "`pwd`", feedback: "`pwd` toont alleen in welke map je bent." }
+          - { text: "`ls`", correct: true, feedback: "`ls` toont de bestanden en mappen in de huidige map." }
+          - { text: "`pwd`", feedback: "`pwd` toont alleen het pad van de huidige map." }
       - text: "Wat verandert er in je map als je `ls` typt?"
         options:
           - { text: "Er verandert niets.", correct: true, feedback: "`ls` laat alleen iets zien. Je kunt het altijd typen." }
@@ -28,25 +28,25 @@ questions:
   - id: quiz-lopen
     learningGoal: lopen
     variants:
-      - text: "De terminal is in de map `foto`. Je typt `cd ..`. Wat gebeurt er?"
+      - text: "De huidige map is `foto`. Je typt `cd ..`. Wat gebeurt er?"
         options:
-          - { text: "De map `foto` wordt verwijderd.", feedback: "`cd` verwijdert niets. Het verandert alleen waar je bent." }
-          - { text: "Je gaat naar de map waarin `foto` staat.", correct: true, feedback: "De twee punten betekenen: de map erboven." }
+          - { text: "De map `foto` wordt verwijderd.", feedback: "`cd` verwijdert niets. Na `cd` is alleen een andere map de huidige map." }
+          - { text: "Je gaat naar de map waarin `foto` staat.", correct: true, feedback: "De twee punten in `cd ..` betekenen: de map erboven." }
           - { text: "Je gaat naar een map in `foto`.", feedback: "Daarvoor typ je `cd` en de naam van die map." }
       - text: "Je typt `cd muziek`. De terminal kan die map niet vinden. Wat controleer je eerst?"
         options:
           - { text: "Of mijn computer internet heeft", feedback: "Voor mappen op je computer is geen internet nodig." }
-          - { text: "Of de map `muziek` staat in de map waarin je bent", correct: true, feedback: "Dat zie je met `ls`. Kijk ook naar hoofdletters." }
+          - { text: "Of de map `muziek` staat in de huidige map", correct: true, feedback: "Dat zie je met `ls`. Kijk ook naar hoofdletters." }
           - { text: "Of de map leeg is", feedback: "Je kunt ook naar een lege map gaan." }
   - id: quiz-maken
     learningGoal: maken
     variants:
-      - text: "De terminal is in de map `school`. Je typt `mkdir week1`. Waar komt de nieuwe map?"
+      - text: "De huidige map is `school`. Je typt `mkdir week1`. Waar komt de nieuwe map?"
         options:
           - { text: "Naast de map `school`", feedback: "Dan had je eerst naar de map erboven moeten gaan." }
-          - { text: "In de map `school`", correct: true, feedback: "Een nieuwe map komt in de map waarin je bent." }
-          - { text: "Altijd in `oefenmap`", feedback: "De plek hangt af van de map waarin je bent." }
-      - text: "Je typt `mkdir video`. Ben je daarna in de map `video`?"
+          - { text: "In de map `school`", correct: true, feedback: "Een nieuwe map komt in de huidige map." }
+          - { text: "Altijd in `oefenmap`", feedback: "De plek hangt af van de huidige map." }
+      - text: "Je typt `mkdir video`. Is `video` daarna de huidige map?"
         options:
-          - { text: "Ja, de terminal gaat er meteen heen.", feedback: "`mkdir` maakt alleen de map. Kijk maar naar de naam voor `{teken}`." }
-          - { text: "Nee, daarvoor typ ik nog `cd video`.", correct: true, feedback: "`mkdir` maakt de map. `cd` gaat erheen." }
+          - { text: "Ja, `video` is dan meteen de huidige map.", feedback: "`mkdir` maakt alleen de map. Kijk maar naar de naam voor `{teken}`." }
+          - { text: "Nee, daarvoor typ ik nog `cd video`.", correct: true, feedback: "Met `mkdir` maak je de map. Met `cd` ga je naar de map." }

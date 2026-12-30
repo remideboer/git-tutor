@@ -3,16 +3,16 @@
 errors:
   - id: typefout
     unknownVerb: true
-    meaning: "Je ziet `is not a git command`. Dat betekent: Git kent het commando `{verb}` niet."
+    meaning: "Je ziet `is not a git command`. Dat betekent: er is geen Git-commando met de naam `{verb}`."
     firstStep: "Kijk naar de spelling van het woord na `git`."
   - id: geen-repository
     message: "not a git repository"
-    meaning: "Je ziet `not a git repository`. Dat betekent: de map waarin je bent, is nog geen repository."
-    firstStep: "Kijk of de opdracht vraagt om eerst een repository te maken. Dat doe je met `git init`."
+    meaning: "Je ziet `not a git repository`. Dat betekent: de huidige map is nog geen repository."
+    firstStep: "Lees in de opdracht of je eerst een repository moet maken. Dat doe je met `git init`."
   - id: add-zonder-bestand
     verb: add
     noArguments: true
-    meaning: "Je ziet `Nothing specified`. Dat betekent: Git weet nog niet welk bestand je bedoelt."
+    meaning: "Je ziet `Nothing specified`. Dat betekent: er staat geen bestandsnaam achter `git add`."
     firstStep: "Typ de bestandsnaam achter `git add`."
   - id: add-onbekend-bestand
     verb: add
@@ -22,7 +22,7 @@ errors:
   - id: commit-zonder-aanhalingstekens
     verb: commit
     message: "did not match any file"
-    meaning: "Je ziet `did not match any file`. Git leest een deel van je bericht als een bestandsnaam."
+    meaning: "Je ziet `did not match any file`. Dat betekent hier: Git gebruikt een deel van je bericht als bestandsnaam."
     firstStep: "Zet dubbele aanhalingstekens om je hele bericht."
   - id: commit-zonder-bericht
     verb: commit
@@ -32,7 +32,7 @@ errors:
   - id: commit-zonder-m
     verb: commit
     message: "problem with the editor"
-    meaning: "Je ziet `problem with the editor`. Git zoekt een bericht voor je commit. Dat bericht is er nog niet."
+    meaning: "Je ziet `problem with the editor`. Dat betekent hier: je hebt nog geen bericht voor je commit getypt."
     firstStep: "Typ het commando opnieuw, met `-m` en een kort bericht."
   - id: niets-klaargezet
     verb: commit
@@ -48,11 +48,11 @@ errors:
     firstStep: "Controleer of er tekst tussen de aanhalingstekens staat."
   - id: bezet
     verb: add
-    meaning: "Git kon de wijziging niet klaarzetten. Zie je `index.lock`? Dan is een ander programma misschien nog bezig met Git."
+    meaning: "Git kon de wijziging niet klaarzetten. Zie je `index.lock`? Dan gebruikt een ander programma Git misschien nog."
     firstStep: "Wacht even en typ het commando daarna opnieuw."
   - id: hash-onbekend
     message: "ambiguous argument"
-    meaning: "Je ziet `ambiguous argument`. Dat betekent: Git kent de hash of de naam achter je commando niet."
+    meaning: "Je ziet `ambiguous argument`. Dat betekent: Git kan de hash of de naam achter je commando niet vinden."
     firstStep: "Typte je een hash? Vergelijk de tekens een voor een met de tekening. Typte je `oneline` of `staged`? Zet er twee streepjes voor."
   - id: hash-onbekend-lang
     message: "bad object"
@@ -60,19 +60,19 @@ errors:
     firstStep: "Vergelijk de tekens een voor een met de hash in `git log`."
   - id: optie-log
     message: "unrecognized argument"
-    meaning: "Je ziet `unrecognized argument`. Dat betekent: Git kent het woord achter de streepjes niet."
-    firstStep: "Vergelijk dat woord letter voor letter met de opdracht."
+    meaning: "Je ziet `unrecognized argument`. Dat betekent: het woord achter de streepjes hoort niet bij dit commando."
+    firstStep: "Vergelijk het woord achter de streepjes letter voor letter met de opdracht."
   - id: optie-diff
     message: "invalid option"
-    meaning: "Je ziet `invalid option`. Dat betekent: Git kent het woord achter de streepjes niet. De lange lijst eronder mag je overslaan."
-    firstStep: "Vergelijk dat woord letter voor letter met de opdracht."
+    meaning: "Je ziet `invalid option`. Dat betekent: het woord achter de streepjes hoort niet bij dit commando. De lange lijst onder `invalid option` mag je overslaan."
+    firstStep: "Vergelijk het woord achter de streepjes letter voor letter met de opdracht."
   - id: optie-status
     message: "unknown option"
-    meaning: "Je ziet `unknown option`. Dat betekent: Git kent het woord achter de streepjes niet. De lange lijst eronder mag je overslaan."
-    firstStep: "Vergelijk dat woord letter voor letter met de opdracht."
+    meaning: "Je ziet `unknown option`. Dat betekent: het woord achter de streepjes hoort niet bij dit commando. De lange lijst onder `unknown option` mag je overslaan."
+    firstStep: "Vergelijk het woord achter de streepjes letter voor letter met de opdracht."
   - id: optie-letter
     message: "unknown switch"
-    meaning: "Je ziet `unknown switch`. Git leest elke letter achter één streepje apart. De lange lijst eronder mag je overslaan."
+    meaning: "Je ziet `unknown switch`. Git leest elke letter achter één streepje apart. De lange lijst onder `unknown switch` mag je overslaan."
     firstStep: "Zet twee streepjes voor een heel woord, zonder spatie ertussen."
   - id: overig
     meaning: "Git kon dit commando niet uitvoeren. Vaak zie je dan `error` of `fatal`. Je bestanden zijn nog veilig."

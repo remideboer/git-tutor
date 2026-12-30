@@ -6,7 +6,7 @@ setup:
   - write: { path: vakken/lijst.md, text: "# Lijst\n" }
 do:
   what: "Maak de map `week1` in de map `taal`. De map `taal` staat in `vakken`. De map `vakken` staat in `oefenmap`."
-  where: "In de terminal, onder aan je scherm. Je begint in `oefenmap`."
+  where: "In de terminal, onder aan je scherm. Aan het begin is `oefenmap` de huidige map."
   result: "In de tekening staat `week1` onder `taal`."
 after: { here: vakken/taal, tree: [vakken/, vakken/lijst.md, vakken/taal/, vakken/taal/les.md, vakken/taal/week1/] }
 check: { folderExists: vakken/taal/week1 }
@@ -16,24 +16,24 @@ diagnose:
   - when: { folderExists: vakken/week1 }
     text: "In de tekening staat `week1` in `vakken`. Ga van `vakken` naar `taal` en maak de map `week1` daar."
   - when: { not: { folderExists: vakken/taal/week1 } }
-    text: "In de tekening staat nog geen map `week1`. In welke map is de terminal nu?"
+    text: "In de tekening staat nog geen map `week1`. Wat is nu de huidige map?"
 success: "In de tekening staat `week1` in `taal`. Je ging eerst naar de juiste map."
 help:
-  question: "In welke map moet de nieuwe map komen? Is de terminal al in die map?"
+  question: "In welke map moet de nieuwe map komen? Is dat al de huidige map?"
   look: "Kijk in de tekening welke mappen boven `taal` staan. Kijk daarna naar de naam vlak voor `{teken}`."
   hint: "Je gaat eerst naar `vakken` en dan naar `taal`. Daarna pas maak je de map."
   choice:
-    text: "Je bent in `oefenmap`. Welk commando typ je eerst?"
+    text: "De huidige map is `oefenmap`. Welk commando typ je eerst?"
     options:
       - { text: "`mkdir week1`", feedback: "Dan komt de map in `oefenmap`." }
       - { text: "`cd vakken`", correct: true, feedback: "Daarna kun je naar `taal`." }
-      - { text: "`cd ..`", feedback: "Dan ga je omhoog. `taal` staat juist dieper." }
+      - { text: "`cd ..`", feedback: "Dan ga je naar de map erboven. `taal` staat in `vakken`." }
   smallerStep: "Ga eerst alleen naar `taal`. Gebruik twee keer `cd`."
 demo:
   - command: cd vakken
-    explain: "De terminal is nu in `vakken`."
+    explain: "De huidige map is nu `vakken`."
   - command: cd taal
-    explain: "De terminal is nu in `taal`. De nieuwe map komt dus hier."
+    explain: "De huidige map is nu `taal`. De nieuwe map komt dus in `taal`."
   - command: mkdir week1
     explain: "In de tekening staat `week1` nu in `taal`."
 followUp:
@@ -44,11 +44,11 @@ followUp:
     - question:
         text: "Waarom ga je eerst naar `spanje`?"
         options:
-          - { text: "`mkdir` maakt de map in de map waarin ik ben.", correct: true, feedback: "Zo komt de nieuwe map op de juiste plek." }
+          - { text: "`mkdir` maakt de nieuwe map in de huidige map.", correct: true, feedback: "Zo komt de nieuwe map op de juiste plek." }
           - { text: "`mkdir` werkt alleen in een lege map.", feedback: "Een map mag al bestanden hebben." }
       do:
         what: "Maak de map `kaarten` in de map `spanje`. De map `spanje` staat in `reizen`. De map `reizen` staat in `oefenmap`."
-        where: "In de terminal, onder aan je scherm. Je begint in `oefenmap`."
+        where: "In de terminal, onder aan je scherm. Aan het begin is `oefenmap` de huidige map."
         result: "In de tekening staat `kaarten` onder `spanje`."
       check: { folderExists: reizen/spanje/kaarten }
       hint: "Gebruik twee keer `cd` en daarna één keer `mkdir`."

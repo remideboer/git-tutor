@@ -14,8 +14,25 @@ setup:
   - stage: reis.md
 do:
   what: "Typ `git show`, een spatie en de hash van `Voeg hotel toe`. Druk op Enter. Beantwoord daarna de vraag."
-  where: "In de terminal, onder aan je scherm. Je bent in `oefenmap`. De hash staat in de tekening voor het bericht."
+  where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`. De hash staat in de tekening voor het bericht."
   result: "Je ziet het bericht `Voeg hotel toe`. Onderaan staat een regel met een `+` ervoor."
+example:
+  - text: |2
+      commit 4a26f13b90704c63e6f5e1300bd8e841a3c04f13
+      Author: Student <student@example.invalid>
+      Date:   Wed Dec 30 10:00:00 2026 +0100
+
+          Voeg hotel toe
+
+      diff --git a/reis.md b/reis.md
+      index 1111111..2222222 100644
+      --- a/reis.md
+      +++ b/reis.md
+      @@ -1,3 +1,4 @@
+       # Reis
+       
+       Vervoer: trein
+      +Slapen: hotel
 after: { working: [], staged: [reis.md], commits: [Voeg hotel toe, Voeg vervoer toe] }
 ask:
   text: "Welke regel kwam erbij in deze commit?"
@@ -24,25 +41,25 @@ ask:
     - { text: "`Slapen: camping`", feedback: "Die wijziging staat klaar in de staging area. Ze zit nog niet in een commit." }
     - { text: "`Vervoer: trein`", feedback: "Voor deze regel staat geen `+`. De regel was er dus al." }
 diagnose: []
-success: "Voor `Slapen: hotel` staat een `+`. Die regel kwam er in deze commit bij. Zo kijk je met een hash terug naar één moment."
+success: "Voor `Slapen: hotel` staat een `+`. Die regel kwam er in deze commit bij. Zo bekijk je met een hash één commit."
 gitSays:
   - line: "commit 4a26f13b90704c63e6f5e1300bd8e841a3c04f13"
-    meaning: "Hier staat de hele hash. De eerste 7 tekens zijn de korte hash die jij typte."
+    meaning: "Achter `commit` staat de hele hash. De eerste 7 tekens van de hash zijn de korte hash die jij typte."
   - line: "Voeg hotel toe"
-    meaning: "Aan het bericht zie je dat je de goede commit bekijkt. `Author:` en `Date:` staan erboven."
+    meaning: "Dit is het bericht. Zo zie je dat je de goede commit bekijkt. `Author:` en `Date:` staan erboven."
   - line: "diff --git a/reis.md b/reis.md"
-    meaning: "Vanaf hier zie je het verschil met de commit ervoor. Je leest het net als bij `git diff`."
+    meaning: "Onder `diff --git` zie je het verschil met de commit ervoor. Je leest het net als bij `git diff`."
   - line: "+Slapen: hotel"
     meaning: "Er staat een `+` voor. Deze regel kwam er in deze commit bij."
 help:
   question: "Welke hash hoort bij `Voeg hotel toe`? Waar kun je die vinden?"
-  look: "Kijk of de hash in je commando gelijk is aan de hash in de tekening. Let op elk teken. Zie je onderaan `:`? Druk op de pijl omlaag om verder te lezen en op `q` om te stoppen."
+  look: "Kijk of de hash in je commando gelijk is aan de hash in de tekening. Let op elk teken. Zie je onderaan `:`? Dan is er nog meer tekst. Druk op de pijl omlaag om verder te lezen en op `q` om te stoppen."
   hint: "Achter `git show` komt een spatie en daarna de korte hash. Een `+` betekent: deze regel kwam erbij."
   choice:
     text: "Wat zet je achter `git show`?"
     options:
-      - { text: "Het bericht van de commit", feedback: "Git zoekt een commit niet op het bericht." }
-      - { text: "De hash van de commit", correct: true, feedback: "Met de hash weet Git precies welke commit je bedoelt." }
+      - { text: "Het bericht van de commit", feedback: "Je kunt hier geen bericht gebruiken." }
+      - { text: "De hash van de commit", correct: true, feedback: "Bij elke hash hoort precies één commit." }
       - { text: "De naam van de map", feedback: "Je wilt één commit zien, niet een map." }
   smallerStep: "Typ eerst `git log --oneline`. Typ daarna `git show`, een spatie en de bovenste hash."
 demo:
@@ -63,10 +80,10 @@ followUp:
         text: "Je wilt weten wat er in één commit veranderde. Wat heb je nodig?"
         options:
           - { text: "De hash van die commit", correct: true, feedback: "Die zet je achter `git show`." }
-          - { text: "De datum van vandaag", feedback: "Git zoekt een commit niet op de datum van vandaag." }
+          - { text: "De datum van vandaag", feedback: "Met de datum van vandaag vind je geen oude commit." }
       do:
         what: "Bekijk de commit `Voeg tijd toe` met `git show` en de hash. Beantwoord daarna de vraag."
-        where: "In de terminal, onder aan je scherm. Je bent in `oefenmap`. De hash staat in de tekening."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`. De hash staat in de tekening."
         result: "Onderaan staat een regel met een `+` ervoor."
       ask:
         text: "Welke regel kwam erbij?"

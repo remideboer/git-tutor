@@ -61,6 +61,7 @@ export class LessonPanel implements vscode.Disposable {
     const column = vscode.window.activeTextEditor ? vscode.ViewColumn.Beside : vscode.ViewColumn.One;
     const panel = vscode.window.createWebviewPanel("gitTutor.lesson", T.course, { viewColumn: column, preserveFocus: true },
       { enableScripts: true, localResourceRoots: roots, retainContextWhenHidden: true });
+    panel.iconPath = vscode.Uri.joinPath(this.extensionUri, "media", "icon-colour.svg");
     this.panel = panel;
     panel.onDidDispose(() => { this.panel = undefined; this.over = undefined; });
     panel.webview.onDidReceiveMessage((message: PanelMessage) => {

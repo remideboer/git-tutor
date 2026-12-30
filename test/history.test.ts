@@ -34,15 +34,19 @@ test("the explained lines are really printed by Git", async () => {
   const s = await start();
   for (const task of [...history.explanation, ...history.practice].filter((t) => t.gitSays)) {
     await s.goTo(task.id);
-    let output = "";
+    let output = "", last = "";
     for (const step of task.demo) {
       const [program, ...args] = splitCommand(fillHashes(step.command!, s.engine.state));
-      output += execFileSync(program!, args, { cwd: s.sandbox.env.practiceDir, encoding: "utf8", env: { ...process.env, ...gitVariables(s.sandbox.env) } });
+      last = execFileSync(program!, args, { cwd: s.sandbox.env.practiceDir, encoding: "utf8", env: { ...process.env, ...gitVariables(s.sandbox.env) } });
+      output += last;
     }
     const real = output.split("\n").map(same);
+    // The example is the whole answer of the last command, so nothing on the screen is a surprise.
+    const example = task.example?.[0]!.text.trimEnd().split("\n").map((line) => same(fillHashes(line, s.engine.state)));
+    if (example) assert.deepEqual(example, last.trimEnd().split("\n").map(same), task.id);
     for (const { line } of task.gitSays!) if (line) assert.ok(real.includes(same(line)), `${task.id}: ${line}\n${real.join("\n")}`);
   }
-  assert.deepEqual(history.explanation.filter((t) => !t.gitSays), [], "every command is explained");
+  assert.deepEqual(history.explanation.filter((t) => !t.gitSays || !t.example), [], "every command is explained and shown");
 });
 
 test("the screen, the options and the demo name the hashes of the student's own commits", async () => {

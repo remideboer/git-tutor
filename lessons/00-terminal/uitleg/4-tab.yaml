@@ -1,0 +1,58 @@
+id: uitleg-tab
+title: Laat de terminal een naam afmaken
+learningGoals: [lopen]
+newConcept: "de toets Tab"
+setup:
+  - write: { path: vakantiefotos/strand.md, text: "# Strand\n" }
+  - write: { path: muziek/jazz.md, text: "# Jazz\n" }
+  - write: { path: museum/kaartje.md, text: "# Kaartje\n" }
+do:
+  what: "Typ `cd va`, zonder spatie achter `va`. Druk op Tab. Druk daarna op Enter. Beantwoord dan de vraag."
+  where: "In de terminal, achter het teken `{teken}`. Aan het begin is `oefenmap` de huidige map."
+  result: "Na Tab staat de hele naam `vakantiefotos` achter `cd`. Na Enter komt er een nieuwe regel onder. Vlak voor `{teken}` staat dan de naam van de huidige map."
+after: { here: vakantiefotos, tree: [museum/, museum/kaartje.md, muziek/, muziek/jazz.md, vakantiefotos/, vakantiefotos/strand.md] }
+ask:
+  text: "Welke naam staat nu vlak voor `{teken}`?"
+  options:
+    - { text: "`va`", feedback: "Dit zijn alleen de letters die je typte. Typ `cd va` en druk op Tab. Kijk of de hele naam er staat." }
+    - { text: "`vakantiefotos`", correct: true, feedback: "Je typte twee letters. Tab maakte de naam af." }
+    - { text: "`oefenmap`", feedback: "De huidige map is dan nog `oefenmap`. Druk op Enter als `vakantiefotos` achter `cd` staat." }
+diagnose: []
+success: "De huidige map is nu `vakantiefotos`. Je hoefde de naam niet helemaal te typen."
+gitSays:
+  - meaning: "Vlak voor `{teken}` staat nu `vakantiefotos`. Dat betekent: het is gelukt."
+help:
+  question: "Wat staat er achter `cd` nadat je op Tab drukte?"
+  look: "Kijk in de terminal naar de onderste regel. Staat daar nog alleen `cd va`? Druk dan op Tab. Staat de hele naam er? Druk dan op Enter."
+  hint: "Druk op Tab direct achter de laatste letter. Zet daar geen spatie."
+  choice:
+    text: "Je typte `cd va`. Welke toets maakt de naam af?"
+    options:
+      - { text: "Tab", correct: true, feedback: "Druk daarna op Enter om het commando uit te voeren." }
+      - { text: "Enter", feedback: "Enter voert het commando meteen uit. Er is geen map met de naam `va`." }
+      - { text: "De spatiebalk", feedback: "Met een spatie begin je aan een nieuw woord." }
+  smallerStep: "Typ alleen `cd va` en druk op Tab. Lees wat er nu staat. Druk daarna pas op Enter."
+demo:
+  - command: cd vakantiefotos
+    explain: "In dit voorbeeld typen we `cd va` en drukken we op Tab. De terminal maakt er `vakantiefotos` van. Na Enter is dat de huidige map."
+followUp:
+  title: Laat nog een naam afmaken
+  setup:
+    - write: { path: boodschappen/groente.md, text: "# Groente\n" }
+    - write: { path: tekeningen/huis.md, text: "# Huis\n" }
+  steps:
+    - question:
+        text: "Waarom gebruik je Tab?"
+        options:
+          - { text: "Om het commando uit te voeren", feedback: "Dat doe je met Enter." }
+          - { text: "Om minder te typen en typefouten te voorkomen", correct: true, feedback: "De terminal vult alleen een naam aan die echt bestaat." }
+      do:
+        what: "Ga van `oefenmap` naar de map `boodschappen`. Typ alleen `cd bo` en laat Tab de naam afmaken. Druk daarna op Enter. Beantwoord dan de vraag."
+        where: "In de terminal, onder aan je scherm. Aan het begin is `oefenmap` de huidige map."
+        result: "De naam vlak voor `{teken}` is nu `boodschappen`."
+      ask:
+        text: "Welke naam staat nu vlak voor `{teken}`?"
+        options:
+          - { text: "`boodschappen`", correct: true, feedback: "Tab maakte de naam af. Met Enter ging je naar de map." }
+          - { text: "`oefenmap`", feedback: "Dan is `oefenmap` nog de huidige map. Staat de hele naam achter `cd`? Druk dan op Enter." }
+      hint: "Druk op Tab direct achter `bo`. Druk daarna op Enter."

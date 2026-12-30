@@ -10,6 +10,19 @@ do:
   what: "Typ `ls` en druk op Enter. Beantwoord daarna de vraag."
   where: "In de terminal, achter het teken `{teken}`."
   result: "Je ziet twee namen: `foto` en `plan.md`."
+example:
+  - shell: [powershell]
+    text: |2
+          Directory: {pad}
+
+
+      Mode                 LastWriteTime         Length Name
+      ----                 -------------         ------ ----
+      d-----        30-12-2026     10:00                foto
+      -a----        30-12-2026     10:00              7 plan.md
+  - shell: [zsh, bash]
+    text: |2
+      foto  plan.md
 after: { here: ".", tree: [foto/, foto/bos.md, foto/strand.md, plan.md] }
 ask:
   text: "Welke van de twee namen is een map?"
@@ -21,17 +34,25 @@ diagnose: []
 success: "Je ziet nu wat er in `oefenmap` staat: de map `foto` en het bestand `plan.md`."
 gitSays:
   - shell: [powershell]
-    line: "d-----    30-12-2026    10:00           foto"
-    meaning: "De regel begint met `d`. Dat betekent: `foto` is een map."
+    line: "    Directory: {pad}"
+    meaning: "*Directory* is Engels voor map. Achter `Directory:` staat het pad van de huidige map."
   - shell: [powershell]
-    line: "-a----    30-12-2026    10:00        8  plan.md"
-    meaning: "De regel begint met `-`. Dat betekent: `plan.md` is een bestand."
+    line: "Mode                 LastWriteTime         Length Name\n----                 -------------         ------ ----"
+    meaning: "Dit zijn de namen van de vier kolommen. De streepjes eronder zijn alleen een lijn."
+  - shell: [powershell]
+    line: "d-----        30-12-2026     10:00                foto"
+    meaning: "De regel begint met `d`. Dat betekent: `foto` is een map. De streepjes achter de `d` heb je nu niet nodig."
+  - shell: [powershell]
+    line: "-a----        30-12-2026     10:00              7 plan.md"
+    meaning: "De regel begint met `-`. Dat betekent: `plan.md` is een bestand. De `a` in `-a----` heb je nu niet nodig."
+  - shell: [powershell]
+    meaning: "De datum en de tijd zijn op jouw scherm anders. Ze tonen de laatste wijziging."
   - shell: [zsh, bash]
     line: "foto  plan.md"
-    meaning: "Je ziet twee namen. De terminal zegt er niet bij wat een map is."
+    meaning: "Je ziet twee namen. Er staat niet bij welke naam een map is."
   - shell: [zsh, bash]
     meaning: "`plan.md` eindigt op `.md`. Daaraan zie je dat het een bestand is."
-  - meaning: "`strand.md` en `bos.md` zie je niet. Ze staan in `foto`. `ls` kijkt alleen in de map waarin je bent."
+  - meaning: "`strand.md` en `bos.md` zie je niet. Ze staan in `foto`. `ls` toont alleen wat er in de huidige map staat."
 help:
   question: "Welke namen kwamen erbij nadat je op Enter drukte?"
   look: "Kijk in de terminal onder `ls`. Zoek daar `foto` en `plan.md`."
@@ -39,7 +60,7 @@ help:
   choice:
     text: "Wat betekent `.md` aan het einde van een naam?"
     options:
-      - { text: "Dit is een map.", feedback: "Onze mappen hebben geen punt in de naam." }
+      - { text: "Dit is een map.", feedback: "De mappen in deze lessen hebben geen punt in de naam." }
       - { text: "Dit is een tekstbestand.", correct: true, feedback: "De andere naam is dus een map." }
   smallerStep: "Typ een kleine letter L en daarna een kleine letter S. Druk op Enter."
 demo:
@@ -58,7 +79,7 @@ followUp:
           - { text: "Het opent alle bestanden.", feedback: "`ls` toont alleen de namen." }
       do:
         what: "Typ `ls` en druk op Enter. Beantwoord daarna de vraag."
-        where: "In de terminal, onder aan je scherm. Je begint in `oefenmap`."
+        where: "In de terminal, onder aan je scherm. Aan het begin is `oefenmap` de huidige map."
         result: "Je ziet twee namen."
       ask:
         text: "Welk bestand staat in `oefenmap`?"

@@ -18,8 +18,20 @@ setup:
   - write: { path: reis.md, text: "# Reis\n\nVervoer: trein\nSlapen: camping\n" }
 do:
   what: "Typ `git diff` en druk op Enter. Beantwoord daarna de vraag."
-  where: "In de terminal, onder aan je scherm. Je bent in `oefenmap`."
+  where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
   result: "Onderaan zie je een regel met `-` en een regel met `+`. Ze beginnen allebei met `Slapen`."
+example:
+  - text: |2
+      diff --git a/reis.md b/reis.md
+      index 1111111..2222222 100644
+      --- a/reis.md
+      +++ b/reis.md
+      @@ -1,4 +1,4 @@
+       # Reis
+       
+       Vervoer: trein
+      -Slapen: hotel
+      +Slapen: camping
 after: { working: [reis.md], staged: [], commits: [Voeg hotel toe, Voeg vervoer toe] }
 ask:
   text: "Wat stond er eerst in `reis.md`?"
@@ -31,7 +43,7 @@ diagnose: []
 success: "Voor `Slapen: hotel` staat een `-`. Voor `Slapen: camping` staat een `+`. De tekst *hotel* is dus veranderd in *camping*."
 gitSays:
   - line: "diff --git a/reis.md b/reis.md"
-    meaning: "Hier begint het verschil in `reis.md`. De letters `a` en `b` staan voor oud en nieuw."
+    meaning: "Hier begint het verschil in `reis.md`. `a/reis.md` is de oude versie. `b/reis.md` is de nieuwe versie."
   - line: "index 1111111..2222222 100644"
     meaning: "Deze regel is voor Git zelf. Je mag hem overslaan. Jouw tekens zijn anders."
   - line: "--- a/reis.md"
@@ -39,7 +51,7 @@ gitSays:
   - line: "+++ b/reis.md"
     meaning: "`+++` hoort bij de nieuwe versie van het bestand."
   - line: "@@ -1,4 +1,4 @@"
-    meaning: "Hier staat welke regels Git laat zien. In dit geval zijn dat regel 1 tot en met 4."
+    meaning: "Tussen `@@` en `@@` staat welke regels Git laat zien. `1,4` betekent hier: regel 1 tot en met 4."
   - line: "Vervoer: trein"
     meaning: "Er staat geen `-` of `+` voor. Deze regel is dus hetzelfde gebleven."
   - line: "-Slapen: hotel"
@@ -48,7 +60,7 @@ gitSays:
     meaning: "Er staat een `+` voor. Dit is de nieuwe regel."
 help:
   question: "Welke twee regels lijken bijna hetzelfde?"
-  look: "Kijk in de terminal naar de laatste twee regels tekst. Welk teken staat er helemaal vooraan?"
+  look: "Zoek in de terminal de twee regels met `Slapen`. Welk teken staat er voor `Slapen`?"
   hint: "Een `-` betekent: deze regel is weg. Een `+` betekent: deze regel is erbij gekomen."
   choice:
     text: "Er staat `-` voor een regel. Wat betekent dat?"
@@ -70,13 +82,13 @@ followUp:
     - write: { path: planning.md, text: "Lezen: maandag\nSchrijven: vrijdag\n" }
   steps:
     - question:
-        text: "Je wilt weten welke regels anders zijn. Welk commando kies je?"
+        text: "Je wilt weten welke regels anders zijn. Welk commando typ je?"
         options:
-          - { text: "`git status`", feedback: "Dat noemt alleen de naam van het bestand." }
+          - { text: "`git status`", feedback: "Daarmee zie je alleen de naam van het bestand." }
           - { text: "`git diff`", correct: true, feedback: "Dat laat de oude en de nieuwe regels zien." }
       do:
         what: "Typ `git diff` en druk op Enter. Beantwoord daarna de vraag."
-        where: "In de terminal, onder aan je scherm. Je bent in `oefenmap`."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
         result: "Je ziet een regel met `-` en een regel met `+`."
       ask:
         text: "Op welke dag staat *schrijven* nu?"

@@ -1,18 +1,21 @@
 Tot nu toe keek je naar wijzigingen. Nu kijk je naar je commits.
 
-Met `git log` zie je alle commits. Een *log* is een lijst van wat er is gebeurd. De nieuwste commit staat bovenaan.
+`log` is Engels voor: lijst van wat er is gebeurd. Met `git log` zie je alle commits.
 
-## Zo lees je het antwoord
+## Zo lees je de tekst in de terminal
 
-Elke commit begint met het woord `commit`. Daaronder staat wie de commit maakte en wanneer. Daaronder staat het bericht.
+- De nieuwste commit staat bovenaan.
+- Elke commit begint met het woord `commit`.
+- Achter `Author:` staat wie de commit maakte. Achter `Date:` staat wanneer dat was.
+- Onder `Date:` staat het bericht.
 
-Zie je onderaan `:`? Druk op de pijl omlaag om de rest te lezen. Druk daarna op `q` om te stoppen.
+Zie je onderaan `:`? Dan is er nog meer tekst. Druk op de pijl omlaag om de rest te lezen. Druk daarna op `q` om te stoppen.
 
 ## Meer weten
 
 **Zie je `(HEAD -> main)`?**
 
-`HEAD` betekent: hier ben je nu. Dat is meestal de nieuwste commit. Over `main` leer je meer in het onderdeel Branches.
+`HEAD` staat bij de commit waarmee je nu werkt. Dat is meestal de nieuwste commit. Over `main` leer je meer in het onderdeel Branches.
 
 **De datum**
 

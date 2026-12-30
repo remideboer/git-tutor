@@ -116,7 +116,7 @@ test("progress of 0.1.0: finished work stays finished, also after saving again",
   assert.equal(s.engine.own.tasks["oefenen-project"]!.attempts, 2);
   assert.equal(s.engine.own.tasks["oefenen-repository"]!.attempts, 0, "attempts count once");
   assert.ok(s.engine.progress.badges["eerste-commit"]);
-  assert.match(renderScreen(s.engine), /Onder controle/);
+  assert.match(renderScreen(s.engine), /Zelfstandig gelukt/);
   assert.deepEqual(loadProgress(store), s.engine.progress);
 });
 

@@ -4,8 +4,8 @@ learningGoals: [repository]
 setup:
   - write: { path: gasten.md, text: "# Gasten\n\n- Mijn buren\n" }
 do:
-  what: "Maak van `oefenmap` een repository. Je gebruikt het commando uit stap 1 van de uitleg."
-  where: "In de terminal, onder aan je scherm. Je bent in `oefenmap`."
+  what: "Maak van `oefenmap` een repository. Gebruik `git init`."
+  where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
   result: "In de tekening staat in het vak repository nu: `nog geen commits`."
 after: { working: [gasten.md], staged: [], commits: [] }
 check: { isRepository: true }
@@ -22,7 +22,7 @@ help:
     options:
       - { text: "Het maakt een nieuw bestand voor je tekst.", feedback: "Je bestanden blijven hetzelfde. Er komt geen tekstbestand bij." }
       - { text: "Het zet `gasten.md` klaar voor een commit.", feedback: "Klaarzetten doe je daarna, met `git add`." }
-      - { text: "Het maakt van `oefenmap` een repository.", correct: true, feedback: "Dat is precies wat de opdracht vraagt." }
+      - { text: "Het maakt van `oefenmap` een repository.", correct: true, feedback: "Dat moet je in deze opdracht doen." }
   smallerStep: "Typ eerst alleen `git` en een spatie. Typ daarna `init` en druk op Enter."
 demo:
   - command: git init
@@ -40,7 +40,7 @@ followUp:
           - { text: "Met `git init` komt het bestand al in een commit.", feedback: "Na `git init` zijn er nog geen commits." }
       do:
         what: "Maak van `oefenmap` een repository."
-        where: "In de terminal, onder aan je scherm. Je bent in `oefenmap`."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
         result: "In de tekening staat in het vak repository nu: `nog geen commits`."
       check: { isRepository: true }
       hint: "Gebruik hetzelfde commando als in het voorbeeld."

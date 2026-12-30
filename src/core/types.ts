@@ -71,6 +71,8 @@ export interface Task {
   learningGoals: string[];
   title: string;
   newConcept?: string;
+  /** The whole output of the command. It stands above "## Zo lees je", because reading comes after seeing. */
+  example?: { shell?: Shell[]; text: string }[];
   /** Markdown. Everything after "## Meer weten" becomes collapsible. */
   text?: string;
   compare?: Compare;

@@ -14,27 +14,27 @@ setup:
   - commit: Voeg muziek toe
 do:
   what: "Zoek de commit `Kies andere zaal`. Bekijk die commit met `git show` en de hash. Beantwoord daarna de vraag."
-  where: "In de terminal, onder aan je scherm. Je bent in `oefenmap`."
-  result: "Je ziet het bericht `Kies andere zaal`. Daaronder staan een regel met `-` en een regel met `+`."
+  where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+  result: "Je ziet het bericht `Kies andere zaal`. Onder dat bericht staan een regel met `-` en een regel met `+`."
 after: { working: [], staged: [], commits: [Voeg muziek toe, Kies andere zaal, Voeg feest toe] }
 ask:
   text: "Welke zaal stond er vóór deze commit in `feest.md`?"
   options:
     - { text: "`Zaal: Het Dok`", feedback: "Voor deze regel staat een `+`. Dit is de nieuwe zaal." }
     - { text: "`Zaal: De Linde`", correct: true, feedback: "Voor deze regel staat een `-`. Dit is de oude zaal." }
-    - { text: "Er stond nog geen zaal.", feedback: "Kijk of je bericht `Kies andere zaal` is. Zoek daarna een regel met `-`." }
+    - { text: "Er stond nog geen zaal.", feedback: "Kijk of in de terminal het bericht `Kies andere zaal` staat. Zoek daarna een regel met `-`." }
 diagnose: []
 success: "De oude zaal staat niet meer in `feest.md`. In de geschiedenis vond je die terug. Je zocht eerst de hash en keek daarna in de commit."
 gitSays:
   - line: "Kies andere zaal"
-    meaning: "Aan het bericht zie je dat je de goede commit bekijkt."
+    meaning: "Dit is het bericht. Zo zie je dat je de goede commit bekijkt."
   - line: "-Zaal: De Linde"
     meaning: "Er staat een `-` voor. Dit is de oude zaal."
   - line: "+Zaal: Het Dok"
     meaning: "Er staat een `+` voor. Dit is de nieuwe zaal."
 help:
   question: "Welke twee dingen heb je nodig om in een commit te kijken?"
-  look: "Kijk in de tekening naar `Kies andere zaal`. Welke tekens staan ervoor? Staan dezelfde tekens in je commando? Zie je onderaan `:`? Druk op de pijl omlaag om verder te lezen en op `q` om te stoppen."
+  look: "Kijk in de tekening naar `Kies andere zaal`. Welke tekens staan ervoor? Staan dezelfde tekens in je commando? Zie je onderaan `:`? Dan is er nog meer tekst. Druk op de pijl omlaag om verder te lezen en op `q` om te stoppen."
   hint: "Zoek eerst de hash met `git log --oneline`. Gebruik die hash daarna achter `git show`."
   choice:
     text: "Welke hash hoort bij `Kies andere zaal`?"
@@ -66,10 +66,10 @@ followUp:
         text: "In `hond.md` staat nu alleen de nieuwe naam. Hoe vind je de oude naam?"
         options:
           - { text: "Ik kijk in de commit waarin de naam veranderde.", correct: true, feedback: "Daar staat de oude regel met een `-` ervoor." }
-          - { text: "De oude naam is voor altijd weg.", feedback: "Git bewaart elke commit. Je kunt dus terugkijken." }
+          - { text: "De oude naam is voor altijd weg.", feedback: "Git bewaart elke commit. Je kunt een oude commit dus altijd bekijken." }
       do:
         what: "Zoek de commit `Verander naam` en bekijk die met de hash. Beantwoord daarna de vraag."
-        where: "In de terminal, onder aan je scherm. Je bent in `oefenmap`."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
         result: "Je ziet een regel met `-` en een regel met `+`."
       ask:
         text: "Hoe heette de hond eerst?"

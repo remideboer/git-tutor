@@ -1,5 +1,9 @@
 In `oefenmap` staan twee bestanden met een wijziging. Eén bestand is veranderd. Het andere bestand is nieuw.
 
-Git kent het nieuwe bestand nog niet. Daarom staat het onder een eigen kop: `Untracked files:`. *Untracked* betekent: Git volgt dit bestand nog niet.
+Het nieuwe bestand zit nog in geen enkele commit.
 
-Dat verandert als je het bestand klaarzet met `git add`.
+## Zo lees je de tekst in de terminal
+
+Het nieuwe bestand staat onder een eigen kop: `Untracked files:`. *Untracked* betekent hier: dit bestand is nieuw voor Git.
+
+Zet je het bestand klaar met `git add`? Dan staat het bestand onder de kop `Changes to be committed:`.

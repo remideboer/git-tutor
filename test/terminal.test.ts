@@ -63,7 +63,7 @@ test("a student who knows a part practises only the rest", async () => {
   assert.equal(isOpen(s), false);
   await s.engine.dispatch({ type: "next" });
   assert.equal(s.engine.task!.id, "uitleg-cd");
-  assert.equal(placeName(s.engine), "Uitleg, stap 1 van 3");
+  assert.equal(placeName(s.engine), "Uitleg, stap 1 van 4");
   const seen: string[] = [];
   while (s.engine.run.place.phase !== "quiz") {
     seen.push(s.engine.task!.id);
@@ -72,7 +72,7 @@ test("a student who knows a part practises only the rest", async () => {
     assert.equal(s.engine.run.mode, "done");
     await s.engine.dispatch({ type: "next" });
   }
-  assert.deepEqual(seen, ["uitleg-cd", "uitleg-terug", "uitleg-mkdir", "oefenen-cd", "oefenen-terug", "oefenen-mkdir"]);
+  assert.deepEqual(seen, ["uitleg-cd", "uitleg-tab", "uitleg-terug", "uitleg-mkdir", "oefenen-cd", "oefenen-terug", "oefenen-mkdir"]);
   assert.ok(isOpen(s));
 });
 
@@ -176,6 +176,11 @@ test("the real terminal of this computer prints the signs that the lesson explai
   assert.match(run("pwd").trimEnd(), /[\\/]oefenmap$/);
   const list = run("ls");
   if (windows) {
+    // PowerShell fills the line after the last column with spaces, and the date depends on the computer.
+    assert.match(run("pwd"), /^Path\s*\r?\n----\s*\r?\n/m);
+    const header = terminal.explanation.find((t) => t.id === "uitleg-ls")!.gitSays!.find((l) => l.line?.startsWith("Mode"))!.line!;
+    assert.deepEqual(list.split(/\r?\n/).filter((l) => /^(?:Mode|----) /.test(l)).map((l) => l.trim().split(/ +/)), header.split("\n").map((l) => l.split(/ +/)));
+    assert.match(list, /\s7 plan\.md\s*$/m, "the size in the example is right");
     assert.match(list, /^d\S*\s.*\sfoto\s*$/m);
     assert.match(list, /^-\S*\s.*\splan\.md\s*$/m);
     assert.match(run("mkdir video"), /^d\S*\s.*\svideo\s*$/m);
@@ -190,7 +195,7 @@ test("the real terminal of this computer prints the signs that the lesson explai
 test("the picture shows each folder with its content and where the student is, also as text", () => {
   const tree = { tree: ["foto/", "foto/strand.md", "leeg/", "plan.md"], here: "foto" };
   assert.deepEqual(describePicture(tree), [
-    "In oefenmap staat: de map foto, de map leeg en plan.md.", "In foto staat: strand.md.", "De map leeg is leeg.", "Je bent in de map foto.",
+    "In oefenmap staat: de map foto, de map leeg en plan.md.", "In foto staat: strand.md.", "De map leeg is leeg.", "De huidige map is foto.",
   ]);
   const svg = renderPicture(tree);
   assert.equal(svg.match(/class="folder here"/g)?.length, 1);
@@ -209,4 +214,31 @@ test("the dialogue about the terminal gets lesson names only and gives no comman
   assert.doesNotMatch(prompt, /sanne/);
   assert.match(prompt, /met de terminal/);
   assert.match(prompt, /Mappen in de oefenmap: \[ander bestand\], vakken, vakken\/taal\./);
+});
+
+test("the origin of a name is a plain sentence, and the output comes before the explanation of it", async () => {
+  const s = await new Student({ sectionId: "terminal" }).start();
+  s.engine.shell = "powershell";
+  await s.goTo("uitleg-ls");
+  const html = renderScreen(s.engine);
+  assert.match(html, /<code class="command">ls<\/code> komt van <em>list<\/em>: lijst\./);
+  const order = ["komt van", `<dt>${T.what}</dt>`, "Zo lees je de lijst</h2>", T.example, "LastWriteTime", "Elke regel is", "class=\"question\""].map((x) => html.indexOf(x));
+  assert.deepEqual(order, [...order].sort((a, b) => a - b));
+  assert.ok(!order.includes(-1), String(order));
+  await s.answerRight();
+  assert.ok(renderScreen(s.engine).includes(`<details><summary>${T.eachLine}</summary>`), "not twice in full");
+});
+
+test("the example shows the real path of the student, and the model never gets it", async () => {
+  const s = await new Student({ sectionId: "terminal" }).start();
+  await s.goTo("uitleg-pwd");
+  await s.answerRight();
+  s.engine.shell = process.platform === "win32" ? "powershell" : "bash";
+  const html = renderScreen(s.engine);
+  const folder = s.engine.folderPath(s.engine.shell);
+  assert.ok(html.includes(`<pre class="path"><code>${folder}</code></pre>`), html);
+  assert.equal(folder.toLowerCase(), s.sandbox.env.practiceDir.toLowerCase());
+  assert.doesNotMatch(html, /\{(?:git)?pad\}/);
+  assert.ok(!html.includes(T.gitSaysNote), "the path is exact");
+  assert.ok(!JSON.stringify(buildPrompt({ section: terminal, task: s.engine.task!, state: s.engine.state!, commands: [], helpShown: 4, turns: [] })).includes(folder));
 });

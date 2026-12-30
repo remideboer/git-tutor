@@ -22,6 +22,7 @@ code, pre { font-family: var(--vscode-editor-font-family); }
 code { padding: .1em .3em; border-radius: 3px; background: var(--vscode-textCodeBlock-background); }
 .command { font-weight: 600; box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 35%, transparent); }
 pre { padding: .75rem 1rem; overflow-x: auto; background: var(--vscode-textCodeBlock-background); }
+pre.path { white-space: pre-wrap; overflow-wrap: anywhere; }
 pre code { padding: 0; background: none; }
 
 header { display: flex; justify-content: space-between; gap: 1rem; padding: 1rem 0 .75rem; border-bottom: 1px solid var(--vscode-widget-border, currentColor); }

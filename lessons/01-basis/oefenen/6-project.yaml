@@ -5,7 +5,7 @@ setup:
   - write: { path: project.md, text: "# Mijn project\n\nEen website voor een vereniging.\n" }
 do:
   what: "Maak van `oefenmap` een repository. Bewaar daarna `project.md` in je eerste commit."
-  where: "In de terminal, onder aan je scherm. Je bent in `oefenmap`."
+  where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
   result: "In het vak repository staat één cirkel met jouw bericht. In de vakken working directory en staging area staat: `geen wijzigingen`."
 after: { working: [], staged: [], commits: [jouw bericht] }
 check: { fileCommitted: project.md }
@@ -47,29 +47,29 @@ followUp:
           - { text: "Git maakt daarmee een kopie van `spel.md`.", feedback: "Je bestand verandert niet en wordt niet gekopieerd." }
       do:
         what: "Maak van `oefenmap` een repository."
-        where: "In de terminal, onder aan je scherm. Je bent in `oefenmap`."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
         result: "In de tekening staat in het vak repository nu: `nog geen commits`."
       check: { isRepository: true }
-      hint: "Gebruik het eerste commando uit het voorbeeld."
+      hint: "Gebruik `git init`."
     - question:
         text: "`spel.md` is nieuw voor Git. Wat doe je zodat het in de commit komt?"
         options:
-          - { text: "Het bestand een andere naam geven", feedback: "De naam maakt voor Git niet uit." }
+          - { text: "Het bestand een andere naam geven", feedback: "Een bestand met elke naam kan in een commit." }
           - { text: "Het bestand klaarzetten", correct: true, feedback: "Ook een nieuw bestand zet je klaar met `git add`." }
       do:
         what: "Zet `spel.md` klaar."
-        where: "In de terminal, onder aan je scherm. Je bent in `oefenmap`."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
         result: "In de tekening staat `spel.md` in het vak staging area."
       check: { any: [{ fileStaged: spel.md }, { fileCommitted: spel.md }] }
-      hint: "Gebruik `git add` met de naam van dit bestand."
+      hint: "Gebruik `git add spel.md`."
     - question:
         text: "Wat staat er na deze commit in je repository?"
         options:
-          - { text: "Eén commit met `spel.md`", correct: true, feedback: "Dit is het eerste bewaarde moment van je project." }
-          - { text: "Nog niets", feedback: "Na de commit bewaart de repository dit moment." }
+          - { text: "Eén commit met `spel.md`", correct: true, feedback: "Dit is de eerste bewaarde versie van je project." }
+          - { text: "Nog niets", feedback: "Na de commit staat `spel.md` in de repository." }
       do:
         what: "Maak je eerste commit met een duidelijk bericht."
-        where: "In de terminal, onder aan je scherm. Je bent in `oefenmap`."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
         result: "In het vak repository staat één cirkel met jouw bericht."
       check: { fileCommitted: spel.md }
       hint: "Gebruik `git commit`, daarna `-m` en daarna je bericht."

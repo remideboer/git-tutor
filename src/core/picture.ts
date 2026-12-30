@@ -105,7 +105,7 @@ function describeTree(p: Picture): string[] {
   return here === undefined ? lines : [...lines, fill(T.picture.altHere, { folder: here ? nameOf(here) : ROOT })];
 }
 
-/** Folders have a tab on top, files are plain rectangles as in the other picture. The arrow with text shows where the terminal is. */
+/** Folders have a tab on top, files are plain rectangles as in the other picture. The arrow with text points at the current folder. */
 function renderTree(p: Picture): string {
   const row = 34, indent = 34, width = 190, here = folderHere(p);
   const items = ["", ...p.tree!];

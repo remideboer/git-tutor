@@ -260,13 +260,13 @@ test("a step starts in a new terminal when the old one can be in another folder,
   await until(() => fs.existsSync(path.join(folder, "foto")), "the first step is prepared");
   assert.equal(w.seen.terminals.length, 1, "nobody can be in another folder yet");
   w.move(path.join(folder, "foto"));
-  await until(() => w.seen.html.includes("Je bent in de map foto"), "the picture shows the folder of the terminal");
+  await until(() => w.seen.html.includes("De huidige map is foto"), "the picture shows the folder of the terminal");
   w.move(path.dirname(folder));
-  await until(() => w.seen.html.includes("Je bent nu buiten"), "outside the practice folder");
+  await until(() => w.seen.html.includes("De huidige map staat nu niet in"), "outside the practice folder");
   await w.run("gitTutor.restore");
   assert.deepEqual(w.seen.terminals.map((t) => t.closed), [true, false], "the old terminal closes after the new one opens");
   assert.equal(w.seen.terminals[1].cwd, folder);
-  assert.equal(w.seen.html.includes("Je bent nu buiten"), false);
+  assert.equal(w.seen.html.includes("De huidige map staat nu niet in"), false);
   w.close();
 });
 
@@ -283,7 +283,7 @@ test("the start check opens Basis, and its button goes there", async () => {
   saved.sections.terminal.known = ["plek", "kijken", "lopen", "maken"];
   const later = await openWindow(root, [practiceFolder(root)], { saved: new Map([["progress", saved]]) });
   await later.run("gitTutor.openSection", "basis");
-  assert.ok(later.seen.html.includes("momenten van je werk"), "Basis is open");
+  assert.ok(later.seen.html.includes("versies van je werk"), "Basis is open");
   later.close();
 });
 

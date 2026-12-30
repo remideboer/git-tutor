@@ -14,7 +14,7 @@ setup:
   - commit: Schrijf het einde
 do:
   what: "Bekijk alle commits in de repository. Beantwoord daarna de vraag."
-  where: "In de terminal, onder aan je scherm. Je bent in `oefenmap`."
+  where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
   result: "Je ziet drie commits, elk met een eigen bericht."
 after: { working: [], staged: [], commits: [Schrijf het einde, Voeg storm toe, Schrijf het begin] }
 ask:
@@ -27,7 +27,7 @@ diagnose: []
 success: "`Schrijf het begin` staat onderaan. Dat is de eerste commit. Vlak daarboven staat `Voeg storm toe`. Van onder naar boven lees je dus wat er na elkaar gebeurde."
 help:
   question: "Waar staat de eerste commit in de lijst: bovenaan of onderaan?"
-  look: "Zoek in de terminal eerst het onderste bericht. Kijk daarna welk bericht erboven staat. Zie je onderaan `:`? Druk op de pijl omlaag om verder te lezen en op `q` om te stoppen."
+  look: "Zoek in de terminal eerst het onderste bericht. Kijk daarna welk bericht erboven staat. Zie je onderaan `:`? Dan is er nog meer tekst. Druk op de pijl omlaag om verder te lezen en op `q` om te stoppen."
   hint: "De nieuwste commit staat bovenaan. De eerste commit staat dus onderaan."
   choice:
     text: "Hoe lees je de lijst van oud naar nieuw?"
@@ -37,7 +37,7 @@ help:
   smallerStep: "Typ `git log --oneline`. Dan staat elke commit op één regel. Begin onderaan met lezen."
 demo:
   - command: git log --oneline
-    explain: "Onderaan staat `Schrijf het begin`. Daarboven staat `Voeg storm toe`. Die commit kwam dus als tweede."
+    explain: "Onderaan staat `Schrijf het begin`. Boven `Schrijf het begin` staat `Voeg storm toe`. Die commit kwam dus als tweede."
 followUp:
   title: Zoek de tweede commit van je huis
   setup:
@@ -59,7 +59,7 @@ followUp:
           - { text: "Ik wil nieuwe bestanden zien.", feedback: "Die zie je juist met `git status`." }
       do:
         what: "Bekijk alle commits in de repository. Beantwoord daarna de vraag."
-        where: "In de terminal, onder aan je scherm. Je bent in `oefenmap`."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
         result: "Je ziet drie commits."
       ask:
         text: "Wat werd als tweede getekend?"
@@ -67,4 +67,4 @@ followUp:
           - { text: "Het dak", feedback: "Dat bericht staat bovenaan. Dat is de nieuwste commit." }
           - { text: "Het raam", correct: true, feedback: "Dat bericht staat vlak boven de onderste commit." }
           - { text: "De deur", feedback: "Dat bericht staat onderaan. Dat is de eerste commit." }
-      hint: "Begin onderaan in de lijst. Ga dan één commit omhoog."
+      hint: "Begin onderaan in de lijst. Lees daarna het bericht dat erboven staat."

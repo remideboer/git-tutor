@@ -1,8 +1,8 @@
 Een **repository** is een map waarin Git je werk kan bewaren. In een gewone map kan Git nog niets bewaren.
 
-Met `git init` maak je van een gewone map een repository. Dat doe je maar één keer per project.
+`init` komt van *initialize*: klaarmaken voor gebruik. Met `git init` maak je van een gewone map een repository. `git init` typ je maar één keer per project.
 
-Je werkt nu in de map `oefenmap`. Dat is nog een gewone map. Het bestand `plan.md` staat er al in. Maak van `oefenmap` nu een repository.
+De terminal werkt altijd met één map tegelijk. Die map heet de huidige map. Nu is `oefenmap` de huidige map. `oefenmap` is nog een gewone map. Het bestand `plan.md` staat al in `oefenmap`. Maak van `oefenmap` nu een repository.
 
 ## Zo typ je het commando
 
@@ -10,7 +10,7 @@ Je werkt nu in de map `oefenmap`. Dat is nog een gewone map. Het bestand `plan.m
 2. Typ het commando achter het teken `{teken}` en druk op Enter.
 3. Zie je onderaan weer `{teken}`? Dan is het commando klaar.
 
-Is de terminal nog nieuw voor je? Kies dan links in de zijbalk *Start: De terminal*.
+Is de terminal nog nieuw voor je? Klik dan links in de zijbalk op *Start: De terminal*.
 
 ## Meer weten
 
@@ -23,17 +23,16 @@ Is de terminal nog nieuw voor je? Kies dan links in de zijbalk *Start: De termin
 **De woorden**
 
 - `git` start het programma Git.
-- `init` komt van het Engelse woord *initialize*. Dat betekent hier: klaarmaken voor gebruik.
 - `plan.md` is een gewoon tekstbestand. Je herkent zo'n bestand aan `.md` aan het einde.
 
 **De tekening**
 
-De tekening heeft drie vakken. De naam staat boven in elk vak. Je leert elk vak kennen in de volgende stappen.
+De tekening heeft drie vakken. De naam staat boven in elk vak. In de volgende stappen leer je wat elk vak betekent.
 
 Staat er `nog niet aanwezig` in een vak? Dan is er nog geen repository.
 
 **In een eigen project**
 
-1. Open je projectmap in VS Code. Kies File (Bestand) en dan Open Folder (Map openen).
-2. Open een terminal. Kies Terminal en dan New Terminal (Nieuwe terminal).
-3. Typ daar één keer `git init`.
+1. Open je projectmap in VS Code. Klik op File (Bestand) en dan op Open Folder (Map openen).
+2. Open een terminal. Klik op Terminal en dan op New Terminal (Nieuwe terminal).
+3. Typ in die terminal één keer `git init`.

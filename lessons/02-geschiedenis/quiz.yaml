@@ -20,10 +20,10 @@ questions:
           Untracked files:
           	plan.md
         options:
-          - { text: "Git volgt dit bestand nog niet.", correct: true, feedback: "Het is een nieuw bestand. Je kunt het klaarzetten met `git add`." }
-          - { text: "Het bestand zit al in een commit.", feedback: "*Untracked* betekent: Git volgt het bestand nog niet." }
+          - { text: "Dit bestand is nieuw voor Git.", correct: true, feedback: "Het is een nieuw bestand. Je kunt het klaarzetten met `git add`." }
+          - { text: "Het bestand zit al in een commit.", feedback: "*Untracked* betekent hier: dit bestand is nieuw voor Git." }
           - { text: "Het bestand is verwijderd.", feedback: "Het bestand staat gewoon in je map." }
-      - text: "Je was even weg. Je weet niet meer wat je al hebt klaargezet. Wat doe je eerst?"
+      - text: "Je weet niet meer wat je al hebt klaargezet. Wat doe je eerst?"
         options:
           - { text: "Ik typ `git commit`.", feedback: "Dan bewaar je iets zonder te weten wat het is. Kijk eerst." }
           - { text: "Ik begin opnieuw met `git init`.", feedback: "De repository is er al. Je hoeft alleen te kijken." }
@@ -51,7 +51,7 @@ questions:
   - id: quiz-diff-staged
     learningGoal: diff
     variants:
-      - text: "Je typt `git diff` en ziet geen tekst. In `git status` staat `a.md` onder `Changes to be committed:`. Hoe kan dat?"
+      - text: "Je typt `git diff`. Daarna zie je alleen een nieuwe regel met `{teken}`. In `git status` staat `a.md` onder `Changes to be committed:`. Hoe kan dat?"
         options:
           - { text: "De wijziging is weg.", feedback: "De wijziging staat klaar. Dat zie je aan de kop in `git status`." }
           - { text: "Git heeft al een commit gemaakt.", feedback: "Er staat *to be committed*. De commit moet dus nog komen." }
@@ -90,8 +90,8 @@ questions:
           - { text: "`git show c41d8a2`", feedback: "Deze hash hoort bij `Verbeter titel`." }
           - { text: "`git show 9be07f5`", correct: true, feedback: "Deze hash staat op dezelfde regel als `Voeg foto toe`." }
           - { text: "`git show Voeg foto toe`", feedback: "Git zoekt een commit op de hash. Het bericht werkt hier niet." }
-      - text: "Twee commits hebben allebei het bericht `Verbeter tekst`. Hoe houdt Git ze uit elkaar?"
+      - text: "Twee commits hebben allebei het bericht `Verbeter tekst`. Waardoor weet je welke commit je bekijkt?"
         options:
           - { text: "Elke commit heeft een eigen hash.", correct: true, feedback: "Met de hash wijs je precies één commit aan." }
           - { text: "Git verwijdert de oudste commit.", feedback: "Git bewaart ze allebei." }
-          - { text: "Dat kan Git niet.", feedback: "Dat kan wel. Elke commit krijgt een eigen naam van Git." }
+          - { text: "Dat kun je niet weten.", feedback: "Dat kan wel. Git geeft elke commit een eigen hash." }

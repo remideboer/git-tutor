@@ -11,37 +11,37 @@ setup:
   - stage: menu.md
 do:
   what: "Typ eerst `git diff`. Typ daarna `git diff --staged`. Beantwoord dan de vraag."
-  where: "In de terminal, onder aan je scherm. Je bent in `oefenmap`. Je gebruikt twee commando's."
-  result: "Na het eerste commando zie je geen tekst. Na het tweede zie je een regel met `-` en een regel met `+`."
+  where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`. Je gebruikt twee commando's."
+  result: "Na `git diff` zie je alleen een nieuwe regel met `{teken}`. Na `git diff --staged` zie je een regel met `-` en een regel met `+`."
 after: { working: [], staged: [menu.md], commits: [Voeg menu toe] }
 ask:
   text: "Welk toetje komt er in de volgende commit?"
   options:
     - { text: "`Toetje: ijs`", feedback: "Voor deze regel staat een `-`. Dit is de oude regel." }
     - { text: "`Toetje: taart`", correct: true, feedback: "Voor deze regel staat een `+`. De wijziging staat klaar voor de volgende commit." }
-    - { text: "Er komt niets in de volgende commit.", feedback: "Zag je geen tekst? Typ dan ook het tweede commando." }
+    - { text: "Er komt niets in de volgende commit.", feedback: "Zag je alleen een nieuwe regel met `{teken}`? Typ dan ook `git diff --staged`." }
 diagnose: []
 success: "Met `--staged` zag je de wijziging die klaarstaat. Zo controleer je wat er in je volgende commit komt."
 gitSays:
-  - meaning: "Na `git diff` zag je geen tekst. Dat betekent: alle wijzigingen staan al klaar."
+  - meaning: "Na `git diff` zag je alleen een nieuwe regel met `{teken}`. Dat betekent: alle wijzigingen staan al klaar."
   - line: "-Toetje: ijs"
     meaning: "Er staat een `-` voor. Dit staat in je laatste commit."
   - line: "+Toetje: taart"
     meaning: "Er staat een `+` voor. Dit komt in de volgende commit."
 help:
   question: "In welk vak van de tekening staat `menu.md`?"
-  look: "Kijk naar je tweede commando. Staan er twee streepjes voor `staged`? Staat er een spatie voor de streepjes?"
-  hint: "`menu.md` staat al klaar. Gebruik dus het commando dat naar de staging area kijkt."
+  look: "Kijk in de terminal waar je `git diff --staged` typte. Staan er twee streepjes voor `staged`? Staat er een spatie voor die twee streepjes?"
+  hint: "`menu.md` staat al klaar. Gebruik dus het commando dat de staging area toont."
   choice:
-    text: "Waarom laat `git diff` hier niets zien?"
+    text: "Waarom zie je na `git diff` hier geen wijziging?"
     options:
       - { text: "Het bestand is niet veranderd.", feedback: "Er is wel iets veranderd. Dat zie je in het vak staging area van de tekening." }
       - { text: "De wijziging staat al klaar.", correct: true, feedback: "Daarvoor gebruik je `git diff --staged`." }
-      - { text: "Git werkt niet goed.", feedback: "Geen tekst is hier een goed antwoord van Git." }
+      - { text: "Git werkt niet goed.", feedback: "Er staat geen melding. Git werkt dus goed." }
   smallerStep: "Typ alleen `git diff --staged`. Zoek daarna de regel met een `+` ervoor."
 demo:
   - command: git diff
-    explain: "Je ziet geen tekst. Er staan dus geen wijzigingen in de working directory."
+    explain: "Je ziet alleen een nieuwe regel met `{teken}`. Er staan dus geen wijzigingen in de working directory."
   - command: git diff --staged
     explain: "Voor `Toetje: ijs` staat een `-`. Voor `Toetje: taart` staat een `+`. Het nieuwe toetje staat klaar."
 followUp:
@@ -57,11 +57,11 @@ followUp:
     - question:
         text: "`brief.md` staat in de staging area. Hoe bekijk je wat er is veranderd?"
         options:
-          - { text: "Met `git diff`", feedback: "Dat kijkt alleen naar wijzigingen die nog niet klaarstaan." }
+          - { text: "Met `git diff`", feedback: "Dat toont alleen wijzigingen die nog niet klaarstaan." }
           - { text: "Met `git diff --staged`", correct: true, feedback: "*Staged* betekent klaargezet." }
       do:
         what: "Bekijk de wijziging in `brief.md` die klaarstaat in de staging area. Beantwoord daarna de vraag."
-        where: "In de terminal, onder aan je scherm. Je bent in `oefenmap`."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
         result: "Je ziet een regel met `-` en een regel met `+`."
       ask:
         text: "Welke dag staat er straks in de commit?"

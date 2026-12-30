@@ -10,15 +10,28 @@ setup:
   - write: { path: taken.md, text: "Koken: Sam\nAfwas: Noor\n" }
   - write: { path: ideeen.md, text: "Idee: een moestuin\n" }
 do:
-  what: "Vraag aan Git waar de wijzigingen in `oefenmap` staan. Je gebruikt het commando uit stap 1 van de uitleg. Beantwoord daarna de vraag."
-  where: "In de terminal, onder aan je scherm. Je bent in `oefenmap`."
+  what: "Bekijk met `git status` waar de wijzigingen in `oefenmap` staan. Beantwoord daarna de vraag."
+  where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
   result: "Je ziet twee koppen. Onder elke kop staat één bestand."
+example:
+  - text: |2
+      On branch main
+      Changes not staged for commit:
+        (use "git add <file>..." to update what will be committed)
+        (use "git restore <file>..." to discard changes in working directory)
+              modified:   taken.md
+
+      Untracked files:
+        (use "git add <file>..." to include in what will be committed)
+              ideeen.md
+
+      no changes added to commit (use "git add" and/or "git commit -a")
 after: { working: [taken.md, ideeen.md], staged: [], commits: [Voeg taken toe] }
 ask:
   text: "Welk bestand is nieuw voor Git?"
   options:
-    - { text: "`taken.md`", feedback: "Voor `taken.md` staat `modified:`. Git kende dit bestand dus al." }
-    - { text: "`ideeen.md`", correct: true, feedback: "`ideeen.md` staat onder `Untracked files:`. Git volgt dit bestand nog niet." }
+    - { text: "`taken.md`", feedback: "Voor `taken.md` staat `modified:`. Dit bestand zat dus al in een commit." }
+    - { text: "`ideeen.md`", correct: true, feedback: "`ideeen.md` staat onder `Untracked files:`. Dit bestand is nieuw voor Git." }
     - { text: "Allebei", feedback: "Er staan twee verschillende koppen. Lees de kop boven elk bestand." }
 diagnose: []
 success: "`ideeen.md` staat onder `Untracked files:`. Het bestand zit nog in geen enkele commit. `taken.md` staat onder een andere kop, met `modified:` ervoor."
@@ -26,17 +39,17 @@ gitSays:
   - line: "modified:   taken.md"
     meaning: "`modified` betekent veranderd. `taken.md` zat al in een commit."
   - line: "Untracked files:"
-    meaning: "*Untracked* betekent: Git volgt dit bestand nog niet."
+    meaning: "*Untracked* betekent hier: dit bestand is nieuw voor Git."
   - line: "ideeen.md"
     meaning: "Bij een nieuw bestand staat er geen woord voor. Je ziet alleen de naam."
 help:
   question: "Welk commando laat zien waar je wijzigingen staan?"
   look: "Zoek in de terminal de twee regels die eindigen op een dubbele punt. Welk bestand staat onder welke kop?"
-  hint: "*Untracked* betekent: Git volgt dit bestand nog niet."
+  hint: "*Untracked* betekent hier: dit bestand is nieuw voor Git."
   choice:
     text: "Voor `taken.md` staat `modified:`. Wat betekent dat?"
     options:
-      - { text: "Git kende het bestand al en ziet een wijziging.", correct: true, feedback: "Het andere bestand is dus nieuw." }
+      - { text: "Het bestand zat al in een commit en is nu veranderd.", correct: true, feedback: "Het andere bestand is dus nieuw." }
       - { text: "Het bestand is nieuw.", feedback: "Een nieuw bestand staat onder `Untracked files:`." }
   smallerStep: "Typ `git status`. Zoek alleen de kop `Untracked files:`. Lees de naam eronder."
 demo:
@@ -55,15 +68,15 @@ followUp:
     - question:
         text: "Wat betekent `Untracked files:`?"
         options:
-          - { text: "Deze bestanden zijn verwijderd.", feedback: "Je bestanden staan er nog. Git volgt ze alleen nog niet." }
-          - { text: "Git volgt deze bestanden nog niet.", correct: true, feedback: "Ze zitten nog in geen enkele commit." }
+          - { text: "Deze bestanden zijn verwijderd.", feedback: "Je bestanden staan er nog. Ze zitten alleen nog niet in een commit." }
+          - { text: "Deze bestanden zijn nieuw voor Git.", correct: true, feedback: "Ze zitten nog in geen enkele commit." }
       do:
-        what: "Vraag aan Git waar de wijzigingen in `oefenmap` staan. Je gebruikt het commando uit stap 1 van de uitleg. Beantwoord daarna de vraag."
-        where: "In de terminal, onder aan je scherm. Je bent in `oefenmap`."
+        what: "Bekijk met `git status` waar de wijzigingen in `oefenmap` staan. Beantwoord daarna de vraag."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
         result: "Je ziet twee koppen met elk één bestand."
       ask:
         text: "Welk bestand is nieuw voor Git?"
         options:
-          - { text: "`soep.md`", feedback: "Voor `soep.md` staat `modified:`. Git kende dit bestand al." }
+          - { text: "`soep.md`", feedback: "Voor `soep.md` staat `modified:`. Dit bestand zat dus al in een commit." }
           - { text: "`salade.md`", correct: true, feedback: "`salade.md` staat onder `Untracked files:`." }
       hint: "Zoek de kop `Untracked files:` en lees de naam eronder."

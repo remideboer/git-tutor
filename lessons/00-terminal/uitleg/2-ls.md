@@ -1,6 +1,6 @@
-Je weet in welke map je bent. Nu wil je zien wat er in die map staat.
+Je weet wat de huidige map is. Nu wil je zien wat er in die map staat.
 
-`ls` toont een lijst met de bestanden en mappen in de map waarin je bent. Er verandert niets.
+`ls` komt van *list*: lijst. Je krijgt een lijst van de bestanden en mappen in de huidige map. Er verandert niets.
 
 ::: powershell
 ## Zo lees je de lijst
@@ -21,14 +21,13 @@ Je weet in welke map je bent. Nu wil je zien wat er in die map staat.
 
 **De letters**
 
-- `ls` komt van het Engelse woord *list*. Dat betekent: lijst.
-- De eerste letter is een kleine L. Het is geen cijfer 1.
+De eerste letter van `ls` is een kleine L. Het is geen cijfer 1.
 
 ::: powershell
 **De andere kolommen**
 
 - `LastWriteTime` is het moment van de laatste wijziging.
-- `Length` is de grootte van een bestand. Bij een map blijft die plek leeg.
+- `Length` is de grootte van een bestand. Bij een map staat er niets onder `Length`.
 :::
 ::: zsh bash
 **Meer zien**

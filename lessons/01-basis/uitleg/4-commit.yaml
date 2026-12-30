@@ -8,7 +8,7 @@ setup:
   - stage: plan.md
 do:
   what: "Typ `git commit -m \"Voeg plan toe\"` en druk op Enter."
-  where: "In de terminal, onder aan je scherm. Je bent in `oefenmap`."
+  where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
   result: "In het vak repository staat een cirkel met `Voeg plan toe`. Die cirkel is je commit."
 after: { working: [], staged: [], commits: [Voeg plan toe] }
 check: { fileCommitted: plan.md }
@@ -18,15 +18,15 @@ diagnose:
 success: "In de tekening zie je een cirkel met `Voeg plan toe`. Dat is je commit. Daarin is `plan.md` bewaard. In de vakken working directory en staging area staat nu: `geen wijzigingen`. Je bestand is niet weg. Het staat nog in je map."
 gitSays:
   - line: "[main (root-commit) 74f6653] Voeg plan toe"
-    meaning: "Tussen de haakjes `[` en `]` staan drie dingen. Eerst zie je `main` of `master`. Wat dat is, leer je in het onderdeel Branches."
-  - meaning: "Daarna zie je `root-commit`. Dat betekent: dit is de eerste commit in deze repository."
-  - meaning: "Voor het haakje `]` zie je `74f6653`. Dat heet de **hash** van deze commit. Met de hash kan Git deze commit terugvinden. Jouw hash is anders. Later leer je hier meer over."
+    meaning: "Tussen de haakjes `[` en `]` staan drie dingen. Het eerste is `main` of `master`. Wat `main` is, leer je in het onderdeel Branches."
+  - meaning: "Achter `main` staat `root-commit`. `root-commit` betekent: dit is de eerste commit in deze repository."
+  - meaning: "Vlak voor het haakje `]` zie je `74f6653`. `74f6653` is de **hash** van deze commit. Met de hash kan Git deze commit terugvinden. Jouw hash is anders. Later leer je meer over de hash."
   - meaning: "Na het haakje `]` zie je je eigen bericht: `Voeg plan toe`."
   - line: "1 file changed, 3 insertions(+)"
     meaning: "`1 file changed` betekent: er is één bestand veranderd."
   - meaning: "`3 insertions(+)` betekent: er zijn drie regels bij gekomen. Dat zie je aan het plusteken `+`. Het woord *insertions* betekent toevoegingen. Een lege regel telt ook mee."
   - line: "create mode 100644 plan.md"
-    meaning: "`create` betekent *maken*. Daaraan zie je dat dit bestand nieuw is in de repository. Achteraan staat de naam: `plan.md`. Het getal `100644` heb je nu niet nodig."
+    meaning: "`create` betekent *maken*. Aan `create` zie je dat `plan.md` nieuw is in de repository. Het getal `100644` heb je nu niet nodig."
 help:
   question: "Wat zie je in de terminal nadat je op Enter hebt gedrukt?"
   look: "Kijk naar je bericht. Staat er een aanhalingsteken voor en achter? Zie je `{wacht}`? Druk dan op Ctrl+C en typ het commando opnieuw."
@@ -35,7 +35,7 @@ help:
     text: "Welk deel van het commando maakt de commit?"
     options:
       - { text: "`git commit`", correct: true, feedback: "`git commit` maakt de commit. Daarna komen `-m` en je bericht." }
-      - { text: "`-m`", feedback: "`-m` zegt alleen dat er een bericht volgt." }
+      - { text: "`-m`", feedback: "Achter `-m` typ je het bericht. `-m` maakt zelf geen commit." }
       - { text: "`\"Voeg plan toe\"`", feedback: "Dit is het bericht dat bij de commit hoort." }
   smallerStep: "Typ alleen `git commit -m` en een spatie. Typ daarna je bericht tussen dubbele aanhalingstekens."
 demo:
@@ -52,11 +52,11 @@ followUp:
         text: "Wat doet `git commit` met `boeken.md`?"
         options:
           - { text: "Het stuurt het bestand naar een andere computer.", feedback: "Een commit blijft op je eigen computer." }
-          - { text: "Het bewaart het bestand als een moment in de repository.", correct: true, feedback: "Zo kun je dit moment later terugvinden." }
+          - { text: "Het bewaart deze versie van het bestand in de repository.", correct: true, feedback: "Zo kun je deze versie later terugvinden." }
           - { text: "Het opent het bestand.", feedback: "Een commit opent geen bestanden. Hij bewaart ze." }
       do:
         what: "Maak een commit met het bericht: Voeg boekenlijst toe."
-        where: "In de terminal, onder aan je scherm. Je bent in `oefenmap`."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
         result: "In het vak repository staat een cirkel met jouw bericht. Die cirkel is je commit."
       check: { fileCommitted: boeken.md }
       hint: "Gebruik hetzelfde commando als in het voorbeeld. Verander alleen het bericht."

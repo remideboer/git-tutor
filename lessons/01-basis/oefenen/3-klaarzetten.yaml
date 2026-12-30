@@ -9,7 +9,7 @@ setup:
   - write: { path: lijst.md, text: "# Paklijst\n\n- Laptop\n- Oplader\n" }
 do:
   what: "Zet de wijziging in `lijst.md` klaar met `git add`. Maak daarna een commit."
-  where: "In de terminal, onder aan je scherm. Je bent in `oefenmap`. Je gebruikt twee commando's."
+  where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`. Je gebruikt twee commando's."
   result: "In de tekening staat bovenaan een nieuwe cirkel. In de vakken working directory en staging area staat: `geen wijzigingen`."
 after: { working: [], staged: [], commits: [jouw bericht, Voeg paklijst toe] }
 check: { all: [{ fileCommitted: lijst.md }, { newCommits: { min: 1 } }] }
@@ -21,19 +21,19 @@ diagnose:
 success: "Bovenaan in het vak repository staat nu een cirkel met jouw bericht. De nieuwste commit staat altijd bovenaan. Je wijziging is dus bewaard."
 gitSays:
   - line: "[main e97d5df] Zet oplader op de paklijst"
-    meaning: "Je ziet hier geen `root-commit` meer. Dat betekent: dit is niet de eerste commit. Voor het haakje `]` staat weer de hash. Daarna staat jouw bericht."
+    meaning: "Je ziet hier geen `root-commit` meer. Dat betekent: dit is niet de eerste commit. Vlak voor het haakje `]` staat weer de hash. Achter het haakje `]` staat jouw bericht."
   - line: "1 file changed, 1 insertion(+)"
     meaning: "`1 insertion(+)` betekent: er is één regel bij gekomen. Je ziet weer het plusteken `+`."
 help:
   question: "In welk vak van de tekening staat `lijst.md` nu?"
-  look: "Kijk naar de drie vakken. Een wijziging gaat steeds één vak naar rechts."
+  look: "Kijk naar de drie vakken. In de tekening komt een wijziging bij elke stap één vak verder naar rechts."
   hint: "Je hebt twee stappen nodig: eerst klaarzetten, daarna bewaren."
   choice:
     text: "Welke volgorde is juist?"
     options:
       - { text: "Eerst `git commit`, daarna `git add`", feedback: "Bij de commit staat er dan nog niets klaar." }
       - { text: "Alleen `git add`", feedback: "Dan staat de wijziging klaar, maar is er nog geen commit." }
-      - { text: "Eerst `git add`, daarna `git commit`", correct: true, feedback: "Eerst kies je de wijziging. Daarna bewaar je haar." }
+      - { text: "Eerst `git add`, daarna `git commit`", correct: true, feedback: "Eerst zet je de wijziging klaar. Daarna bewaar je haar." }
   smallerStep: "Doe eerst alleen de eerste stap: zet `lijst.md` klaar. Kijk daarna naar de tekening."
 demo:
   - command: git add lijst.md
@@ -52,14 +52,14 @@ followUp:
     - question:
         text: "Wat is de eerste stap, en waarom?"
         options:
-          - { text: "Klaarzetten, want Git neemt alleen mee wat klaarstaat.", correct: true, feedback: "Daarna kun je de commit maken." }
+          - { text: "Klaarzetten, want alleen wat klaarstaat, komt in de commit.", correct: true, feedback: "Daarna kun je de commit maken." }
           - { text: "Een commit maken, want dan staat alles klaar.", feedback: "Een commit zet niets klaar. Hij bewaart wat al klaarstaat." }
       do:
         what: "Zet de wijziging in `recept.md` klaar."
-        where: "In de terminal, onder aan je scherm. Je bent in `oefenmap`."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
         result: "In de tekening staat `recept.md` in het vak staging area."
       check: { any: [{ fileStaged: recept.md }, { newCommits: { min: 1 } }] }
-      hint: "Gebruik `git add` met de naam van dit bestand."
+      hint: "Gebruik `git add recept.md`."
     - question:
         text: "Wat gebeurt er met de staging area na je commit?"
         options:
@@ -67,7 +67,7 @@ followUp:
           - { text: "Ze is weer leeg, want de wijziging zit in de commit.", correct: true, feedback: "Je kunt daarna een nieuwe wijziging klaarzetten." }
       do:
         what: "Maak een commit met een duidelijk bericht."
-        where: "In de terminal, onder aan je scherm. Je bent in `oefenmap`."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
         result: "In het vak repository staat bovenaan een nieuwe cirkel met jouw bericht."
       check: { all: [{ fileCommitted: recept.md }, { newCommits: { min: 1 } }] }
       hint: "Gebruik `git commit`, daarna `-m` en daarna je bericht."

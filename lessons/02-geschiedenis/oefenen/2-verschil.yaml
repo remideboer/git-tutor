@@ -9,7 +9,7 @@ setup:
   - write: { path: training.md, text: "Dag: maandag\nTijd: 19 uur\nPlek: hal 1\nMeenemen: bal\n" }
 do:
   what: "Bekijk welke regels in `training.md` anders zijn dan in de laatste commit. Beantwoord daarna de vraag."
-  where: "In de terminal, onder aan je scherm. Je bent in `oefenmap`."
+  where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
   result: "Je ziet één regel met `-` en twee regels met `+`."
 after: { working: [training.md], staged: [], commits: [Voeg training toe] }
 ask:
@@ -17,7 +17,7 @@ ask:
   options:
     - { text: "De tijd is anders en er is één regel bij.", correct: true, feedback: "`Tijd` zie je met `-` en met `+`. `Meenemen: bal` zie je alleen met `+`." }
     - { text: "De plek is anders en er is één regel weg.", feedback: "Voor `Plek: hal 1` staat geen teken. Die regel is hetzelfde gebleven." }
-    - { text: "Er zijn alleen twee regels bij gekomen.", feedback: "Er staat ook een regel met `-`. Lees welke dat is." }
+    - { text: "Er zijn alleen twee regels bij gekomen.", feedback: "Er staat ook een regel met `-`. Lees wat er achter die `-` staat." }
 diagnose: []
 success: "`Tijd` staat er twee keer: met `-` en met `+`. Die regel is dus veranderd. `Meenemen: bal` heeft alleen een `+`. Die regel is nieuw."
 gitSays:
@@ -26,10 +26,10 @@ gitSays:
   - line: "+Tijd: 19 uur"
     meaning: "Er staat een `+` voor. Dit is de nieuwe regel op dezelfde plek."
   - line: "+Meenemen: bal"
-    meaning: "Er is geen regel met `-` die hierbij hoort. Deze regel is er dus bij gekomen."
+    meaning: "Er is geen regel met `-` die bij `Meenemen: bal` hoort. `Meenemen: bal` is er dus bij gekomen."
 help:
   question: "Welk commando laat de oude en de nieuwe regels zien?"
-  look: "Kijk naar het eerste teken van elke regel. Welke regels beginnen met `-` of `+`? Zie je onderaan `:`? Druk op de pijl omlaag om verder te lezen en op `q` om te stoppen."
+  look: "Kijk naar het eerste teken van elke regel. Welke regels beginnen met `-` of `+`? Zie je onderaan `:`? Dan is er nog meer tekst. Druk op de pijl omlaag om verder te lezen en op `q` om te stoppen."
   hint: "Zie je een regel met `-` en een bijna gelijke regel met `+`? Dan is die regel veranderd."
   choice:
     text: "Je ziet een regel met alleen een `+`. Er hoort geen `-` bij. Wat betekent dat?"
@@ -56,12 +56,12 @@ followUp:
           - { text: "Die regel is hetzelfde gebleven.", feedback: "Dan staat er geen teken voor de regel." }
       do:
         what: "Bekijk welke regels in `kamer.md` anders zijn dan in de laatste commit. Beantwoord daarna de vraag."
-        where: "In de terminal, onder aan je scherm. Je bent in `oefenmap`."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
         result: "Je ziet twee regels met `-` en één regel met `+`."
       ask:
         text: "Welke regel is helemaal weg?"
         options:
           - { text: "`Vloer: hout`", feedback: "Voor deze regel staat geen teken. Hij is hetzelfde gebleven." }
-          - { text: "`Muur: wit`", feedback: "Hier staat een nieuwe regel tegenover: `Muur: geel`." }
+          - { text: "`Muur: wit`", feedback: "Bij deze regel hoort een nieuwe regel: `Muur: geel`." }
           - { text: "`Lamp: klein`", correct: true, feedback: "Voor deze regel staat een `-`. Er is geen regel met `+` die erbij hoort." }
       hint: "Zoek een regel met `-` waar geen bijna gelijke regel met `+` bij hoort."

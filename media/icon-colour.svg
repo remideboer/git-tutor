@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <!-- The same book with a branch as icon.svg. Purple is the colour of commits in the lessons. -->
+  <rect width="32" height="32" rx="6" fill="#0b0f08"/>
+  <path stroke="#c6ff1a" fill="#2c3d00" d="M16 27c-2.4-1.8-6-2.2-11-2.200V16.400c5 0 8.6.4 11 2.2 2.4-1.8 6-2.2 11-2.200v8.400c-5 0-8.6.4-11 2.200z"/>
+  <path stroke="#c6ff1a" d="M16 18.600V27"/>
+  <path stroke="#b870ff" d="M16 18V8.500M16 14.500c0-4.2 6.5-1.8 6.5-5.8"/>
+  <g fill="#b870ff"><circle cx="16" cy="6.5" r="2.7"/><circle cx="22.7" cy="7.5" r="2.7"/></g>
+</svg>

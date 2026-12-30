@@ -7,7 +7,7 @@ setup:
   - write: { path: adres.md, text: "# Adres\n" }
 do:
   what: "Bekijk met `ls` wat er in `oefenmap` staat. Beantwoord daarna de vraag."
-  where: "In de terminal, onder aan je scherm. Je begint in `oefenmap`."
+  where: "In de terminal, onder aan je scherm. Aan het begin is `oefenmap` de huidige map."
   result: "Je ziet drie namen."
 after: { here: ".", tree: [adres.md, boeken/, boeken/roman.md, brieven/, brieven/oma.md] }
 ask:
@@ -41,11 +41,11 @@ followUp:
     - question:
         text: "Waarom gebruik je `ls` en niet `cd`?"
         options:
-          - { text: "Ik wil kijken. Ik wil niet naar een andere map.", correct: true, feedback: "`ls` kijkt en `cd` gaat ergens heen." }
+          - { text: "Ik wil kijken. Ik wil niet naar een andere map.", correct: true, feedback: "`ls` toont een lijst. Met `cd` ga je naar een andere map." }
           - { text: "Ik wil een map maken.", feedback: "Daarvoor gebruik je `mkdir`." }
       do:
         what: "Bekijk wat er in `oefenmap` staat. Beantwoord daarna de vraag."
-        where: "In de terminal, onder aan je scherm. Je begint in `oefenmap`."
+        where: "In de terminal, onder aan je scherm. Aan het begin is `oefenmap` de huidige map."
         result: "Je ziet drie namen."
       ask:
         text: "Hoeveel bestanden zie je?"

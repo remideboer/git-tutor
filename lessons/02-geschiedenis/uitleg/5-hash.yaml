@@ -14,33 +14,37 @@ setup:
   - stage: reis.md
 do:
   what: "Typ `git log --oneline` en druk op Enter. Beantwoord daarna de vraag."
-  where: "In de terminal, onder aan je scherm. Je bent in `oefenmap`."
+  where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
   result: "Je ziet twee regels. Elke regel begint met een hash. Daarna komt het bericht."
+example:
+  - text: |2
+      {hash1} Voeg hotel toe
+      {hash2} Voeg vervoer toe
 after: { working: [], staged: [reis.md], commits: [Voeg hotel toe, Voeg vervoer toe] }
 ask:
   text: "Wat is de korte hash van de commit `Voeg hotel toe`?"
   options:
     - { text: "`{hash2}`", feedback: "Deze hash staat voor een ander bericht. Lees de hele regel." }
     - { text: "`{hash1}`", correct: true, feedback: "Deze hash staat op dezelfde regel als `Voeg hotel toe`." }
-    - { text: "`--oneline`", feedback: "Dit hoort bij het commando. De hash staat in het antwoord van Git." }
+    - { text: "`--oneline`", feedback: "Dit hoort bij het commando. De hash staat op de regels onder je commando." }
 diagnose: []
 success: "Je zag `{hash1}` voor `Voeg hotel toe` staan. Dat is de korte hash van die commit. Dezelfde hash staat in de tekening naast de cirkel."
 gitSays:
   - line: "4a26f13 Voeg hotel toe"
-    meaning: "Eerst staat de korte hash. Daarna staat het bericht. Jouw hash is anders. Soms staat er `(HEAD -> main)` tussen."
+    meaning: "`4a26f13` is de korte hash. `Voeg hotel toe` is het bericht. Jouw hash is anders. Soms staat `(HEAD -> main)` tussen de hash en het bericht."
   - line: "e248b1d Voeg vervoer toe"
-    meaning: "Dit is de oudere commit. Je ziet een andere hash. Elke commit heeft een eigen hash."
+    meaning: "`Voeg vervoer toe` is de oudere commit. Voor dit bericht staat een andere hash: `e248b1d`. Elke commit heeft een eigen hash."
 help:
-  question: "Hoeveel regels geeft Git als antwoord? Waarmee begint elke regel?"
+  question: "Hoeveel regels staan er onder je commando? Waarmee begint elke regel?"
   look: "Zoek in de terminal `Voeg hotel toe`. Kijk wat er vooraan op die regel staat."
   hint: "De hash staat links. Het bericht staat rechts. Ze horen bij dezelfde commit."
   choice:
-    text: "Waar vind je de korte hash in het antwoord?"
+    text: "Waar staat de korte hash?"
     options:
       - { text: "Helemaal vooraan op de regel", correct: true, feedback: "Het zijn meestal 7 tekens." }
       - { text: "Helemaal achteraan op de regel", feedback: "Achteraan staat het bericht." }
       - { text: "Op een aparte regel", feedback: "Met `--oneline` staat alles van een commit op één regel." }
-  smallerStep: "Zoek één regel: die met `Voeg hotel toe`. Schrijf de eerste 7 tekens op."
+  smallerStep: "Zoek de regel met `Voeg hotel toe`. Schrijf de eerste 7 tekens van die regel op."
 demo:
   - command: git log --oneline
     explain: "Elke commit staat op één regel. `{hash1}` hoort bij `Voeg hotel toe`. `{hash2}` hoort bij `Voeg vervoer toe`."
@@ -62,7 +66,7 @@ followUp:
           - { text: "Zodat je precies één commit kunt aanwijzen", correct: true, feedback: "Twee commits hebben nooit dezelfde naam." }
       do:
         what: "Typ `git log --oneline`. Beantwoord daarna de vraag."
-        where: "In de terminal, onder aan je scherm. Je bent in `oefenmap`."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
         result: "Je ziet twee regels met een hash en een bericht."
       ask:
         text: "Welke hash hoort bij `Voeg boom toe`?"

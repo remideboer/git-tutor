@@ -30,29 +30,29 @@ questions:
         options:
           - { text: "Ik zet alleen de twee bestanden klaar die af zijn.", correct: true, feedback: "Zo komt het derde bestand nog niet in de commit." }
           - { text: "Ik verwijder het bestand dat niet af is.", feedback: "Dat is niet nodig. Je kunt het bestand gewoon laten staan." }
-          - { text: "Ik wacht tot alles af is.", feedback: "Dat kan, maar het hoeft niet. Je kunt kiezen wat je klaarzet." }
+          - { text: "Ik wacht tot alles af is.", feedback: "Dat kan, maar het hoeft niet. Je hoeft niet alle bestanden klaar te zetten." }
   - id: quiz-commit
     learningGoal: commit
     variants:
       - text: "Wat bewaart een commit?"
         options:
           - { text: "Alleen het bericht dat je typt", feedback: "Het bericht hoort erbij. Een commit bewaart ook je bestanden." }
-          - { text: "Een moment van de bestanden die je hebt klaargezet", correct: true, feedback: "Daarom kun je later zien hoe je werk er toen uitzag." }
+          - { text: "De versie van de bestanden die je hebt klaargezet", correct: true, feedback: "Daarom kun je later zien hoe je werk er toen uitzag." }
           - { text: "Alles wat er op je scherm staat", feedback: "Een commit bewaart alleen wat je hebt klaargezet." }
       - text: "Een bestand zit in een commit. Wat kun je later terugvinden?"
         options:
-          - { text: "Hoe dat bestand er op dat moment uitzag", correct: true, feedback: "Een commit is een bewaard moment van je werk." }
-          - { text: "Hoe lang je aan het bestand hebt gewerkt", feedback: "Git houdt je werktijd niet bij." }
-          - { text: "Welke programma's open waren", feedback: "Git kijkt alleen naar je bestanden." }
+          - { text: "Hoe dat bestand er op dat moment uitzag", correct: true, feedback: "Een commit is een bewaarde versie van je werk." }
+          - { text: "Hoe lang je aan het bestand hebt gewerkt", feedback: "Git bewaart je werktijd niet." }
+          - { text: "Welke programma's open waren", feedback: "Git bewaart alleen je bestanden." }
   - id: quiz-bericht
     learningGoal: commit
     variants:
-      - text: "Je hebt een telefoonnummer verbeterd. Welk bericht helpt je later het meest?"
+      - text: "Je hebt een telefoonnummer verbeterd. Aan welk bericht zie je later het best wat je deed?"
         options:
-          - { text: "Verbeter telefoonnummer", correct: true, feedback: "Dit bericht zegt precies wat er is veranderd." }
-          - { text: "Nieuwe versie", feedback: "Dit zegt niet wat er is veranderd." }
+          - { text: "Verbeter telefoonnummer", correct: true, feedback: "In dit bericht staat precies wat er is veranderd." }
+          - { text: "Nieuwe versie", feedback: "Hierin staat niet wat er is veranderd." }
           - { text: "Klaar", feedback: "Later weet je dan niet meer wat er klaar was." }
-      - text: "Waarom vraagt Git om een bericht bij elke commit?"
+      - text: "Waarom typ je bij elke commit een bericht?"
         options:
           - { text: "Om je bestand een nieuwe naam te geven", feedback: "De naam van je bestand blijft hetzelfde." }
           - { text: "Zodat je later kunt lezen wat er is veranderd", correct: true, feedback: "Dat helpt jou en ook je team." }
@@ -68,5 +68,5 @@ questions:
       - text: "Wat is het verschil tussen opslaan en een commit maken?"
         options:
           - { text: "Er is geen verschil.", feedback: "Opslaan verandert alleen het bestand in je map." }
-          - { text: "Opslaan verandert het bestand. Een commit bewaart een moment in de repository.", correct: true, feedback: "Daarom doe je na het opslaan nog twee stappen." }
+          - { text: "Opslaan verandert het bestand. Een commit bewaart een versie in de repository.", correct: true, feedback: "Daarom doe je na het opslaan nog twee stappen." }
           - { text: "Een commit slaat het bestand op en sluit het.", feedback: "Je slaat het bestand zelf eerst op." }

@@ -77,6 +77,13 @@ test("the settings of VS Code offer the same themes and colours as the lessons",
   assert.deepEqual([theme.enum, theme.enumItemLabels, theme.enumDescriptions], [course.themes.map((t) => t.id), course.themes.map((t) => t.title), course.themes.map((t) => t.description)]);
   assert.equal(theme.default, course.themes[0]!.id);
   assert.deepEqual(Object.keys(properties).slice(1), COLOUR_NAMES.map((name) => `gitTutor.${SETTINGS[name]}`));
+  for (const name of COLOUR_NAMES) {
+    const setting = properties[`gitTutor.${SETTINGS[name]}`];
+    assert.equal(setting.format, undefined, "VS Code rejects an empty field with the format color-hex");
+    for (const [value, allowed] of [["", true], ["#a34a00", true], ["#A34A00", true], ["#abc", false], ["a34a00", false], ["rood", false]] as const) {
+      assert.equal(new RegExp(setting.pattern).test(value), allowed, value);
+    }
+  }
 });
 
 test("the screen for the colours names the choice in words", () => {

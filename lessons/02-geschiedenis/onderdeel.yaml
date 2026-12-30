@@ -1,8 +1,8 @@
 id: geschiedenis
 title: Geschiedenis bekijken
-goal: "Je kunt zien wat er in je repository is gebeurd. Je weet welk commando je daarvoor kiest."
+goal: "Je kunt zien wat er in je repository is veranderd. Je weet welk commando je daarvoor typt."
 duration: "45 minuten"
-intro: "De **geschiedenis** van je repository is de rij van al je commits. In dit onderdeel leer je kijken. De nieuwe commando's veranderen niets aan je werk."
+intro: "De **geschiedenis** van je repository is de rij van al je commits. In dit onderdeel leer je hoe je die commits bekijkt. De nieuwe commando's veranderen niets aan je werk."
 picture: history
 learningGoals:
   - id: status
@@ -24,4 +24,4 @@ learningGoals:
 explanation: [1-status, 2-verschil, 3-klaar, 4-log, 5-hash, 6-commit-bekijken]
 practice: [1-nieuw-bestand, 2-verschil, 3-klaar-bekijken, 4-log, 5-speuren, 6-eerst-kijken]
 challenges: [winkel, museum]
-nextStep: "Je hebt de geschiedenis onder controle. Het volgende onderdeel gaat over een repository op een andere plek."
+nextStep: "Je hebt alle leerdoelen van dit onderdeel gehaald. Het volgende onderdeel gaat over een repository op een andere computer."

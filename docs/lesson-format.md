@@ -27,6 +27,7 @@ lessons/
 | `setup` | Start state: `init`, `write`, `folder`, `stage` and `commit` steps |
 | `do` | `what`, `where`, `result` and optionally `openFile` or `openExplorer: true` for a button |
 | `after` | Picture of the situation after the task (not used in a challenge) |
+| `example` | The whole output of the command: a list of `text`, optionally with `shell`. It is shown after the instruction, above the part of the text that starts with `## Zo lees je` |
 | `halfway` | Optional extra picture with a `title`, for a task with two commands |
 | `check` | When the task is finished |
 | `ask` | One question, for a step that leaves no trace in the repository. The right answer finishes the task. With a `check` too, both are needed. The `demo` steps may then hold only `explain` |
@@ -50,7 +51,13 @@ Windows uses PowerShell, macOS zsh and Linux (and Git Bash) Bash. The extension 
 - `{teken}` becomes the sign after which the student types: `>`, `%` or `$`.
 - `{wacht}` becomes the sign for a missing quotation mark: `>>`, `dquote>` or `>`.
 - In Markdown, text between `::: powershell` (or `::: zsh bash`) and `:::` is shown only in those shells.
+- Tell in one plain sentence where the name of a new command or option comes from, at its first use: "`cd` komt van *change directory*: ga naar een andere map."
+  No separate heading. Only write an origin you have checked.
+- Never say that nothing or no text appears. Say what the student does see and where, for example a new line below the command.
+- Output first, then how to read it. Text from the heading `## Zo lees je` or `## Zo zie je` is shown after the instruction, below the `example`.
 - In `gitSays`, `shell: [powershell]` limits a line to those shells.
+- `{pad}` becomes the real path of the student's practice folder, as the terminal writes it. `{gitpad}` is the same path as Git writes it.
+  Never shorten output with `...`: the student does not see that on the screen. Explain every part that you show.
 
 Use only commands that work in all three. Do not use a sign, output or message of one shell without such a mark.
 
@@ -71,6 +78,30 @@ with autism. Name the folder (from `oefenmap` down), the file, the window and it
 the picture. Not: "Maak `css` in `project/website`." But: "`css` komt in `website`. `website` staat in `project`.
 `project` staat in `oefenmap`." If the student may choose something, such as a text, say so. The content check refuses
 "deze map", "eerste vak" and a `where` that is only "In de terminal."
+
+## Writing rule: every word is literally true
+
+Some students, for example students with autism, read every word literally. Read each sentence that way and check that it is still true.
+
+- A program, text or picture does not speak, know, want, wait or look. Not: "Wat zegt de terminal?" But: "Wat staat er in de terminal?"
+- Use "kies" only when the options are visible on the screen. Otherwise use "bedenk", "typ" or "klik op". Not: "Kies zelf de tekst." But: "Bedenk zelf de tekst."
+- Do not use figurative language. Not: "Je loopt door je mappen." But: "Je gaat naar een andere map."
+- Translate the meaning of an English text, not each word.
+- The folder of the terminal has one fixed name: "de huidige map". It is explained at `pwd` and again at the first task of section 1.
+  Not: "De terminal is in `foto`", "Je bent in `foto`" or "werkmap". But: "De huidige map is nu `foto`."
+
+The content check finds only the known words. Read the text yourself as well.
+
+## Writing rule: keep a reference close
+
+Repeat the sign, the name or the command in the sentence that explains it, also when it is already on the screen.
+It can sound dull. But the further away the thing is, the more the student has to remember, and the easier it goes wrong.
+
+- Bad: "De punt betekent: de huidige map." Good: "De punt in `.\` betekent: de huidige map."
+- Bad: "Daarachter staat de naam." Good: "Achter `modified:` staat de naam."
+- Bad: "Gebruik het commando uit stap 1." Good: "Gebruik `git status`."
+- "Die", "dat" and "deze" point only to a thing in the same sentence or in the sentence directly before it.
+- The feedback box repeats the answer of the student, and the question when that has left the screen.
 
 ## Writing rule: point at the sign
 

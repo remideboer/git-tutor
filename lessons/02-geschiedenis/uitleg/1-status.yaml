@@ -1,5 +1,5 @@
 id: uitleg-status
-title: Vraag waar je wijzigingen staan
+title: Bekijk waar je wijzigingen staan
 learningGoals: [status]
 newConcept: "`git status`"
 setup:
@@ -15,6 +15,15 @@ do:
   what: "Typ `git status` en druk op Enter. Beantwoord daarna de vraag."
   where: "In de terminal, achter het teken `{teken}`."
   result: "Je ziet een paar regels tekst. De eerste regel begint met `On branch`."
+example:
+  - text: |2
+      On branch main
+      Changes not staged for commit:
+        (use "git add <file>..." to update what will be committed)
+        (use "git restore <file>..." to discard changes in working directory)
+              modified:   reis.md
+
+      no changes added to commit (use "git add" and/or "git commit -a")
 after: { working: [reis.md], staged: [], commits: [Voeg hotel toe, Voeg vervoer toe] }
 ask:
   text: "Onder welke kop staat `reis.md`?"
@@ -23,36 +32,37 @@ ask:
     - { text: "`Changes not staged for commit:`", correct: true, feedback: "*Not staged* betekent: nog niet klaargezet. `reis.md` staat dus in de working directory." }
     - { text: "`On branch main`", feedback: "Deze regel is geen kop. Er staat geen dubbele punt aan het einde." }
 diagnose: []
-success: "`reis.md` staat onder `Changes not staged for commit:`. Dat is hetzelfde als het vak working directory in de tekening, de working directory."
+success: "`reis.md` staat onder `Changes not staged for commit:`. Dat is hetzelfde als het vak working directory in de tekening."
 gitSays:
   - line: "On branch main"
-    meaning: "Hier staat `main` of `master`. Wat dat is, leer je in het onderdeel Branches."
+    meaning: "Achter `On branch` staat `main` of `master`. Wat `main` is, leer je in het onderdeel Branches."
   - line: "Changes not staged for commit:"
-    meaning: "*Changes* betekent wijzigingen. *Not staged* betekent: nog niet klaargezet. Hieronder staan dus bestanden uit het vak working directory."
+    meaning: "*Changes* betekent wijzigingen. *Not staged* betekent: nog niet klaargezet. Onder deze kop staan dus bestanden uit het vak working directory."
   - line: "(use \"git add <file>...\" to update what will be committed)"
     meaning: "Dit is een tip. Met `git add` zet je de wijziging klaar."
+  - meaning: "`<file>` in `git add <file>...` betekent: typ op die plek de naam van een bestand. De puntjes `...` achter `<file>` betekenen: je mag meer namen typen."
   - line: "(use \"git restore <file>...\" to discard changes in working directory)"
-    meaning: "Dit is ook een tip. Let op: `git restore` gooit je wijziging weg. Dat leer je in een later onderdeel."
+    meaning: "Dit is ook een tip. Let op: met `git restore` verdwijnt je wijziging. `git restore` leer je in een later onderdeel."
   - line: "modified:   reis.md"
-    meaning: "`modified` betekent veranderd. Daarachter staat de naam van het bestand."
+    meaning: "`modified` betekent veranderd. Achter `modified:` staat de naam van het bestand."
   - line: "no changes added to commit (use \"git add\" and/or \"git commit -a\")"
-    meaning: "`no changes added` betekent: er staat nog niets klaar. Het vak staging area is dus leeg."
+    meaning: "`no changes added` betekent: er staat nog niets klaar. Het vak staging area is dus leeg. De tip tussen haakjes heb je nu niet nodig."
 help:
-  question: "Welke regel in de terminal noemt de naam `reis.md`?"
+  question: "In welke regel in de terminal staat de naam `reis.md`?"
   look: "Zoek in de terminal het woord `modified:`. Kijk daarna naar de regels erboven. Welke eindigt op een dubbele punt?"
   hint: "*Staged* betekent klaargezet. *Not staged* betekent: nog niet klaargezet."
   choice:
     text: "In welk vak van de tekening staat `reis.md` nu?"
     options:
-      - { text: "In de working directory", correct: true, feedback: "De wijziging is dus nog niet klaargezet. Welke kop past daarbij?" }
+      - { text: "In de working directory", correct: true, feedback: "De wijziging is dus nog niet klaargezet. Welke kop past bij een wijziging die nog niet klaarstaat?" }
       - { text: "In de staging area", feedback: "In dat vak staat nu: `geen wijzigingen`." }
       - { text: "In de repository", feedback: "In dat vak staan alleen je commits." }
   smallerStep: "Typ `git status`. Zoek alleen de regel met `reis.md`. Lees daarna de regels erboven."
 demo:
   - command: git status
-    explain: "Git noemt `reis.md` onder de kop `Changes not staged for commit:`. De wijziging staat dus nog niet klaar."
+    explain: "In de terminal staat `reis.md` onder de kop `Changes not staged for commit:`. De wijziging staat dus nog niet klaar."
 followUp:
-  title: Vraag waar je lijst staat
+  title: Bekijk waar je lijst staat
   setup:
     - init: true
     - write: { path: lijst.md, text: "Brood\n" }
@@ -67,7 +77,7 @@ followUp:
           - { text: "Om mijn wijzigingen te bewaren", feedback: "Bewaren doe je met `git commit`." }
       do:
         what: "Typ `git status` en druk op Enter. Beantwoord daarna de vraag."
-        where: "In de terminal, onder aan je scherm. Je bent in `oefenmap`."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
         result: "Je ziet een kop met daaronder `lijst.md`."
       ask:
         text: "Wat betekent `Changes not staged for commit:`?"

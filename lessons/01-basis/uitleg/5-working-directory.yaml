@@ -8,7 +8,7 @@ setup:
   - stage: plan.md
   - commit: Voeg plan toe
 do:
-  what: "Open `plan.md`. Typ onderaan een nieuwe regel. Kies zelf de tekst. Sla het bestand op met Ctrl+S (Mac: Cmd+S)."
+  what: "Open `plan.md`. Typ onderaan een nieuwe regel. Bedenk zelf de tekst. Sla het bestand op met Ctrl+S (Mac: Cmd+S)."
   where: "In de editor, naast deze uitleg. De knop hieronder opent `plan.md`."
   result: "In de tekening staat `plan.md` in het vak working directory."
   openFile: plan.md
@@ -17,17 +17,17 @@ check: { any: [{ filePending: plan.md }, { newCommits: { min: 1 } }] }
 diagnose:
   - when: { isRepository: true }
     text: "In het vak working directory staat nog: `geen wijzigingen`. Zie je een rondje `●` naast `plan.md`? Dan is het bestand nog niet opgeslagen."
-success: "`plan.md` staat nu in het vak working directory. Dat betekent: Git ziet je wijziging. In het vak repository staat nog steeds één cirkel. De wijziging zit dus nog niet in een commit. Daarvoor zijn weer `git add` en `git commit` nodig."
+success: "`plan.md` staat nu in het vak working directory. Dat betekent: je wijziging is opgeslagen. In het vak repository staat nog steeds één cirkel. De wijziging zit dus nog niet in een commit. Daarvoor zijn weer `git add` en `git commit` nodig."
 help:
   question: "Zie je een rondje bij de naam `plan.md`, boven in de editor? Wat betekent dat?"
   look: "Kijk boven in de editor. Zie je een rondje `●` naast de naam? Dan is het bestand nog niet opgeslagen."
-  hint: "Git ziet een wijziging pas als het bestand is opgeslagen."
+  hint: "Een wijziging staat pas in de tekening als het bestand is opgeslagen."
   choice:
     text: "Wat doe je nadat je de regel hebt getypt?"
     options:
-      - { text: "Het bestand sluiten zonder op te slaan", feedback: "Dan is je nieuwe regel weg en ziet Git geen wijziging." }
-      - { text: "Een commit maken", feedback: "Dat komt later. Git moet de wijziging eerst zien." }
-      - { text: "Het bestand opslaan", correct: true, feedback: "Na het opslaan ziet Git de wijziging." }
+      - { text: "Het bestand sluiten zonder op te slaan", feedback: "Dan is je nieuwe regel weg. Er is dan geen wijziging." }
+      - { text: "Een commit maken", feedback: "Dat komt later. Eerst moet het bestand opgeslagen zijn." }
+      - { text: "Het bestand opslaan", correct: true, feedback: "Na het opslaan staat de wijziging in de working directory." }
   smallerStep: "Klik in de tekst van `plan.md`. Typ alleen het woord `test`. Sla daarna op."
 demo:
   - write: { path: plan.md, text: "# Plan\n\nIk leer werken met Git.\nIk oefen elke week.\n" }
@@ -47,7 +47,7 @@ followUp:
           - { text: "In de working directory", correct: true, feedback: "Hier staan wijzigingen die je nog niet hebt klaargezet." }
           - { text: "In de staging area", feedback: "Daar komt een wijziging pas na `git add`." }
       do:
-        what: "Open `doelen.md`. Typ onderaan een nieuwe regel. Kies zelf de tekst. Sla het bestand op."
+        what: "Open `doelen.md`. Typ onderaan een nieuwe regel. Bedenk zelf de tekst. Sla het bestand op."
         where: "In de editor, naast deze uitleg. De knop hieronder opent `doelen.md`."
         result: "In de tekening staat `doelen.md` in het vak working directory."
         openFile: doelen.md

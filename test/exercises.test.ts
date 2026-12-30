@@ -31,6 +31,7 @@ const TERMINAL: typeof CASES = {
   "uitleg-pwd": { incorrect: ["wrong answer"], alternative: ["ls", "wrong answer", "right answer"] },
   "uitleg-ls": { incorrect: ["wrong answer"], alternative: ["ls", "right answer"] },
   "uitleg-cd": { incorrect: ["wrong answer"], alternative: ["cd foto", "right answer"] },
+  "uitleg-tab": { incorrect: ["wrong answer"], alternative: ["cd ./vakantiefotos/", "right answer"] },
   "uitleg-terug": { incorrect: ["cd foto", "wrong answer"], alternative: ["cd foto", "cd ../foto", "cd ..", "right answer"] },
   "uitleg-mkdir": { incorrect: ["cd foto", "mkdir video"], alternative: ["cd foto", "mkdir ../video"] },
   "oefenen-ls": { incorrect: ["wrong answer"], alternative: ["ls", "right answer"] },

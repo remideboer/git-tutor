@@ -14,8 +14,21 @@ setup:
   - stage: reis.md
 do:
   what: "Typ `git log` en druk op Enter. Beantwoord daarna de vraag."
-  where: "In de terminal, onder aan je scherm. Je bent in `oefenmap`."
+  where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
   result: "Je ziet twee keer het woord `commit` vooraan een regel. Er zijn dus twee commits."
+example:
+  - text: |2
+      commit 4a26f13b90704c63e6f5e1300bd8e841a3c04f13
+      Author: Student <student@example.invalid>
+      Date:   Wed Dec 30 10:00:00 2026 +0100
+
+          Voeg hotel toe
+
+      commit e248b1d6c02f7a915be3480d97c1f5a26b8e30d4
+      Author: Student <student@example.invalid>
+      Date:   Wed Dec 30 10:00:00 2026 +0100
+
+          Voeg vervoer toe
 after: { working: [], staged: [reis.md], commits: [Voeg hotel toe, Voeg vervoer toe] }
 ask:
   text: "Welk bericht hoort bij de nieuwste commit?"
@@ -27,25 +40,25 @@ diagnose: []
 success: "`Voeg hotel toe` staat bovenaan. Dat is dus de nieuwste commit. Je ziet niets over de camping. Die wijziging staat klaar, maar zit nog niet in een commit."
 gitSays:
   - line: "commit 4a26f13b90704c63e6f5e1300bd8e841a3c04f13"
-    meaning: "Hier begint een commit. Achter `commit` staat de hash. Jouw hash is anders. Daarover gaat de volgende stap."
+    meaning: "Hier begint een commit. Achter `commit` staat de hash. Jouw hash is anders. Over de hash gaat de volgende stap."
   - line: "Author: Student <student@example.invalid>"
-    meaning: "*Author* betekent maker. In deze oefenmap heet je `Student`. In een eigen project staat hier jouw naam."
+    meaning: "*Author* betekent maker. In deze oefenmap heet je `Student`. In een eigen project staat jouw naam achter `Author:`."
   - line: "Date:   Wed Dec 30 10:00:00 2026 +0100"
     meaning: "*Date* betekent datum. Je ziet de dag en de tijd van de commit."
   - line: "Voeg hotel toe"
     meaning: "Dit is het bericht van de commit. Er staan een paar spaties voor."
   - line: "Voeg vervoer toe"
-    meaning: "Dit bericht hoort bij de tweede commit in de lijst. Die commit is ouder."
+    meaning: "Dit is het bericht van de tweede commit in de lijst. Deze commit is ouder dan `Voeg hotel toe`."
 help:
   question: "Hoeveel commits zie je in de terminal? Waar begint elke commit?"
-  look: "Zoek in de terminal de regels die beginnen met `commit`. Kijk welk bericht onder de bovenste staat. Zie je onderaan `:`? Druk op de pijl omlaag om verder te lezen en op `q` om te stoppen."
+  look: "Zoek in de terminal de regels die beginnen met `commit`. Kijk welk bericht onder de bovenste regel met `commit` staat. Zie je onderaan `:`? Dan is er nog meer tekst. Druk op de pijl omlaag om verder te lezen en op `q` om te stoppen."
   hint: "Git zet de nieuwste commit altijd bovenaan. In de tekening is dat ook zo."
   choice:
     text: "Waar staat de oudste commit in de lijst?"
     options:
       - { text: "Bovenaan", feedback: "Bovenaan staat de nieuwste commit." }
       - { text: "Onderaan", correct: true, feedback: "De nieuwste commit staat dus op de andere plek." }
-  smallerStep: "Typ `git log`. Zoek alleen het eerste bericht. Dat staat onder `Date:`."
+  smallerStep: "Typ `git log`. Zoek alleen het eerste bericht. Het bericht staat onder `Date:`."
 demo:
   - command: git log
     explain: "Bovenaan staat de commit met `Voeg hotel toe`. Dat is de nieuwste commit. De oudste commit staat onderaan."
@@ -67,7 +80,7 @@ followUp:
           - { text: "Alle wijzigingen die nog niet in een commit zitten", feedback: "Die zie je met `git status`." }
       do:
         what: "Typ `git log` en druk op Enter. Beantwoord daarna de vraag."
-        where: "In de terminal, onder aan je scherm. Je bent in `oefenmap`."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
         result: "Je ziet twee commits."
       ask:
         text: "Welke commit is het oudst?"

@@ -12,7 +12,7 @@ setup:
   - write: { path: verslag.md, text: "Titel: Mijn stage\nNog niet af\n" }
 do:
   what: "`rooster.md` en `verslag.md` zijn veranderd. In één van de twee staat een nieuwe regel: `Nog niet af`. Zoek met `git diff` in welk bestand die regel staat. Maak een commit met alleen het andere bestand."
-  where: "In de terminal, onder aan je scherm. Je bent in `oefenmap`. Je hoeft geen bestand te openen."
+  where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`. Je hoeft geen bestand te openen."
   result: "Bovenaan in het vak repository staat een nieuwe cirkel. Het bestand dat niet af is, staat nog in het vak working directory."
 after: { working: [verslag.md], staged: [], commits: [jouw bericht, Voeg bestanden toe] }
 check:
@@ -26,15 +26,15 @@ diagnose:
   - when: { newCommits: { min: 1 } }
     text: "In je nieuwste commit zitten niet de goede bestanden. Klik boven in dit scherm op Herstel oefenmap en begin opnieuw."
   - when: { fileStaged: verslag.md }
-    text: "`verslag.md` staat in het vak staging area. Bekijk met `git diff --staged` of dit bestand af is. Klik daarna boven in dit scherm op Herstel oefenmap en kies opnieuw."
+    text: "`verslag.md` staat in het vak staging area. Bekijk met `git diff --staged` of dit bestand af is. Klik daarna boven in dit scherm op Herstel oefenmap en begin opnieuw."
   - when: { fileStaged: rooster.md }
     text: "`rooster.md` staat in het vak staging area. Het bestand staat dus klaar. Er is nog geen nieuwe cirkel in het vak repository."
   - when: { nothingStaged: true }
     text: "In het vak staging area staat: `geen wijzigingen`. Bekijk eerst met `git diff` wat er in elk bestand is veranderd."
-success: "In `verslag.md` zag je de regel `Nog niet af` met een `+` ervoor. Daarom liet je dat bestand staan. Je keek eerst en koos daarna."
+success: "In `verslag.md` zag je de regel `Nog niet af` met een `+` ervoor. Daarom zette je dat bestand niet klaar. Je keek eerst. Daarna zette je alleen `rooster.md` klaar."
 help:
   question: "Welk commando laat zien wat er in de bestanden is veranderd?"
-  look: "Kijk in de terminal naar de regels met een `+`. Boven elk stuk staat bij `diff --git` de naam van het bestand. Zie je onderaan `:`? Druk op de pijl omlaag om verder te lezen en op `q` om te stoppen."
+  look: "Kijk in de terminal naar de regels met een `+`. Boven de regels van elk bestand staat een regel met `diff --git`. Daarin staat de naam van het bestand. Zie je onderaan `:`? Dan is er nog meer tekst. Druk op de pijl omlaag om verder te lezen en op `q` om te stoppen."
   hint: "Je hebt drie stappen nodig: kijken, klaarzetten en bewaren. Zet maar één bestand klaar."
   choice:
     text: "In welk bestand staat de regel `Nog niet af`?"
@@ -68,8 +68,8 @@ followUp:
           - { text: "Zodat ik weet wat er in mijn commit komt", correct: true, feedback: "Zo bewaar je alleen wat af is." }
       do:
         what: "Bekijk met `git diff` wat er in `fotos.md` en `blog.md` is veranderd. Beantwoord daarna de vraag."
-        where: "In de terminal, onder aan je scherm. Je bent in `oefenmap`."
-        result: "Je ziet twee stukken. Elk stuk begint met `diff --git`."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+        result: "Je ziet twee keer een regel die begint met `diff --git`. Elk bestand heeft zo'n regel."
       ask:
         text: "Welk bestand is nog niet af?"
         options:
@@ -82,8 +82,8 @@ followUp:
           - { text: "Allebei", feedback: "Dan komt `fotos.md` ook in de commit. Dat bestand is nog niet af." }
           - { text: "Alleen `blog.md`", correct: true, feedback: "Dat bestand is wel af." }
       do:
-        what: "Zet `blog.md` klaar. Laat `fotos.md` staan."
-        where: "In de terminal, onder aan je scherm. Je bent in `oefenmap`."
+        what: "Zet `blog.md` klaar. Zet `fotos.md` niet klaar."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
         result: "In de tekening staat `blog.md` in het vak staging area."
       check:
         any:
@@ -97,7 +97,7 @@ followUp:
           - { text: "In de nieuwe commit", feedback: "Alleen wat klaarstaat, komt in de commit." }
       do:
         what: "Maak een commit met een duidelijk bericht."
-        where: "In de terminal, onder aan je scherm. Je bent in `oefenmap`."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
         result: "Bovenaan in het vak repository staat een nieuwe cirkel met jouw bericht."
       check: { headCommitFiles: [blog.md] }
       hint: "Gebruik `git commit`, daarna `-m` en daarna je bericht."

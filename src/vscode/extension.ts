@@ -31,6 +31,8 @@ const WORKSPACE = {
     "workbench.startupEditor": "none",
     // Prevents a second terminal without the settings of the practice terminal.
     "terminal.integrated.hideOnStartup": "always",
+    // No list that opens while the student types. The lessons teach the Tab key of the terminal itself.
+    "terminal.integrated.suggest.enabled": false,
     // Leaves room for the lesson. Copilot Chat stays available through its own button.
     "workbench.secondarySideBar.defaultVisibility": "hidden",
   },

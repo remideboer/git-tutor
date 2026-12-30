@@ -7,7 +7,7 @@ setup:
   - write: { path: contact.md, text: "# Contact\n" }
 do:
   what: "Maak de map `demo` in de map `muziek`. Maak daarna de map `zomer` in de map `optredens`. In de tekening zie je waar `muziek` en `optredens` staan."
-  where: "In de terminal, onder aan je scherm. Je begint in `oefenmap`. Je kiest zelf de volgorde van de stappen."
+  where: "In de terminal, onder aan je scherm. Aan het begin is `oefenmap` de huidige map. Bedenk zelf welke stappen je doet."
   result: "In de tekening staat `demo` onder `muziek` en `zomer` onder `optredens`."
 check:
   all:
@@ -23,45 +23,45 @@ diagnose:
   - when: { folderExists: band/optredens/zomer }
     text: "In de tekening staat `zomer` al op de juiste plek. De map `demo` is er nog niet."
   - when: { not: { folderExists: band/muziek/demo } }
-    text: "In de tekening staan de nieuwe mappen nog niet. In welke map is de terminal nu?"
-success: "De twee nieuwe mappen staan op de juiste plek. Je koos zelf je stappen."
+    text: "In de tekening staan de nieuwe mappen nog niet. Wat is nu de huidige map?"
+success: "De twee nieuwe mappen staan op de juiste plek. Je bedacht zelf de stappen."
 questions:
-  - text: "Je maakte {made}. Hoe wist de terminal waar elke map moest komen?"
+  - text: "Je maakte {made}. Waardoor kwam elke map op de juiste plek?"
     options:
-      - { text: "De terminal koos de map met de meeste ruimte.", feedback: "De terminal kiest niet zelf." }
-      - { text: "Een nieuwe map komt in de map waarin ik ben.", correct: true, feedback: "Daarom ging je eerst naar de juiste map." }
-      - { text: "De terminal las de naam van de map.", feedback: "De naam zegt niets over de plek." }
-  - text: "Je wilde van `muziek` naar `optredens`. Waarom ga je eerst omhoog?"
+      - { text: "`mkdir` zoekt de map met de meeste ruimte.", feedback: "`mkdir` zoekt geen map. Een nieuwe map komt in de huidige map." }
+      - { text: "Een nieuwe map komt in de huidige map.", correct: true, feedback: "Daarom ging je eerst naar de juiste map." }
+      - { text: "De naam van de nieuwe map bepaalt de plek.", feedback: "De naam bepaalt de plek niet. Een nieuwe map komt in de huidige map." }
+  - text: "Je wilde van `muziek` naar `optredens`. Waarom ga je eerst met `cd ..` naar de map erboven?"
     options:
-      - { text: "`optredens` staat niet in `muziek`, maar ernaast.", correct: true, feedback: "Ze staan allebei in `band`. Daar kun je kiezen." }
+      - { text: "`optredens` staat niet in `muziek`, maar ernaast.", correct: true, feedback: "Ze staan allebei in `band`. Vanuit `band` kun je naar allebei." }
       - { text: "`muziek` wordt anders verwijderd.", feedback: "`cd` verwijdert niets." }
-      - { text: "Je moet altijd terug naar `oefenmap`.", feedback: "Dat hoeft niet. `band` is al genoeg." }
-  - text: "Je weet niet meer in welke map je bent. Wat helpt je dan?"
+      - { text: "Je moet altijd terug naar `oefenmap`.", feedback: "Dat hoeft niet. Je gaat alleen terug naar `band`." }
+  - text: "Je weet niet meer wat de huidige map is. Welk commando typ je dan?"
     options:
-      - { text: "`mkdir`", feedback: "Dan komt er een map bij. Je weet nog niet waar je bent." }
-      - { text: "`pwd`", correct: true, feedback: "Het laatste woord is de map waarin je bent." }
+      - { text: "`mkdir`", feedback: "Dan komt er een map bij. Je weet dan nog niet wat de huidige map is." }
+      - { text: "`pwd`", correct: true, feedback: "De laatste naam in het pad is de naam van de huidige map." }
       - { text: "`clear`", feedback: "Dan wordt alleen het scherm van de terminal leeg." }
 help:
   question: "Welke mappen zie je vanuit `oefenmap`?"
   look: "Kijk in de tekening waar `muziek` en `optredens` staan. Kijk na elke stap naar de naam vlak voor `{teken}`."
-  hint: "Ga eerst naar `muziek` en maak daar een map. Ga dan één map omhoog en naar `optredens`."
+  hint: "Ga eerst naar `muziek` en maak daar een map. Ga dan terug naar `band` en daarna naar `optredens`."
   choice:
-    text: "Je bent in `muziek` en wilt naar `optredens`. Wat doe je?"
+    text: "De huidige map is `muziek`. Je wilt naar `optredens`. Wat doe je?"
     options:
-      - { text: "Ik typ meteen `cd optredens`.", feedback: "`optredens` staat niet in `muziek`. Ga eerst omhoog." }
+      - { text: "Ik typ meteen `cd optredens`.", feedback: "`optredens` staat niet in `muziek`. Ga eerst naar `band`." }
       - { text: "Ik typ `cd ..` en daarna `cd optredens`.", correct: true, feedback: "Via `band` kom je in `optredens`." }
   smallerStep: "Doe één stap tegelijk. Ga eerst naar `band` en typ daar `ls`."
 demo:
   - command: cd band
-    explain: "De terminal is nu in `band`. Hier staan `muziek` en `optredens`."
+    explain: "De huidige map is nu `band`. Daarin staan `muziek` en `optredens`."
   - command: cd muziek
-    explain: "De terminal is nu in `muziek`. Hier moet de eerste map komen."
+    explain: "De huidige map is nu `muziek`. Daarin moet de eerste nieuwe map komen."
   - command: mkdir demo
     explain: "In de tekening staat `demo` nu in `muziek`."
   - command: cd ..
-    explain: "De terminal is weer in `band`."
+    explain: "De huidige map is weer `band`."
   - command: cd optredens
-    explain: "De terminal is nu in `optredens`."
+    explain: "De huidige map is nu `optredens`."
   - command: mkdir zomer
     explain: "In de tekening staat `zomer` nu in `optredens`. De twee mappen staan op de juiste plek."
 followUp:
@@ -71,24 +71,24 @@ followUp:
     - write: { path: club/toernooi/twee.md, text: "# Twee\n" }
   steps:
     - question:
-        text: "Je begint in `oefenmap`. Hoe kom je in `leden`?"
+        text: "De huidige map is `oefenmap`. Hoe ga je naar `leden`?"
         options:
           - { text: "Eerst naar `club`, dan naar `leden`", correct: true, feedback: "`leden` staat in `club`." }
-          - { text: "Met `cd ..`", feedback: "Dan ga je omhoog. `leden` staat juist dieper." }
+          - { text: "Met `cd ..`", feedback: "Dan ga je naar de map erboven. `leden` staat in `club`." }
       do:
         what: "Maak de map `jeugd` in de map `leden`."
-        where: "In de terminal, onder aan je scherm. Je begint in `oefenmap`."
+        where: "In de terminal, onder aan je scherm. Aan het begin is `oefenmap` de huidige map."
         result: "In de tekening staat `jeugd` onder `leden`."
       check: { folderExists: club/leden/jeugd }
       hint: "Gebruik twee keer `cd` en daarna `mkdir`."
     - question:
-        text: "Je bent in `leden`. Wat is je eerste stap naar `toernooi`?"
+        text: "De huidige map is `leden`. Wat is je eerste stap naar `toernooi`?"
         options:
-          - { text: "Een map maken", feedback: "`toernooi` is er al. Je moet er alleen nog heen." }
+          - { text: "Een map maken", feedback: "`toernooi` is er al. Je moet alleen nog naar die map gaan." }
           - { text: "Naar de map erboven gaan", correct: true, feedback: "Vanuit `club` kun je naar `toernooi`." }
       do:
         what: "Maak de map `finale` in de map `toernooi`."
-        where: "In de terminal, onder aan je scherm. Na de vorige stap ben je in `leden`."
+        where: "In de terminal, onder aan je scherm. Na de vorige stap is `leden` de huidige map."
         result: "In de tekening staat `finale` onder `toernooi`."
       check: { folderExists: club/toernooi/finale }
       hint: "Typ eerst `cd ..`. Ga daarna naar `toernooi` en maak daar de map."

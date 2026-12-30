@@ -7,7 +7,7 @@ setup:
 do:
   what: "Typ `git init` en druk op Enter."
   where: "In de terminal, onder aan je scherm. Klik daar eerst in."
-  result: "In de tekening staat in het vak repository nu: `nog geen commits`. Eerst stond daar: `nog niet aanwezig`."
+  result: "In de tekening staat in het vak repository nu: `nog geen commits`. Eerst stond in dat vak: `nog niet aanwezig`."
 after: { working: [plan.md], staged: [], commits: [] }
 check: { isRepository: true }
 diagnose:
@@ -15,12 +15,12 @@ diagnose:
     text: "In de tekening staat nog: `nog niet aanwezig`. `oefenmap` is dus nog geen repository."
 success: "In het vak repository staat nu `nog geen commits`. Daaraan zie je dat `oefenmap` een repository is. Git kan nu je werk bewaren."
 gitSays:
-  - line: "Initialized empty Git repository in .../oefenmap/.git/"
+  - line: "Initialized empty Git repository in {gitpad}/.git/"
     meaning: "Je ziet `Initialized` en `Git repository`. Dat betekent: Git heeft een repository gemaakt."
   - meaning: "Je ziet ook `empty`. Dat betekent *leeg*: Git heeft nog niets bewaard. Je eigen bestanden staan er nog."
-  - meaning: "Aan het einde staat de plek van de repository. Het laatste woord is `.git`. Daarover gaat de volgende stap."
+  - meaning: "Achter `in` staat het pad van de repository op jouw computer. De laatste naam in dat pad is `.git`. Over `.git` gaat de volgende stap."
 help:
-  question: "Wat zegt de tekening nu over de repository?"
+  question: "Wat staat er nu in het vak repository van de tekening?"
   look: "Kijk in de terminal. Staat er een spatie tussen de twee woorden? Heb je op Enter gedrukt?"
   hint: "Je maakt de repository met één kort commando. Er hoort geen bestandsnaam bij."
   choice:
@@ -46,7 +46,7 @@ followUp:
           - { text: "Zodat Git in `oefenmap` je werk kan bewaren", correct: true, feedback: "In een gewone map kan Git nog niets bewaren." }
       do:
         what: "Maak van `oefenmap` een repository."
-        where: "In de terminal, onder aan je scherm. Je bent in `oefenmap`."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
         result: "In de tekening staat in het vak repository nu: `nog geen commits`."
       check: { isRepository: true }
       hint: "Gebruik hetzelfde commando als in het voorbeeld."

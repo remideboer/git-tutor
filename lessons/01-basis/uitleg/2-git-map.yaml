@@ -8,21 +8,21 @@ setup:
 do:
   what: "Open de Explorer en zoek de map `.git`. Beantwoord daarna de vraag."
   where: "De Explorer is de lijst met je bestanden. Je opent hem met de knop hieronder. Je kunt ook op het bovenste pictogram links klikken."
-  result: "In de lijst staan `.git` en `plan.md`. Voor `.git` staat een pijltje. Dat betekent: dit is een map."
+  result: "In de lijst staan `.git` en `plan.md`. Het pijltje voor `.git` betekent: `.git` is een map."
   openExplorer: true
 after: { working: [plan.md], staged: [], commits: [] }
 ask:
   text: "Kijk in de Explorer. Waar staat `plan.md`?"
   options:
     - { text: "In de map `.git`", feedback: "In `.git` staan alleen bestanden van Git. Kijk onder de map `.git`." }
-    - { text: "Naast de map `.git`", correct: true, feedback: "Je eigen bestanden blijven in je gewone map. In `.git` staat wat Git bijhoudt." }
+    - { text: "Naast de map `.git`", correct: true, feedback: "Je eigen bestanden blijven in je gewone map. In `.git` staat wat Git bewaart." }
     - { text: "Nergens, want `plan.md` is weg", feedback: "`git init` verwijdert geen bestanden. Kijk onder de map `.git`." }
 diagnose:
   - when: { isRepository: true }
-    text: "Kies nog een antwoord op de vraag. Daarna is deze stap klaar."
+    text: "Klik nog op een antwoord op de vraag. Daarna is deze stap klaar."
   - when: { isRepository: false }
     text: "De map `.git` is er niet meer. Klik boven in dit scherm op Herstel oefenmap."
-success: "Je weet nu waar de repository staat: in de map `.git`. Je bestanden staan ernaast."
+success: "Je weet nu waar de repository staat: in de map `.git`. Je bestanden staan naast de map `.git`."
 help:
   question: "Welke namen zie je in de Explorer?"
   look: "Klik op de knop om de Explorer te openen. Zie je `.git` niet? De map is er wel, maar VS Code verbergt hem soms. Zoek dan alleen `plan.md`. Zo kun je de vraag toch beantwoorden."

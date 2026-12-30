@@ -1,0 +1,66 @@
+id: uitleg-terug
+title: Ga terug naar de map erboven
+learningGoals: [lopen]
+newConcept: "`cd ..`"
+setup:
+  - write: { path: foto/strand.md, text: "# Strand\n" }
+  - write: { path: foto/bos.md, text: "# Bos\n" }
+  - write: { path: plan.md, text: "# Plan\n" }
+do:
+  what: "Typ `cd foto` en druk op Enter. Typ daarna `cd ..` en druk op Enter. Beantwoord dan de vraag."
+  where: "In de terminal, onder aan je scherm. Aan het begin is `oefenmap` de huidige map. Kijk na elk commando naar de naam vlak voor `{teken}`."
+  result: "Na elk commando komt er een nieuwe regel onder. De naam vlak voor `{teken}` verandert twee keer."
+example:
+  - shell: [powershell]
+    text: |2
+      PS {pad}> cd foto
+      PS {pad}\foto> cd ..
+      PS {pad}>
+after: { here: ".", tree: [foto/, foto/bos.md, foto/strand.md, plan.md] }
+halfway: { title: "Na `cd foto`", here: foto, tree: [foto/, foto/bos.md, foto/strand.md, plan.md] }
+ask:
+  text: "Wat is de huidige map na `cd ..`?"
+  options:
+    - { text: "`oefenmap`", correct: true, feedback: "`foto` staat in `oefenmap`. De map erboven is dus `oefenmap`." }
+    - { text: "`foto`", feedback: "Zie je nog `foto` op de onderste regel? Typ dan `cd ..` met een spatie." }
+    - { text: "Er is geen huidige map.", feedback: "Er is altijd één huidige map. Kijk naar de naam voor `{teken}`." }
+diagnose: []
+success: "Je ging naar `foto` en weer terug. De huidige map is weer `oefenmap`."
+gitSays:
+  - meaning: "Kijk naar de naam vlak voor `{teken}`. Daar staat weer `oefenmap`. Dat is dus weer de huidige map."
+help:
+  question: "Welke naam stond er na `cd foto` voor `{teken}`? En welke naam staat er nu voor `{teken}`?"
+  look: "Kijk in de terminal naar de laatste twee regels. Lees de naam vlak voor `{teken}`. Staat er geen naam voor `{teken}`? Typ dan `pwd`."
+  hint: "De twee punten in `cd ..` betekenen: de map waarin de huidige map staat."
+  choice:
+    text: "De huidige map is `foto`. Met welk commando ga je naar de map erboven?"
+    options:
+      - { text: "`cd foto`", feedback: "Hiermee zoek je een map `foto` in `foto`." }
+      - { text: "`cd ..`", correct: true, feedback: "Met een spatie voor de twee punten." }
+  smallerStep: "Typ alleen `cd foto`. Kijk welke naam vlak voor `{teken}` staat. Ga daarna pas verder."
+demo:
+  - command: cd foto
+    explain: "De huidige map is nu `foto`. In de tekening wijst de pijl naar `foto`."
+  - command: cd ..
+    explain: "De huidige map is weer `oefenmap`. De pijl wijst weer naar de bovenste map."
+followUp:
+  title: Ga naar een map en weer terug
+  setup:
+    - write: { path: sport/voetbal.md, text: "# Voetbal\n" }
+    - write: { path: agenda.md, text: "# Agenda\n" }
+  steps:
+    - question:
+        text: "Wat betekenen de twee punten in `cd ..`?"
+        options:
+          - { text: "De map erboven", correct: true, feedback: "Dat is de map waarin de huidige map staat." }
+          - { text: "Alle mappen", feedback: "Je gaat altijd naar één map." }
+      do:
+        what: "Ga naar de map `sport`. Ga daarna terug naar `oefenmap`. Typ dan `ls`. Beantwoord daarna de vraag."
+        where: "In de terminal, onder aan je scherm. Aan het begin is `oefenmap` de huidige map."
+        result: "Je ziet de map `sport` weer in de lijst."
+      ask:
+        text: "Welk bestand zie je in de lijst van `ls`?"
+        options:
+          - { text: "`voetbal.md`", feedback: "Dan is `sport` nog de huidige map. Ga eerst terug." }
+          - { text: "`agenda.md`", correct: true, feedback: "De huidige map is weer `oefenmap`. Daarin staat `agenda.md`." }
+      hint: "Typ `cd sport`. Typ daarna `cd ..` en als laatste `ls`."
