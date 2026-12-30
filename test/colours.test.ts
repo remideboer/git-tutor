@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { renderAppearance } from "../src/core/appearance.ts";
-import { COLOUR_NAMES, contrast, isColour, lowest, parseColour, readable, SETTINGS, type Rgb } from "../src/core/colours.ts";
+import { COLOUR_NAMES, contrast, isColour, lowest, mix, parseColour, readable, SETTINGS, type Rgb } from "../src/core/colours.ts";
 import { renderPicture } from "../src/core/picture.ts";
 import { renderScreen } from "../src/core/render.ts";
 import { T } from "../src/core/text.ts";
@@ -11,13 +11,15 @@ import { course, Student } from "./helpers.ts";
 const css = readFileSync(new URL("../media/style.css", import.meta.url), "utf8");
 const { contributes } = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
 const rgb = (text: string) => parseColour(text)!;
+/** "Game 2" has its own background, except in a high-contrast theme. */
+const OWN_GROUNDS: Record<string, typeof GROUNDS> = { "game-2": { light: ["#fafcf2", "#eff6d2"], dark: ["#0b0e08", "#151c0c", "#000000"] } };
 
-/** Editor backgrounds of themes that come with VS Code, and of the theme "Game". */
+/** Editor backgrounds of themes that come with VS Code, and of the theme "Game 1". */
 const GROUNDS = { light: ["#ffffff", "#f5f5f5", "#fdf6e3", "#eceffb"], dark: ["#1e1e1e", "#1f1f1f", "#272822", "#002b36", "#000c18", "#16183a", "#000000"] };
 
 test("every colour of every theme is readable as text, also on its own tint", () => {
-  for (const theme of course.themes) for (const kind of ["light", "dark"] as const) for (const name of COLOUR_NAMES) for (const ground of GROUNDS[kind]) {
-    const value = lowest(rgb(theme[kind][name]), [rgb(ground)], kind === "light" ? 0.09 : 0.14);
+  for (const theme of course.themes) for (const kind of ["light", "dark"] as const) for (const name of COLOUR_NAMES) for (const ground of (OWN_GROUNDS[theme.id] ?? GROUNDS)[kind]) {
+    const value = lowest(rgb(theme[kind][name]), [rgb(ground)], theme.id in OWN_GROUNDS ? 0.08 : kind === "light" ? 0.09 : 0.14);
     assert.ok(value >= 4.5, `${theme.id} ${kind} ${name} on ${ground}: ${value.toFixed(2)}`);
   }
 });
@@ -36,8 +38,8 @@ test("reads the colour notations of VS Code themes", () => {
   assert.deepEqual([isColour("#a34a00"), isColour("red"), isColour("")], [true, false, false]);
 });
 
-test("the texts, buttons and edges of the theme Game have enough contrast", () => {
-  const blocks = [...css.matchAll(/html\[data-look="game"\] body[^{]*\{([^}]*--vscode-editor-background[^}]*)\}/g)].map((m) => m[1]!);
+for (const look of ["game", "game-2"]) test(`the texts, buttons and edges of the theme ${look} have enough contrast`, () => {
+  const blocks = [...css.matchAll(new RegExp(`html\\[data-look="${look}"\\] body[^{]*\\{([^}]*--vscode-editor-background[^}]*)\\}`, "g"))].map((m) => m[1]!);
   assert.equal(blocks.length, 2);
   for (const block of blocks) {
     const value = (name: string): Rgb => rgb(new RegExp(`--vscode-${name}: (#[0-9a-f]{6})`).exec(block)![1]!);
@@ -49,10 +51,22 @@ test("the texts, buttons and edges of the theme Game have enough contrast", () =
     }
     assert.ok(contrast(value("input-foreground"), value("input-background")) >= 4.5);
     for (const edge of ["focusBorder", "descriptionForeground"]) assert.ok(contrast(value(edge), grounds[0]!) >= 3, edge);
+    if (look === "game-2") {
+      // The colours of the lessons appear exactly as chosen, so they stay strong: readable on the page, a box and the task box.
+      const kind = blocks.indexOf(block) ? "dark" : "light", tint = Number(/--tint: (\d+)%/.exec(block)![1]) / 100;
+      const palette = course.themes.find((t) => t.id === look)![kind], page = grounds[0]!;
+      for (const name of COLOUR_NAMES) assert.ok(lowest(rgb(palette[name]), [page, grounds[1]!, mix(value("focusBorder"), tint, page)], tint) >= 4.5, `${kind} ${name}`);
+      // Headings use the accent colour as text, also on a plate. The active plate stands out from the page.
+      for (const ground of grounds) assert.ok(contrast(value("focusBorder"), ground) >= 4.5, "heading");
+      assert.ok(contrast(value("button-background"), grounds[0]!) >= 3, "active plate");
+      const plate = /--plate: (#\w{6}); --plate-text: (#\w{6})/.exec(block)!;
+      assert.ok(contrast(rgb(plate[1]!), rgb(plate[2]!)) >= 4.5, "title");
+      assert.ok(OWN_GROUNDS[look]![blocks.indexOf(block) ? "dark" : "light"].includes(/--vscode-editor-background: (#\w{6})/.exec(block)![1]!));
+    }
   }
 });
 
-test("the theme Game is calm: no motion, no sound", () => {
+test("the game themes are calm: no motion, no sound", () => {
   assert.doesNotMatch(css, /animation|transition|@keyframes|blink/);
   assert.doesNotMatch(readFileSync(new URL("../src/webview/main.ts", import.meta.url), "utf8"), /Audio|\.play\(/);
 });

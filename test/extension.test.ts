@@ -298,7 +298,7 @@ test("the shell of the student decides which texts are shown", () => {
 test("a student chooses a theme and colours, and the lesson stays where it was", async () => {
   const root = storage();
   const w = await openWindow(root, [practiceFolder(root)]);
-  assert.equal(w.seen.look.theme.id, "standaard");
+  assert.equal(w.seen.look.theme.id, "game-2");
   await w.run("gitTutor.look");
   assert.ok(w.seen.html.includes(T.look.themes));
   w.click("theme", { id: "game" });
@@ -310,6 +310,8 @@ test("a student chooses a theme and colours, and the lesson stays where it was",
   w.click("resetColours");
   await until(() => !Object.keys(w.seen.look.own).length, "back to the theme");
   assert.ok(w.seen.html.includes(T.look.themes), "the screen stays open");
+  w.click("theme", { id: "standaard" });
+  await until(() => w.seen.look.theme.id === "standaard", "a chosen theme wins over the default");
   w.click("closeLook");
   assert.ok(w.seen.html.includes(T.goalHeading), "back to the lesson");
   w.close();

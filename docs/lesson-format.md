@@ -103,17 +103,20 @@ The demo is used as the correct solution.
 ## Colour
 
 The colours have one fixed meaning in every section. Change the values in `gedeeld/kleuren.yaml`, for a light and a dark
-VS Code theme. The table shows the default. A colour that is hard to read is made lighter or darker automatically.
+VS Code theme. The first theme in that file is the default. The table shows the default theme, "Game 2". A colour that is hard to read is made lighter or darker automatically.
 A student can choose other colours too, so never write the name of a colour in a lesson.
-A new theme also needs its `id` in `package.json`, under `gitTutor.theme`.
+A new theme also needs its `id` in `package.json`, under `gitTutor.theme`, in the same order.
 
 | Colour | Meaning |
 |---|---|
-| Orange | working directory |
-| Cyan | staging area |
+| Pink | working directory |
+| Blue | staging area |
 | Purple | repository and commits |
 | Green | done |
-| Accent of the VS Code theme | what the student does now |
+| Lime lines, orange plate | what the student does now |
+
+In the theme "Rustig" (id `standaard`) and in "Game 1" the working directory is orange. "Rustig" uses the accent of the VS Code theme for what
+the student does now.
 
 - Write a term in bold where it is explained, for example `**staging area**`. It then gets the colour of its box in the picture.
 - In "Wat", "Waar" and "Daarna" the terms get their colour automatically.

@@ -1,6 +1,6 @@
 // Colours with a fixed meaning. Used by the lesson panel, the content check and the tests. No dependency on VS Code.
 
-/** Orange, cyan, purple and green in the default theme. The meaning is the same in every theme. */
+/** Pink, blue, purple and green in the default theme. The meaning is the same in every theme. */
 export const COLOUR_NAMES = ["working", "staged", "repository", "good"] as const;
 export type ColourName = (typeof COLOUR_NAMES)[number];
 export type Palette = Record<ColourName, string>;

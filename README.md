@@ -50,6 +50,7 @@ Requires Node 22.18 or newer. Students need Git 2.23 or newer.
 - **Colours.** The values are in `lessons/gedeeld/kleuren.yaml`, not in the style sheet. A student chooses a theme or own
   colours in the screen "Uiterlijk" or in the VS Code settings `gitTutor.*`; both use the same settings. The panel script
   measures each colour on the real background and makes it lighter or darker until it has 4.5:1 contrast (7:1 in high contrast).
-  The theme "Game" lives in `media/style.css` under `data-look="game"`. It has no motion or sound.
+  The themes "Game 1" and "Game 2" live in `media/style.css` under `data-look="game"` and `data-look="game-2"`. They have no
+  motion or sound. "Game 2" is the default. There orange means "active", so the working directory is pink.
 - **Progress.** Stored in the `globalState` of the extension and kept across sessions.
   `loadProgress` converts progress of older versions. A stored place follows the task id, not the position.

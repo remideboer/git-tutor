@@ -2,7 +2,7 @@
   "name": "git-tutor",
   "displayName": "Leren werken met Git en GitLab",
   "description": "Leer Git en GitLab door te doen, in een veilige oefenmap.",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "publisher": "git-tutor",
   "private": true,
   "license": "UNLICENSED",
@@ -104,18 +104,21 @@
         "gitTutor.theme": {
           "type": "string",
           "enum": [
-            "standaard",
-            "game"
+            "game-2",
+            "game",
+            "standaard"
           ],
           "enumItemLabels": [
-            "Standaard",
-            "Game"
+            "Game 2",
+            "Game 1",
+            "Rustig"
           ],
           "enumDescriptions": [
-            "Rustig. Dit past bij de kleuren van VS Code.",
-            "Dit lijkt op een oud computerspel. Je ziet ook je level, stap en badges."
+            "Dit lijkt op het menu van een actiespel, met felle kleuren. Je ziet ook je level, stap en badges.",
+            "Dit lijkt op een oud computerspel. Je ziet ook je level, stap en badges.",
+            "Dit past bij de kleuren van VS Code."
           ],
-          "default": "standaard",
+          "default": "game-2",
           "order": 1,
           "description": "Kies hoe de lessen eruitzien."
         },

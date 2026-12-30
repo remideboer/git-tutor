@@ -1,6 +1,6 @@
 :root { color-scheme: light dark; }
-/* Fixed meaning in every section: orange = working directory, cyan = staging area, purple = repository and commits,
-   green = done, theme accent = what you do now. The values come from lessons/gedeeld/kleuren.yaml or from the student's
+/* Fixed meaning in every section: one colour each for the working directory, the staging area, the repository
+   with its commits, and "done". The accent shows what you do now. The values come from lessons/gedeeld/kleuren.yaml or from the student's
    settings. The panel script sets --working, --staged, --repository and --good, with enough contrast (src/core/colours.ts). */
 body { --tint: 9%; --accent: var(--vscode-focusBorder); background: var(--vscode-editor-background); }
 body.vscode-dark { --tint: 14%; }
@@ -96,7 +96,7 @@ input[type="color"]:focus-visible { outline: 2px solid var(--vscode-focusBorder)
 .option[aria-pressed="true"] { border: 2px solid var(--accent); }
 .hud { display: none; }
 
-/* Theme "Game": the look of an old computer game, without motion or sound. It only changes colours, edges and letters.
+/* Theme "Game 1": the look of an old computer game, without motion or sound. It only changes colours, edges and letters.
    With a high-contrast theme of VS Code, the colours of VS Code stay. */
 html[data-look="game"] body:not(.vscode-high-contrast, .vscode-high-contrast-light) {
   --vscode-editor-background: #eceffb; --vscode-foreground: #1d2047; --vscode-descriptionForeground: #4a4f7c; --vscode-widget-border: #8b90bd;
@@ -123,10 +123,10 @@ html[data-look="game"] body { --edge: var(--vscode-foreground); }
 [data-look="game"] .box.good { --line: var(--good); }
 [data-look="game"] button:not(.option) { border: 0; border-radius: 0; font-weight: 600; box-shadow: inset 0 -4px 0 color-mix(in srgb, var(--edge) 35%, transparent); padding: .45rem .9rem .6rem; }
 [data-look="game"] button.option { border-width: 2px; border-radius: 0; font-family: var(--vscode-font-family); }
-[data-look="game"] .phases { gap: .4rem; }
+[data-look^="game"] .phases { gap: .4rem; }
 [data-look="game"] .phases li { padding: .1rem .5rem; border: 2px solid var(--vscode-widget-border); }
 [data-look="game"] .phases [aria-current] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, transparent); }
-[data-look="game"] .hud { display: flex; flex-wrap: wrap; gap: .4rem 1.5rem; margin: .75rem 0 0; }
+[data-look^="game"] .hud { display: flex; flex-wrap: wrap; gap: .4rem 1.5rem; margin: .75rem 0 0; }
 .hud .blocks { letter-spacing: .15em; }
 [data-look="game"] .picture { font-family: var(--vscode-editor-font-family); font-size: 12.5px; shape-rendering: crispEdges; }
 [data-look="game"] .picture rect { rx: 0; }
@@ -134,3 +134,48 @@ html[data-look="game"] body { --edge: var(--vscode-foreground); }
 [data-look="game"] .picture .commit { shape-rendering: auto; stroke: var(--vscode-foreground); stroke-width: 2; }
 [data-look="game"] .picture .line { stroke-width: 4; }
 [data-look="game"] body:is(.vscode-high-contrast, .vscode-high-contrast-light) button:not(.option) { border: 1px solid var(--vscode-foreground); box-shadow: none; }
+
+/* Theme "Game 2": the menu of an action game. Lime lines and headings, an orange plate for what is active now, cut corners and
+   thin scan lines. No motion or sound. Orange means "active" here, so the working directory has another colour in this theme.
+   clip-path also cuts off an outline, so the focus line is inside the button, in the colour of its own text. */
+html[data-look="game-2"] body:not(.vscode-high-contrast, .vscode-high-contrast-light) {
+  --vscode-editor-background: #fafcf2; --vscode-foreground: #1a210c; --vscode-descriptionForeground: #4b5533; --vscode-widget-border: #5f7d00;
+  --vscode-focusBorder: #4c6400; --vscode-button-background: #b84300; --vscode-button-foreground: #ffffff; --vscode-button-hoverBackground: #963600; --vscode-button-border: transparent;
+  --vscode-button-secondaryBackground: #d3f05a; --vscode-button-secondaryForeground: #1a210c; --vscode-button-secondaryHoverBackground: #bfe22e;
+  --vscode-textCodeBlock-background: #e4ebcb; --vscode-textBlockQuote-background: #eff6d2; --vscode-list-hoverBackground: #e1e9c5;
+  --vscode-input-background: #ffffff; --vscode-input-foreground: #1a210c;
+  --glow: #6b2600; --tint: 7%; --scan: rgba(26, 33, 12, .04); --plate: #1a2405; --plate-text: #d2ff1e;
+}
+html[data-look="game-2"] body.vscode-dark:not(.vscode-high-contrast) {
+  --vscode-editor-background: #0b0e08; --vscode-foreground: #ffffff; --vscode-descriptionForeground: #c3cfa3; --vscode-widget-border: #86b300;
+  --vscode-focusBorder: #d2ff1e; --vscode-button-background: #ff6a00; --vscode-button-foreground: #140800; --vscode-button-hoverBackground: #ff8a2b; --vscode-button-border: transparent;
+  --vscode-button-secondaryBackground: #2c4200; --vscode-button-secondaryForeground: #ffffff; --vscode-button-secondaryHoverBackground: #3f5e00;
+  --vscode-textCodeBlock-background: #1f2912; --vscode-textBlockQuote-background: #151c0c; --vscode-list-hoverBackground: #26330f;
+  --vscode-input-background: #050703; --vscode-input-foreground: #ffffff;
+  --glow: #ffd23d; --tint: 8%; --scan: rgba(0, 0, 0, .16); --plate: #233600; --plate-text: #d2ff1e;
+}
+[data-look="game-2"] :is(h1, h2, h3, button, .where, .hud, figcaption, .phases, .task dt) { font-family: Bahnschrift, "DIN Alternate", var(--vscode-font-family); }
+[data-look="game-2"] :is(h1, h2, .where, .task dt) { color: var(--accent); }
+[data-look="game-2"] body:not(.vscode-high-contrast, .vscode-high-contrast-light) :where(h1, .task, .box, button, .phases li) {
+  --cut: 14px; --fill: var(--vscode-textBlockQuote-background); --line: var(--vscode-widget-border);
+  border: 2px solid var(--line); border-radius: 0; clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut)));
+  background: linear-gradient(45deg, var(--line) calc(var(--cut) * .7071 + 1.5px), transparent 0) border-box, linear-gradient(225deg, var(--line) calc(var(--cut) * .7071 + 1.5px), transparent 0) border-box,
+    repeating-linear-gradient(var(--scan) 0 1px, transparent 1px 4px) border-box, var(--fill) border-box;
+}
+[data-look="game-2"] body:not(.vscode-high-contrast, .vscode-high-contrast-light) :where(button, .phases li) { --cut: 9px; }
+[data-look="game-2"] body:not(.vscode-high-contrast, .vscode-high-contrast-light) h1 { padding: .5rem 1.2rem; --fill: var(--plate); --line: var(--accent); color: var(--plate-text); }
+[data-look="game-2"] body:not(.vscode-high-contrast, .vscode-high-contrast-light) .task { --line: var(--accent); --fill: color-mix(in srgb, var(--accent) var(--tint), var(--vscode-editor-background)); }
+[data-look="game-2"] body:not(.vscode-high-contrast, .vscode-high-contrast-light) .box.good { --line: var(--good); --fill: color-mix(in srgb, var(--good) var(--tint), var(--vscode-editor-background)); }
+[data-look="game-2"] body:not(.vscode-high-contrast, .vscode-high-contrast-light) button { padding: .45rem 1.1rem; font-weight: 600; }
+[data-look="game-2"] body:not(.vscode-high-contrast, .vscode-high-contrast-light) .secondary { --fill: var(--vscode-button-secondaryBackground); }
+[data-look="game-2"] body:not(.vscode-high-contrast, .vscode-high-contrast-light) .secondary:hover { --fill: var(--vscode-button-secondaryHoverBackground); }
+[data-look="game-2"] body:not(.vscode-high-contrast, .vscode-high-contrast-light) .option { font-family: var(--vscode-font-family); font-weight: 400; --fill: var(--vscode-textBlockQuote-background); --line: var(--vscode-descriptionForeground); }
+[data-look="game-2"] body:not(.vscode-high-contrast, .vscode-high-contrast-light) .option:hover:not(:disabled) { --fill: var(--vscode-list-hoverBackground); }
+[data-look="game-2"] body:not(.vscode-high-contrast, .vscode-high-contrast-light) :is(.primary, .phases [aria-current], .option[aria-pressed="true"]) { --fill: var(--vscode-button-background); --line: var(--glow); color: var(--vscode-button-foreground); }
+[data-look="game-2"] body:not(.vscode-high-contrast, .vscode-high-contrast-light) :is(.primary, .option[aria-pressed="true"]):hover { --fill: var(--vscode-button-hoverBackground); }
+[data-look="game-2"] body:not(.vscode-high-contrast, .vscode-high-contrast-light) button:focus-visible { outline: 2px solid currentColor; outline-offset: -6px; }
+[data-look="game-2"] .phases li { padding: .1rem .8rem; }
+[data-look="game-2"] .phases [aria-current] { text-decoration: none; }
+[data-look="game-2"] .picture rect { rx: 0; }
+[data-look="game-2"] .picture :is(.zone, .file, .folder) { stroke-width: 2.5; }
+[data-look="game-2"] .picture .line { stroke-width: 3; }
