@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 import { toTree } from "../src/core/git.ts";
-import { problems, section, Student, terminal } from "./helpers.ts";
+import { history, problems, section, Student, terminal } from "./helpers.ts";
 
 /** The correct solution is the demonstration from the lesson itself. */
 const CASES: Record<string, { incorrect: string[]; alternative: string[] }> = {
@@ -41,16 +41,38 @@ const TERMINAL: typeof CASES = {
   "challenge-website": { incorrect: ["mkdir kleuren", "mkdir logo"], alternative: ["mkdir website/beeld/logo", "cd website/stijl", "mkdir kleuren"] },
   "challenge-band": { incorrect: ["cd band", "cd muziek", "mkdir demo", "mkdir zomer"], alternative: ["cd band/optredens", "mkdir zomer", "cd ../muziek", "mkdir demo"] },
 };
-Object.assign(CASES, TERMINAL);
+const HISTORY: typeof CASES = {
+  "uitleg-status": { incorrect: ["wrong answer"], alternative: ["git status --short", "right answer"] },
+  "uitleg-verschil": { incorrect: ["wrong answer"], alternative: ["git diff reis.md", "right answer"] },
+  "uitleg-klaar": { incorrect: ["git status", "right answer"], alternative: ["git add .", "git status", "right answer"] },
+  "uitleg-log": { incorrect: ["wrong answer"], alternative: ["git log --oneline", "right answer"] },
+  "uitleg-hash": { incorrect: ["wrong answer"], alternative: ["git log", "right answer"] },
+  "uitleg-commit-bekijken": { incorrect: ["git show {hash2}", "wrong answer"], alternative: ["git show", "right answer"] },
+  "oefenen-nieuw-bestand": { incorrect: ["wrong answer"], alternative: ["git status -s", "right answer"] },
+  "oefenen-verschil": { incorrect: ["git status", "wrong answer"], alternative: ["git diff training.md", "right answer"] },
+  "oefenen-klaar-bekijken": { incorrect: ["git diff", "wrong answer"], alternative: ["git diff --cached", "right answer"] },
+  "oefenen-log": { incorrect: ["wrong answer"], alternative: ["git log --reverse", "right answer"] },
+  "oefenen-speuren": { incorrect: ["git show {hash1}", "wrong answer"], alternative: ["git log -p", "right answer"] },
+  "oefenen-eerst-kijken": { incorrect: ["git add .", 'git commit -m "Alles"'], alternative: ['git commit -m "Rooster" rooster.md'] },
+  "challenge-winkel": {
+    incorrect: ["write prijzen.md: Appel: 1,00\\nBrood: 3,00\\nKaas: 5,50\\n", 'git commit -am "Alles"'],
+    alternative: ["git log -p", "write prijzen.md: Kaas: 5,50\\nAppel: 1,00\\nBrood: 3,00\\n", 'git commit -m "Prijs" prijzen.md'],
+  },
+  "challenge-museum": {
+    incorrect: ["write tijden.md: Zondag: 12 uur\\n", "git add tijden.md", 'git commit -m "Regel weg"'],
+    alternative: ["write tijden.md: Zaterdag: 10 uur\\nZondag: 12 uur\\nMaandag: gesloten\\n", "git stage tijden.md", 'git commit -m "Tijd"'],
+  },
+};
+Object.assign(CASES, TERMINAL, HISTORY);
 
-const tasks = [section, terminal].flatMap((s) => [...s.explanation, ...s.practice, ...s.challenges]);
+const tasks = [section, terminal, history].flatMap((s) => [...s.explanation, ...s.practice, ...s.challenges]);
 const finished = (s: Student) => s.engine.run.mode === "done" || s.engine.run.mode === "questions";
 
 test("lesson content has no problems", () => assert.deepEqual(problems, []));
 test("every exercise has test cases", () => assert.deepEqual(tasks.map((t) => t.id).sort(), Object.keys(CASES).sort()));
 
 for (const task of tasks) {
-  const sectionId = task.id in TERMINAL ? "terminal" : "basis";
+  const sectionId = task.id in TERMINAL ? "terminal" : task.id in HISTORY ? "geschiedenis" : "basis";
   const student = () => new Student({ sectionId }).start();
   describe(task.id, { concurrency: true }, () => {
     test("correct solution", async () => {
@@ -128,6 +150,7 @@ for (const task of tasks) {
         const all = JSON.stringify(step.check);
         const last = i === task.followUp.steps.length - 1 || !/fileStaged|filePending|isRepository/.test(all);
         if (/isRepository/.test(all)) await s.type("git init");
+        else if (step.do.openFile && "workingFileContains" in step.check!) await s.replace(step.do.openFile, `${step.check.workingFileContains.text}\n`);
         else if (step.do.openFile) await s.edit(step.do.openFile, "Nieuwe regel\n");
         else if (/headCommitFiles|fileCommitted/.test(all) && !/^\{"any"/.test(all) && last) await s.type('git commit -m "Klaar"');
         else await s.type(`git add ${target.filter((f) => new RegExp(`"${f}"`).test(all.replace(/\{"not":\{[^}]*\}\}/g, ""))).join(" ")}`);

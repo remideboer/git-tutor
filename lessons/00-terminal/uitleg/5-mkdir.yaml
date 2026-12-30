@@ -50,8 +50,8 @@ followUp:
           - { text: "In `films`", feedback: "Je bent niet in `films`. De map komt in de map waarin je bent." }
           - { text: "In `oefenmap`", correct: true, feedback: "Een nieuwe map komt in de map waarin je bent." }
       do:
-        what: "Maak een map met de naam `muziek`."
-        where: "In de terminal."
+        what: "Maak in `oefenmap` een map met de naam `muziek`."
+        where: "In de terminal, onder aan je scherm. Je begint in `oefenmap`."
         result: "In de tekening staat de nieuwe map `muziek`."
       check: { folderExists: muziek }
       hint: "Typ `mkdir`, een spatie en de naam van de map."

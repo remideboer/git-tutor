@@ -6,8 +6,8 @@ setup:
   - write: { path: vrienden/feest.md, text: "# Feest\n" }
   - write: { path: menu.md, text: "# Menu\n" }
 do:
-  what: "Ga naar de map `school`. Bekijk wat daar staat. Beantwoord daarna de vraag."
-  where: "In de terminal. Je gebruikt twee commando's."
+  what: "Ga van `oefenmap` naar de map `school`. Bekijk welk bestand in `school` staat. Beantwoord daarna de vraag."
+  where: "In de terminal, onder aan je scherm. Je begint in `oefenmap`. Je gebruikt twee commando's."
   result: "Je ziet de naam van één bestand."
 after: { here: school, tree: [menu.md, school/, school/toets.md, vrienden/, vrienden/feest.md] }
 ask:
@@ -45,8 +45,8 @@ followUp:
           - { text: "`ls` toont de map waarin je bent.", correct: true, feedback: "Je moet dus eerst in de goede map zijn." }
           - { text: "`ls` werkt maar één keer.", feedback: "Je kunt `ls` zo vaak typen als je wilt." }
       do:
-        what: "Ga naar de map `kleuren`. Bekijk wat daar staat."
-        where: "In de terminal."
+        what: "Ga van `oefenmap` naar de map `kleuren`. Bekijk welk bestand in `kleuren` staat. Beantwoord daarna de vraag."
+        where: "In de terminal, onder aan je scherm. Je begint in `oefenmap`."
         result: "Je ziet de naam van één bestand."
       ask:
         text: "Welk bestand staat in `kleuren`?"

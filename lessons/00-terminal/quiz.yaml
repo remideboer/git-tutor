@@ -15,10 +15,10 @@ questions:
   - id: quiz-kijken
     learningGoal: kijken
     variants:
-      - text: "Je wilt weten welke bestanden in deze map staan. Welk commando gebruik je?"
+      - text: "Je wilt weten welke bestanden staan in de map waarin je bent. Welk commando gebruik je?"
         options:
           - { text: "`cd`", feedback: "Met `cd` ga je naar een andere map." }
-          - { text: "`ls`", correct: true, feedback: "`ls` toont de bestanden en mappen in deze map." }
+          - { text: "`ls`", correct: true, feedback: "`ls` toont de bestanden en mappen in de map waarin je bent." }
           - { text: "`pwd`", feedback: "`pwd` toont alleen in welke map je bent." }
       - text: "Wat verandert er in je map als je `ls` typt?"
         options:
@@ -36,7 +36,7 @@ questions:
       - text: "Je typt `cd muziek`. De terminal kan die map niet vinden. Wat controleer je eerst?"
         options:
           - { text: "Of mijn computer internet heeft", feedback: "Voor mappen op je computer is geen internet nodig." }
-          - { text: "Of de map `muziek` in deze map staat", correct: true, feedback: "Dat zie je met `ls`. Kijk ook naar hoofdletters." }
+          - { text: "Of de map `muziek` staat in de map waarin je bent", correct: true, feedback: "Dat zie je met `ls`. Kijk ook naar hoofdletters." }
           - { text: "Of de map leeg is", feedback: "Je kunt ook naar een lege map gaan." }
   - id: quiz-maken
     learningGoal: maken

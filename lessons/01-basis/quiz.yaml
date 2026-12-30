@@ -7,7 +7,7 @@ questions:
         options:
           - { text: "Om de bestanden naar het internet te sturen", feedback: "`git init` werkt alleen op je eigen computer." }
           - { text: "Om alle bestanden klaar te zetten", feedback: "Klaarzetten doe je met `git add`." }
-          - { text: "Zodat Git in deze map commits kan bewaren", correct: true, feedback: "Een gewone map kan dat nog niet." }
+          - { text: "Zodat Git in de nieuwe map commits kan bewaren", correct: true, feedback: "Een gewone map kan dat nog niet." }
       - text: "Iemand verwijdert de map `.git` uit een project. Wat is er dan weg?"
         options:
           - { text: "Alle bestanden van het project", feedback: "Je eigen bestanden staan naast `.git`. Die zijn er nog." }

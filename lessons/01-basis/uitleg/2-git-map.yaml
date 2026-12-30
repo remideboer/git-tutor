@@ -21,7 +21,7 @@ diagnose:
   - when: { isRepository: true }
     text: "Kies nog een antwoord op de vraag. Daarna is deze stap klaar."
   - when: { isRepository: false }
-    text: "De map `.git` is er niet meer. Klik op Herstel oefenmap."
+    text: "De map `.git` is er niet meer. Klik boven in dit scherm op Herstel oefenmap."
 success: "Je weet nu waar de repository staat: in de map `.git`. Je bestanden staan ernaast."
 help:
   question: "Welke namen zie je in de Explorer?"
@@ -30,7 +30,7 @@ help:
   choice:
     text: "Waarvoor gebruikt Git de map `.git`?"
     options:
-      - { text: "Om jouw commits te bewaren", correct: true, feedback: "Alles wat Git voor jou bewaart, staat in deze map." }
+      - { text: "Om jouw commits te bewaren", correct: true, feedback: "Alles wat Git voor jou bewaart, staat in `.git`." }
       - { text: "Om je bestanden te verplaatsen", feedback: "Je bestanden blijven op dezelfde plek staan." }
       - { text: "Om je bestanden op internet te zetten", feedback: "De map `.git` staat alleen op je eigen computer." }
   smallerStep: "Zoek in de Explorer eerst alleen `plan.md`. Kijk daarna waar de map `.git` staat."
@@ -43,14 +43,14 @@ followUp:
     - write: { path: films.md, text: "# Films\n\n- Een film over de zee\n" }
   steps:
     - question:
-        text: "In deze map is nog geen `.git`. Wat betekent dat?"
+        text: "In `oefenmap` is nog geen `.git`. Wat betekent dat?"
         options:
           - { text: "Git kan `films.md` niet vinden.", feedback: "`films.md` staat gewoon in de map. Er is alleen nog geen repository." }
-          - { text: "Git kan hier nog niets bewaren.", correct: true, feedback: "Git bewaart alles in `.git`. Die map moet er dus eerst zijn." }
+          - { text: "Git kan in `oefenmap` nog niets bewaren.", correct: true, feedback: "Git bewaart alles in `.git`. Die map moet er dus eerst zijn." }
           - { text: "Je kunt `films.md` niet openen.", feedback: "Je kunt je bestanden altijd openen, ook zonder Git." }
       do:
         what: "Typ `git init` in de terminal. Zoek daarna `.git` in de Explorer."
-        where: "Eerst in de terminal, daarna in de Explorer."
+        where: "Eerst in de terminal, onder aan je scherm. Daarna in de Explorer, de lijst met je bestanden aan de linkerkant."
         result: "In de lijst staat nu de map `.git`. `films.md` staat er nog."
         openExplorer: true
       check: { isRepository: true }

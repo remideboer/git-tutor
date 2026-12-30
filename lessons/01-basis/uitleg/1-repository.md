@@ -2,7 +2,7 @@ Een **repository** is een map waarin Git je werk kan bewaren. In een gewone map 
 
 Met `git init` maak je van een gewone map een repository. Dat doe je maar één keer per project.
 
-Deze map is nog een gewone map. Het bestand `plan.md` staat er al in. Maak van deze map nu een repository.
+Je werkt nu in de map `oefenmap`. Dat is nog een gewone map. Het bestand `plan.md` staat er al in. Maak van `oefenmap` nu een repository.
 
 ## Zo typ je het commando
 

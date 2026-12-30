@@ -1,6 +1,6 @@
 Je weet in welke map je bent. Nu wil je zien wat er in die map staat.
 
-`ls` toont een lijst met de bestanden en mappen in deze map. Er verandert niets.
+`ls` toont een lijst met de bestanden en mappen in de map waarin je bent. Er verandert niets.
 
 ::: powershell
 ## Zo lees je de lijst

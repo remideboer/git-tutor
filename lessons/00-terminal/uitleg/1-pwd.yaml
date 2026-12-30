@@ -14,7 +14,7 @@ after: { here: ".", tree: [foto/, foto/bos.md, foto/strand.md, plan.md] }
 ask:
   text: "Wat is het laatste woord van de plek die je ziet?"
   options:
-    - { text: "`foto`", feedback: "`foto` staat in deze map. Kijk naar het einde van de regel." }
+    - { text: "`foto`", feedback: "`foto` staat in de map waarin je bent. Kijk naar het einde van de regel." }
     - { text: "`oefenmap`", correct: true, feedback: "Het laatste woord is de map waarin je bent. Dat is `oefenmap`." }
     - { text: "`pwd`", feedback: "`pwd` is het commando dat je typte. Kijk op de regel eronder." }
 diagnose: []
@@ -56,11 +56,11 @@ followUp:
           - { text: "Om te zien in welke map ik ben", correct: true, feedback: "Commando's werken in de map waarin je bent." }
       do:
         what: "Typ `pwd` en druk op Enter. Beantwoord daarna de vraag."
-        where: "In de terminal."
+        where: "In de terminal, onder aan je scherm."
         result: "Je ziet de plek van de map waarin je bent."
       ask:
         text: "In welke map ben je?"
         options:
-          - { text: "In `recepten`", feedback: "`recepten` staat in deze map. Lees het laatste woord van de regel." }
+          - { text: "In `recepten`", feedback: "`recepten` staat in de map waarin je bent. Lees het laatste woord van de regel." }
           - { text: "In `oefenmap`", correct: true, feedback: "`oefenmap` is het laatste woord van de regel." }
       hint: "Lees het laatste woord van de regel onder `pwd`."

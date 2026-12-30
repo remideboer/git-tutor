@@ -21,12 +21,12 @@ items:
   - id: start-ls
     learningGoals: [kijken]
     variants:
-      - text: "Gebruik de terminal. Welk bestand staat in de map `foto`?"
+      - text: "Zoek dit op in de terminal, onder aan je scherm. De map `foto` staat in `oefenmap`. Welk bestand staat in `foto`?"
         options:
           - { text: "`plan.md`", feedback: "`plan.md` staat in `oefenmap`, naast de map `foto`." }
           - { text: "`index.md`", feedback: "`index.md` staat in de map `website`." }
           - { text: "`strand.md`", correct: true, feedback: "Dat zie je met `ls` als je in de map `foto` bent." }
-      - text: "Gebruik de terminal. Welk bestand staat in de map `website`? Die map staat in `project`."
+      - text: "Zoek dit op in de terminal, onder aan je scherm. De map `website` staat in `project`. De map `project` staat in `oefenmap`. Welk bestand staat in `website`?"
         options:
           - { text: "`index.md`", correct: true, feedback: "Dat zie je met `ls` als je in de map `website` bent." }
           - { text: "`plan.md`", feedback: "`plan.md` staat in `oefenmap`." }
@@ -34,12 +34,12 @@ items:
   - id: start-terug
     learningGoals: [lopen]
     variants:
-      - text: "De terminal is in de map `foto`. Hoe ga je terug naar de map erboven?"
+      - text: "De terminal is in de map `foto`. De map `foto` staat in `oefenmap`. Met welk commando ga je van `foto` naar `oefenmap`?"
         options:
           - { text: "`cd ..`", correct: true, feedback: "De twee punten betekenen: de map erboven." }
           - { text: "`cd foto`", feedback: "Hiermee zoek je een map `foto` in de map `foto`." }
           - { text: "`ls ..`", feedback: "Hiermee kijk je alleen in de map erboven. Je gaat er niet heen." }
-      - text: "De terminal is in de map `website`. Je typt `cd ..`. Die map staat in `project`. Waar ben je nu?"
+      - text: "De map `website` staat in de map `project`. De terminal is in `website`. Je typt `cd ..`. In welke map is de terminal nu?"
         options:
           - { text: "Nog steeds in `website`", feedback: "`cd ..` gaat naar de map erboven." }
           - { text: "In `project`", correct: true, feedback: "`cd ..` gaat één map omhoog." }
@@ -47,13 +47,13 @@ items:
   - id: start-map
     learningGoals: [lopen, maken]
     do:
-      what: "Maak een map met de naam `css`. De nieuwe map moet in `project/website` staan."
-      where: "In de terminal, onder aan je scherm. De map `project` staat in `oefenmap`."
+      what: "Maak een nieuwe map met de naam `css`. De map `css` komt in de map `website`. De map `website` staat in `project`. De map `project` staat in `oefenmap`. De hele plek wordt dus: `oefenmap/project/website/css`."
+      where: "In de terminal, onder aan je scherm. Controleer eerst in welke map de terminal nu is. Wil je weer in `oefenmap` beginnen? Klik dan boven in dit scherm op Herstel oefenmap."
       result: "In dit scherm staat: Gelukt."
     check: { folderExists: project/website/css }
     diagnose:
       - when: { any: [{ folderExists: css }, { folderExists: project/css }, { folderExists: foto/css }] }
-        text: "Er is een map `css`, maar op een andere plek. Zoek `website` in `oefenmap` en maak de map daar ook."
+        text: "Er is een map `css`, maar niet in `website`. Ga naar `oefenmap/project/website` en maak de map `css` daar ook."
       - when: { not: { folderExists: project/website/css } }
-        text: "In de map `website` staat nog geen map `css`."
+        text: "In `oefenmap/project/website` staat nog geen map `css`."
     success: "In de map `website` staat nu de map `css`. Je maakte hem op de juiste plek."

@@ -138,6 +138,10 @@ export function toPicture(state: RepoState): Picture {
   };
 }
 
+/** Texts and demo commands can name a commit of the practice repository: {hash1} is the newest commit. */
+export const fillHashes = (text: string, state: RepoState | undefined): string =>
+  text.replace(/\{hash(\d)\}/g, (all, n: string) => state?.commits[Number(n) - 1]?.hash ?? all);
+
 /** The folder tree. Every folder comes directly before its own content. */
 export function toTree(state: RepoState, here?: string): Picture {
   const key = (item: string) => item.replaceAll("/", "\0");

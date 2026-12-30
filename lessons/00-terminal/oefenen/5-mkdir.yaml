@@ -5,8 +5,8 @@ setup:
   - write: { path: vakken/taal/les.md, text: "# Les\n" }
   - write: { path: vakken/lijst.md, text: "# Lijst\n" }
 do:
-  what: "Maak de map `week1` in de map `taal`. De map `taal` staat in `vakken`."
-  where: "In de terminal. Je begint in `oefenmap`."
+  what: "Maak de map `week1` in de map `taal`. De map `taal` staat in `vakken`. De map `vakken` staat in `oefenmap`."
+  where: "In de terminal, onder aan je scherm. Je begint in `oefenmap`."
   result: "In de tekening staat `week1` onder `taal`."
 after: { here: vakken/taal, tree: [vakken/, vakken/lijst.md, vakken/taal/, vakken/taal/les.md, vakken/taal/week1/] }
 check: { folderExists: vakken/taal/week1 }
@@ -14,12 +14,12 @@ diagnose:
   - when: { folderExists: week1 }
     text: "In de tekening staat `week1` in `oefenmap`. Ga nu eerst naar `taal` en maak de map daar."
   - when: { folderExists: vakken/week1 }
-    text: "In de tekening staat `week1` in `vakken`. Ga nog één map verder en maak de map daar."
+    text: "In de tekening staat `week1` in `vakken`. Ga van `vakken` naar `taal` en maak de map `week1` daar."
   - when: { not: { folderExists: vakken/taal/week1 } }
     text: "In de tekening staat nog geen map `week1`. In welke map is de terminal nu?"
 success: "In de tekening staat `week1` in `taal`. Je ging eerst naar de juiste map."
 help:
-  question: "In welke map moet de nieuwe map komen? Ben je daar al?"
+  question: "In welke map moet de nieuwe map komen? Is de terminal al in die map?"
   look: "Kijk in de tekening welke mappen boven `taal` staan. Kijk daarna naar de naam vlak voor `{teken}`."
   hint: "Je gaat eerst naar `vakken` en dan naar `taal`. Daarna pas maak je de map."
   choice:
@@ -47,8 +47,8 @@ followUp:
           - { text: "`mkdir` maakt de map in de map waarin ik ben.", correct: true, feedback: "Zo komt de nieuwe map op de juiste plek." }
           - { text: "`mkdir` werkt alleen in een lege map.", feedback: "Een map mag al bestanden hebben." }
       do:
-        what: "Maak de map `kaarten` in de map `spanje`. De map `spanje` staat in `reizen`."
-        where: "In de terminal."
+        what: "Maak de map `kaarten` in de map `spanje`. De map `spanje` staat in `reizen`. De map `reizen` staat in `oefenmap`."
+        where: "In de terminal, onder aan je scherm. Je begint in `oefenmap`."
         result: "In de tekening staat `kaarten` onder `spanje`."
       check: { folderExists: reizen/spanje/kaarten }
       hint: "Gebruik twee keer `cd` en daarna één keer `mkdir`."

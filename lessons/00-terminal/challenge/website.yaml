@@ -6,8 +6,8 @@ setup:
   - write: { path: website/beeld/beeld.md, text: "# Tekst\n" }
   - write: { path: contact.md, text: "# Contact\n" }
 do:
-  what: "Maak de map `kleuren` in `stijl`. Maak daarna de map `logo` in `beeld`. Zoek zelf op waar `stijl` en `beeld` staan."
-  where: "In de terminal. Je begint in `oefenmap`. Je kiest zelf de volgorde van de stappen."
+  what: "Maak de map `kleuren` in de map `stijl`. Maak daarna de map `logo` in de map `beeld`. In de tekening zie je waar `stijl` en `beeld` staan."
+  where: "In de terminal, onder aan je scherm. Je begint in `oefenmap`. Je kiest zelf de volgorde van de stappen."
   result: "In de tekening staat `kleuren` onder `stijl` en `logo` onder `beeld`."
 check:
   all:
@@ -77,7 +77,7 @@ followUp:
           - { text: "Met `cd ..`", feedback: "Dan ga je omhoog. `schermen` staat juist dieper." }
       do:
         what: "Maak de map `login` in de map `schermen`."
-        where: "In de terminal."
+        where: "In de terminal, onder aan je scherm. Je begint in `oefenmap`."
         result: "In de tekening staat `login` onder `schermen`."
       check: { folderExists: app/schermen/login }
       hint: "Gebruik twee keer `cd` en daarna `mkdir`."
@@ -88,7 +88,7 @@ followUp:
           - { text: "Naar de map erboven gaan", correct: true, feedback: "Vanuit `app` kun je naar `teksten`." }
       do:
         what: "Maak de map `engels` in de map `teksten`."
-        where: "In de terminal."
+        where: "In de terminal, onder aan je scherm. Na de vorige stap ben je in `schermen`."
         result: "In de tekening staat `engels` onder `teksten`."
       check: { folderExists: app/teksten/engels }
       hint: "Typ eerst `cd ..`. Ga daarna naar `teksten` en maak daar de map."

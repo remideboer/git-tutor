@@ -10,7 +10,8 @@ lessons/
     startcheck.yaml          start check, see below
   gedeeld/git-meldingen.yaml explanation of Git error messages
   gedeeld/kleuren.yaml       themes and colours
-  gedeeld/badges.yaml        badges and the tasks that earn them
+  gedeeld/badges.yaml        badges, the tasks that earn them, and the icon with its maker
+  gedeeld/iconen/            icons from game-icons.net (CC BY 3.0); add the maker to LICENSE.md
   01-basis/
     onderdeel.yaml           goal, learning goals and order of the tasks
     uitleg/                  one concept per screen: text (.md) and small action (.yaml)
@@ -28,7 +29,8 @@ lessons/
 | `after` | Picture of the situation after the task (not used in a challenge) |
 | `halfway` | Optional extra picture with a `title`, for a task with two commands |
 | `check` | When the task is finished |
-| `ask` | Instead of `check`, for a step that leaves no trace in the repository: one question. The right answer finishes the task. The `demo` steps may then hold only `explain` |
+| `ask` | One question, for a step that leaves no trace in the repository. The right answer finishes the task. With a `check` too, both are needed. The `demo` steps may then hold only `explain` |
+| `compare` | Optional picture of two versions of a file: `file`, `old` and `new` (lists of lines) and `newIn` (`working`, `staged` or `repository`) |
 | `gitSays` | What Git prints after the command: `line` is the literal text, `meaning` explains it. Leave out `line` when Git prints nothing, or to explain another part of the same line |
 | `diagnose` | Explanation for a situation that is not finished; the first match is shown |
 | `help` | `question`, `look`, `hint`, `choice` (help steps 1 to 4) and `smallerStep` |
@@ -62,6 +64,14 @@ Use only commands that work in all three. Do not use a sign, output or message o
 - All goals known: the next section opens. Some goals known: tasks about only those goals are skipped.
 - A new round uses the next variant. A mistake has no negative result.
 
+## Writing rule: leave nothing to guess
+
+An instruction is complete only when the student does not have to fill in anything. This matters most for students
+with autism. Name the folder (from `oefenmap` down), the file, the window and its place on the screen, and the box in
+the picture. Not: "Maak `css` in `project/website`." But: "`css` komt in `website`. `website` staat in `project`.
+`project` staat in `oefenmap`." If the student may choose something, such as a text, say so. The content check refuses
+"deze map", "eerste vak" and a `where` that is only "In de terminal."
+
 ## Writing rule: point at the sign
 
 Applies to every student text in every section. Never state only the conclusion.
@@ -74,6 +84,13 @@ Pattern: "Je ziet X. Dat betekent Y."
 Explain a sign fully the first time. After that, only name it briefly.
 In `gitSays`, use one `meaning` per sign. A `meaning` without `line` continues the line above it.
 Check with real Git output which signs a student can see, also when the student does something slightly different.
+
+## History
+
+- `picture: history` in `onderdeel.yaml` shows the hash of each commit in the picture.
+- `{hash1}` is the hash of the newest commit in the practice folder, `{hash2}` the one before it. It works in every
+  text, answer and `demo` command. Not in the terminal text of `gitSays`: say there that the student's hash is different.
+- A question can have an `output`: text from the terminal that belongs to the question. Not translated or checked for words.
 
 ## Checks
 

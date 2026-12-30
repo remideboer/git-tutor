@@ -6,7 +6,7 @@ setup:
   - write: { path: planten/roos.md, text: "# Roos\n" }
 do:
   what: "Typ `cd dieren`. Vraag daarna aan de terminal waar je bent. Beantwoord dan de vraag."
-  where: "In de terminal."
+  where: "In de terminal, onder aan je scherm. Je begint in `oefenmap`."
   result: "Je ziet de plek van de map `dieren`."
 after: { here: dieren, tree: [dieren/, dieren/kat.md, planten/, planten/roos.md] }
 ask:
@@ -46,7 +46,7 @@ followUp:
           - { text: "De laatste naam", correct: true, feedback: "De namen ervoor zijn de mappen erboven." }
       do:
         what: "Ga naar de map `werk`. Vraag daarna waar je bent."
-        where: "In de terminal."
+        where: "In de terminal, onder aan je scherm. Je begint in `oefenmap`."
         result: "Je ziet de plek van de map `werk`."
       ask:
         text: "Welke naam staat als laatste?"

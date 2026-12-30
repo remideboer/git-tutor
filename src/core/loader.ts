@@ -8,6 +8,9 @@ import type { Badge, Course, GitErrorRule, QuizItem, Section, StartCheck, Task }
 
 type Path = (string | number)[];
 
+/** Git on Windows can write lesson files with other line endings. The lessons are the same in both forms. */
+const readText = (file: string) => fs.readFileSync(file, "utf8").replaceAll("\r\n", "\n");
+
 /** One content file, with messages that point to the file and line. */
 class Source {
   readonly data: any;
@@ -20,7 +23,7 @@ class Source {
     this.name = path.relative(root, file).replaceAll("\\", "/");
     this.problems = problems;
     let text = "";
-    try { text = fs.readFileSync(file, "utf8"); } catch { problems.push(`${this.name}: file not found`); }
+    try { text = readText(file); } catch { problems.push(`${this.name}: file not found`); }
     this.doc = parseDocument(text, { lineCounter: this.lines });
     for (const error of this.doc.errors) {
       problems.push(`${this.name}:${this.lines.linePos(error.pos[0]).line}: ${error.message.split("\n")[0]}`);
@@ -95,10 +98,13 @@ function loadTask(root: string, file: string, problems: string[], challenge = fa
   validateSetup(s, ["setup"]);
   validateInstruction(s, ["do"]);
   const ask = s.get(["ask"]);
-  if (ask) {
-    validateQuestion(s, ["ask"]);
-    if (s.get(["check"])) s.fail(["check"], "use check or ask, not both");
-  } else validateCheck(s, ["check"]);
+  if (ask) validateQuestion(s, ["ask"]);
+  if (!ask || s.get(["check"])) validateCheck(s, ["check"]);
+  if (s.get(["compare"])) {
+    s.text("compare", "file");
+    for (const side of ["old", "new"]) s.list(["compare", side]);
+    if (!["working", "staged", "repository"].includes(s.get(["compare", "newIn"]))) s.fail(["compare"], "newIn must be working, staged or repository");
+  }
   if (s.get(["gitSays"]) !== undefined) for (const i of s.list(["gitSays"])) s.text("gitSays", i, "meaning");
   if (!challenge && !s.get(["after"])) s.fail(["after"], "a picture of the situation after the task is missing");
   if (s.get(["halfway"])) s.text("halfway", "title");
@@ -126,7 +132,7 @@ function loadTask(root: string, file: string, problems: string[], challenge = fa
   });
   if (challenge) for (const i of s.list(["questions"])) validateQuestion(s, ["questions", i]);
   const markdown = file.replace(/\.yaml$/, ".md");
-  const text = fs.existsSync(markdown) ? fs.readFileSync(markdown, "utf8") : undefined;
+  const text = fs.existsSync(markdown) ? readText(markdown) : undefined;
   return { diagnose: [], questions: [], ...(ask ? { check: { all: [] } } : {}), ...s.data, ...(text ? { text } : {}) };
 }
 
@@ -193,6 +199,12 @@ function loadSection(root: string, folder: string, problems: string[]): Section 
   return section;
 }
 
+/** The shapes of an icon. Only paths are allowed, so an icon can never bring a script or a link into the lesson. */
+function loadIcon(file: string): string | undefined {
+  const text = fs.existsSync(file) ? readText(file) : "";
+  return /^<svg xmlns="[^"]+" viewBox="0 0 512 512">((?:<path d="[\w\s.,-]+"\/>)+)<\/svg>\s*$/.exec(text)?.[1];
+}
+
 /** Loads all lessons. Problems name the file and line, so a teacher can fix them without programming. */
 export function loadCourse(root: string): { course: Course; problems: string[] } {
   const problems: string[] = [];
@@ -208,7 +220,12 @@ export function loadCourse(root: string): { course: Course; problems: string[] }
   const errors = new Source(root, path.join(root, "gedeeld", "git-meldingen.yaml"), problems);
   for (const i of errors.list(["errors"])) for (const key of ["id", "meaning", "firstStep"]) errors.text("errors", i, key);
   const badges = new Source(root, path.join(root, "gedeeld", "badges.yaml"), problems);
-  for (const i of badges.list(["badges"])) for (const key of ["id", "title", "description"]) badges.text("badges", i, key);
+  for (const i of badges.list(["badges"])) {
+    for (const key of ["id", "title", "description", "icon", "author"]) badges.text("badges", i, key);
+    const svg = loadIcon(path.join(root, "gedeeld", "iconen", `${badges.get(["badges", i, "icon"])}.svg`));
+    if (svg) badges.data.badges[i].svg = svg;
+    else badges.fail(["badges", i, "icon"], "needs a file in gedeeld/iconen with only paths");
+  }
   const colours = new Source(root, path.join(root, "gedeeld", "kleuren.yaml"), problems);
   for (const i of colours.list(["themes"])) {
     for (const key of ["id", "title", "description"]) colours.text("themes", i, key);

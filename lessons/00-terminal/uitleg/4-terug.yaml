@@ -8,7 +8,7 @@ setup:
   - write: { path: plan.md, text: "# Plan\n" }
 do:
   what: "Typ `cd foto` en druk op Enter. Typ daarna `cd ..` en druk op Enter. Beantwoord dan de vraag."
-  where: "In de terminal. Kijk na elk commando naar de naam vlak voor `{teken}`."
+  where: "In de terminal, onder aan je scherm. Je begint in `oefenmap`. Kijk na elk commando naar de naam vlak voor `{teken}`."
   result: "De naam vlak voor `{teken}` verandert twee keer."
 after: { here: ".", tree: [foto/, foto/bos.md, foto/strand.md, plan.md] }
 halfway: { title: "Na het eerste commando", here: foto, tree: [foto/, foto/bos.md, foto/strand.md, plan.md] }
@@ -25,7 +25,7 @@ gitSays:
 help:
   question: "Welke naam stond er na het eerste commando? En welke staat er nu?"
   look: "Kijk in de terminal naar de laatste twee regels. Lees de naam vlak voor `{teken}`. Staat daar geen naam? Typ dan `pwd`."
-  hint: "De twee punten betekenen: de map waarin deze map staat."
+  hint: "De twee punten betekenen: de map waarin je huidige map staat."
   choice:
     text: "Je bent in `foto`. Welk commando gaat naar de map erboven?"
     options:
@@ -46,11 +46,11 @@ followUp:
     - question:
         text: "Wat betekenen de twee punten in `cd ..`?"
         options:
-          - { text: "De map erboven", correct: true, feedback: "Dat is de map waarin deze map staat." }
+          - { text: "De map erboven", correct: true, feedback: "Dat is de map waarin je huidige map staat." }
           - { text: "Alle mappen", feedback: "Je gaat altijd naar één map." }
       do:
-        what: "Ga naar de map `sport`. Ga daarna terug naar de map erboven. Typ dan `ls`."
-        where: "In de terminal."
+        what: "Ga naar de map `sport`. Ga daarna terug naar `oefenmap`. Typ dan `ls`. Beantwoord daarna de vraag."
+        where: "In de terminal, onder aan je scherm. Je begint in `oefenmap`."
         result: "Je ziet de map `sport` weer in de lijst."
       ask:
         text: "Welk bestand zie je in de lijst van `ls`?"

@@ -6,8 +6,8 @@ setup:
   - write: { path: band/optredens/data.md, text: "# Tekst\n" }
   - write: { path: contact.md, text: "# Contact\n" }
 do:
-  what: "Maak de map `demo` in `muziek`. Maak daarna de map `zomer` in `optredens`. Zoek zelf op waar `muziek` en `optredens` staan."
-  where: "In de terminal. Je begint in `oefenmap`. Je kiest zelf de volgorde van de stappen."
+  what: "Maak de map `demo` in de map `muziek`. Maak daarna de map `zomer` in de map `optredens`. In de tekening zie je waar `muziek` en `optredens` staan."
+  where: "In de terminal, onder aan je scherm. Je begint in `oefenmap`. Je kiest zelf de volgorde van de stappen."
   result: "In de tekening staat `demo` onder `muziek` en `zomer` onder `optredens`."
 check:
   all:
@@ -77,7 +77,7 @@ followUp:
           - { text: "Met `cd ..`", feedback: "Dan ga je omhoog. `leden` staat juist dieper." }
       do:
         what: "Maak de map `jeugd` in de map `leden`."
-        where: "In de terminal."
+        where: "In de terminal, onder aan je scherm. Je begint in `oefenmap`."
         result: "In de tekening staat `jeugd` onder `leden`."
       check: { folderExists: club/leden/jeugd }
       hint: "Gebruik twee keer `cd` en daarna `mkdir`."
@@ -88,7 +88,7 @@ followUp:
           - { text: "Naar de map erboven gaan", correct: true, feedback: "Vanuit `club` kun je naar `toernooi`." }
       do:
         what: "Maak de map `finale` in de map `toernooi`."
-        where: "In de terminal."
+        where: "In de terminal, onder aan je scherm. Na de vorige stap ben je in `leden`."
         result: "In de tekening staat `finale` onder `toernooi`."
       check: { folderExists: club/toernooi/finale }
       hint: "Typ eerst `cd ..`. Ga daarna naar `toernooi` en maak daar de map."

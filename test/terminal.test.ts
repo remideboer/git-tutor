@@ -1,7 +1,11 @@
 // The preparation about the terminal: start check, locks, texts per shell and the folder picture.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
+import * as fs from "node:fs";
+import * as os from "node:os";
+import * as path from "node:path";
 import { test } from "node:test";
+import { loadCourse } from "../src/core/loader.ts";
 import { describePicture, renderPicture } from "../src/core/picture.ts";
 import { allKnown, levelOf, loadProgress, tasksUntilOpen } from "../src/core/progress.ts";
 import { placeName, renderScreen, textFor } from "../src/core/render.ts";
@@ -92,7 +96,7 @@ test("the folder task of the start check points to the place of the folder", asy
   for (const _ of items.slice(1)) await answer(s, true);
   await s.type("mkdir css");
   await s.engine.dispatch({ type: "check" });
-  assert.match(s.engine.moment.notYet!, /andere plek/);
+  assert.match(s.engine.moment.notYet!, /niet in `website`/);
   await s.engine.dispatch({ type: "restore" });
   assert.equal(s.engine.state!.folders.includes("css"), false);
 });
@@ -143,6 +147,18 @@ test("the texts fit the terminal of the student", async () => {
     assert.equal(all.includes("no such file or directory"), shell !== "powershell", shell);
   }
   assert.equal(textFor("zsh", "a\n::: powershell\nb\n:::\n::: zsh bash\nc\n:::\nd"), "a\nc\nd");
+});
+
+test("lesson files with Windows line endings give the same lessons", (t) => {
+  const temporary = fs.mkdtempSync(path.join(os.tmpdir(), "git-tutor-"));
+  t.after(() => fs.rmSync(temporary, { recursive: true, force: true }));
+  const copy = path.join(temporary, "lessons");
+  fs.cpSync(path.resolve(import.meta.dirname, "../lessons"), copy, { recursive: true });
+  for (const file of fs.readdirSync(copy, { recursive: true, encoding: "utf8" }).filter((f) => /\.(?:md|yaml|svg)$/.test(f))) {
+    const full = path.join(copy, file);
+    fs.writeFileSync(full, fs.readFileSync(full, "utf8").replace(/\r?\n/g, "\r\n"));
+  }
+  assert.deepEqual(loadCourse(copy), { course, problems: [] });
 });
 
 test("no lesson text uses an unknown shell or a loose marker", () => {

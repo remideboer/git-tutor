@@ -1,14 +1,33 @@
 # Een badge wordt behaald als een van de genoemde taken klaar is.
+# "icon" is de naam van een bestand in de map iconen. "author" is de maker. Zijn naam moet in beeld staan.
 badges:
   - id: eerste-map
     title: Eerste map
     description: "Deze badge krijg je voor je eerste map met de terminal."
+    icon: open-folder
+    author: Delapouite
     tasks: [uitleg-mkdir, start-map]
   - id: eerste-commit
     title: Eerste commit
     description: "Deze badge krijg je voor je eerste commit."
+    icon: archive-register
+    author: Delapouite
     tasks: [uitleg-commit]
   - id: bewuste-keuze
     title: Bewuste keuze
     description: "Deze badge krijg je als je één van twee wijzigingen in een commit zet."
+    icon: choice
+    author: Delapouite
     tasks: [oefenen-kiezen]
+  - id: speurder
+    title: Speurder
+    description: "Deze badge krijg je als je een oude wijziging terugvindt met een hash."
+    icon: magnifying-glass
+    author: Lorc
+    tasks: [oefenen-speuren]
+  - id: eerst-kijken
+    title: Eerst kijken
+    description: "Deze badge krijg je als je eerst kijkt en daarna pas een commit maakt."
+    icon: spyglass
+    author: Lorc
+    tasks: [oefenen-eerst-kijken]

@@ -54,14 +54,14 @@ followUp:
     - question:
         text: "Wat doet `ls`?"
         options:
-          - { text: "Het toont wat er in deze map staat.", correct: true, feedback: "Er verandert niets in je map." }
+          - { text: "Het toont wat er in `oefenmap` staat.", correct: true, feedback: "Er verandert niets in je map." }
           - { text: "Het opent alle bestanden.", feedback: "`ls` toont alleen de namen." }
       do:
         what: "Typ `ls` en druk op Enter. Beantwoord daarna de vraag."
-        where: "In de terminal."
+        where: "In de terminal, onder aan je scherm. Je begint in `oefenmap`."
         result: "Je ziet twee namen."
       ask:
-        text: "Welk bestand staat in deze map?"
+        text: "Welk bestand staat in `oefenmap`?"
         options:
           - { text: "`scores.md`", correct: true, feedback: "Je ziet `.md` aan het einde. Het is dus een bestand." }
           - { text: "`spellen`", feedback: "`spellen` heeft geen `.md` aan het einde. Dat is een map." }

@@ -1,6 +1,6 @@
 Je kunt een map in. Je wilt ook weer terug.
 
-`cd ..` gaat naar de map erboven. De twee punten `..` betekenen: de map waarin deze map staat.
+`cd ..` gaat naar de map erboven. De twee punten `..` betekenen: de map waarin je huidige map staat.
 
 De map `foto` staat in `oefenmap`. Ben je in `foto`? Dan brengt `cd ..` je naar `oefenmap`.
 

@@ -15,10 +15,10 @@ Kijk naar de naam vlak voor `{teken}`. Die naam verandert als je naar een andere
 **Zie je een melding?**
 
 ::: powershell
-Staat er `Cannot find path`? Dan is er in deze map geen map met die naam.
+Staat er `Cannot find path`? Dan staat er geen map met die naam in de map waarin je bent.
 :::
 ::: zsh bash
-Staat er `no such file or directory`? Dan is er in deze map geen map met die naam.
+Staat er `no such file or directory`? Dan staat er geen map met die naam in de map waarin je bent.
 :::
 Typ `ls` en lees de naam nog eens.
 

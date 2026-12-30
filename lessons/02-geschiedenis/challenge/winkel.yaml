@@ -1,0 +1,153 @@
+id: challenge-winkel
+title: Help een winkel met de geschiedenis
+learningGoals: [status, diff, log, hash]
+setup:
+  - init: true
+  - write: { path: prijzen.md, text: "Appel: 1,00\nBrood: 3,00\n" }
+  - stage: prijzen.md
+  - commit: Voeg prijzen toe
+  - write: { path: prijzen.md, text: "Appel: 1,00\nBrood: 3,75\n" }
+  - stage: prijzen.md
+  - commit: Verander prijs brood
+  - write: { path: prijzen.md, text: "Appel: 1,00\nBrood: 3,75\nKaas: 5,50\n" }
+  - stage: prijzen.md
+  - commit: Voeg kaas toe
+  - write: { path: folder.md, text: "Titel: Onze winkel\n" }
+  - stage: folder.md
+  - commit: Voeg folder toe
+  - write: { path: folder.md, text: "Titel: Onze winkel\nNog niet af\n" }
+do:
+  what: "In de commit `Verander prijs brood` is de prijs van brood veranderd. Dat was niet de bedoeling. Zoek de oude prijs in die commit. Zet de oude prijs terug in `prijzen.md` en sla het bestand op. Maak een commit met alleen `prijzen.md`."
+  where: "De terminal staat onder aan je scherm, in `oefenmap`. De knop hieronder opent `prijzen.md`. Je kiest zelf de volgorde van de stappen."
+  result: "Bovenaan in het vak repository staat een nieuwe cirkel. `folder.md` staat nog in het vak working directory."
+  openFile: prijzen.md
+check:
+  all:
+    - newCommits: { is: 1 }
+    - headCommitFiles: [prijzen.md]
+    - headFileContains: { path: prijzen.md, text: "Brood: 3,00" }
+    - not: { headFileContains: { path: prijzen.md, text: "Brood: 3,75" } }
+    - headFileContains: { path: prijzen.md, text: "Kaas: 5,50" }
+    - filePending: folder.md
+diagnose:
+  - when: { all: [{ newCommits: { min: 1 } }, { not: { filePending: folder.md } }] }
+    text: "`folder.md` staat niet meer in het vak working directory. Het bestand zit nu ook in een commit. Klik boven in dit scherm op Herstel oefenmap en begin opnieuw."
+  - when: { newCommits: { min: 2 } }
+    text: "Er zijn meer dan vijf commits. Je maakte dus meer dan één nieuwe commit. Klik boven in dit scherm op Herstel oefenmap en begin opnieuw."
+  - when: { all: [{ newCommits: { is: 1 } }, { not: { headFileContains: { path: prijzen.md, text: "Kaas: 5,50" } } }] }
+    text: "In de commit staat `Kaas: 5,50` niet meer. Die regel moet blijven. Klik boven in dit scherm op Herstel oefenmap en begin opnieuw."
+  - when: { newCommits: { is: 1 } }
+    text: "In de nieuwe commit staat de oude prijs nog niet. Bekijk nog eens de commit `Verander prijs brood`. Klik daarna boven in dit scherm op Herstel oefenmap en begin opnieuw."
+  - when: { fileStaged: folder.md }
+    text: "`folder.md` staat in het vak staging area. Het bestand staat dus ook klaar. Klik boven in dit scherm op Herstel oefenmap en kies opnieuw."
+  - when: { not: { filePending: prijzen.md } }
+    text: "`prijzen.md` staat nog niet in het vak working directory. Heb je het bestand al veranderd en opgeslagen? Zoek eerst de oude prijs in de geschiedenis."
+  - when: { not: { workingFileContains: { path: prijzen.md, text: "Brood: 3,00" } } }
+    text: "In `prijzen.md` staat nog niet de oude prijs. Kijk in de commit `Verander prijs brood` naar de regel met een `-` ervoor."
+  - when: { nothingStaged: true }
+    text: "In het vak staging area staat: `geen wijzigingen`. Er staat dus nog niets klaar."
+  - when: { newCommits: { is: 0 } }
+    text: "`prijzen.md` staat in het vak staging area. Het bestand staat dus klaar. Er is nog geen nieuwe cirkel in het vak repository."
+success: "Je vond de oude prijs terug in de geschiedenis. In het vak working directory staat alleen nog `folder.md`. Je koos zelf welke commando's je nodig had."
+questions:
+  - text: "Je zocht wat er in één oude commit veranderde. Waarom had je daarvoor een hash nodig?"
+    options:
+      - { text: "De hash zet het bestand vanzelf terug.", feedback: "Je zette de regel zelf terug. Met de hash keek je alleen." }
+      - { text: "De hash wijst precies één commit aan.", correct: true, feedback: "Zo wist Git welke commit jij wilde zien." }
+      - { text: "De hash is het bericht van de commit.", feedback: "Het bericht schrijf je zelf. De hash maakt Git." }
+  - text: "Je nieuwste commit heeft de hash `{hash1}`. Wat zie je als je die bekijkt met `git show`?"
+    options:
+      - { text: "Alleen de namen van alle bestanden in de map", feedback: "`git show` laat zien wat er in één commit veranderde." }
+      - { text: "De wijziging in `folder.md`", feedback: "`folder.md` zit niet in je commit. Het bestand staat nog in de working directory." }
+      - { text: "De regel in `prijzen.md` die jij hebt teruggezet", correct: true, feedback: "Die regel heeft een `+`. De regel die je weghaalde, heeft een `-`." }
+  - text: "In de tekening staat {pending} nog in de working directory. Met welk commando zie je dat in de terminal?"
+    options:
+      - { text: "`git status`", correct: true, feedback: "Je ziet het bestand onder `Changes not staged for commit:`." }
+      - { text: "`git log`", feedback: "Daarmee zie je alleen commits. Deze wijziging zit niet in een commit." }
+      - { text: "`git init`", feedback: "Daarmee maak je een repository. Die is er al." }
+help:
+  question: "In welke commit is de regel veranderd? Hoe kun je in die commit kijken?"
+  look: "Kijk in de tekening of met `git log --oneline` naar `Verander prijs brood`. Welke hash hoort erbij? Zie je onderaan `:`? Druk op de pijl omlaag om verder te lezen en op `q` om te stoppen."
+  hint: "Je hebt drie delen: de oude regel zoeken, het bestand veranderen en een commit maken. Zet alleen `prijzen.md` klaar."
+  choice:
+    text: "Je bekijkt de commit `Verander prijs brood`. Waar staat de oude prijs?"
+    options:
+      - { text: "Op de regel met een `+` ervoor", feedback: "Dat is de regel die er in die commit bij kwam." }
+      - { text: "Op de regel met een `-` ervoor", correct: true, feedback: "Dat is de oude regel. Die wil je terugzetten." }
+      - { text: "Op de regel met `Author:`", feedback: "Daar staat wie de commit maakte." }
+  smallerStep: "Zoek eerst alleen de oude prijs. Schrijf de regel op. Verander daarna pas het bestand."
+demo:
+  - command: git log --oneline
+    explain: "`Verander prijs brood` heeft de hash `{hash3}`. In deze commit is de regel veranderd."
+  - command: git show {hash3}
+    explain: "Voor `Brood: 3,00` staat een `-`. Dat is de oude regel."
+  - write: { path: prijzen.md, text: "Appel: 1,00\nBrood: 3,00\nKaas: 5,50\n" }
+    explain: "`Brood: 3,00` staat weer in `prijzen.md`. De andere regels zijn hetzelfde gebleven."
+  - command: git add prijzen.md
+    explain: "Alleen `prijzen.md` staat in het vak staging area. `folder.md` blijft in het vak working directory."
+  - command: git commit -m "Zet oude prijs van brood terug"
+    explain: "Bovenaan staat een nieuwe cirkel. De oude commits staan er ook nog. De geschiedenis blijft dus compleet."
+followUp:
+  title: Help een kapper met de geschiedenis
+  setup:
+    - init: true
+    - write: { path: tarieven.md, text: "Knippen: 20 euro\nWassen: 5 euro\n" }
+    - stage: tarieven.md
+    - commit: Voeg tarieven toe
+    - write: { path: tarieven.md, text: "Knippen: 28 euro\nWassen: 5 euro\n" }
+    - stage: tarieven.md
+    - commit: Verander tarief
+    - write: { path: actie.md, text: "Nog niet af\n" }
+  steps:
+    - question:
+        text: "Je wilt weten wat er in de commit `Verander tarief` veranderde. Wat zoek je eerst?"
+        options:
+          - { text: "De hash van die commit", correct: true, feedback: "Met de hash kun je in de commit kijken." }
+          - { text: "De naam van de maker", feedback: "Alle commits in `oefenmap` hebben dezelfde maker." }
+      do:
+        what: "Bekijk de commit `Verander tarief`. Beantwoord daarna de vraag."
+        where: "In de terminal, onder aan je scherm. Je bent in `oefenmap`."
+        result: "Je ziet een regel met `-` en een regel met `+`."
+      ask:
+        text: "Welke regel stond er eerst?"
+        options:
+          - { text: "`Knippen: 28 euro`", feedback: "Voor deze regel staat een `+`. Dat is de nieuwe regel." }
+          - { text: "`Knippen: 20 euro`", correct: true, feedback: "Voor deze regel staat een `-`. Dat is de oude regel." }
+      hint: "Zoek de hash met `git log --oneline`. Gebruik die achter `git show`."
+    - question:
+        text: "Je zet de oude regel terug. Verandert de oude commit daardoor?"
+        options:
+          - { text: "Ja, de oude commit verdwijnt.", feedback: "Een commit blijft bestaan. Jij maakt straks een nieuwe." }
+          - { text: "Nee, je verandert alleen het bestand in je map.", correct: true, feedback: "De oude commits blijven in de geschiedenis staan." }
+      do:
+        what: "Zoek in `tarieven.md` de regel `Knippen: 28 euro`. Verander die regel in `Knippen: 20 euro`. Sla het bestand op."
+        where: "In de editor, naast deze uitleg. De knop hieronder opent `tarieven.md`."
+        result: "In de tekening staat `tarieven.md` in het vak working directory."
+        openFile: tarieven.md
+      check: { workingFileContains: { path: tarieven.md, text: "Knippen: 20 euro" } }
+      hint: "Zie je een rondje `●` naast de bestandsnaam? Sla het bestand dan op met Ctrl+S (Mac: Cmd+S)."
+    - question:
+        text: "`actie.md` is nog niet af. Wat zet je klaar?"
+        options:
+          - { text: "Alleen `tarieven.md`", correct: true, feedback: "Zo blijft `actie.md` buiten de commit." }
+          - { text: "Alle bestanden", feedback: "Dan komt `actie.md` ook in de commit." }
+      do:
+        what: "Zet `tarieven.md` klaar. Laat `actie.md` staan."
+        where: "In de terminal, onder aan je scherm. Je bent in `oefenmap`."
+        result: "In de tekening staat `tarieven.md` in het vak staging area."
+      check:
+        any:
+          - all: [{ fileStaged: tarieven.md }, { not: { fileStaged: actie.md } }]
+          - all: [{ headCommitFiles: [tarieven.md] }, { newCommits: { min: 1 } }]
+      hint: "Gebruik `git add` met alleen `tarieven.md`."
+    - question:
+        text: "Hoe zie je straks met `git log` dat de commit gelukt is?"
+        options:
+          - { text: "Mijn bericht staat onderaan.", feedback: "Onderaan staat de oudste commit." }
+          - { text: "Mijn bericht staat bovenaan.", correct: true, feedback: "Bovenaan staat altijd de nieuwste commit." }
+      do:
+        what: "Maak een commit met een duidelijk bericht."
+        where: "In de terminal, onder aan je scherm. Je bent in `oefenmap`."
+        result: "Bovenaan in het vak repository staat een nieuwe cirkel met jouw bericht."
+      check: { all: [{ headCommitFiles: [tarieven.md] }, { newCommits: { min: 1 } }] }
+      hint: "Gebruik `git commit`, daarna `-m` en daarna je bericht."

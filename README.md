@@ -3,7 +3,8 @@
 VS Code extension that teaches first-year HBO-ICT students Git and GitLab by doing.
 Student-facing text is Dutch (level 2F). Code and technical documentation are English.
 
-Status: the preparation (De terminal) and section 1 (Basis) are complete and ready for a test with students.
+Status: the preparation (De terminal), section 1 (Basis) and section 2 (Geschiedenis bekijken) are complete and ready
+for a test with students. Badge icons: https://game-icons.net, CC BY 3.0, see `lessons/gedeeld/iconen/LICENSE.md`.
 Approved design (Dutch): https://claude.ai/artifact/TkAcmY8iuUWW2kH31TtccR
 
 ## Commands

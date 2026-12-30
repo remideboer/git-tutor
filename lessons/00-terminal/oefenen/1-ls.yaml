@@ -6,8 +6,8 @@ setup:
   - write: { path: brieven/oma.md, text: "# Brief\n" }
   - write: { path: adres.md, text: "# Adres\n" }
 do:
-  what: "Bekijk met `ls` wat er in deze map staat. Beantwoord daarna de vraag."
-  where: "In de terminal."
+  what: "Bekijk met `ls` wat er in `oefenmap` staat. Beantwoord daarna de vraag."
+  where: "In de terminal, onder aan je scherm. Je begint in `oefenmap`."
   result: "Je ziet drie namen."
 after: { here: ".", tree: [adres.md, boeken/, boeken/roman.md, brieven/, brieven/oma.md] }
 ask:
@@ -44,8 +44,8 @@ followUp:
           - { text: "Ik wil kijken. Ik wil niet naar een andere map.", correct: true, feedback: "`ls` kijkt en `cd` gaat ergens heen." }
           - { text: "Ik wil een map maken.", feedback: "Daarvoor gebruik je `mkdir`." }
       do:
-        what: "Bekijk wat er in deze map staat. Beantwoord daarna de vraag."
-        where: "In de terminal."
+        what: "Bekijk wat er in `oefenmap` staat. Beantwoord daarna de vraag."
+        where: "In de terminal, onder aan je scherm. Je begint in `oefenmap`."
         result: "Je ziet drie namen."
       ask:
         text: "Hoeveel bestanden zie je?"

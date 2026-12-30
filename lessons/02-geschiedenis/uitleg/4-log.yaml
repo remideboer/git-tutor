@@ -1,0 +1,77 @@
+id: uitleg-log
+title: Bekijk al je commits
+learningGoals: [log]
+newConcept: "`git log`"
+setup:
+  - init: true
+  - write: { path: reis.md, text: "# Reis\n\nVervoer: trein\n" }
+  - stage: reis.md
+  - commit: Voeg vervoer toe
+  - write: { path: reis.md, text: "# Reis\n\nVervoer: trein\nSlapen: hotel\n" }
+  - stage: reis.md
+  - commit: Voeg hotel toe
+  - write: { path: reis.md, text: "# Reis\n\nVervoer: trein\nSlapen: camping\n" }
+  - stage: reis.md
+do:
+  what: "Typ `git log` en druk op Enter. Beantwoord daarna de vraag."
+  where: "In de terminal, onder aan je scherm. Je bent in `oefenmap`."
+  result: "Je ziet twee keer het woord `commit` vooraan een regel. Er zijn dus twee commits."
+after: { working: [], staged: [reis.md], commits: [Voeg hotel toe, Voeg vervoer toe] }
+ask:
+  text: "Welk bericht hoort bij de nieuwste commit?"
+  options:
+    - { text: "`Voeg vervoer toe`", feedback: "Dit bericht staat onderaan. Onderaan staat de oudste commit." }
+    - { text: "`Voeg hotel toe`", correct: true, feedback: "Dit bericht staat bovenaan. Bovenaan staat de nieuwste commit." }
+    - { text: "`Student`", feedback: "Dit staat achter `Author:`. Dat is de naam van de maker." }
+diagnose: []
+success: "`Voeg hotel toe` staat bovenaan. Dat is dus de nieuwste commit. Je ziet niets over de camping. Die wijziging staat klaar, maar zit nog niet in een commit."
+gitSays:
+  - line: "commit 4a26f13b90704c63e6f5e1300bd8e841a3c04f13"
+    meaning: "Hier begint een commit. Achter `commit` staat de hash. Jouw hash is anders. Daarover gaat de volgende stap."
+  - line: "Author: Student <student@example.invalid>"
+    meaning: "*Author* betekent maker. In deze oefenmap heet je `Student`. In een eigen project staat hier jouw naam."
+  - line: "Date:   Wed Dec 30 10:00:00 2026 +0100"
+    meaning: "*Date* betekent datum. Je ziet de dag en de tijd van de commit."
+  - line: "Voeg hotel toe"
+    meaning: "Dit is het bericht van de commit. Er staan een paar spaties voor."
+  - line: "Voeg vervoer toe"
+    meaning: "Dit bericht hoort bij de tweede commit in de lijst. Die commit is ouder."
+help:
+  question: "Hoeveel commits zie je in de terminal? Waar begint elke commit?"
+  look: "Zoek in de terminal de regels die beginnen met `commit`. Kijk welk bericht onder de bovenste staat. Zie je onderaan `:`? Druk op de pijl omlaag om verder te lezen en op `q` om te stoppen."
+  hint: "Git zet de nieuwste commit altijd bovenaan. In de tekening is dat ook zo."
+  choice:
+    text: "Waar staat de oudste commit in de lijst?"
+    options:
+      - { text: "Bovenaan", feedback: "Bovenaan staat de nieuwste commit." }
+      - { text: "Onderaan", correct: true, feedback: "De nieuwste commit staat dus op de andere plek." }
+  smallerStep: "Typ `git log`. Zoek alleen het eerste bericht. Dat staat onder `Date:`."
+demo:
+  - command: git log
+    explain: "Bovenaan staat de commit met `Voeg hotel toe`. Dat is de nieuwste commit. De oudste commit staat onderaan."
+followUp:
+  title: Bekijk de commits van je lied
+  setup:
+    - init: true
+    - write: { path: lied.md, text: "Titel: Zomer\n" }
+    - stage: lied.md
+    - commit: Voeg titel toe
+    - write: { path: lied.md, text: "Titel: Zomer\nMaat: vier\n" }
+    - stage: lied.md
+    - commit: Voeg maat toe
+  steps:
+    - question:
+        text: "Wat laat `git log` zien?"
+        options:
+          - { text: "Alle commits, met de nieuwste bovenaan", correct: true, feedback: "Bij elke commit staat ook het bericht." }
+          - { text: "Alle wijzigingen die nog niet in een commit zitten", feedback: "Die zie je met `git status`." }
+      do:
+        what: "Typ `git log` en druk op Enter. Beantwoord daarna de vraag."
+        where: "In de terminal, onder aan je scherm. Je bent in `oefenmap`."
+        result: "Je ziet twee commits."
+      ask:
+        text: "Welke commit is het oudst?"
+        options:
+          - { text: "`Voeg maat toe`", feedback: "Dit bericht staat bovenaan. Dat is de nieuwste commit." }
+          - { text: "`Voeg titel toe`", correct: true, feedback: "Dit bericht staat onderaan. Dat is de oudste commit." }
+      hint: "Kijk welk bericht onderaan staat."

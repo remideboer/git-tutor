@@ -1,0 +1,97 @@
+# Elke vraag heeft minstens twee varianten. Na een gemist antwoord komt de volgende variant.
+# "output" is tekst uit de terminal die bij de vraag hoort.
+questions:
+  - id: quiz-status
+    learningGoal: status
+    variants:
+      - text: "Je typt `git status` en ziet dit. Wat komt er in je volgende commit?"
+        output: |
+          Changes to be committed:
+          	modified:   a.md
+
+          Changes not staged for commit:
+          	modified:   b.md
+        options:
+          - { text: "`a.md` en `b.md`", feedback: "`b.md` staat onder `Changes not staged for commit:`. Dat bestand staat dus nog niet klaar." }
+          - { text: "Alleen `a.md`", correct: true, feedback: "`a.md` staat onder `Changes to be committed:`. Dat betekent: komt in de volgende commit." }
+          - { text: "Alleen `b.md`", feedback: "`b.md` staat onder `Changes not staged for commit:`. Dat betekent: nog niet klaargezet." }
+      - text: "Je typt `git status` en ziet dit. Wat weet je over `plan.md`?"
+        output: |
+          Untracked files:
+          	plan.md
+        options:
+          - { text: "Git volgt dit bestand nog niet.", correct: true, feedback: "Het is een nieuw bestand. Je kunt het klaarzetten met `git add`." }
+          - { text: "Het bestand zit al in een commit.", feedback: "*Untracked* betekent: Git volgt het bestand nog niet." }
+          - { text: "Het bestand is verwijderd.", feedback: "Het bestand staat gewoon in je map." }
+      - text: "Je was even weg. Je weet niet meer wat je al hebt klaargezet. Wat doe je eerst?"
+        options:
+          - { text: "Ik typ `git commit`.", feedback: "Dan bewaar je iets zonder te weten wat het is. Kijk eerst." }
+          - { text: "Ik begin opnieuw met `git init`.", feedback: "De repository is er al. Je hoeft alleen te kijken." }
+          - { text: "Ik typ `git status`.", correct: true, feedback: "Je ziet dan waar je wijzigingen staan. Er verandert niets." }
+  - id: quiz-diff
+    learningGoal: diff
+    variants:
+      - text: "Je typt `git diff` en ziet dit. Wat is er gebeurd?"
+        output: |
+          -Prijs: 10 euro
+          +Prijs: 12 euro
+        options:
+          - { text: "De prijs is veranderd van 12 naar 10 euro.", feedback: "Voor de oude regel staat een `-`. Voor de nieuwe regel staat een `+`." }
+          - { text: "De prijs is veranderd van 10 naar 12 euro.", correct: true, feedback: "Voor `10 euro` staat een `-`. Dat is de oude regel." }
+          - { text: "Er staan nu twee prijzen in het bestand.", feedback: "De regel met `-` staat niet meer in het bestand." }
+      - text: "Je typt `git diff` en ziet dit. Welke regel is nieuw?"
+        output: |2
+           Maandag: zwemmen
+          +Dinsdag: fietsen
+           Woensdag: rust
+        options:
+          - { text: "`Maandag: zwemmen`", feedback: "Voor deze regel staat geen teken. De regel is hetzelfde gebleven." }
+          - { text: "`Dinsdag: fietsen`", correct: true, feedback: "Voor deze regel staat een `+`. De regel is erbij gekomen." }
+          - { text: "`Woensdag: rust`", feedback: "Voor deze regel staat geen teken. De regel is hetzelfde gebleven." }
+  - id: quiz-diff-staged
+    learningGoal: diff
+    variants:
+      - text: "Je typt `git diff` en ziet geen tekst. In `git status` staat `a.md` onder `Changes to be committed:`. Hoe kan dat?"
+        options:
+          - { text: "De wijziging is weg.", feedback: "De wijziging staat klaar. Dat zie je aan de kop in `git status`." }
+          - { text: "Git heeft al een commit gemaakt.", feedback: "Er staat *to be committed*. De commit moet dus nog komen." }
+          - { text: "De wijziging staat al klaar.", correct: true, feedback: "Met `git diff --staged` zie je die wel." }
+      - text: "Je wilt controleren wat er in je volgende commit komt. Welk commando laat de regels zien?"
+        options:
+          - { text: "`git diff --staged`", correct: true, feedback: "*Staged* betekent klaargezet. Dat is precies wat in de commit komt." }
+          - { text: "`git log`", feedback: "Daarmee zie je alleen commits die er al zijn." }
+          - { text: "`git init`", feedback: "Daarmee maak je een repository." }
+  - id: quiz-log
+    learningGoal: log
+    variants:
+      - text: "Je typt `git log --oneline` en ziet dit. Welke commit is het oudst?"
+        output: |
+          c41d8a2 Verbeter titel
+          9be07f5 Voeg foto toe
+          1a6e3d0 Maak pagina
+        options:
+          - { text: "`Verbeter titel`", feedback: "Deze commit staat bovenaan. Dat is de nieuwste." }
+          - { text: "`Voeg foto toe`", feedback: "Er staat nog een commit onder. Die is ouder." }
+          - { text: "`Maak pagina`", correct: true, feedback: "Deze commit staat onderaan. Onderaan staat de oudste commit." }
+      - text: "Je hebt een bestand veranderd en opgeslagen. Zie je die wijziging in `git log`?"
+        options:
+          - { text: "Nee, `git log` laat alleen commits zien.", correct: true, feedback: "Je wijziging zit nog niet in een commit." }
+          - { text: "Ja, `git log` laat alles zien wat ik opsla.", feedback: "Opslaan is nog geen commit." }
+          - { text: "Ja, maar alleen met een hash.", feedback: "Alleen commits hebben een hash. Deze wijziging zit niet in een commit." }
+  - id: quiz-hash
+    learningGoal: hash
+    variants:
+      - text: "Je ziet deze regels. Je wilt weten wat er in `Voeg foto toe` veranderde. Wat typ je?"
+        output: |
+          c41d8a2 Verbeter titel
+          9be07f5 Voeg foto toe
+          1a6e3d0 Maak pagina
+        options:
+          - { text: "`git show c41d8a2`", feedback: "Deze hash hoort bij `Verbeter titel`." }
+          - { text: "`git show 9be07f5`", correct: true, feedback: "Deze hash staat op dezelfde regel als `Voeg foto toe`." }
+          - { text: "`git show Voeg foto toe`", feedback: "Git zoekt een commit op de hash. Het bericht werkt hier niet." }
+      - text: "Twee commits hebben allebei het bericht `Verbeter tekst`. Hoe houdt Git ze uit elkaar?"
+        options:
+          - { text: "Elke commit heeft een eigen hash.", correct: true, feedback: "Met de hash wijs je precies één commit aan." }
+          - { text: "Git verwijdert de oudste commit.", feedback: "Git bewaart ze allebei." }
+          - { text: "Dat kan Git niet.", feedback: "Dat kan wel. Elke commit krijgt een eigen naam van Git." }

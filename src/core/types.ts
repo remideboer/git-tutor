@@ -2,7 +2,8 @@
 import type { Theme } from "./colours.ts";
 
 export interface Option { text: string; correct?: boolean; feedback: string }
-export interface Question { text: string; options: Option[] }
+/** `output` is text from the terminal that belongs to the question. */
+export interface Question { text: string; output?: string; options: Option[] }
 
 /** Repository checks. One object holds exactly one key. */
 export type Check =
@@ -35,11 +36,16 @@ export interface Picture {
   working?: string[];
   staged?: string[];
   commits?: string[];
+  /** The short hash of every commit in the picture. Only the section about history shows them. */
+  hashes?: string[];
   /** A drawing of folders instead of the three Git boxes. A folder ends with a slash. */
   tree?: string[];
   /** The folder the terminal is in, seen from the practice folder; "." is the practice folder itself. */
   here?: string;
 }
+
+/** Two versions of one file next to each other. The lines that differ get a minus or plus sign. */
+export interface Compare { file: string; old: string[]; new: string[]; newIn: "working" | "staged" | "repository" }
 
 export interface Instruction { what: string; where: string; result: string; openFile?: string; openExplorer?: boolean }
 
@@ -67,13 +73,14 @@ export interface Task {
   newConcept?: string;
   /** Markdown. Everything after "## Meer weten" becomes collapsible. */
   text?: string;
+  compare?: Compare;
   setup: SetupStep[];
   do: Instruction;
   after?: Picture;
   /** An extra picture between before and after, for a task with two commands. */
   halfway?: Picture & { title: string };
   check: Check;
-  /** The task is finished by the right answer, for a step that leaves no trace in the repository. Replaces `check`. */
+  /** The task is finished by the right answer, for a step that leaves no trace in the repository. With a `check` too, both are needed. */
   ask?: Question;
   diagnose: { when: Check; text: string }[];
   success: string;
@@ -108,8 +115,8 @@ export interface Section {
   duration: string;
   /** Explains the subject on the first screen. */
   intro: string;
-  /** "folders" draws a folder tree instead of the three Git boxes. */
-  picture?: "folders";
+  /** "folders" draws a folder tree instead of the three Git boxes. "history" adds the hash to every commit. */
+  picture?: "folders" | "history";
   startCheck?: StartCheck;
   learningGoals: LearningGoal[];
   explanation: Task[];
@@ -133,7 +140,7 @@ export interface GitErrorRule {
   firstStep: string;
 }
 
-export interface Badge { id: string; title: string; description: string; tasks: string[] }
+export interface Badge { id: string; title: string; description: string; tasks: string[]; icon: string; author: string; /** Content of the icon file. */ svg: string }
 
 export interface Course { sections: SectionEntry[]; errors: GitErrorRule[]; badges: Badge[]; themes: Theme[] }
 

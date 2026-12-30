@@ -1,0 +1,87 @@
+id: uitleg-klaar
+title: Zet klaar en kijk opnieuw
+learningGoals: [status]
+newConcept: "`Changes to be committed`"
+setup:
+  - init: true
+  - write: { path: reis.md, text: "# Reis\n\nVervoer: trein\n" }
+  - stage: reis.md
+  - commit: Voeg vervoer toe
+  - write: { path: reis.md, text: "# Reis\n\nVervoer: trein\nSlapen: hotel\n" }
+  - stage: reis.md
+  - commit: Voeg hotel toe
+  - write: { path: reis.md, text: "# Reis\n\nVervoer: trein\nSlapen: camping\n" }
+do:
+  what: "Typ eerst `git add reis.md`. Typ daarna `git status`. Beantwoord dan de vraag."
+  where: "In de terminal, onder aan je scherm. Je bent in `oefenmap`. Je gebruikt twee commando's."
+  result: "In de tekening staat `reis.md` in het vak staging area. In de terminal staat een andere kop boven `modified:`."
+after: { working: [], staged: [reis.md], commits: [Voeg hotel toe, Voeg vervoer toe] }
+check: { fileStaged: reis.md }
+ask:
+  text: "Onder welke kop staat `reis.md` nu?"
+  options:
+    - { text: "`Changes to be committed:`", correct: true, feedback: "Dat betekent: deze wijzigingen komen in de volgende commit." }
+    - { text: "`Changes not staged for commit:`", feedback: "Die kop zag je voor `git add`. Kijk naar het antwoord van je laatste `git status`." }
+diagnose:
+  - when: { fileInWorkingDirectory: reis.md }
+    text: "`reis.md` staat nog in het vak working directory van de tekening. Zet de wijziging eerst klaar met `git add`."
+success: "`reis.md` staat onder `Changes to be committed:`. Dat is hetzelfde als het vak staging area in de tekening, de staging area."
+gitSays:
+  - line: "On branch main"
+    meaning: "Deze regel ken je al. `git add` zelf gaf geen antwoord. Dat hoort zo."
+  - line: "Changes to be committed:"
+    meaning: "*To be committed* betekent: komt in de volgende commit. Hieronder staan dus bestanden uit de staging area."
+  - line: "(use \"git restore --staged <file>...\" to unstage)"
+    meaning: "Dit is een tip om iets weer uit de staging area te halen. Die heb je nu niet nodig."
+  - line: "modified:   reis.md"
+    meaning: "Hier staat weer de naam van je bestand. Alleen de kop erboven is anders."
+help:
+  question: "Wat veranderde er in de tekening na `git add reis.md`?"
+  look: "Kijk in de terminal helemaal onderaan. Daar staat het antwoord van je laatste commando."
+  hint: "*To be committed* betekent: klaar voor de volgende commit."
+  choice:
+    text: "`reis.md` staat in de staging area. Wat gebeurt er bij de volgende commit?"
+    options:
+      - { text: "De wijziging komt in de commit.", correct: true, feedback: "Zoek nu de kop die dat zegt." }
+      - { text: "De wijziging blijft staan.", feedback: "Alles in de staging area gaat mee in de commit." }
+  smallerStep: "Doe eerst alleen `git add reis.md`. Kijk of `reis.md` in het vak staging area staat."
+demo:
+  - command: git add reis.md
+    explain: "`reis.md` staat nu in het vak staging area. De wijziging staat klaar."
+  - command: git status
+    explain: "Git noemt `reis.md` nu onder `Changes to be committed:`. De wijziging komt dus in de volgende commit."
+followUp:
+  title: Zet je adres klaar en kijk
+  setup:
+    - init: true
+    - write: { path: adres.md, text: "Straat: Lindelaan 1\n" }
+    - stage: adres.md
+    - commit: Voeg adres toe
+    - write: { path: adres.md, text: "Straat: Lindelaan 1\nStad: Arnhem\n" }
+  steps:
+    - question:
+        text: "Je wilt dat `adres.md` in de volgende commit komt. Wat doe je eerst?"
+        options:
+          - { text: "`adres.md` klaarzetten", correct: true, feedback: "Git neemt alleen mee wat klaarstaat." }
+          - { text: "`git status` typen", feedback: "Daarmee kijk je alleen. Er komt niets klaar te staan." }
+      do:
+        what: "Zet `adres.md` klaar."
+        where: "In de terminal, onder aan je scherm. Je bent in `oefenmap`."
+        result: "In de tekening staat `adres.md` in het vak staging area."
+      check: { fileStaged: adres.md }
+      hint: "Gebruik `git add` met de naam van dit bestand."
+    - question:
+        text: "Hoe controleer je zonder tekening of `adres.md` klaarstaat?"
+        options:
+          - { text: "Met `git init`", feedback: "Daarmee maak je een repository. Die is er al." }
+          - { text: "Met `git status`", correct: true, feedback: "De kop vertelt waar het bestand staat." }
+      do:
+        what: "Typ `git status`. Beantwoord daarna de vraag."
+        where: "In de terminal, onder aan je scherm. Je bent in `oefenmap`."
+        result: "Je ziet een kop met daaronder `adres.md`."
+      ask:
+        text: "Welke kop zie je?"
+        options:
+          - { text: "`Changes not staged for commit:`", feedback: "Kijk naar het antwoord van je laatste commando." }
+          - { text: "`Changes to be committed:`", correct: true, feedback: "`adres.md` komt dus in de volgende commit." }
+      hint: "Zoek in het laatste antwoord een regel met een dubbele punt aan het einde."

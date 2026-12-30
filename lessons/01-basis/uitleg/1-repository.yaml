@@ -12,8 +12,8 @@ after: { working: [plan.md], staged: [], commits: [] }
 check: { isRepository: true }
 diagnose:
   - when: { isRepository: false }
-    text: "In de tekening staat nog: `nog niet aanwezig`. Deze map is dus nog geen repository."
-success: "In het vak repository staat nu `nog geen commits`. Daaraan zie je dat deze map een repository is. Git kan hier je werk bewaren."
+    text: "In de tekening staat nog: `nog niet aanwezig`. `oefenmap` is dus nog geen repository."
+success: "In het vak repository staat nu `nog geen commits`. Daaraan zie je dat `oefenmap` een repository is. Git kan nu je werk bewaren."
 gitSays:
   - line: "Initialized empty Git repository in .../oefenmap/.git/"
     meaning: "Je ziet `Initialized` en `Git repository`. Dat betekent: Git heeft een repository gemaakt."
@@ -24,7 +24,7 @@ help:
   look: "Kijk in de terminal. Staat er een spatie tussen de twee woorden? Heb je op Enter gedrukt?"
   hint: "Je maakt de repository met één kort commando. Er hoort geen bestandsnaam bij."
   choice:
-    text: "Welk commando maakt van deze map een repository?"
+    text: "Welk commando maakt van `oefenmap` een repository?"
     options:
       - { text: "`init`", feedback: "Een commando voor Git begint altijd met `git`." }
       - { text: "`git init`", correct: true, feedback: "`git init` maakt van een map een repository." }
@@ -32,7 +32,7 @@ help:
   smallerStep: "Typ eerst alleen `git` en een spatie. Typ daarna `init`."
 demo:
   - command: git init
-    explain: "Git maakt van deze map een repository. Je bestand `plan.md` verandert niet."
+    explain: "Git maakt van `oefenmap` een repository. Je bestand `plan.md` verandert niet."
 followUp:
   title: Maak een repository voor je foto's
   setup:
@@ -43,10 +43,10 @@ followUp:
         options:
           - { text: "Om de bestanden naar het internet te sturen", feedback: "`git init` werkt alleen op je eigen computer." }
           - { text: "Om de bestanden leeg te maken", feedback: "Je bestanden blijven precies hetzelfde." }
-          - { text: "Zodat Git in deze map je werk kan bewaren", correct: true, feedback: "In een gewone map kan Git nog niets bewaren." }
+          - { text: "Zodat Git in `oefenmap` je werk kan bewaren", correct: true, feedback: "In een gewone map kan Git nog niets bewaren." }
       do:
-        what: "Maak van deze map een repository."
-        where: "In de terminal."
+        what: "Maak van `oefenmap` een repository."
+        where: "In de terminal, onder aan je scherm. Je bent in `oefenmap`."
         result: "In de tekening staat in het vak repository nu: `nog geen commits`."
       check: { isRepository: true }
       hint: "Gebruik hetzelfde commando als in het voorbeeld."

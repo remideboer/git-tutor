@@ -246,3 +246,44 @@ test("explains the expected Git messages", async () => {
   await s.type("git add taken.md");
   assert.equal(s.engine.moment.error?.id, "bezet");
 });
+
+test("on every screen the button to go on is at the bottom, next to the previous button", async () => {
+  const seen = new Set<string>();
+  const look = (s: Student) => {
+    const html = renderScreen(s.engine);
+    const body = html.slice(html.indexOf('<div class="screen"'), html.indexOf("<nav"));
+    const nav = html.slice(html.indexOf("<nav"));
+    assert.doesNotMatch(body, new RegExp(`id="(?:continue|next|demo)"|>(?:${T.next}|${T.previous})</button>`));
+    const ids = [...nav.matchAll(/<button[^>]*? id="([^"]+)"/g)].map((m) => m[1]!);
+    assert.ok(ids.length <= 2 && (ids.length < 2 || ids[0] === "previous"), ids.join());
+    ids.forEach((id) => seen.add(`${s.engine.run.place.phase} ${id}`));
+    return ids;
+  };
+  const s = await new Student({ sectionId: "terminal" }).start();
+  look(s);
+  await s.engine.dispatch({ type: "next" });
+  await s.engine.dispatch({ type: "startCheck" });
+  const { engine } = s;
+  while (engine.startItem) {
+    look(s);
+    await engine.dispatch({ type: "skipItem" });
+    look(s);
+    if (engine.moment.item) await engine.dispatch({ type: "nextItem" });
+  }
+  assert.deepEqual(look(s), ["previous", "next"], "the result of the start check");
+  await engine.dispatch({ type: "startCheck" });
+  const question = engine.startQuestion(engine.startItem!);
+  await engine.dispatch({ type: "answer", option: question!.options.findIndex((o) => o.correct) });
+  assert.deepEqual(look(s), ["previous", "continue"], "an answered item of the start check");
+
+  const basis = await new Student().start();
+  await basis.goTo("oefenen-commit");
+  await basis.getStuck();
+  await basis.engine.dispatch({ type: "show" });
+  assert.deepEqual(look(basis), ["previous", "demo"]);
+  basis.engine.own.run = { ...basis.engine.run, mode: "do", place: { phase: "quiz" } };
+  await basis.engine.dispatch({ type: "goto", phase: "quiz" });
+  assert.deepEqual(look(basis), ["previous"]);
+  await basis.answerRight();
+  assert.deepEqual(look(basis), ["previous", "continue"]);
+});

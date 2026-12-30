@@ -1,0 +1,27 @@
+id: geschiedenis
+title: Geschiedenis bekijken
+goal: "Je kunt zien wat er in je repository is gebeurd. Je weet welk commando je daarvoor kiest."
+duration: "45 minuten"
+intro: "De **geschiedenis** van je repository is de rij van al je commits. In dit onderdeel leer je kijken. De nieuwe commando's veranderen niets aan je werk."
+picture: history
+learningGoals:
+  - id: status
+    name: Status
+    text: "Je leest met `git status` waar je wijzigingen staan."
+    exercise: oefenen-nieuw-bestand
+  - id: diff
+    name: Verschil
+    text: "Je bekijkt met `git diff` welke regels anders zijn."
+    exercise: oefenen-verschil
+  - id: log
+    name: Log
+    text: "Je leest met `git log` welke commits er zijn."
+    exercise: oefenen-log
+  - id: hash
+    name: Hash
+    text: "Je gebruikt een hash om één commit te bekijken."
+    exercise: oefenen-speuren
+explanation: [1-status, 2-verschil, 3-klaar, 4-log, 5-hash, 6-commit-bekijken]
+practice: [1-nieuw-bestand, 2-verschil, 3-klaar-bekijken, 4-log, 5-speuren, 6-eerst-kijken]
+challenges: [winkel, museum]
+nextStep: "Je hebt de geschiedenis onder controle. Het volgende onderdeel gaat over een repository op een andere plek."

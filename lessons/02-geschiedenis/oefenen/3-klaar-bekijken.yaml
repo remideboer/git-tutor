@@ -1,0 +1,71 @@
+id: oefenen-klaar-bekijken
+title: Bekijk wat er klaarstaat
+learningGoals: [diff]
+newConcept: "`git diff --staged`"
+setup:
+  - init: true
+  - write: { path: menu.md, text: "Soep: ui\nToetje: ijs\n" }
+  - stage: menu.md
+  - commit: Voeg menu toe
+  - write: { path: menu.md, text: "Soep: ui\nToetje: taart\n" }
+  - stage: menu.md
+do:
+  what: "Typ eerst `git diff`. Typ daarna `git diff --staged`. Beantwoord dan de vraag."
+  where: "In de terminal, onder aan je scherm. Je bent in `oefenmap`. Je gebruikt twee commando's."
+  result: "Na het eerste commando zie je geen tekst. Na het tweede zie je een regel met `-` en een regel met `+`."
+after: { working: [], staged: [menu.md], commits: [Voeg menu toe] }
+ask:
+  text: "Welk toetje komt er in de volgende commit?"
+  options:
+    - { text: "`Toetje: ijs`", feedback: "Voor deze regel staat een `-`. Dit is de oude regel." }
+    - { text: "`Toetje: taart`", correct: true, feedback: "Voor deze regel staat een `+`. De wijziging staat klaar voor de volgende commit." }
+    - { text: "Er komt niets in de volgende commit.", feedback: "Zag je geen tekst? Typ dan ook het tweede commando." }
+diagnose: []
+success: "Met `--staged` zag je de wijziging die klaarstaat. Zo controleer je wat er in je volgende commit komt."
+gitSays:
+  - meaning: "Na `git diff` zag je geen tekst. Dat betekent: alle wijzigingen staan al klaar."
+  - line: "-Toetje: ijs"
+    meaning: "Er staat een `-` voor. Dit staat in je laatste commit."
+  - line: "+Toetje: taart"
+    meaning: "Er staat een `+` voor. Dit komt in de volgende commit."
+help:
+  question: "In welk vak van de tekening staat `menu.md`?"
+  look: "Kijk naar je tweede commando. Staan er twee streepjes voor `staged`? Staat er een spatie voor de streepjes?"
+  hint: "`menu.md` staat al klaar. Gebruik dus het commando dat naar de staging area kijkt."
+  choice:
+    text: "Waarom laat `git diff` hier niets zien?"
+    options:
+      - { text: "Het bestand is niet veranderd.", feedback: "Er is wel iets veranderd. Dat zie je in het vak staging area van de tekening." }
+      - { text: "De wijziging staat al klaar.", correct: true, feedback: "Daarvoor gebruik je `git diff --staged`." }
+      - { text: "Git werkt niet goed.", feedback: "Geen tekst is hier een goed antwoord van Git." }
+  smallerStep: "Typ alleen `git diff --staged`. Zoek daarna de regel met een `+` ervoor."
+demo:
+  - command: git diff
+    explain: "Je ziet geen tekst. Er staan dus geen wijzigingen in de working directory."
+  - command: git diff --staged
+    explain: "Voor `Toetje: ijs` staat een `-`. Voor `Toetje: taart` staat een `+`. Het nieuwe toetje staat klaar."
+followUp:
+  title: Bekijk je klaargezette brief
+  setup:
+    - init: true
+    - write: { path: brief.md, text: "Beste buren\nTot zaterdag\n" }
+    - stage: brief.md
+    - commit: Voeg brief toe
+    - write: { path: brief.md, text: "Beste buren\nTot zondag\n" }
+    - stage: brief.md
+  steps:
+    - question:
+        text: "`brief.md` staat in de staging area. Hoe bekijk je wat er is veranderd?"
+        options:
+          - { text: "Met `git diff`", feedback: "Dat kijkt alleen naar wijzigingen die nog niet klaarstaan." }
+          - { text: "Met `git diff --staged`", correct: true, feedback: "*Staged* betekent klaargezet." }
+      do:
+        what: "Bekijk de wijziging in `brief.md` die klaarstaat in de staging area. Beantwoord daarna de vraag."
+        where: "In de terminal, onder aan je scherm. Je bent in `oefenmap`."
+        result: "Je ziet een regel met `-` en een regel met `+`."
+      ask:
+        text: "Welke dag staat er straks in de commit?"
+        options:
+          - { text: "Zondag", correct: true, feedback: "Voor die regel staat een `+`." }
+          - { text: "Zaterdag", feedback: "Voor die regel staat een `-`. Dat is de oude regel." }
+      hint: "Gebruik `git diff` met `--staged` erachter."

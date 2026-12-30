@@ -14,6 +14,11 @@ const DIFFICULT = [
 /** Terms that would replace a fixed English term. */
 const VARIANTS = ["werkmap", "tussenstation", "vastleggen", "committen", "stagen", "klaarzetgebied", "opslagplaats"];
 
+/** An instruction names the folder, box or window. The student should never have to guess what is meant. */
+const IMPLICIT: [RegExp, string][] = [
+  [/\bdeze map\b/i, "name the folder"], [/\b(?:eerste|tweede|derde) vak\b/i, "name the box"], [/^In de (?:terminal|editor)\./, "say where it is on the screen"],
+];
+
 const root = path.resolve(import.meta.dirname, "../lessons");
 const { problems } = loadCourse(root);
 const texts: { where: string; text: string }[] = [];
@@ -23,7 +28,7 @@ function collect(value: unknown, where: string): void {
   else if (Array.isArray(value)) value.forEach((v, i) => collect(v, `${where}.${i}`));
   else if (value && typeof value === "object") {
     for (const [key, v] of Object.entries(value)) {
-      if (!["setup", "check", "when", "state", "after", "id", "message", "command", "write", "openFile", "line", "shell", "tree", "here", "learningGoals", "light", "dark"].includes(key)) collect(v, `${where}.${key}`);
+      if (!["setup", "check", "when", "state", "after", "id", "message", "command", "write", "openFile", "line", "shell", "tree", "here", "learningGoals", "light", "dark", "output", "old", "new", "file", "newIn", "icon", "author", "svg"].includes(key)) collect(v, `${where}.${key}`);
     }
   }
 }
@@ -51,6 +56,9 @@ for (const { where, text } of texts) {
   for (const word of [...DIFFICULT, ...VARIANTS]) {
     if (new RegExp(`\\b${word}\\b`, "i").test(plain)) problems.push(`${where}: avoid "${word}": ${plain.trim().slice(0, 80)}`);
   }
+}
+for (const { where, text } of texts) {
+  for (const [pattern, advice] of IMPLICIT) if (pattern.test(text)) problems.push(`${where}: ${advice}: ${text.trim().slice(0, 80)}`);
 }
 for (const problem of problems) console.error(problem);
 console.log(`${texts.length} texts, ${sentences} sentences, ${(words / sentences).toFixed(1)} words per sentence, ${problems.length} problem(s).`);

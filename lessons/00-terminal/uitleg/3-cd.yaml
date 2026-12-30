@@ -48,8 +48,8 @@ followUp:
           - { text: "De map waarin de terminal is", correct: true, feedback: "Je bestanden blijven precies hetzelfde." }
           - { text: "De naam van de map `muziek`", feedback: "`cd` verandert geen namen." }
       do:
-        what: "Ga naar de map `muziek`. Typ daarna `ls` en beantwoord de vraag."
-        where: "In de terminal."
+        what: "Ga van `oefenmap` naar de map `muziek`. Typ daarna `ls` en beantwoord de vraag."
+        where: "In de terminal, onder aan je scherm. Je begint in `oefenmap`."
         result: "Je ziet de naam van één bestand."
       ask:
         text: "Welk bestand staat in `muziek`?"

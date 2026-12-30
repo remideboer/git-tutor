@@ -1,0 +1,86 @@
+id: uitleg-verschil
+title: Bekijk wat er is veranderd
+learningGoals: [diff]
+newConcept: "`git diff`"
+compare:
+  file: boeken.md
+  old: ["Boek: Oeroeg", "Plek: kast"]
+  new: ["Boek: Oeroeg", "Plek: tas"]
+  newIn: working
+setup:
+  - init: true
+  - write: { path: reis.md, text: "# Reis\n\nVervoer: trein\n" }
+  - stage: reis.md
+  - commit: Voeg vervoer toe
+  - write: { path: reis.md, text: "# Reis\n\nVervoer: trein\nSlapen: hotel\n" }
+  - stage: reis.md
+  - commit: Voeg hotel toe
+  - write: { path: reis.md, text: "# Reis\n\nVervoer: trein\nSlapen: camping\n" }
+do:
+  what: "Typ `git diff` en druk op Enter. Beantwoord daarna de vraag."
+  where: "In de terminal, onder aan je scherm. Je bent in `oefenmap`."
+  result: "Onderaan zie je een regel met `-` en een regel met `+`. Ze beginnen allebei met `Slapen`."
+after: { working: [reis.md], staged: [], commits: [Voeg hotel toe, Voeg vervoer toe] }
+ask:
+  text: "Wat stond er eerst in `reis.md`?"
+  options:
+    - { text: "`Slapen: camping`", feedback: "Voor deze regel staat een `+`. Dit is dus de nieuwe regel." }
+    - { text: "`Slapen: hotel`", correct: true, feedback: "Voor deze regel staat een `-`. Dit is dus de oude regel." }
+    - { text: "`Vervoer: trein`", feedback: "Voor deze regel staat geen `-` of `+`. Deze regel is hetzelfde gebleven." }
+diagnose: []
+success: "Voor `Slapen: hotel` staat een `-`. Voor `Slapen: camping` staat een `+`. De tekst *hotel* is dus veranderd in *camping*."
+gitSays:
+  - line: "diff --git a/reis.md b/reis.md"
+    meaning: "Hier begint het verschil in `reis.md`. De letters `a` en `b` staan voor oud en nieuw."
+  - line: "index 1111111..2222222 100644"
+    meaning: "Deze regel is voor Git zelf. Je mag hem overslaan. Jouw tekens zijn anders."
+  - line: "--- a/reis.md"
+    meaning: "`---` hoort bij de oude versie van het bestand."
+  - line: "+++ b/reis.md"
+    meaning: "`+++` hoort bij de nieuwe versie van het bestand."
+  - line: "@@ -1,4 +1,4 @@"
+    meaning: "Hier staat welke regels Git laat zien. In dit geval zijn dat regel 1 tot en met 4."
+  - line: "Vervoer: trein"
+    meaning: "Er staat geen `-` of `+` voor. Deze regel is dus hetzelfde gebleven."
+  - line: "-Slapen: hotel"
+    meaning: "Er staat een `-` voor. Dit is de oude regel."
+  - line: "+Slapen: camping"
+    meaning: "Er staat een `+` voor. Dit is de nieuwe regel."
+help:
+  question: "Welke twee regels lijken bijna hetzelfde?"
+  look: "Kijk in de terminal naar de laatste twee regels tekst. Welk teken staat er helemaal vooraan?"
+  hint: "Een `-` betekent: deze regel is weg. Een `+` betekent: deze regel is erbij gekomen."
+  choice:
+    text: "Er staat `-` voor een regel. Wat betekent dat?"
+    options:
+      - { text: "Het is een regel uit de oude versie.", correct: true, feedback: "Zoek nu die regel in de terminal." }
+      - { text: "Het is een regel uit de nieuwe versie.", feedback: "Voor een nieuwe regel staat een `+`." }
+      - { text: "De regel is hetzelfde gebleven.", feedback: "Dan staat er geen teken voor." }
+  smallerStep: "Zoek alleen de regel die begint met `-Slapen`. Lees wat erachter staat."
+demo:
+  - command: git diff
+    explain: "Voor `Slapen: hotel` staat een `-`. Voor `Slapen: camping` staat een `+`. Eerst stond er dus *hotel*."
+followUp:
+  title: Bekijk wat er in je planning is veranderd
+  setup:
+    - init: true
+    - write: { path: planning.md, text: "Lezen: maandag\nSchrijven: dinsdag\n" }
+    - stage: planning.md
+    - commit: Voeg planning toe
+    - write: { path: planning.md, text: "Lezen: maandag\nSchrijven: vrijdag\n" }
+  steps:
+    - question:
+        text: "Je wilt weten welke regels anders zijn. Welk commando kies je?"
+        options:
+          - { text: "`git status`", feedback: "Dat noemt alleen de naam van het bestand." }
+          - { text: "`git diff`", correct: true, feedback: "Dat laat de oude en de nieuwe regels zien." }
+      do:
+        what: "Typ `git diff` en druk op Enter. Beantwoord daarna de vraag."
+        where: "In de terminal, onder aan je scherm. Je bent in `oefenmap`."
+        result: "Je ziet een regel met `-` en een regel met `+`."
+      ask:
+        text: "Op welke dag staat *schrijven* nu?"
+        options:
+          - { text: "Vrijdag", correct: true, feedback: "Voor die regel staat een `+`. Dat is de nieuwe regel." }
+          - { text: "Dinsdag", feedback: "Voor die regel staat een `-`. Dat is de oude regel." }
+      hint: "Zoek de regel met `+` ervoor. Dat is de nieuwe regel."

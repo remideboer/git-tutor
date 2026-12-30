@@ -5,8 +5,8 @@ setup:
   - write: { path: links/deur.md, text: "# Deur\n" }
   - write: { path: rechts/raam.md, text: "# Raam\n" }
 do:
-  what: "Ga naar de map `links`. Ga daarna terug en ga naar de map `rechts`. Bekijk wat daar staat."
-  where: "In de terminal. Kijk na elke stap naar de naam vlak voor `{teken}`."
+  what: "Ga naar de map `links`. Ga daarna terug naar `oefenmap`. Ga dan naar de map `rechts`. Bekijk welk bestand in `rechts` staat."
+  where: "In de terminal, onder aan je scherm. Je begint in `oefenmap`. Kijk na elke stap naar de naam vlak voor `{teken}`."
   result: "Je ziet de naam van het bestand in `rechts`."
 after: { here: rechts, tree: [links/, links/deur.md, rechts/, rechts/raam.md] }
 ask:
@@ -47,8 +47,8 @@ followUp:
           - { text: "`nacht` staat niet in de map `dag`.", correct: true, feedback: "De terminal zoekt in de map waarin je bent." }
           - { text: "Je mag maar één keer `cd` typen.", feedback: "Je kunt `cd` zo vaak typen als je wilt." }
       do:
-        what: "Ga naar `dag`. Ga daarna via `oefenmap` naar `nacht` en bekijk wat daar staat."
-        where: "In de terminal."
+        what: "Ga naar `dag`. Ga daarna via `oefenmap` naar `nacht`. Bekijk welk bestand in `nacht` staat. Beantwoord daarna de vraag."
+        where: "In de terminal, onder aan je scherm. Je begint in `oefenmap`."
         result: "Je ziet de naam van het bestand in `nacht`."
       ask:
         text: "Welk bestand staat in `nacht`?"

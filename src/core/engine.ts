@@ -1,5 +1,5 @@
 import { evaluate } from "./checks.ts";
-import { toPicture, toTree, type RepoState } from "./git.ts";
+import { fillHashes, toPicture, toTree, type RepoState } from "./git.ts";
 import { describeChange } from "./picture.ts";
 import { allKnown, awardBadges, emptySection, emptyTask, isKnown, levelOf, loadProgress, newRun, tasksUntilOpen, type ProgressStore } from "./progress.ts";
 import type { Sandbox } from "./sandbox.ts";
@@ -117,7 +117,8 @@ export class Engine {
   }
 
   picture(state: RepoState, here?: string): Picture {
-    return this.section.picture === "folders" ? toTree(state, here) : toPicture(state);
+    if (this.section.picture === "folders") return toTree(state, here);
+    return { ...toPicture(state), ...(this.section.picture === "history" ? { hashes: state.commits.map((c) => c.hash) } : {}) };
   }
 
   /** The situation now. After a finished step without a signal from VS Code, the lesson knows where the student is. */
@@ -479,7 +480,8 @@ export class Engine {
       run.questionAnswered = true;
       await this.refresh();
       this.moment.changes = [];
-      await this.finishIfReady();
+      // The answer is right, but the task also asks for an action.
+      if (!(await this.finishIfReady()) && run.mode === "do") this.moment.notYet = this.diagnose();
     }
   }
 
@@ -520,7 +522,8 @@ export class Engine {
     if (run.step === 0) await this.build(task.setup);
     if (run.step < task.demo.length) {
       try {
-        await this.sandbox.runDemoStep(task.demo[run.step]!);
+        const step = task.demo[run.step]!;
+        await this.sandbox.runDemoStep(step.command ? { ...step, command: fillHashes(step.command, this.state) } : step);
       } catch {
         run.step = 0;
         this.moment.notice = T.demoRestarted;

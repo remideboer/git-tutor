@@ -3,7 +3,7 @@ import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
 import { Engine } from "../src/core/engine.ts";
-import { gitVariables } from "../src/core/git.ts";
+import { fillHashes, gitVariables } from "../src/core/git.ts";
 import { loadCourse } from "../src/core/loader.ts";
 import type { ProgressStore } from "../src/core/progress.ts";
 import { Sandbox, splitCommand } from "../src/core/sandbox.ts";
@@ -14,6 +14,7 @@ import type { Progress } from "../src/core/types.ts";
 export const lessons = path.resolve(import.meta.dirname, "../lessons");
 export const { course, problems } = loadCourse(lessons);
 export const section = course.sections.find((s) => s.id === "basis")!.section!;
+export const history = course.sections.find((s) => s.id === "geschiedenis")!.section!;
 export const terminal = course.sections.find((s) => s.id === "terminal")!.section!;
 
 /** Keeps progress as text, like VS Code does between sessions. */
@@ -51,7 +52,7 @@ export class Student {
 
   /** Runs a line as the terminal would: real Git, with Git's own log switched on. */
   async type(line: string): Promise<void> {
-    const [program, ...args] = splitCommand(line);
+    const [program, ...args] = splitCommand(fillHashes(line, this.engine.state));
     const cwd = path.join(this.sandbox.env.practiceDir, this.folder);
     if (program === "cd" || program === "mkdir") {
       const target = path.join(cwd, args[0]!);
@@ -77,10 +78,17 @@ export class Student {
     await this.engine.repositoryChanged();
   }
 
-  /** "edit file: text" changes a file, "right answer" and "wrong answer" answer a question, anything else is a command. */
+  async replace(file: string, text: string): Promise<void> {
+    fs.writeFileSync(this.sandbox.filePath(file), text);
+    await this.engine.repositoryChanged();
+  }
+
+  /** "edit file: text" adds a line, "write file: text" replaces everything (\\n is a new line), "right answer" and "wrong answer" answer a question, anything else is a command. */
   async act(line: string): Promise<void> {
     if (line === "right answer") return this.answerRight();
     if (line === "wrong answer") return this.answerWrong();
+    const write = /^write (\S+): (.*)$/.exec(line);
+    if (write) return this.replace(write[1]!, write[2]!.replaceAll("\\n", "\n"));
     const edit = /^edit (\S+): (.*)$/.exec(line);
     await (edit ? this.edit(edit[1]!, `${edit[2]}\n`) : this.type(line));
   }

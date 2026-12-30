@@ -8,14 +8,14 @@ setup:
   - stage: plan.md
 do:
   what: "Typ `git commit -m \"Voeg plan toe\"` en druk op Enter."
-  where: "In de terminal, onder aan je scherm."
+  where: "In de terminal, onder aan je scherm. Je bent in `oefenmap`."
   result: "In het vak repository staat een cirkel met `Voeg plan toe`. Die cirkel is je commit."
 after: { working: [], staged: [], commits: [Voeg plan toe] }
 check: { fileCommitted: plan.md }
 diagnose:
   - when: { fileStaged: plan.md }
-    text: "`plan.md` staat nog in het tweede vak, de staging area. In het vak repository staat nog: `nog geen commits`."
-success: "In de tekening zie je een cirkel met `Voeg plan toe`. Dat is je commit. Daarin is `plan.md` bewaard. In de eerste twee vakken staat nu: `geen wijzigingen`. Je bestand is niet weg. Het staat nog in je map."
+    text: "`plan.md` staat nog in het vak staging area. In het vak repository staat nog: `nog geen commits`."
+success: "In de tekening zie je een cirkel met `Voeg plan toe`. Dat is je commit. Daarin is `plan.md` bewaard. In de vakken working directory en staging area staat nu: `geen wijzigingen`. Je bestand is niet weg. Het staat nog in je map."
 gitSays:
   - line: "[main (root-commit) 74f6653] Voeg plan toe"
     meaning: "Tussen de haakjes `[` en `]` staan drie dingen. Eerst zie je `main` of `master`. Wat dat is, leer je in het onderdeel Branches."
@@ -56,7 +56,7 @@ followUp:
           - { text: "Het opent het bestand.", feedback: "Een commit opent geen bestanden. Hij bewaart ze." }
       do:
         what: "Maak een commit met het bericht: Voeg boekenlijst toe."
-        where: "In de terminal."
+        where: "In de terminal, onder aan je scherm. Je bent in `oefenmap`."
         result: "In het vak repository staat een cirkel met jouw bericht. Die cirkel is je commit."
       check: { fileCommitted: boeken.md }
       hint: "Gebruik hetzelfde commando als in het voorbeeld. Verander alleen het bericht."
