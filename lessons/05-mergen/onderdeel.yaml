@@ -1,0 +1,27 @@
+id: mergen
+title: Mergen
+goal: "Je kunt een branch samenvoegen met een andere branch. Zo komt je werk op `main`."
+duration: "45 minuten"
+intro: "Je werk op een branch is klaar. Nu wil je het op `main` hebben. Daarvoor voeg je de branches samen. In Git heet dat **mergen**."
+picture: merge
+learningGoals:
+  - id: richting
+    name: In de juiste branch
+    text: "Je gaat eerst naar de branch die de commits moet krijgen. Daarna gebruik je `git merge`."
+    exercise: oefenen-richting
+  - id: merge-commit
+    name: Merge-commit
+    text: "Je legt uit wanneer Git bij het samenvoegen een extra commit maakt."
+    exercise: oefenen-merge-commit
+  - id: zelfde-bestand
+    name: Hetzelfde bestand
+    text: "Je legt uit wat Git doet als een bestand op twee branches is veranderd."
+    exercise: oefenen-zelfde-bestand
+  - id: opruimen
+    name: Opruimen
+    text: "Je verwijdert een branch die klaar is met `git branch -d`."
+    exercise: oefenen-opruimen
+explanation: [1-merge, 2-merge-commit, 3-verwijderen]
+practice: [1-samenvoegen, 2-richting, 3-merge-commit, 4-zelfde-bestand, 5-opruimen, 6-bijwerken]
+challenges: [ijsbaan, park]
+nextStep: "Je hebt alle leerdoelen van Mergen gehaald. Het volgende onderdeel gaat over merge conflicten: twee branches veranderen dezelfde regel."

@@ -37,7 +37,7 @@ test("after switching, the lesson names the branch and does not call old commits
 
 test("the picture puts every commit once, newest first, with the name at the newest commit of a branch", () => {
   const picture = { working: [], staged: [], branch: "b", branches: { main: ["m3", "m2", "m1"], a: ["a1", "m1"], b: ["b1", "a1", "m1"], c: ["m1"] } };
-  const rows = branchRows(picture.branches);
+  const rows = branchRows(picture);
   assert.deepEqual(rows.map((r) => r.message).sort(), ["a1", "b1", "m1", "m2", "m3"]);
   for (const list of Object.values(picture.branches)) assert.deepEqual(rows.map((r) => r.message).filter((m) => list.includes(m)), list);
   assert.deepEqual(rows.at(-1), { message: "m1", lane: 0, names: ["c"] });
@@ -49,7 +49,7 @@ test("two commits with the same message are two circles", async () => {
   const s = await start();
   await s.goTo("uitleg-commit-op-branch");
   for (const text of ["x", "y"]) { await s.edit("regels.md", `${text}\n`); await s.type('git commit -am "Klaar"'); }
-  assert.equal(branchRows(s.engine.now.branches!).filter((r) => r.message.startsWith("Klaar")).length, 2);
+  assert.equal(branchRows(s.engine.now).filter((r) => r.message.startsWith("Klaar")).length, 2);
 });
 
 test("the picture hides the names that the student has to look up", async () => {

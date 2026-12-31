@@ -4,7 +4,7 @@ import { includes } from "../core/checks.ts";
 import type { Subject } from "../core/subject.ts";
 import type { Picture, State } from "../core/types.ts";
 import { branchPicture, fillHashes, gitVariables, gitVersion, readState, templateDir, TEMPLATE_CONFIG } from "./git.ts";
-import { describeGitChange, describeZones, renderZones } from "./picture.ts";
+import { describeGitChange, describeZones, hasMerge, renderZones } from "./picture.ts";
 import { fromBeforeFramework, fromVersion1 } from "./progress.ts";
 import { addTeammateCommit, git, remoteDir, SERVER_FOLDER, TEAMMATE_FOLDER } from "./repository.ts";
 import { G } from "./text.ts";
@@ -14,6 +14,8 @@ const MINIMUM_GIT = [2, 23] as const;
 const has = (list: { path: string }[], file: string) => list.some((f) => f.path === file);
 const holds = (list: { hash: string }[], newest: { hash: string } | undefined) => !!newest && list.some((c) => c.hash === newest.hash);
 const within = ({ is, min }: { is?: number; min?: number }, count: number) => (is === undefined || count === is) && (min === undefined || count >= min);
+/** The kinds of picture that show branches. */
+const BRANCHES = ["branches", "merge"];
 const branch = (state: State, name: string) => state.branches?.list.find((b) => b.name === name);
 
 /** The picture on the first screen of a section, per kind of picture. A new kind needs one line here. */
@@ -21,6 +23,7 @@ const INTRO: Record<string, { title: string; text: string; picture: Picture }> =
   basic: { title: G.goalPicture, text: G.goalPictureText, picture: { repository: true, working: ["plan.md"], staged: ["plan.md"], commits: ["Voeg plan toe"] } },
   history: { title: G.goalHistory, text: G.goalHistoryText, picture: { repository: true, working: ["plan.md"], staged: ["lijst.md"], commits: ["Voeg lijst toe", "Voeg plan toe"], hashes: ["b7d91e4", "4f0a2c8"] } },
   remote: { title: G.goalRemote, text: G.goalRemoteText, picture: { repository: true, working: [], staged: [], commits: ["Voeg lijst toe", "Voeg plan toe"], remote: ["Voeg plan toe"] } },
+  merge: { title: G.goalMerge, text: G.goalMergeText, picture: { repository: true, working: [], staged: [], branch: "main", branches: { main: ["Voeg idee samen", "Probeer idee", "Voeg lijst toe", "Voeg plan toe"], idee: ["Probeer idee", "Voeg plan toe"] }, parents: { "Voeg idee samen": ["Voeg lijst toe", "Probeer idee"], "Probeer idee": ["Voeg plan toe"] } } },
   branches: { title: G.goalBranches, text: G.goalBranchesText, picture: { repository: true, working: [], staged: [], branch: "idee", branches: { main: ["Voeg lijst toe", "Voeg plan toe"], idee: ["Probeer idee", "Voeg lijst toe", "Voeg plan toe"] } } },
 };
 
@@ -45,6 +48,8 @@ export const subject: Subject = {
     branchExists: (name: string, s) => !!branch(s, name),
     commitsOn: (wanted: { branch: string; is?: number; min?: number }, s) => !!branch(s, wanted.branch) && within(wanted, branch(s, wanted.branch)!.commits.length),
     branchFileContains: (wanted: { branch: string; path: string; text: string }, s) => includes(branch(s, wanted.branch)?.files[wanted.path], wanted.text),
+    merged: (wanted: { branch: string; into: string }, s) => holds(branch(s, wanted.into)?.commits ?? [], branch(s, wanted.branch)?.commits[0]),
+    merging: (wanted: boolean, s) => !!s.merging === wanted,
   },
   steps: {
     async init(_, box) {
@@ -54,6 +59,7 @@ export const subject: Subject = {
     },
     branch: (name: string, box) => git(box, ["checkout", "-q", "-b", name]),
     switch: (name: string, box) => git(box, ["checkout", "-q", name]),
+    merge: (value: { branch: string; message?: string }, box) => git(box, ["merge", "-q", ...(value.message ? ["-m", value.message] : ["--no-edit"]), value.branch]),
     stage: (file: string, box) => git(box, ["add", "--", file]),
     commit: (message: string, box) => git(box, ["commit", "-q", "-m", message]),
     remote: (name: string, box) => git(box, ["init", "-q", "--bare", `../${SERVER_FOLDER}/${name}.git`]),
@@ -77,7 +83,7 @@ export const subject: Subject = {
   },
   ignored: [".git"],
   variables: gitVariables,
-  read: (box, base) => readState(box.env, base, box.filesFolder === "." ? undefined : { name: box.filesFolder, dir: remoteDir(box) }, box.kind === "branches"),
+  read: (box, base) => readState(box.env, base, box.filesFolder === "." ? undefined : { name: box.filesFolder, dir: remoteDir(box) }, BRANCHES.includes(box.kind ?? "")),
   baseline: (state) => state.commits.length,
   run: { git: (args, folder, box) => git(box, args, folder) },
   log: { variables: (file) => ({ GIT_TRACE2_EVENT: file }), reader: () => new TraceReader() },
@@ -102,7 +108,7 @@ export const subject: Subject = {
     draw: renderZones,
     describe: describeZones,
     key: (p) => [p.repository !== false, p.working ?? [], p.staged ?? [], p.commits ?? [], p.fetched ?? [], p.remote ?? [], p.branch ?? "", Object.entries(p.branches ?? {}).sort()],
-    notes: (now, after) => [G.pictureNote, now.hashes && G.hashNote, now.remote && G.remoteNote, now.branches && G.branchNote, now.branches && now.hidden?.length && G.branchHidden, (now.fetched?.length || after?.fetched?.length) && G.fetchedNote].filter(Boolean).join(" "),
+    notes: (now, after) => [G.pictureNote, now.hashes && G.hashNote, now.remote && G.remoteNote, now.branches && G.branchNote, hasMerge(now, after) && G.mergeNote, now.branches && now.hidden?.length && G.branchHidden, (now.fetched?.length || after?.fetched?.length) && G.fetchedNote].filter(Boolean).join(" "),
     same: (now) => (now.hashes ? G.pictureSameGit : G.pictureSameLook),
     intro: (kind) => INTRO[kind ?? "basic"] ?? INTRO.basic!,
     /** The commits that are there already keep their hash in the picture of the situation after the task. */

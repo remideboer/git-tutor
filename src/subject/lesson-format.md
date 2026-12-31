@@ -55,6 +55,23 @@ The first branch of a practice repository is always `main`, also when the studen
 `needs: [{ state: { branch: actie }, text }]`: the answer only counts when this is the current branch.
 The model only gets names of branches that are in the lesson. A name that the student made up becomes `[andere branch]`.
 
+## Merging
+
+`picture: merge` in `onderdeel.yaml` is the same picture as `branches`, with another introduction.
+A commit normally builds on the next one in the list of its branch. Where that is not true, `after` needs `parents`: for each message the commits it builds on, the one of the current branch first.
+Write `parents` for a merge commit, and for the last commit of the branch that was merged: `{ Voeg samen: [Voeg hek toe, Voeg bloemen toe], Voeg bloemen toe: [Voeg tuin toe] }`.
+
+| Setup step | Meaning |
+|---|---|
+| `merge: { branch, message }` | merges a branch into the current branch; `message` is only used when Git makes a merge commit |
+
+| Check | True when |
+|---|---|
+| `merged: { branch, into }` | both branches exist and the newest commit of `branch` also belongs to `into` |
+| `merging: true` | a merge has stopped halfway, because of a conflict |
+
+After a branch is deleted, `merged` is false. Check the content then, with `branchFileContains`.
+
 ## Checks
 
 | Check | True when |

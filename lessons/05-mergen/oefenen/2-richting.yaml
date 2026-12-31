@@ -1,0 +1,75 @@
+id: oefenen-richting
+title: Ga eerst naar de juiste branch
+learningGoals: [richting]
+newConcept: "eerst wisselen, dan samenvoegen"
+setup:
+  - init: true
+  - write: { path: fiets.md, text: "Fiets: rood\n" }
+  - stage: fiets.md
+  - commit: Voeg fiets toe
+  - branch: slot
+  - write: { path: slot.md, text: "Slot: ketting\n" }
+  - stage: slot.md
+  - commit: Voeg slot toe
+do:
+  what: "Zorg dat de commit `Voeg slot toe` ook bij `main` hoort. Ga eerst naar de juiste branch en gebruik daarna `git merge`."
+  where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`. De huidige branch is eerst `slot`."
+  result: "In het vak repository van de afbeelding staan `main` en `slot` bij `Voeg slot toe`. De pijl wijst naar `main`."
+after: { working: [], staged: [], branch: main, branches: { main: [Voeg slot toe, Voeg fiets toe], slot: [Voeg slot toe, Voeg fiets toe] } }
+check: { all: [{ branch: main }, { merged: { branch: slot, into: main } }] }
+diagnose:
+  - when: { branch: slot }
+    text: "In het vak repository van de afbeelding wijst de pijl nog naar `slot`. Ga eerst naar `main`."
+  - when: { not: { merged: { branch: slot, into: main } } }
+    text: "De huidige branch is `main`. De commit `Voeg slot toe` hoort nog niet bij `main`. Voeg `slot` nu samen."
+success: "`main` heeft nu ook de commit `Voeg slot toe`. `git merge` veranderde alleen de huidige branch."
+help:
+  question: "Welke branch moet er een commit bij krijgen? Is dat nu de huidige branch?"
+  look: "Kijk in het vak repository van de afbeelding naar welke branch de pijl wijst."
+  hint: "Je hebt twee commando's nodig. Eerst wissel je van branch. Daarna voeg je samen."
+  choice:
+    text: "Wat is de juiste volgorde?"
+    options:
+      - { text: "Eerst `git switch main`, dan `git merge slot`", correct: true, feedback: "`main` is dan de huidige branch en krijgt de commit." }
+      - { text: "Eerst `git merge main`, dan `git switch main`", feedback: "Dan voeg je samen op `slot`. `main` blijft hetzelfde." }
+      - { text: "Eerst `git switch slot`, dan `git merge main`", feedback: "`slot` is dan de huidige branch. `main` blijft hetzelfde." }
+  smallerStep: "Ga eerst alleen naar `main`. Kijk of de pijl in de afbeelding naar `main` wijst."
+demo:
+  - command: git switch main
+    explain: "De huidige branch is nu `main`. `main` krijgt straks de commit erbij."
+  - command: git merge slot
+    explain: "`main` staat nu bij `Voeg slot toe`, net als `slot`."
+followUp:
+  title: Zet de lampen op main
+  setup:
+    - init: true
+    - write: { path: huis.md, text: "Kamers: 4\n" }
+    - stage: huis.md
+    - commit: Voeg huis toe
+    - branch: lampen
+    - write: { path: lampen.md, text: "Lamp: blauw\n" }
+    - stage: lampen.md
+    - commit: Voeg lampen toe
+  steps:
+    - question:
+        text: "De commit `Voeg lampen toe` moet ook bij `main` horen. Wat doe je eerst?"
+        options:
+          - { text: "Ik typ `git merge lampen`.", feedback: "`lampen` is nu zelf de huidige branch. `main` verandert dan niet." }
+          - { text: "Ik ga naar `main`.", correct: true, feedback: "`git merge` verandert alleen de huidige branch." }
+      do:
+        what: "Maak `main` de huidige branch."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+        result: "In het vak repository van de afbeelding wijst de pijl naar `main`."
+      check: { branch: main }
+      hint: "Gebruik `git switch main`."
+    - question:
+        text: "Wat verandert er straks aan de branch `lampen`?"
+        options:
+          - { text: "Niets", correct: true, feedback: "Alleen de huidige branch verandert. Dat is `main`." }
+          - { text: "`lampen` wordt verwijderd.", feedback: "`git merge` verwijdert geen branch." }
+      do:
+        what: "Voeg `lampen` samen met `main`."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+        result: "In het vak repository van de afbeelding staan `main` en `lampen` bij dezelfde commit."
+      check: { merged: { branch: lampen, into: main } }
+      hint: "Gebruik `git merge` met de naam `lampen`."

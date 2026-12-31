@@ -55,3 +55,15 @@ badges:
     icon: strongbox
     author: Delapouite
     tasks: [oefenen-eerst-bewaren]
+  - id: samengevoegd
+    title: Samengevoegd
+    description: "Deze badge krijg je voor je eerste merge-commit."
+    icon: linked-rings
+    author: Lorc
+    tasks: [uitleg-merge-commit]
+  - id: opgeruimd
+    title: Opgeruimd
+    description: "Deze badge krijg je als je alleen de branch verwijdert die klaar is."
+    icon: broom
+    author: Delapouite
+    tasks: [oefenen-opruimen]

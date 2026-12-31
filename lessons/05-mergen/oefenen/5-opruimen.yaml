@@ -1,0 +1,77 @@
+id: oefenen-opruimen
+title: Verwijder alleen de branch die klaar is
+learningGoals: [opruimen]
+setup:
+  - init: true
+  - write: { path: spel.md, text: "Spel: doolhof\n" }
+  - stage: spel.md
+  - commit: Voeg spel toe
+  - branch: geluid
+  - write: { path: geluid.md, text: "Geluid: trommel\n" }
+  - stage: geluid.md
+  - commit: Voeg geluid toe
+  - switch: main
+  - branch: level
+  - write: { path: level.md, text: "Level: 2\n" }
+  - stage: level.md
+  - commit: Voeg level toe
+  - switch: main
+  - merge: { branch: geluid }
+do:
+  what: "Eén branch is al samengevoegd met `main`. Bekijk in de afbeelding welke branch dat is. Verwijder die branch. De andere branch moet blijven."
+  where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`. De afbeelding staat lager in dit scherm."
+  result: "In het vak repository van de afbeelding staan nog twee namen."
+after: { working: [], staged: [], branch: main, branches: { main: [Voeg geluid toe, Voeg spel toe], level: [Voeg level toe, Voeg spel toe] } }
+check: { all: [{ not: { branchExists: geluid } }, { branchExists: level }, { branchFileContains: { branch: main, path: geluid.md, text: "Geluid" } }] }
+diagnose:
+  - when: { not: { branchExists: level } }
+    text: "De branch `level` is weg. De commit van `level` hoorde nog niet bij `main`. Klik boven in dit scherm op Herstel oefenmap en begin opnieuw."
+  - when: { branchExists: geluid }
+    text: "In het vak repository van de afbeelding staan nog drie namen. Welke naam staat bij dezelfde commit als `main`?"
+  - when: { not: { branchFileContains: { branch: main, path: geluid.md, text: "Geluid" } } }
+    text: "`geluid.md` hoort niet meer bij `main`. Klik boven in dit scherm op Herstel oefenmap en begin opnieuw."
+success: "`geluid` is verwijderd. De commit `Voeg geluid toe` hoort nog bij `main`. `level` is er nog, want die branch is nog niet samengevoegd."
+help:
+  question: "Welke commit hoort nog niet bij `main`?"
+  look: "Kijk in het vak repository van de afbeelding. Welke naam staat bij dezelfde commit als `main`?"
+  hint: "Een branch is klaar als al zijn commits ook bij `main` horen."
+  choice:
+    text: "Welke branch kun je veilig verwijderen?"
+    options:
+      - { text: "`level`", feedback: "De commit `Voeg level toe` hoort nog niet bij `main`." }
+      - { text: "`geluid`", correct: true, feedback: "Gebruik `git branch -d` met die naam." }
+      - { text: "`main`", feedback: "`main` is de huidige branch. Die kun je niet verwijderen." }
+  smallerStep: "Typ eerst alleen `git branch`. Vergelijk de namen in de terminal met de namen in de afbeelding."
+demo:
+  - command: git branch -d geluid
+    explain: "`geluid` stond bij dezelfde commit als `main`. De naam is nu weg. De commit `Voeg geluid toe` staat er nog."
+followUp:
+  title: Ruim de branches van een podcast op
+  setup:
+    - init: true
+    - write: { path: podcast.md, text: "Podcast: Bits\n" }
+    - stage: podcast.md
+    - commit: Voeg podcast toe
+    - branch: gast
+    - write: { path: gast.md, text: "Gast: Amir\n" }
+    - stage: gast.md
+    - commit: Voeg gast toe
+    - switch: main
+    - branch: muziekje
+    - write: { path: muziekje.md, text: "Muziek: piano\n" }
+    - stage: muziekje.md
+    - commit: Voeg muziek toe
+    - switch: main
+    - merge: { branch: muziekje }
+  steps:
+    - question:
+        text: "Welke branch is al samengevoegd met `main`?"
+        options:
+          - { text: "`gast`", feedback: "De commit `Voeg gast toe` hoort nog niet bij `main`." }
+          - { text: "`muziekje`", correct: true, feedback: "`muziekje` staat bij dezelfde commit als `main`." }
+      do:
+        what: "Verwijder `muziekje`."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+        result: "In het vak repository van de afbeelding staat de naam `muziekje` niet meer."
+      check: { all: [{ not: { branchExists: muziekje } }, { branchExists: gast }] }
+      hint: "Gebruik `git branch -d` met de naam."

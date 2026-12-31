@@ -1,7 +1,7 @@
 import { course, Student as AnyStudent } from "./helpers.ts";
 
 const find = (id: string) => course.sections.find((s) => s.id === id)!.section!;
-export const section = find("basis"), history = find("geschiedenis"), remote = find("remote"), branches = find("branches");
+export const section = find("basis"), history = find("geschiedenis"), remote = find("remote"), branches = find("branches"), merging = find("mergen");
 
 /** Starts in Basis, unless the test names another section. */
 export class Student extends AnyStudent {

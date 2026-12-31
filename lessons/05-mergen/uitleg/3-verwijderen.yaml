@@ -1,0 +1,84 @@
+id: uitleg-branch-verwijderen
+title: Verwijder een branch die klaar is
+learningGoals: [opruimen]
+newConcept: "`git branch -d`"
+setup:
+  - init: true
+  - write: { path: kaart.md, text: "Soep: 4 euro\n" }
+  - stage: kaart.md
+  - commit: Voeg kaart toe
+  - branch: thee
+  - write: { path: thee.md, text: "Thee: munt\n" }
+  - stage: thee.md
+  - commit: Voeg thee toe
+  - switch: main
+  - branch: cake
+  - write: { path: cake.md, text: "Cake: citroen\n" }
+  - stage: cake.md
+  - commit: Voeg cake toe
+  - switch: main
+  - merge: { branch: thee }
+  - merge: { branch: cake, message: Voeg cake samen }
+do:
+  what: "Typ `git branch -d thee` en druk op Enter. Beantwoord de vraag."
+  where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`. De huidige branch is `main`."
+  result: "In het vak repository van de afbeelding staat de naam `thee` niet meer. De commit `Voeg thee toe` staat er nog."
+example:
+  - text: "Deleted branch thee (was cd44367).\n"
+after: { working: [], staged: [], branch: main, branches: { main: [Voeg cake samen, Voeg cake toe, Voeg thee toe, Voeg kaart toe], cake: [Voeg cake toe, Voeg kaart toe] }, parents: { Voeg cake samen: [Voeg thee toe, Voeg cake toe], Voeg cake toe: [Voeg kaart toe] } }
+check: { all: [{ not: { branchExists: thee } }, { branchFileContains: { branch: main, path: thee.md, text: "Thee" } }] }
+ask:
+  text: "De branch `thee` is verwijderd. Waar is `thee.md` nu?"
+  options:
+    - { text: "`thee.md` is ook verwijderd.", feedback: "Kijk in het vak repository van de afbeelding. De commit `Voeg thee toe` staat er nog." }
+    - { text: "`thee.md` staat nog in `oefenmap`.", correct: true, feedback: "De commit `Voeg thee toe` hoort bij `main`. `main` is de huidige branch." }
+needs:
+  - { state: { not: { branchExists: thee } }, text: "Typ eerst `git branch -d thee` in de terminal en druk op Enter. Klik daarna nog een keer op je antwoord." }
+diagnose:
+  - when: { branchExists: thee }
+    text: "In het vak repository van de afbeelding staat de naam `thee` nog. Typ `git branch -d thee` in de terminal."
+  - when: { not: { branchFileContains: { branch: main, path: thee.md, text: "Thee" } } }
+    text: "`thee.md` hoort nu niet meer bij `main`. Klik boven in dit scherm op Herstel oefenmap en begin opnieuw."
+success: "De naam `thee` is weg. De commit `Voeg thee toe` hoort nog bij `main`. Zo zie je alleen de branches die je nog gebruikt."
+explainOutput:
+  - line: "Deleted branch thee (was cd44367)."
+    meaning: "*Deleted* betekent: verwijderd. Tussen de haakjes staat de hash van de nieuwste commit van `thee`."
+help:
+  question: "Bij welke branches hoort de commit `Voeg thee toe`?"
+  look: "Lees in de opdracht de drie delen na `git`: `branch`, `-d` en `thee`. Tussen de delen staat een spatie."
+  hint: "`git branch` ken je al. Met `-d` en een naam erachter verwijder je een branch."
+  choice:
+    text: "Welk commando verwijdert de branch `thee`?"
+    options:
+      - { text: "`git branch thee`", feedback: "Zonder `-d` wil Git een branch maken. `thee` bestaat al." }
+      - { text: "`git branch -d thee`", correct: true, feedback: "Typ `git branch -d thee` in de terminal." }
+      - { text: "`git switch thee`", feedback: "Dan wordt `thee` de huidige branch." }
+  smallerStep: "Typ eerst alleen `git branch -d` en een spatie. Typ daarachter `thee`. Druk daarna op Enter."
+demo:
+  - command: git branch -d thee
+    explain: "De naam `thee` staat niet meer in het vak repository van de afbeelding. De commit `Voeg thee toe` staat er nog, want die hoort bij `main`."
+followUp:
+  title: Verwijder de branch met huiswerk
+  setup:
+    - init: true
+    - write: { path: vakken.md, text: "Vak: Engels\n" }
+    - stage: vakken.md
+    - commit: Voeg vakken toe
+    - branch: huiswerk
+    - write: { path: huiswerk.md, text: "Lees bladzijde 5\n" }
+    - stage: huiswerk.md
+    - commit: Voeg huiswerk toe
+    - switch: main
+    - merge: { branch: huiswerk }
+  steps:
+    - question:
+        text: "Wanneer kun je een branch veilig verwijderen?"
+        options:
+          - { text: "Als de commits ook bij een andere branch horen", correct: true, feedback: "De commits blijven dan bij die andere branch." }
+          - { text: "Als de branch de huidige branch is", feedback: "De huidige branch kun je niet verwijderen." }
+      do:
+        what: "Verwijder de branch `huiswerk`."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+        result: "In het vak repository van de afbeelding staat de naam `huiswerk` niet meer."
+      check: { not: { branchExists: huiswerk } }
+      hint: "Typ `git branch -d`, dan een spatie en dan `huiswerk`."

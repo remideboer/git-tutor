@@ -5,5 +5,5 @@ Change: the fixed fill colour is removed, so the icon follows the theme.
 
 | Icon | Author |
 |---|---|
-| open-folder, archive-register, choice, share, shaking-hands, strongbox | Delapouite, https://delapouite.com |
-| magnifying-glass, spyglass, divergence | Lorc, https://lorcblog.blogspot.com |
+| open-folder, archive-register, choice, share, shaking-hands, strongbox, broom | Delapouite, https://delapouite.com |
+| magnifying-glass, spyglass, divergence, linked-rings | Lorc, https://lorcblog.blogspot.com |

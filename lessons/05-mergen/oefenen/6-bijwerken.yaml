@@ -1,0 +1,74 @@
+id: oefenen-bijwerken
+title: Haal de commits van main naar je branch
+learningGoals: [richting, merge-commit]
+newConcept: "van `main` naar je eigen branch"
+setup:
+  - init: true
+  - write: { path: app.md, text: "App: Praat\n" }
+  - stage: app.md
+  - commit: Voeg app toe
+  - branch: chat
+  - write: { path: chat.md, text: "Chat: aan\n" }
+  - stage: chat.md
+  - commit: Voeg chat toe
+  - switch: main
+  - write: { path: inloggen.md, text: "Inloggen: met code\n" }
+  - stage: inloggen.md
+  - commit: Voeg inloggen toe
+  - switch: chat
+do:
+  what: "Zorg dat de commit `Voeg inloggen toe` ook bij `chat` hoort. Gebruik `-m` met een eigen bericht. `main` moet hetzelfde blijven."
+  where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`. De huidige branch is `chat`."
+  result: "In het vak repository van de afbeelding staat jouw merge-commit bij `chat`. `main` staat nog bij `Voeg inloggen toe`."
+after: { working: [], staged: [], branch: chat, branches: { main: [Voeg inloggen toe, Voeg app toe], chat: [jouw bericht, Voeg inloggen toe, Voeg chat toe, Voeg app toe] }, parents: { jouw bericht: [Voeg chat toe, Voeg inloggen toe], Voeg inloggen toe: [Voeg app toe] } }
+check: { all: [{ branch: chat }, { merged: { branch: main, into: chat } }, { commitsOn: { branch: main, is: 2 } }] }
+diagnose:
+  - when: { commitsOn: { branch: main, min: 3 } }
+    text: "`main` heeft er commits bij gekregen. `main` moest hetzelfde blijven. Klik boven in dit scherm op Herstel oefenmap en begin opnieuw."
+  - when: { not: { merged: { branch: main, into: chat } } }
+    text: "De commit `Voeg inloggen toe` hoort nog niet bij `chat`. Bekijk in de afbeelding ook naar welke branch de pijl wijst. Dat moet `chat` zijn."
+  - when: { not: { branch: chat } }
+    text: "In het vak repository van de afbeelding wijst de pijl niet naar `chat`. Ga terug naar `chat`."
+success: "`chat` heeft nu ook `inloggen.md`. `main` is hetzelfde gebleven. Je kunt op `chat` verder werken met het nieuwste werk van je team."
+help:
+  question: "Welke branch moet er een commit bij krijgen? Is dat de huidige branch?"
+  look: "Kijk in het vak repository van de afbeelding. Bij welke branch hoort `Voeg inloggen toe`?"
+  hint: "`git merge` verandert de huidige branch. Achter `git merge` zet je de branch waar de commits vandaan komen."
+  choice:
+    text: "De huidige branch is `chat`. Wat typ je?"
+    options:
+      - { text: "`git merge chat -m \"Werk chat bij\"`", feedback: "`chat` is zelf de huidige branch. De commits komen van een andere branch." }
+      - { text: "`git merge main -m \"Werk chat bij\"`", correct: true, feedback: "De commits van `main` komen dan bij `chat`." }
+      - { text: "`git switch main`", feedback: "Dan wordt `main` de huidige branch. `chat` moet de commits krijgen." }
+  smallerStep: "Typ eerst alleen `git branch`. Controleer of het sterretje `*` voor `chat` staat."
+demo:
+  - command: git merge main -m "Werk chat bij"
+    explain: "`Werk chat bij` staat bij `chat`. `main` staat nog bij `Voeg inloggen toe`. In `oefenmap` staat nu ook `inloggen.md`."
+followUp:
+  title: Haal nieuwe woorden naar je branch
+  setup:
+    - init: true
+    - write: { path: cursus.md, text: "Taal: Spaans\n" }
+    - stage: cursus.md
+    - commit: Voeg cursus toe
+    - branch: toets
+    - write: { path: toets.md, text: "Toets: vrijdag\n" }
+    - stage: toets.md
+    - commit: Voeg toets toe
+    - switch: main
+    - write: { path: woorden.md, text: "Woord: hola\n" }
+    - stage: woorden.md
+    - commit: Voeg woorden toe
+    - switch: toets
+  steps:
+    - question:
+        text: "Waarom voeg je `main` samen met je eigen branch?"
+        options:
+          - { text: "Dan heb ik op mijn branch ook het nieuwste werk van `main`.", correct: true, feedback: "`main` zelf blijft hetzelfde." }
+          - { text: "Dan komt mijn werk op `main`.", feedback: "Daarvoor moet `main` de huidige branch zijn." }
+      do:
+        what: "Zorg dat `toets` de commits van `main` krijgt. Gebruik `-m` met een eigen bericht."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+        result: "In het vak repository van de afbeelding staat jouw merge-commit bij `toets`."
+      check: { merged: { branch: main, into: toets } }
+      hint: "`toets` is de huidige branch. Typ `git merge main -m` en daarachter je bericht."

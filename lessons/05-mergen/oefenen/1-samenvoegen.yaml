@@ -1,0 +1,63 @@
+id: oefenen-samenvoegen
+title: Voeg een branch met tijden samen
+learningGoals: [richting]
+setup:
+  - init: true
+  - write: { path: zwembad.md, text: "Naam: De Golf\n" }
+  - stage: zwembad.md
+  - commit: Voeg zwembad toe
+  - branch: tijden
+  - write: { path: tijden.md, text: "Open: 9 uur\n" }
+  - stage: tijden.md
+  - commit: Voeg tijden toe
+  - switch: main
+do:
+  what: "Voeg `tijden` samen met `main`. Alle commits van `tijden` horen daarna ook bij `main`."
+  where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`. De huidige branch is `main`."
+  result: "In het vak repository van de afbeelding staan `main` en `tijden` bij dezelfde commit."
+after: { working: [], staged: [], branch: main, branches: { main: [Voeg tijden toe, Voeg zwembad toe], tijden: [Voeg tijden toe, Voeg zwembad toe] } }
+check: { all: [{ branch: main }, { merged: { branch: tijden, into: main } }] }
+diagnose:
+  - when: { not: { merged: { branch: tijden, into: main } } }
+    text: "De commit `Voeg tijden toe` hoort nog niet bij `main`. Bekijk in de afbeelding ook naar welke branch de pijl wijst. Dat moet `main` zijn."
+  - when: { not: { branch: main } }
+    text: "De branches zijn samengevoegd. De pijl in de afbeelding wijst nog niet naar `main`. Ga nog naar `main`."
+success: "`main` heeft nu ook de commit `Voeg tijden toe`. In `oefenmap` staat nu `tijden.md`."
+help:
+  question: "Welke branch moet er een commit bij krijgen?"
+  look: "Kijk in het vak repository van de afbeelding naar welke branch de pijl wijst."
+  hint: "`merge` betekent: samenvoegen. Achter het commando zet je de naam van de andere branch."
+  choice:
+    text: "De huidige branch is `main`. Welk commando heb je nodig?"
+    options:
+      - { text: "`git merge tijden`", correct: true, feedback: "De commits van `tijden` komen dan bij `main`." }
+      - { text: "`git merge main`", feedback: "Zet de naam van de andere branch achter `git merge`." }
+      - { text: "`git add tijden`", feedback: "`git add` zet een bestand klaar. `tijden` is een branch." }
+  smallerStep: "Typ eerst alleen `git merge` en een spatie. Typ daarna de naam van de andere branch uit de opdracht."
+demo:
+  - command: git merge tijden
+    explain: "`main` en `tijden` staan nu bij dezelfde commit: `Voeg tijden toe`."
+followUp:
+  title: Voeg een branch met gasten samen
+  setup:
+    - init: true
+    - write: { path: verjaardag.md, text: "Datum: 3 mei\n" }
+    - stage: verjaardag.md
+    - commit: Voeg verjaardag toe
+    - branch: gasten
+    - write: { path: gasten.md, text: "Gast: Lina\n" }
+    - stage: gasten.md
+    - commit: Voeg gasten toe
+    - switch: main
+  steps:
+    - question:
+        text: "Welke naam zet je achter `git merge`?"
+        options:
+          - { text: "De naam van de huidige branch", feedback: "De huidige branch krijgt de commits. Zet de naam van de andere branch erachter." }
+          - { text: "De naam van de branch waar de commits vandaan komen", correct: true, feedback: "Hier is dat `gasten`." }
+      do:
+        what: "Voeg `gasten` samen met `main`."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+        result: "In het vak repository van de afbeelding staan `main` en `gasten` bij dezelfde commit."
+      check: { merged: { branch: gasten, into: main } }
+      hint: "Gebruik `git merge` met de naam van de andere branch."

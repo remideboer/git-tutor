@@ -1,0 +1,70 @@
+# Elke vraag heeft minstens twee varianten. Na een gemist antwoord komt de volgende variant.
+questions:
+  - id: quiz-richting
+    learningGoal: richting
+    variants:
+      - text: "De huidige branch is `main`. Je typt `git merge login`. Welke branch krijgt er commits bij?"
+        options:
+          - { text: "`main`", correct: true, feedback: "`git merge` verandert de huidige branch." }
+          - { text: "`login`", feedback: "Van `login` komen de commits. `login` blijft hetzelfde." }
+          - { text: "Allebei", feedback: "Alleen de huidige branch verandert. Dat is `main`." }
+      - text: "Je werk staat op `login`. Je wilt het ook op `main`. De huidige branch is `login`. Wat typ je?"
+        options:
+          - { text: "Alleen `git merge main`", feedback: "Dan krijgt `login` de commits van `main`." }
+          - { text: "Eerst `git switch main`, dan `git merge login`", correct: true, feedback: "`main` is dan de huidige branch en krijgt de commits." }
+          - { text: "Alleen `git switch main`", feedback: "Dan ga je naar `main`. De commits van `login` horen er nog niet bij." }
+  - id: quiz-merge-commit
+    learningGoal: merge-commit
+    variants:
+      - text: "Wanneer maakt `git merge` een merge-commit?"
+        options:
+          - { text: "Als beide branches eigen commits hebben", correct: true, feedback: "De merge-commit bouwt verder op de nieuwste commit van beide branches." }
+          - { text: "Bij elke `git merge`", feedback: "Heeft de huidige branch geen eigen nieuwe commit? Dan verplaatst Git alleen de naam." }
+          - { text: "Als een bestand verkeerd is opgeslagen", feedback: "Git controleert niet of de inhoud klopt." }
+      - text: "Je typt `git merge menu` en ziet dit. Wat is er gebeurd?"
+        output: "Updating 3f1a9c2..b7d04e8\nFast-forward\n menu.md | 2 ++\n 1 file changed, 2 insertions(+)\n"
+        options:
+          - { text: "Git heeft een merge-commit gemaakt.", feedback: "Dan staat er `Merge made by`. Hier staat `Fast-forward`." }
+          - { text: "De naam van de huidige branch staat nu bij de nieuwste commit van `menu`.", correct: true, feedback: "`Fast-forward` betekent: er was geen merge-commit nodig." }
+          - { text: "Git is gestopt.", feedback: "Er staat geen `error` en geen `Aborting`. Het samenvoegen is gelukt." }
+  - id: quiz-zelfde-bestand
+    learningGoal: zelfde-bestand
+    variants:
+      - text: "Op `main` is regel 1 van `plan.md` veranderd. Op `idee` is regel 20 van `plan.md` veranderd. Je voegt `idee` samen met `main`. Wat staat er in `plan.md`?"
+        options:
+          - { text: "Alleen de wijziging van `main`", feedback: "Git bewaart ook de wijziging in regel 20." }
+          - { text: "Alleen de wijziging van `idee`", feedback: "Git bewaart ook de wijziging in regel 1." }
+          - { text: "Beide wijzigingen", correct: true, feedback: "Er zijn verschillende regels veranderd. Git kan ze allebei bewaren." }
+      - text: "Twee branches veranderen hetzelfde bestand. Wanneer kan Git de wijzigingen zelf samenvoegen?"
+        options:
+          - { text: "Als er verschillende regels zijn veranderd", correct: true, feedback: "Bij dezelfde regel moet jij kiezen. Daarover gaat het volgende onderdeel." }
+          - { text: "Nooit", feedback: "Git vergelijkt de regels. Verschillende regels kan Git samenvoegen." }
+          - { text: "Als het bestand kort is", feedback: "De lengte maakt niet uit. Het gaat om de regels die zijn veranderd." }
+  - id: quiz-opruimen
+    learningGoal: opruimen
+    variants:
+      - text: "`login` is samengevoegd met `main`. Je typt `git branch -d login`. Wat gebeurt er met de commits van `login`?"
+        options:
+          - { text: "Ze blijven bij `main`.", correct: true, feedback: "Je verwijdert alleen de naam van de branch." }
+          - { text: "Ze worden verwijderd.", feedback: "De commits horen ook bij `main`. Daarom blijven ze bestaan." }
+          - { text: "Ze komen in de staging area.", feedback: "In de staging area staan wijzigingen die nog geen commit zijn." }
+      - text: "Je typt `git branch -d foto` en ziet dit. Wat is er gebeurd?"
+        output: "error: The branch 'foto' is not fully merged.\nIf you are sure you want to delete it, run 'git branch -D foto'.\n"
+        options:
+          - { text: "De branch `foto` is verwijderd.", feedback: "Dan staat er `Deleted branch foto`." }
+          - { text: "Git is gestopt, want `foto` heeft commits die nog niet zijn samengevoegd.", correct: true, feedback: "Zo raak je geen werk kwijt. Voeg `foto` eerst samen." }
+          - { text: "De branch `foto` bestaat niet.", feedback: "Dan staat er `not found`." }
+  - id: quiz-al-samengevoegd
+    learningGoal: richting
+    variants:
+      - text: "Je wilt `kaart` op `main` zetten. Je typt `git merge main` en ziet dit. Wat is er aan de hand?"
+        output: "Already up to date.\n"
+        options:
+          - { text: "`main` heeft nu alle commits van `kaart`.", feedback: "Je voegde `main` samen met de huidige branch. `main` zelf is niet veranderd." }
+          - { text: "De huidige branch had alle commits van `main` al.", correct: true, feedback: "Ga eerst naar `main`. Typ daarna `git merge kaart`." }
+          - { text: "De commits van `kaart` zijn weg.", feedback: "`Already up to date` betekent: er valt niets samen te voegen. Er is niets veranderd." }
+      - text: "Je wilt op je branch `kaart` ook het nieuwste werk van `main`. De huidige branch is `kaart`. Wat typ je?"
+        options:
+          - { text: "`git merge main`", correct: true, feedback: "`kaart` krijgt dan de commits van `main`. `main` blijft hetzelfde." }
+          - { text: "`git merge kaart`", feedback: "`kaart` is zelf de huidige branch. Zet de naam van de andere branch erachter." }
+          - { text: "`git switch main`", feedback: "Dan wordt `main` de huidige branch. `kaart` blijft hetzelfde." }

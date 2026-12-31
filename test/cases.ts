@@ -1,6 +1,7 @@
 // Solutions for every task about Git. test/framework/exercises.test.ts runs them with real Git.
 import assert from "node:assert/strict";
-import type { Check, State, Task } from "../src/core/types.ts";
+import type { Check, Picture, State, Task } from "../src/core/types.ts";
+import { branchRows, hasMerge } from "../src/subject/picture.ts";
 import type { Cases, Student } from "./helpers.ts";
 
 export const cases: Cases = {
@@ -85,6 +86,23 @@ export const cases: Cases = {
     incorrect: ["git switch main"],
     alternative: ['git commit -am "Band"', "git switch -c snacks main", "edit feest.md: Snack: friet", 'git commit -am "Snack"'],
   },
+  "uitleg-merge": { incorrect: ["git switch thee", "right answer"], alternative: ["git merge --no-ff thee", "right answer"] },
+  "uitleg-merge-commit": { incorrect: ["git merge caek", "right answer"], alternative: ["git merge cake", "right answer"] },
+  "uitleg-branch-verwijderen": { incorrect: ["git branch -d main", "right answer"], alternative: ["git branch --delete thee", "right answer"] },
+  "oefenen-samenvoegen": { incorrect: ["git switch tijden", "git merge main"], alternative: ["git merge refs/heads/tijden"] },
+  "oefenen-richting": { incorrect: ["git merge main"], alternative: ["git checkout main", "git merge slot"] },
+  "oefenen-merge-commit": { incorrect: ['git merge main -m "Voeg samen"', "right answer"], alternative: ["git checkout main", "git merge bloemen", "right answer"] },
+  "oefenen-zelfde-bestand": { incorrect: ["git switch prijs", "git merge main", "right answer"], alternative: ["git merge prijs", "right answer"] },
+  "oefenen-opruimen": { incorrect: ["git branch -D level"], alternative: ["git branch --merged", "git branch -d geluid"] },
+  "oefenen-bijwerken": { incorrect: ["git switch main", 'git merge chat -m "Chat"'], alternative: ["git merge main"] },
+  "challenge-ijsbaan": {
+    incorrect: ['git merge naam -m "Naam"', "git switch main"],
+    alternative: ["git checkout main", "git merge tarief", "git branch -d tarief", "git merge naam", "git branch -d naam"],
+  },
+  "challenge-park": {
+    incorrect: ["git switch main", 'git commit -am "Honden"', "git switch main", 'git merge katten -m "Katten"'],
+    alternative: ['git commit -am "Honden"', "git checkout main", "git merge honden", "git branch -d honden"],
+  },
 };
 
 export const exceptions = {
@@ -98,10 +116,11 @@ export const exceptions = {
 export function sameOutput(line: string): string | undefined {
   // The lines about sending and counting appear only in a real terminal and differ per version.
   if (/objects|Delta|^Total|: Total/.test(line)) return undefined;
-  return line.replace(/\b[0-9a-f]{7,40}\b|\b(?:main|master)\b|^Date: .*|^Author: .*/g, "*").replace(/\s+/g, " ").trim().toLowerCase();
+  return line.replace(/\b[0-9a-f]{7,40}\b|\b(?:main|master)\b|^Date: .*|^Author: .*|(?<=^Merge made by the ')(?:ort|recursive)/g, "*").replace(/\s+/g, " ").trim().toLowerCase();
 }
 
 export async function reachState(s: Student, state: Check): Promise<void> {
+  if ("merged" in state) return s.type(`git merge ${state.merged.branch} -m "Voeg samen"`);
   if (!("branch" in state)) throw new Error(`Say here how a student reaches ${JSON.stringify(state)}`);
   await s.type(`git switch ${state.branch}`);
 }
@@ -117,7 +136,11 @@ export function checkAfter(s: Student, task: Task): void {
   // The student makes up some messages, so those only have to be in the same place.
   const free = (list: Record<string, string[]> = {}) => Object.entries(list).map(([name, commits]) => [name, commits.length, commits.slice(1)]).sort();
   assert.deepEqual(free(s.engine.now.branches), free(after.branches));
+  if (s.engine.section.id === "mergen") assert.deepEqual(shape(s.engine.now), shape(after), "picture shows the right circles and lines");
 }
+
+/** The picture without the messages: which row is in which lane, which names are there and how many commits it builds on. */
+const shape = (picture: Picture) => [branchRows(picture).map(({ lane, names }) => [lane, names]), hasMerge(picture)];
 
 export async function solveFollowUp(s: Student, task: Task, index: number): Promise<void> {
   const { engine } = s, step = task.followUp.steps[index]!;
@@ -137,6 +160,13 @@ export async function solveFollowUp(s: Student, task: Task, index: number): Prom
     if (step.do.openFile) await s.edit(step.do.openFile, `${/"text":"([^"]+)"/.exec(all)![1]}\n`);
     else if (/branchFileContains|headCommitFiles/.test(all)) { await s.type(`git add ${target.find((f) => all.includes(`"${f}"`))}`); await s.type('git commit -m "Klaar"'); }
     else await s.type(engine.state!.branches!.list.some((b) => b.name === to) ? `git switch ${to}` : `git switch -c ${to}`);
+    return;
+  }
+  if (s.engine.section.id === "mergen") {
+    const { branch: to = "" } = "merged" in step.check! ? step.check.merged : {}, name = /"(?:branch|branchExists)":"([^"]+)"/.exec(all)?.[1];
+    if (to) await s.type(`git merge ${to} -m "Voeg samen"`);
+    else if (/branchFileContains/.test(all)) { await s.type("git add ."); await s.type('git commit -m "Klaar"'); }
+    else await s.type(/branchExists/.test(all) ? `git branch -d ${name}` : `git switch ${name}`);
     return;
   }
   const last = index === task.followUp.steps.length - 1 || !/fileStaged|filePending|isRepository/.test(all);

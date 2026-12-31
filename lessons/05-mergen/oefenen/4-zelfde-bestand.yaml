@@ -1,0 +1,85 @@
+id: oefenen-zelfde-bestand
+title: Voeg wijzigingen in hetzelfde bestand samen
+learningGoals: [zelfde-bestand, merge-commit]
+newConcept: "een bestand dat op twee branches is veranderd"
+setup:
+  - init: true
+  - write: { path: broodje.md, text: "Naam: Broodje 1\nBrood: wit\nKaas: oud\nSaus: rood\nPrijs: 6 euro\n" }
+  - stage: broodje.md
+  - commit: Voeg broodje toe
+  - branch: prijs
+  - write: { path: broodje.md, text: "Naam: Broodje 1\nBrood: wit\nKaas: oud\nSaus: rood\nPrijs: 5 euro\n" }
+  - stage: broodje.md
+  - commit: Verander prijs
+  - switch: main
+  - write: { path: broodje.md, text: "Naam: Broodje Zon\nBrood: wit\nKaas: oud\nSaus: rood\nPrijs: 6 euro\n" }
+  - stage: broodje.md
+  - commit: Verander naam
+do:
+  what: "Voeg `prijs` samen met `main`. Gebruik `-m` met een eigen bericht. Open daarna `broodje.md` met de knop hieronder en beantwoord de vraag."
+  where: "Het commando typ je in de terminal, onder aan je scherm. De huidige map is `oefenmap`. De huidige branch is `main`. `broodje.md` opent in de editor."
+  result: "In het vak repository van de afbeelding staat jouw merge-commit bij `main`."
+  openFile: broodje.md
+after: { working: [], staged: [], branch: main, branches: { main: [jouw bericht, Verander prijs, Verander naam, Voeg broodje toe], prijs: [Verander prijs, Voeg broodje toe] }, parents: { jouw bericht: [Verander naam, Verander prijs], Verander prijs: [Voeg broodje toe] } }
+check: { all: [{ branch: main }, { merged: { branch: prijs, into: main } }] }
+ask:
+  text: "Welke naam en welke prijs staan er nu in `broodje.md`?"
+  options:
+    - { text: "`Broodje Zon` en `6 euro`", feedback: "Dat was `broodje.md` op `main` vóór het samenvoegen. Open `broodje.md` en lees de onderste regel." }
+    - { text: "`Broodje 1` en `5 euro`", feedback: "Zo staat het op `prijs`. Open `broodje.md` en lees de bovenste regel." }
+    - { text: "`Broodje Zon` en `5 euro`", correct: true, feedback: "De naam komt van `main`. De prijs komt van `prijs`. Git heeft beide wijzigingen bewaard." }
+needs:
+  - { state: { merged: { branch: prijs, into: main } }, text: "Voeg eerst `prijs` samen met `main`. Open dan `broodje.md`. Klik daarna nog een keer op je antwoord." }
+diagnose:
+  - when: { not: { merged: { branch: prijs, into: main } } }
+    text: "De commit `Verander prijs` hoort nog niet bij `main`. Bekijk in de afbeelding ook naar welke branch de pijl wijst. Dat moet `main` zijn."
+  - when: { not: { branch: main } }
+    text: "In het vak repository van de afbeelding wijst de pijl niet naar `main`. Ga naar `main`."
+success: "In `broodje.md` staan nu de naam van `main` en de prijs van `prijs`. Dat lukte omdat er verschillende regels waren veranderd."
+help:
+  question: "Welke regel is op `main` veranderd? En welke regel op `prijs`?"
+  look: "Lees in het vak repository van de afbeelding de berichten `Verander naam` en `Verander prijs`. Bij welke branch hoort elk bericht?"
+  hint: "Je gebruikt `git merge` zoals bij andere branches. Lees daarna het hele bestand."
+  choice:
+    text: "Wat doet Git als er verschillende regels zijn veranderd?"
+    options:
+      - { text: "Git bewaart beide wijzigingen.", correct: true, feedback: "Voeg `prijs` samen en lees daarna `broodje.md`." }
+      - { text: "Git gebruikt alleen het bestand van `main`.", feedback: "Dan zou de wijziging op `prijs` weg zijn. Git bewaart ze allebei." }
+  smallerStep: "Voeg eerst alleen `prijs` samen met `main`. Kijk of er een nieuwe commit bij `main` staat."
+demo:
+  - command: git merge prijs -m "Voeg prijs samen"
+    explain: "In `broodje.md` staat nu `Naam: Broodje Zon` en `Prijs: 5 euro`. De eerste wijziging komt van `main`. De tweede komt van `prijs`."
+followUp:
+  title: Voeg wijzigingen in een advertentie samen
+  setup:
+    - init: true
+    - write: { path: advertentie.md, text: "Te koop: gitaar\nKleur: zwart\nMerk: Luna\nStaat: goed\nPrijs: 90 euro\n" }
+    - stage: advertentie.md
+    - commit: Voeg advertentie toe
+    - branch: korting
+    - write: { path: advertentie.md, text: "Te koop: gitaar\nKleur: zwart\nMerk: Luna\nStaat: goed\nPrijs: 75 euro\n" }
+    - stage: advertentie.md
+    - commit: Verlaag prijs
+    - switch: main
+    - write: { path: advertentie.md, text: "Te koop: gitaar met tas\nKleur: zwart\nMerk: Luna\nStaat: goed\nPrijs: 90 euro\n" }
+    - stage: advertentie.md
+    - commit: Noem de tas
+  steps:
+    - question:
+        text: "Waarom kan Git deze twee wijzigingen zelf samenvoegen?"
+        options:
+          - { text: "Er zijn verschillende regels veranderd.", correct: true, feedback: "De bovenste regel is anders op `main`. De onderste regel is anders op `korting`." }
+          - { text: "Er is maar één bestand.", feedback: "Het gaat om de regels in het bestand. Dezelfde regel op twee branches geeft wel een probleem." }
+      do:
+        what: "Voeg `korting` samen met `main`. Gebruik `-m` met een eigen bericht. Open daarna `advertentie.md` met de knop hieronder en beantwoord de vraag."
+        where: "Het commando typ je in de terminal, onder aan je scherm. De huidige map is `oefenmap`. `advertentie.md` opent in de editor."
+        result: "In het vak repository van de afbeelding staat jouw merge-commit bij `main`."
+        openFile: advertentie.md
+      ask:
+        text: "Wat staat er nu in `advertentie.md`?"
+        options:
+          - { text: "`gitaar met tas` en `75 euro`", correct: true, feedback: "Git heeft beide wijzigingen bewaard." }
+          - { text: "`gitaar met tas` en `90 euro`", feedback: "Zo was het vóór het samenvoegen. Lees de onderste regel nog een keer." }
+      needs:
+        - { state: { merged: { branch: korting, into: main } }, text: "Voeg eerst `korting` samen met `main`. Open dan `advertentie.md`. Klik daarna nog een keer op je antwoord." }
+      hint: "Typ `git merge korting -m` en daarachter je bericht tussen dubbele aanhalingstekens. Open daarna het bestand."

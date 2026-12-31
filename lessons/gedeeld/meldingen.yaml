@@ -72,6 +72,50 @@ errors:
     message: "requires a value"
     meaning: "Je ziet `requires a value`. Dat betekent: achter `-c` staat nog geen naam."
     firstStep: "Typ achter `-c` een spatie en de naam van de nieuwe branch."
+  - id: merge-conflict
+    verb: merge
+    state: { merging: true }
+    meaning: "Zie je `CONFLICT`? Dat betekent: op beide branches is dezelfde regel veranderd. Het samenvoegen is nog niet klaar."
+    firstStep: "Een conflict oplossen leer je in het volgende onderdeel. Klik nu boven in dit scherm op Herstel oefenmap en begin opnieuw."
+  - id: merge-met-wijziging
+    verb: merge
+    message: "would be overwritten by merge"
+    meaning: "Je ziet `would be overwritten` en `Aborting`. Dat betekent: Git is gestopt. In een bestand staat een wijziging zonder commit."
+    firstStep: "Je wijziging is er nog. Maak eerst een commit. Typ daarna je commando opnieuw."
+  - id: merge-zonder-naam
+    verb: merge
+    message: "No remote for the current branch"
+    meaning: "Je ziet `No remote for the current branch`. Dat betekent hier: de naam van een branch ontbreekt."
+    firstStep: "Typ achter `git merge` de naam van de branch waar de commits vandaan komen."
+  - id: merge-zonder-bericht
+    verb: merge
+    message: "requires a value"
+    meaning: "Je ziet `requires a value`. Dat betekent: na `-m` hoort een bericht. Dat bericht is er nog niet."
+    firstStep: "Typ achter `-m` een kort bericht tussen dubbele aanhalingstekens."
+  - id: merge-zonder-aanhalingstekens
+    verb: merge
+    minArguments: 4
+    meaning: "Zie je `not something we can merge`? Dan gebruikt Git een deel van je bericht als naam van een branch."
+    firstStep: "Zet dubbele aanhalingstekens om je hele bericht."
+  - id: merge-onbekend
+    verb: merge
+    meaning: "Zie je `not something we can merge`? Dat betekent: er is geen branch met deze naam."
+    firstStep: "Typ `git branch` en vergelijk de namen letter voor letter."
+  - id: branch-niet-samengevoegd
+    verb: branch
+    message: "not fully merged"
+    meaning: "Je ziet `not fully merged`. Dat betekent: deze branch heeft commits die nog niet zijn samengevoegd. Git heeft de branch niet verwijderd."
+    firstStep: "Controleer de naam. Is dit de goede branch? Voeg hem dan eerst samen. Gebruik `-D` niet, want dan kun je werk kwijtraken."
+  - id: huidige-branch-verwijderen
+    verb: branch
+    message: "annot delete"
+    meaning: "Zie je `Cannot delete branch`? Dat betekent: dit is de huidige branch. Die kun je niet verwijderen."
+    firstStep: "Ga eerst naar een andere branch met `git switch`. Typ daarna je commando opnieuw."
+  - id: branch-verwijderen-onbekend
+    verb: branch
+    message: "not found"
+    meaning: "Je ziet `not found`. Dat betekent: er is geen branch met deze naam."
+    firstStep: "Typ `git branch` en vergelijk de namen letter voor letter."
   - id: geen-repository
     message: "not a git repository"
     meaning: "Je ziet `not a git repository`. Dat betekent: de huidige map is nog geen repository."

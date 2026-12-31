@@ -1,6 +1,7 @@
 // The parts of a lesson that only this subject has. Only types.
 export interface PendingFile { path: string; status: "new" | "changed" | "deleted" }
-export interface Commit { hash: string; message: string; files: string[] }
+/** `parents` is only known in the sections about branches. A commit of a merge has two. */
+export interface Commit { hash: string; message: string; files: string[]; parents?: string[] }
 export interface Branch { name: string; commits: Commit[]; files: Record<string, string> }
 
 export interface SubjectState {
@@ -14,6 +15,8 @@ export interface SubjectState {
   remote?: { name: string; commits: Commit[]; files: Record<string, string> };
   /** Read only in the section about branches. `current` is undefined when no branch is current. */
   branches?: { current: string | undefined; list: Branch[] };
+  /** A merge has stopped halfway. */
+  merging?: boolean;
 }
 
 export type SubjectCheck =
@@ -38,7 +41,10 @@ export type SubjectCheck =
   | { branchExists: string }
   /** All commits of a branch, also those from before the task. */
   | { commitsOn: { branch: string; is?: number; min?: number } }
-  | { branchFileContains: { branch: string; path: string; text: string } };
+  | { branchFileContains: { branch: string; path: string; text: string } }
+  /** The newest commit of `branch` also belongs to `into`. Both branches must exist. */
+  | { merged: { branch: string; into: string } }
+  | { merging: boolean };
 
 export type SubjectStep =
   | { init: true }
@@ -54,7 +60,9 @@ export type SubjectStep =
   | { fetch: true }
   /** Makes a branch at the current commit and switches to it. */
   | { branch: string }
-  | { switch: string };
+  | { switch: string }
+  /** Merges a branch into the current branch. The message is only used when Git makes a commit. */
+  | { merge: { branch: string; message?: string } };
 
 export interface SubjectPicture {
   repository?: boolean;
@@ -67,6 +75,8 @@ export interface SubjectPicture {
   fetched?: string[];
   /** The commits of every branch, newest first. Only the section about branches shows them. */
   branches?: Record<string, string[]>;
+  /** The commits on which a commit builds. Without a line here that is the next commit of the branch. */
+  parents?: Record<string, string[]>;
   /** The current branch. */
   branch?: string;
   /** The short hash of every commit in the picture. Only the section about history shows them. */

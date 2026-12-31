@@ -15,6 +15,7 @@ export function describeZones(p: Picture): string[] {
     return [
       fill(G.picture.altWorking, { files: names(p.working) }), fill(G.picture.altStaged, { files: names(p.staged) }),
       ...Object.entries(p.branches).map(([branch, commits]) => fill(G.picture.altBranch, { name: name(branch), commits: commits.join("; ") })),
+      ...[...parentsOf(p)].filter(([, from]) => from.length > 1).map(([message, from]) => fill(G.picture.altMerge, { message, commits: listWords(from) })),
       ...(p.branch ? [fill(G.picture.altCurrent, { name: name(p.branch) })] : []),
     ].map((line) => line.replaceAll("\u200b", ""));
   }
@@ -76,18 +77,30 @@ export function renderZones(p: Picture, narrow: boolean): string {
         (history.length ? commits(history) : note(2, G.picture.emptyRepository))) + farBox);
 }
 
+/** On which commits every commit builds. A lesson writes this down only where it is not the next commit of the branch. */
+function parentsOf({ branches = {}, parents = {} }: Picture): Map<string, string[]> {
+  const all = new Map<string, string[]>();
+  for (const commits of Object.values(branches)) commits.forEach((c, i) => { if (!all.has(c)) all.set(c, parents[c] ?? commits.slice(i + 1, i + 2)); });
+  return all;
+}
+
+export const hasMerge = (...pictures: (Picture | undefined)[]) => pictures.some((p) => p && [...parentsOf(p).values()].some((from) => from.length > 1));
+
 /** One row for every commit, newest first. A commit comes after all commits that build on it, with those of the first branch last. */
-export function branchRows(branches: Record<string, string[]>): { message: string; lane: number; names: string[] }[] {
-  const all = Object.entries(branches), lanes = new Map<string, number>();
+export function branchRows(p: Picture): { message: string; lane: number; names: string[] }[] {
+  const all = Object.entries(p.branches ?? {}), parents = parentsOf(p), lanes = new Map<string, number>(), rows: string[] = [];
   let count = 0;
-  for (const [, commits] of all) {
-    const own = commits.filter((c) => !lanes.has(c));
-    for (const c of own) lanes.set(c, count);
-    if (own.length) count++;
-  }
-  const rows: string[] = [], waits = (c: string) => all.some(([, list]) => { const at = list.indexOf(c); return at > 0 && !rows.includes(list[at - 1]!); });
+  // A lane follows the first parent. The commits that a merge brought in get their own lane, also when their branch is gone.
+  const follow = (start: string | undefined) => {
+    let own = false;
+    for (let c = start; c !== undefined && !lanes.has(c); c = parents.get(c)?.[0]) { lanes.set(c, count); own = true; }
+    if (own) count++;
+  };
+  for (const [, commits] of all) follow(commits[0]);
+  for (const [, from] of parents) from.slice(1).forEach(follow);
+  const waits = (c: string) => [...parents].some(([child, from]) => from.includes(c) && !rows.includes(child));
   while (rows.length < lanes.size) {
-    const next = [...all.slice(1), ...all.slice(0, 1)].map(([, list]) => list.find((c) => !rows.includes(c))).find((c) => c !== undefined && !waits(c));
+    const next = [...all.slice(1), ...all.slice(0, 1)].map(([, list]) => list.find((c) => !rows.includes(c) && !waits(c))).find((c) => c !== undefined);
     if (next === undefined) break;
     rows.push(next);
   }
@@ -107,15 +120,17 @@ function renderBranches(p: Picture, narrow: boolean): string {
     const rest = list.length > MAX_ROWS ? `<text class="quiet" x="${x + 12}" y="${y + 56 + MAX_ROWS * step}">${fill(T.picture.more, { n: list.length - MAX_ROWS })}</text>` : "";
     return box(kind, G.picture[kind as "working"], x, y, half, high[i]!) + (items || `<text class="quiet" x="${x + 12}" y="${y + 56}">${T.picture.empty}</text>`) + rest;
   }).join("");
-  const top = narrow ? high[0]! + high[1]! + 2 * gap : high[0]! + gap, rows = branchRows(p.branches!), lane = 24;
+  const top = narrow ? high[0]! + high[1]! + 2 * gap : high[0]! + gap, rows = branchRows(p), lane = 24;
   const left = 23, text = left + Math.max(0, ...rows.map((r) => r.lane)) * lane + 18, side = narrow ? text : Math.max(text + 160, 250);
   // In the narrow shape the names stand below the message, otherwise behind it. More names stand below each other.
   let line = 0;
   const places = rows.map((row) => { const at = line; line += narrow ? 1 + row.names.length : Math.max(1, row.names.length); return at; });
   const y = (i: number) => top + 51 + places[i]! * step, x = (i: number) => left + rows[i]!.lane * lane;
-  const lines = Object.values(p.branches!).flatMap((commits) => commits.slice(1).map((older, n) => {
-    const from = rows.findIndex((r) => r.message === commits[n]), to = rows.findIndex((r) => r.message === older);
-    return x(from) === x(to) ? `M${x(from)} ${y(from)}V${y(to)}` : `M${x(from)} ${y(from)}V${y(to) - 26}L${x(to)} ${y(to)}`;
+  const lines = [...parentsOf(p)].flatMap(([message, older]) => older.map((parent) => {
+    const from = rows.findIndex((r) => r.message === message), to = rows.findIndex((r) => r.message === parent);
+    if (x(from) === x(to)) return `M${x(from)} ${y(from)}V${y(to)}`;
+    // The line stays in the lane of the outer commit, so it never runs through a circle of another branch.
+    return x(from) > x(to) ? `M${x(from)} ${y(from)}V${y(to) - 26}L${x(to)} ${y(to)}` : `M${x(from)} ${y(from)}L${x(to)} ${y(from) + 26}V${y(to)}`;
   }));
   const dots = rows.map((row, i) => {
     const names = row.names.map((name, n) => {
@@ -145,7 +160,13 @@ export function describeGitChange(before: RepoState, now: RepoState, lines: stri
   // After switching, the commits of the other branch are not new.
   const known = new Set([...before.commits, ...earlier.flatMap((b) => b.commits)].map((c) => c.hash));
   const fresh = now.commits.filter((c) => !known.has(c.hash));
-  for (const c of fresh.reverse()) lines.push(fill(remote?.commits.some((r) => r.hash === c.hash) && !elsewhere.length ? G.change.pulled : G.change.commit, { message: c.message, files: listWords(c.files) }));
+  const branch = now.branches?.current, parents = (hash: string) => now.branches?.list.flatMap((b) => b.commits).find((c) => c.hash === hash)?.parents ?? [];
+  // A merge brings commits to the current branch that another branch already had.
+  if (branch && branch === before.branches?.current) {
+    const joined = now.commits.filter((c) => known.has(c.hash) && !before.commits.some((b) => b.hash === c.hash));
+    for (const c of joined.reverse()) lines.push(fill(G.change.joined, { message: c.message, branch }));
+  }
+  for (const c of fresh.reverse()) lines.push(parents(c.hash).length > 1 ? fill(G.change.merge, { message: c.message }) : fill(remote?.commits.some((r) => r.hash === c.hash) && !elsewhere.length ? G.change.pulled : G.change.commit, { message: c.message, files: listWords(c.files) }));
   const added = paths(now.staged).filter((f) => !paths(before.staged).includes(f));
   if (added.length) lines.push(fill(G.change.staged, { files: listWords(added) }));
   const edited = paths(now.working).filter((f) => !paths(before.working).includes(f));
