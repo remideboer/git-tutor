@@ -1,52 +1,18 @@
 // Section 2: looking at the history. Most commands only show something, so the texts must match what Git prints.
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { test } from "node:test";
-import { fillHashes, gitVariables } from "../src/core/git.ts";
 import { tasksUntilOpen } from "../src/core/progress.ts";
 import { announcement, renderScreen } from "../src/core/render.ts";
-import { splitCommand } from "../src/core/sandbox.ts";
-import { T } from "../src/core/text.ts";
-import { course, history, lessons, Student } from "./helpers.ts";
+import { G } from "../src/subject/text.ts";
+import { course, lessons } from "./helpers.ts";
+import { history, Student } from "./sections.ts";
 
 const start = () => new Student({ sectionId: "geschiedenis" }).start();
-/** Hashes, the branch name, dates and the line numbers of a part differ per computer. */
-const same = (text: string) => text.replace(/\b[0-9a-f]{7,40}\b|\b(?:main|master)\b|^Date: .*|^Author: .*/g, "*").replace(/\s+/g, " ").trim();
 
-test("each explanation step starts in the end state of the previous step", async () => {
-  const s = await start();
-  const content = async () => {
-    const { commits, staged, working } = await s.sandbox.read();
-    return { staged, working, commits: commits.map((c) => [c.message, c.files]), text: fs.readFileSync(s.sandbox.filePath("reis.md"), "utf8") };
-  };
-  for (const [i, task] of history.explanation.entries()) {
-    const before = i > 0 ? await content() : undefined;
-    await s.sandbox.build(task.setup);
-    if (before) assert.deepEqual(await content(), before, task.id);
-    const state = await s.sandbox.read();
-    for (const step of task.demo) await s.sandbox.runDemoStep({ ...step, command: fillHashes(step.command!, state) });
-  }
-});
-
-test("the explained lines are really printed by Git", async () => {
-  const s = await start();
-  for (const task of [...history.explanation, ...history.practice].filter((t) => t.gitSays)) {
-    await s.goTo(task.id);
-    let output = "", last = "";
-    for (const step of task.demo) {
-      const [program, ...args] = splitCommand(fillHashes(step.command!, s.engine.state));
-      last = execFileSync(program!, args, { cwd: s.sandbox.env.practiceDir, encoding: "utf8", env: { ...process.env, ...gitVariables(s.sandbox.env) } });
-      output += last;
-    }
-    const real = output.split("\n").map(same);
-    // The example is the whole answer of the last command, so nothing on the screen is a surprise.
-    const example = task.example?.[0]!.text.trimEnd().split("\n").map((line) => same(fillHashes(line, s.engine.state)));
-    if (example) assert.deepEqual(example, last.trimEnd().split("\n").map(same), task.id);
-    for (const { line } of task.gitSays!) if (line) assert.ok(real.includes(same(line)), `${task.id}: ${line}\n${real.join("\n")}`);
-  }
-  assert.deepEqual(history.explanation.filter((t) => !t.gitSays || !t.example), [], "every command is explained and shown");
+test("every command of the explanation is shown and explained", () => {
+  assert.deepEqual(history.explanation.filter((t) => !t.explainOutput || !t.example), []);
 });
 
 test("the screen, the options and the demo name the hashes of the student's own commits", async () => {
@@ -60,7 +26,7 @@ test("the screen, the options and the demo name the hashes of the student's own 
   const html = renderScreen(s.engine);
   assert.ok(html.includes(`<code>${newest}</code>`) && html.includes(`<code>${older}</code>`));
   assert.ok(html.includes(`class="hash"`), "the picture shows the hash");
-  assert.ok(html.includes(T.pictureSameGit), "looking changes nothing");
+  assert.ok(html.includes(G.pictureSameGit), "looking changes nothing");
 });
 
 test("a task with an action and a question needs both, and the answer comes after the action", async () => {

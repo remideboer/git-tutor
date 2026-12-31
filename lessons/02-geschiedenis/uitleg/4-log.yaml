@@ -37,10 +37,10 @@ ask:
     - { text: "`Voeg hotel toe`", correct: true, feedback: "Dit bericht staat bovenaan. Bovenaan staat de nieuwste commit." }
     - { text: "`Student`", feedback: "Dit staat achter `Author:`. Dat is de naam van de maker." }
 needs:
-  - { git: ["log"], text: "Typ eerst `git log` in de terminal en druk op Enter. Klik daarna nog een keer op je antwoord." }
+  - { ran: ["log"], text: "Typ eerst `git log` in de terminal en druk op Enter. Klik daarna nog een keer op je antwoord." }
 diagnose: []
 success: "`Voeg hotel toe` staat bovenaan. Dat is dus de nieuwste commit. Je ziet niets over de camping. Die wijziging staat klaar, maar zit nog niet in een commit."
-gitSays:
+explainOutput:
   - line: "commit 4a26f13b90704c63e6f5e1300bd8e841a3c04f13"
     meaning: "Hier begint een commit. Achter `commit` staat de hash. Jouw hash is anders. Over de hash gaat de volgende stap."
   - line: "Author: Student <student@example.invalid>"
@@ -90,5 +90,5 @@ followUp:
           - { text: "`Voeg maat toe`", feedback: "Dit bericht staat bovenaan. Dat is de nieuwste commit." }
           - { text: "`Voeg titel toe`", correct: true, feedback: "Dit bericht staat onderaan. Dat is de oudste commit." }
       needs:
-        - { git: ["log"], text: "Typ eerst `git log` in de terminal en druk op Enter. Klik daarna nog een keer op je antwoord." }
+        - { ran: ["log"], text: "Typ eerst `git log` in de terminal en druk op Enter. Klik daarna nog een keer op je antwoord." }
       hint: "Kijk welk bericht onderaan staat."

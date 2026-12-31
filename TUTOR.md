@@ -1,0 +1,69 @@
+# The subject of this tutor: Git and GitLab
+
+`CLAUDE.md` and `docs/` hold for every tutor and come from the tutor framework. This page holds only what is about Git and GitLab.
+
+## Goal
+
+- Subject: Git and GitLab.
+- Afterwards a student can perform the operations independently, and explain what each step does and why it is needed.
+- Prior knowledge: none, except the preparation about the terminal.
+
+## Learning path
+
+Each operation gets its own section. A section builds only on earlier sections.
+
+| Section | Content | Status |
+|---|---|---|
+| 0. De terminal | pwd, ls, cd, mkdir, Tab; with a start check | ready |
+| 1. Basis | repository, working directory, staging area, commit; starts with `git init` | ready |
+| 2. Geschiedenis bekijken | status, log, diff, show | ready |
+| 3. Werken met een remote | clone, push, fetch, pull | ready |
+| 4. Branches | making branches and switching | ready |
+| 5. Mergen | | to do |
+| 6. Merge conflicten oplossen | | to do |
+| 7. Wijzigingen herstellen | restore, revert, reset (soft, mixed, hard) and when to choose which | to do |
+| 8. GitLab | access token, issue, merge request, review | to do; first ask who reviews: a fellow student, the teacher or a prepared review |
+| 9. Final assignment | the complete workflow | to do |
+
+## Practice environment
+
+- Git 2.23 or newer, on Windows (most students), macOS and Linux.
+- The practice repository is `oefenmap` in the global storage of the extension. "Herstel oefenmap" builds the start of the task again.
+- The remote of sections 1 to 7 is a local bare repository, `server/<name>.git`, next to `oefenmap`. A teammate is imitated.
+- The log of Git itself (`GIT_TRACE2_EVENT`) tells which command ran and what went wrong. It stays local and is deleted when the lesson closes.
+- Never touch another repository of the student, above all with `reset --hard` and force push. Never change the global Git settings.
+- What Git adds to the lesson format (setup steps, checks, pictures): `src/subject/lesson-format.md`.
+
+## Zones
+
+| Id | Name in the picture | Meaning |
+|---|---|---|
+| `working` | working directory | files with a change |
+| `staged` | staging area | changes for the next commit |
+| `repository` | repository | commits as circles; the remote has a double edge, a fetched commit is open, the arrow points at the current branch |
+
+## Fixed terms
+
+- English terms stay English: `commit`, `branch`, repository, working directory, staging area, remote.
+- "huidige map" for the folder of the terminal, "huidige branch" for the current branch.
+- The first branch of a practice repository is always `main`.
+- Words to avoid are in `avoidWords` of `src/subject/config.ts`.
+
+## GitLab (sections 8 and 9)
+
+- Our own GitLab server. Students have an account there. The URL is a setting. Each student has an own practice project.
+- Students make the merge request themselves in the web interface. The extension only reads through the API whether the result is right.
+- Section 8 starts with an illustrated lesson about a personal access token: what it is, which permissions and why.
+- Scopes `read_api` and `write_repository`, with an expiry date. The token is only in the SecretStorage of VS Code: never in settings,
+  a remote URL, logs, lesson files or a prompt. When it has expired or lacks permissions, give a concrete recovery step.
+- Use a mocked GitLab API in tests.
+
+## Decisions and status
+
+- 0.7.1: Git Tutor runs on the tutor framework. The lessons, the settings (`gitTutor.*`) and the saved progress stay the same.
+  Also fixed: after a right answer in a challenge, the next question already showed a sign at one of the options.
+- 0.7.0: branches with `git switch`; `git checkout` only as background. No remote in that section.
+- 0.6.0: a pull that needs a merge stops with a message (`pull.ff=only`), because merging comes later.
+- 0.4.0: "Game 2" is the default theme. Orange means "active" there, so the working directory is pink.
+- Approved design (Dutch): https://claude.ai/artifact/TkAcmY8iuUWW2kH31TtccR
+- `prototypes/copilot/` showed that `vscode.lm` works with `github.copilot.enable` off.

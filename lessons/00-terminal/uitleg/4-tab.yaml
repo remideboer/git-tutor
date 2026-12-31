@@ -21,7 +21,7 @@ needs:
   - { folder: vakantiefotos }
 diagnose: []
 success: "De huidige map is nu `vakantiefotos`. Met Tab hoef je zo'n lange naam niet helemaal te typen."
-gitSays:
+explainOutput:
   - meaning: "Vlak voor `{teken}` staat nu `vakantiefotos`. Dat betekent: het is gelukt."
 help:
   question: "Wat staat er achter `cd` nadat je op Tab drukte?"

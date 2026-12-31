@@ -3,14 +3,13 @@ import { execFileSync } from "node:child_process";
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { test } from "node:test";
-import { runGit } from "../src/core/git.ts";
-import { Sandbox } from "../src/core/sandbox.ts";
-import { TraceReader } from "../src/core/trace.ts";
-import { temporaryFolder } from "./helpers.ts";
+import { Sandbox } from "../../src/core/sandbox.ts";
+import { config } from "../../src/subject/config.ts";
+import { temporaryFolder } from "../helpers.ts";
 
-const SETUP = [{ init: true as const }, { write: { path: "a.md", text: "a\n" } }, { stage: "a.md" }, { commit: "A" }];
+const SETUP = [{ write: { path: "a.md", text: "a\n" } }, { folder: "leeg" }];
 
-/** Windows: the short 8.3 name, such as GIT-TU~1. Other systems: a link. */
+/** Windows: the short 8.3 name, such as TUTOR-~1. Other systems: a link. */
 function otherSpelling(folder: string): string {
   if (process.platform === "win32") return execFileSync("cmd", ["/d", "/c", "for %I in (.) do @echo %~sI"], { cwd: folder, encoding: "utf8" }).trim();
   const link = path.join(temporaryFolder(), "link");
@@ -29,12 +28,12 @@ test("refuses to build without the marker", async () => {
   const s = new Sandbox(path.join(temporaryFolder(), "s"));
   await s.create();
   await s.build(SETUP);
-  fs.rmSync(path.join(s.root, ".git-tutor-sandbox"));
+  fs.rmSync(path.join(s.root, config.marker));
   await assert.rejects(s.build([]));
   assert.ok(fs.existsSync(path.join(s.env.practiceDir, "a.md")));
 });
 
-test("never touches another repository through a link", async () => {
+test("never touches another folder through a link", async () => {
   const s = new Sandbox(path.join(temporaryFolder(), "s"));
   await s.create();
   const other = temporaryFolder();
@@ -43,24 +42,6 @@ test("never touches another repository through a link", async () => {
   fs.symlinkSync(other, s.env.practiceDir, "junction");
   await assert.rejects(s.build(SETUP));
   assert.deepEqual(fs.readdirSync(other), ["work.txt"]);
-});
-
-test("does not use a repository above the practice folder", async () => {
-  const parent = temporaryFolder();
-  execFileSync("git", ["init", "-q"], { cwd: parent });
-  const s = new Sandbox(path.join(parent, "s"));
-  await s.create();
-  await s.build([{ write: { path: "a.md", text: "a" } }]);
-  assert.equal((await s.read()).repository, false);
-  await assert.rejects(s.runDemoStep({ command: "git add a.md", explain: "" }));
-});
-
-test("does not use a repository above the practice folder when the path has another spelling", async () => {
-  const parent = temporaryFolder();
-  execFileSync("git", ["init", "-q"], { cwd: parent });
-  const s = new Sandbox(path.join(otherSpelling(parent), "s"));
-  await s.create();
-  assert.notEqual((await runGit(s.env, ["rev-parse", "--show-toplevel"])).code, 0);
 });
 
 test("recognises the practice folder in every spelling, and no other folder", async () => {
@@ -87,7 +68,7 @@ test("recognises the practice folder in every spelling, and no other folder", as
   for (const other of [s.root, path.join(own, "sub"), sameName, `${own}2`]) assert.equal(await is(other), false, other);
 });
 
-test("blocks paths outside the practice folder and programs other than git", async () => {
+test("blocks paths outside the practice folder and unknown programs", async () => {
   const s = new Sandbox(path.join(temporaryFolder(), "s"));
   await s.create();
   await assert.rejects(s.build([{ write: { path: "../x.md", text: "" } }]));
@@ -98,16 +79,6 @@ test("reads file names with spaces and accents", async () => {
   const s = new Sandbox(path.join(temporaryFolder(), "s"));
   await s.create();
   await s.build([...SETUP, { write: { path: "mijn idee\u00ebn.md", text: "x" } }]);
-  assert.deepEqual((await s.read()).working, [{ path: "mijn idee\u00ebn.md", status: "new" }]);
-});
-
-test("skips shell prompts and child processes in Git's log", () => {
-  const line = (event: object) => `${JSON.stringify(event)}\n`;
-  const reader = new TraceReader();
-  const log = line({ event: "start", sid: "1", argv: ["git", "rev-parse"] }) + line({ event: "exit", sid: "1", code: 128 }) +
-    line({ event: "start", sid: "2", argv: ["git", "commit", "-m", "x"] }) + line({ event: "start", sid: "2/3", argv: ["git", "gc"] }) +
-    line({ event: "exit", sid: "2/3", code: 0 }) + line({ event: "exit", sid: "2", code: 0 });
-  const half = log.length - 20;
-  assert.deepEqual(reader.push(log.slice(0, half)), []);
-  assert.deepEqual(reader.push(log.slice(half)).map((c) => c.verb), ["commit"]);
+  const state = await s.read();
+  assert.deepEqual([Object.keys(state.workingFiles).sort(), state.folders], [["a.md", "mijn idee\u00ebn.md"], ["leeg"]]);
 });

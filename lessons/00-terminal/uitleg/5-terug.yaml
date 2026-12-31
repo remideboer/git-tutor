@@ -29,7 +29,7 @@ needs:
   - { folder: "." }
 diagnose: []
 success: "De huidige map is weer `oefenmap`. Met `cd ..` ga je van `foto` naar `oefenmap`, de map erboven."
-gitSays:
+explainOutput:
   - meaning: "Kijk naar de naam vlak voor `{teken}`. Daar staat weer `oefenmap`. Dat is dus weer de huidige map."
 help:
   question: "Welke naam stond er na `cd foto` voor `{teken}`? En welke naam staat er nu voor `{teken}`?"

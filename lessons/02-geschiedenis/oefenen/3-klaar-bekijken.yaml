@@ -24,11 +24,11 @@ ask:
     - { text: "Wel: `Toetje: taart`. Nog niet: `Koud: melk`.", correct: true, feedback: "`Toetje: taart` zie je na `git diff --staged`. Die regel staat klaar. `Koud: melk` zie je na `git diff`." }
     - { text: "Wel: `Toetje: ijs`. Nog niet: `Koud: water`.", feedback: "Voor `Toetje: ijs` en `Koud: water` staat een `-`. Dat zijn de oude regels." }
 needs:
-  - { git: ["diff !--staged"], text: "Typ ook `git diff` in de terminal, zonder `--staged`. Klik daarna nog een keer op je antwoord." }
-  - { git: ["diff --staged", "status -v"], text: "Typ ook `git diff --staged` in de terminal. Klik daarna nog een keer op je antwoord." }
+  - { ran: ["diff !--staged"], text: "Typ ook `git diff` in de terminal, zonder `--staged`. Klik daarna nog een keer op je antwoord." }
+  - { ran: ["diff --staged", "status -v"], text: "Typ ook `git diff --staged` in de terminal. Klik daarna nog een keer op je antwoord." }
 diagnose: []
 success: "`Toetje: taart` staat klaar voor de volgende commit. `Koud: melk` staat nog niet klaar. Met `git diff --staged` controleer je wat er in je volgende commit komt."
-gitSays:
+explainOutput:
   - line: "+Koud: melk"
     meaning: "Deze regel zie je na `git diff`. De wijziging staat nog in de working directory."
   - line: "-Toetje: ijs"
@@ -76,5 +76,5 @@ followUp:
           - { text: "Zondag", correct: true, feedback: "Voor die regel staat een `+`." }
           - { text: "Zaterdag", feedback: "Voor die regel staat een `-`. Dat is de oude regel." }
       needs:
-        - { git: ["diff --staged", "status -v"], text: "Bekijk eerst in de terminal de wijziging die klaarstaat. Klik daarna nog een keer op je antwoord." }
+        - { ran: ["diff --staged", "status -v"], text: "Bekijk eerst in de terminal de wijziging die klaarstaat. Klik daarna nog een keer op je antwoord." }
       hint: "Gebruik `git diff` met `--staged` erachter."

@@ -1,46 +1,14 @@
 // Section 4: making branches and switching between them.
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
-import * as fs from "node:fs";
-import * as path from "node:path";
 import { test } from "node:test";
-import { gitVariables } from "../src/core/git.ts";
-import { branchRows, describePicture, renderPicture } from "../src/core/picture.ts";
+import { describePicture, renderPicture } from "../src/core/picture.ts";
 import { renderScreen } from "../src/core/render.ts";
-import { splitCommand } from "../src/core/sandbox.ts";
 import { buildPrompt } from "../src/core/socratic.ts";
-import { T } from "../src/core/text.ts";
-import { branches, Student } from "./helpers.ts";
+import { branchRows } from "../src/subject/picture.ts";
+import { G } from "../src/subject/text.ts";
+import { branches, Student } from "./sections.ts";
 
 const start = (options = {}) => new Student({ sectionId: "branches", tracked: true, ...options }).start();
-
-test("each explanation step starts in the end state of the previous step", async () => {
-  const s = await start();
-  const content = async () => {
-    const { staged, working, workingFiles, branches: all } = await s.sandbox.read();
-    return { staged, working, workingFiles, current: all!.current, list: all!.list.map((b) => [b.name, b.commits.map((c) => [c.message, c.files])]) };
-  };
-  for (const [i, task] of branches.explanation.entries()) {
-    const before = i > 0 ? await content() : undefined;
-    await s.sandbox.build(task.setup);
-    if (before) assert.deepEqual(await content(), before, task.id);
-    for (const step of task.demo) await s.sandbox.runDemoStep(step);
-  }
-});
-
-test("the explained lines are really printed by Git", async () => {
-  const s = await start();
-  for (const task of branches.explanation.filter((t) => t.example)) {
-    await s.goTo(task.id);
-    const [program, ...args] = splitCommand(task.demo[0]!.command!);
-    const log = path.join(s.sandbox.root, "output.txt"), out = fs.openSync(log, "w");
-    execFileSync(program!, args, { cwd: s.sandbox.env.practiceDir, stdio: ["ignore", out, out], env: { ...process.env, ...gitVariables(s.sandbox.env) } });
-    fs.closeSync(out);
-    const real = fs.readFileSync(log, "utf8");
-    assert.equal(task.example![0]!.text, real, task.id);
-    for (const { line } of task.gitSays!) if (line) assert.ok(real.split("\n").includes(line), `${task.id}: ${line}`);
-  }
-});
 
 test("messages about branches are explained", async () => {
   const s = await start();
@@ -69,7 +37,7 @@ test("the picture puts every commit once, newest first, with the name at the new
   assert.deepEqual(rows.map((r) => r.message).sort(), ["a1", "b1", "m1", "m2", "m3"]);
   for (const list of Object.values(picture.branches)) assert.deepEqual(rows.map((r) => r.message).filter((m) => list.includes(m)), list);
   assert.deepEqual(rows.at(-1), { message: "m1", lane: 0, names: ["c"] });
-  assert.equal(renderPicture(picture).match(/class="branch-name here"/g)?.length, 2, "once in each shape of the picture");
+  assert.equal(renderPicture(picture).match(/class="branch-name round here"/g)?.length, 2, "once in each shape of the picture");
   assert.match(describePicture(picture).join(" "), /Commits van de branch a, met de nieuwste eerst: a1; m1\..*De huidige branch is b\./);
 });
 
@@ -89,7 +57,7 @@ test("the picture hides the names that the student has to look up", async () => 
   await s.type("git branch");
   await s.answerRight();
   assert.match(figures(), />kas</);
-  assert.ok(!T.branchHidden.includes("kas"));
+  assert.ok(!G.branchHidden.includes("kas"));
 });
 
 test("the model gets no branch name that the student made up", async () => {

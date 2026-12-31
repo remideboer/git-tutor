@@ -4,19 +4,24 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import { COLOUR_NAMES } from "../src/core/colours.ts";
 import { escapeHtml as e } from "../src/core/picture.ts";
-import type { RepoState } from "../src/core/git.ts";
-import { box, gitSays, inline, p, picture, renderScreen, steps } from "../src/core/render.ts";
+import { box, explainOutput, inline, p, picture, renderScreen, steps } from "../src/core/render.ts";
 import { fill, T } from "../src/core/text.ts";
-import type { Instruction, Need, Question, Section, SetupStep, Shell, Task } from "../src/core/types.ts";
+import type { Instruction, Need, Question, Section, SetupStep, Shell, State, Task } from "../src/core/types.ts";
+import { config } from "../src/subject/config.ts";
+import { subject } from "../src/subject/index.ts";
+import * as subjectTexts from "../src/subject/text.ts";
+import { EMPTY_STATE } from "../test/cases.ts";
 import { course, problems, Student } from "../test/helpers.ts";
 
 if (problems.length) throw new Error(problems.join("\n"));
 const target = path.resolve(process.argv[2] ?? "review.html");
-const FOLDER: Record<Shell | "git", string> = {
-  powershell: "C:\\Users\\student\\AppData\\Roaming\\Code\\User\\globalStorage\\git-tutor.git-tutor\\oefenomgeving\\oefenmap",
-  git: "C:/Users/student/AppData/Roaming/Code/User/globalStorage/git-tutor.git-tutor/oefenomgeving/oefenmap",
-  zsh: "/Users/student/Library/Application Support/Code/User/globalStorage/git-tutor.git-tutor/oefenomgeving/oefenmap",
-  bash: "/home/student/.config/Code/User/globalStorage/git-tutor.git-tutor/oefenomgeving/oefenmap",
+const { version, publisher, name } = JSON.parse(fs.readFileSync(path.resolve(import.meta.dirname, "../package.json"), "utf8"));
+const own = `globalStorage/${publisher}.${name}/oefenomgeving/oefenmap`;
+const FOLDER: Record<Shell | "tool", string> = {
+  powershell: `C:\\Users\\student\\AppData\\Roaming\\Code\\User\\${own.replaceAll("/", "\\")}`,
+  tool: `C:/Users/student/AppData/Roaming/Code/User/${own}`,
+  zsh: `/Users/student/Library/Application Support/Code/User/${own}`,
+  bash: `/home/student/.config/Code/User/${own}`,
 };
 const OTHER: [Shell, string][] = [["zsh", "macOS (zsh)"], ["bash", "Linux (Bash)"]];
 const contents: string[] = [];
@@ -38,16 +43,19 @@ const screen = (student: Student) => {
     .replace(/<input /g, "<input disabled ").replace(/ for="[^"]*"/g, "").replace(/<(\/?)h1/g, "<$1h4").replace(/<(\/?)h2/g, "<$1h5")}</div>`;
 };
 
+const OWN = new Set(["made", ...Object.keys(subject.placeholders?.(EMPTY_STATE) ?? {})]);
+
 /** Every text of the page, so signs and paths look as they do for a student with Windows. */
-const finish = (html: string, state?: RepoState) => html.replaceAll("{branch}", "[huidige branch van de student]").replaceAll("{message}", "[bericht van de student]").replaceAll("{pending}", "[bestand van de student]").replaceAll("{teken}", "&gt;").replaceAll("{wacht}", "&gt;&gt;").replaceAll("{pad}", () => FOLDER.powershell).replaceAll("{gitpad}", () => FOLDER.git)
-  .replace(/\{hash(\d)\}/g, (all, n: string) => state?.commits[Number(n) - 1]?.hash ?? all);
+const finish = (html: string, state?: State) => (subject.fill?.(html, state) ?? html).replaceAll("{teken}", "&gt;").replaceAll("{wacht}", "&gt;&gt;").replaceAll("{pad}", () => FOLDER.powershell).replaceAll("{toolpad}", () => FOLDER.tool)
+  // Values of the student's own work have no example here, so the page only says that they are filled in.
+  .replace(/\{([a-z]+)\}/g, (sign, key: string) => (OWN.has(key) ? `[van de student: ${key}]` : sign));
 
 const needed = (needs: Need[]) => {
   const first = needs.flatMap((n) => n.text ?? []);
   return first.length ? more("Melding als een stap is overgeslagen", list(first)) : "";
 };
 
-const differs = (task: Task) => /^:::/m.test(task.text ?? "") || [...(task.example ?? []), ...(task.gitSays ?? [])].some((x) => x.shell);
+const differs = (task: Task) => /^:::/m.test(task.text ?? "") || [...(task.example ?? []), ...(task.explainOutput ?? [])].some((x) => x.shell);
 
 async function startPicture(student: Student, setup: SetupStep[]): Promise<string> {
   await student.sandbox.build(setup);
@@ -81,14 +89,14 @@ async function taskEntry(student: Student, code: string, task: Task): Promise<st
   const before = finish(parts.splice(0).join(""), own);
   parts.push(more(`Taak na het voordoen: ${followUp.title}`, `${await startPicture(student, followUp.setup)}${followUp.steps.map((s, i) => `<h5>Stap ${i + 1}</h5>${answers(s.question)}${instruction(s.do)}` +
     (s.note ? `${p(s.note.label)}<p>Goed is: ${e(s.note.answer.join(", "))}</p>${p(s.note.wrong)}${p(s.note.saved)}` : "") + (s.ask ? answers(s.ask) : "") + needed([...(s.needs ?? []), ...(s.note?.needs ?? [])]) + `<p><strong>${T.hint}:</strong> ${inline(steps(s.hint))}</p>`).join("")}`));
-  const others = (task.gitSays?.some((l) => l.shell) ? OTHER : []).map(([shell, name]) => {
+  const others = (task.explainOutput?.some((l) => l.shell) ? OTHER : []).map(([shell, name]) => {
     engine.shell = shell;
-    return more(`De uitleg van de uitvoer op ${name}`, gitSays(engine, task));
+    return more(`De uitleg van de uitvoer op ${name}`, explainOutput(engine, task));
   }).join("");
   engine.shell = "powershell";
   const questions = task.questions.length ? `<h4 class="part">Vragen na de taak</h4>${task.questions.map((q) => answers(q)).join("")}` : "";
   const after = finish(parts.splice(0).join(""), engine.state);
-  const last = finish(`<h4 class="part">Als het lukt</h4>${box("good", T.done, p(task.success))}${gitSays(engine, task)}${others}${questions}`, own);
+  const last = finish(`<h4 class="part">Als het lukt</h4>${box("good", T.done, p(task.success))}${explainOutput(engine, task)}${others}${questions}`, own);
   return entry(code, task.title, before + after + last);
 }
 
@@ -120,11 +128,11 @@ async function sectionPart(section: Section): Promise<string> {
 
 function sharedPart(): string {
   contents.push('<li class="group"><a href="#gedeeld">Voor alle secties</a></li>');
-  const errors = course.errors.map((r) => `<li>${p(r.meaning)}<p><strong>${T.gitFirstStep}:</strong> ${inline(steps(r.firstStep))}</p></li>`).join("");
+  const errors = course.errors.map((r) => `<li>${p(r.meaning)}<p><strong>${T.toolFirstStep}:</strong> ${inline(steps(r.firstStep))}</p></li>`).join("");
   const badges = course.badges.map((b) => `<li><strong>${e(b.title)}</strong><br>${inline(b.description)}</li>`).join("");
   const flat = (value: unknown): string[] => typeof value === "string" ? [value] : Object.values(value as object).flatMap(flat);
-  return `<section class="part-of" id="gedeeld"><h2>Voor alle secties</h2>${finish(entry("G.M", "Uitleg bij meldingen van Git", `<ul class="split">${errors}</ul>`) + entry("G.B", "Badges", `<ul class="split">${badges}</ul>`) +
-    entry("G.T", "Vaste teksten van de schermen", `<p>Tussen accolades staat een woord dat de extensie invult, zoals <code>{file}</code>.</p><ul>${[...new Set(flat(T))].map((t) => `<li>${inline(t)}</li>`).join("")}</ul>`))}</section>`;
+  return `<section class="part-of" id="gedeeld"><h2>Voor alle secties</h2>${finish(entry("G.M", "Uitleg bij meldingen", `<ul class="split">${errors}</ul>`) + entry("G.B", "Badges", `<ul class="split">${badges}</ul>`) +
+    entry("G.T", "Vaste teksten van de schermen", `<p>Tussen accolades staat een woord dat de extensie invult, zoals <code>{file}</code>.</p><ul>${[...new Set(flat([T, Object.values(subjectTexts)]))].map((t) => `<li>${inline(t)}</li>`).join("")}</ul>`))}</section>`;
 }
 
 const body: string[] = [];
@@ -136,10 +144,10 @@ const VARS = {
   light: "--page:#fff;--vscode-foreground:#1f2328;--vscode-descriptionForeground:#57606a;--vscode-focusBorder:#0b5cad;--vscode-widget-border:#c8ced6;--vscode-textCodeBlock-background:#f0f2f5;--vscode-textBlockQuote-background:#f6f8fa;--vscode-button-foreground:#fff;--vscode-button-background:#0b5cad;--vscode-button-secondaryForeground:#1f2328;--vscode-button-secondaryBackground:#e4e8ed;--vscode-input-background:#fff;--vscode-input-foreground:#1f2328",
   dark: "--page:#1b1d21;--vscode-foreground:#e3e6ea;--vscode-descriptionForeground:#a9b1bb;--vscode-focusBorder:#6cb0f5;--vscode-widget-border:#444b55;--vscode-textCodeBlock-background:#2a2e34;--vscode-textBlockQuote-background:#23272d;--vscode-button-foreground:#10151b;--vscode-button-background:#6cb0f5;--vscode-button-secondaryForeground:#e3e6ea;--vscode-button-secondaryBackground:#383e47;--vscode-input-background:#23272d;--vscode-input-foreground:#e3e6ea",
 };
-const { version } = JSON.parse(fs.readFileSync(path.resolve(import.meta.dirname, "../package.json"), "utf8"));
 // The look of the lesson panel, without the game themes: those need the script of the panel.
 const lessonStyle = fs.readFileSync(path.resolve(import.meta.dirname, "../media/style.css"), "utf8").split("/* Theme \"Game 1\"")[0]!;
 const style = `${lessonStyle}
+${fs.readFileSync(path.resolve(import.meta.dirname, "../media/subject.css"), "utf8")}
 :root{${VARS.light};${colours("light")};--vscode-editor-background:var(--page);--vscode-font-family:system-ui,sans-serif;--vscode-editor-font-family:ui-monospace,Consolas,monospace;--vscode-font-size:16px}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){${VARS.dark};${colours("dark")}}}
 :root[data-theme="dark"]{${VARS.dark};${colours("dark")}}
@@ -154,10 +162,10 @@ body{padding:0;color:var(--vscode-foreground)}
 .more{margin:.4rem 0}.more>summary{font-weight:600}.more>div{padding:.2rem 0 .8rem 1.1rem}
 .answers{padding:0;list-style:none}.answers li{display:grid;grid-template-columns:6rem 1fr;gap:.75rem;margin:.6rem 0}.answers p{margin:.15rem 0}.mark{color:var(--vscode-descriptionForeground)}.split>li{margin:1rem 0}
 @media (max-width:860px){.layout{display:block;padding:0 1rem 3rem}.index{position:static;max-height:none}.shown{padding:.2rem .8rem .8rem}}`;
-const intro = `<h1>Leren werken met Git en GitLab: alle inhoud</h1><p>Versie ${e(version)}. Elk scherm heeft een code, zoals <code>3.U4</code>. Noem die code bij je opmerking.</p>
+const intro = `<h1>${e(T.course)}: alle inhoud</h1><p>Versie ${e(version)}. Elk scherm heeft een code, zoals <code>3.U4</code>. Noem die code bij je opmerking.</p>
 <p>D = doel, S = startcheck, U = uitleg, O = oefenen, Q = quiz, C = challenge, R = resultaat. De schermen staan zoals op Windows met PowerShell. Knoppen in de schermen werken hier niet.</p>
 <p class="row"><button type="button" class="secondary" id="toggle">Klap alles open</button></p>`;
-fs.writeFileSync(target, `<!DOCTYPE html><html lang="nl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Git Tutor: alle lesinhoud</title><meta name="claude:search" content="Alle inhoud van de lessen Leren werken met Git en GitLab op één pagina: uitleg, oefentaken, hulpstappen, quizvragen, challenges en meldingen. Bedoeld om de lesinhoud te reviewen. Elk scherm heeft een code."><style>${style}</style></head>
+fs.writeFileSync(target, `<!DOCTYPE html><html lang="nl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${e(config.name)}: alle lesinhoud</title><meta name="claude:search" content="Alle inhoud van de lessen ${e(T.course)} op één pagina: uitleg, oefentaken, hulpstappen, quizvragen, challenges en meldingen. Bedoeld om de lesinhoud te reviewen. Elk scherm heeft een code."><style>${style}</style></head>
 <body><div class="layout"><nav class="index" aria-label="Inhoud" style="display:block;border:0;margin:0"><ul>${contents.join("")}</ul></nav><main>${intro}${body.join("")}</main></div>
 <script>const b=document.getElementById("toggle");let open=false;b.onclick=()=>{open=!open;document.querySelectorAll("details").forEach(d=>d.open=open);b.textContent=open?"Klap alles dicht":"Klap alles open"};</script></body></html>`);
 console.log(`${target}: ${contents.length} entries.`);

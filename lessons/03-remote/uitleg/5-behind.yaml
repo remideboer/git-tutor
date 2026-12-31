@@ -29,10 +29,10 @@ ask:
     - { text: "`by 1 commit`", correct: true, feedback: "Er is 1 commit die nog niet in je bestanden staat." }
     - { text: "`nothing to commit`", feedback: "Dat gaat over je eigen wijzigingen. Die zijn er nu niet." }
 needs:
-  - { git: ["status"], text: "Typ eerst `git status` in de terminal en druk op Enter. Klik daarna nog een keer op je antwoord." }
+  - { ran: ["status"], text: "Typ eerst `git status` in de terminal en druk op Enter. Klik daarna nog een keer op je antwoord." }
 diagnose: []
 success: "`behind 'origin/main' by 1 commit` betekent: op de remote staat 1 commit die nog niet in je bestanden staat. In de afbeelding heeft die commit een open cirkel."
-gitSays:
+explainOutput:
   - line: "Your branch is behind 'origin/main' by 1 commit, and can be fast-forwarded."
     meaning: "*Behind* betekent: achter. Achter `by` staat het aantal commits."
   - line: "(use \"git pull\" to update your local branch)"
@@ -78,5 +78,5 @@ followUp:
           - { text: "2", correct: true, feedback: "Er staat `by 2 commits`." }
           - { text: "3", feedback: "Er staan 3 commits op de remote. Eén daarvan had je al." }
       needs:
-        - { git: ["status"], text: "Typ eerst `git status` in de terminal en druk op Enter. Klik daarna nog een keer op je antwoord." }
+        - { ran: ["status"], text: "Typ eerst `git status` in de terminal en druk op Enter. Klik daarna nog een keer op je antwoord." }
       hint: "Zoek de regel met `behind`. Lees het getal achter `by`."

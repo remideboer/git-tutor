@@ -34,7 +34,7 @@ needs:
   - { commands: 1, text: "Typ eerst `ls` in de terminal en druk op Enter. Klik daarna nog een keer op je antwoord." }
 diagnose: []
 success: "Je ziet nu wat er in `oefenmap` staat: de map `foto` en het bestand `plan.md`."
-gitSays:
+explainOutput:
   - shell: [powershell]
     line: "    Directory: {pad}"
     meaning: "*Directory* is Engels voor map. Achter `Directory:` staat het pad van de huidige map."

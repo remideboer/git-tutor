@@ -41,7 +41,7 @@ Typ `cd mu` en druk op Tab. Er kan een lijst met `museum` en `muziek` komen. Kom
 
 **Niet alleen bij `cd`**
 
-Tab werkt ook bij namen van bestanden. Je gebruikt het straks ook bij Git.
+Tab werkt ook bij namen van bestanden. Je gebruikt Tab dus steeds weer.
 
 **In een ander venster van VS Code**
 

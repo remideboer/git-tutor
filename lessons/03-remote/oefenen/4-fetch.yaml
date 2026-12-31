@@ -21,7 +21,7 @@ ask:
     - { text: "3", correct: true, feedback: "In de terminal staat `by 3 commits`." }
     - { text: "4", feedback: "Op de remote staan 4 commits. Eén daarvan had je al." }
 needs:
-  - { git: ["status"], fresh: true, text: "Typ eerst `git fetch` in de terminal. Typ daarna `git status`. Klik dan nog een keer op je antwoord." }
+  - { ran: ["status"], fresh: true, text: "Typ eerst `git fetch` in de terminal. Typ daarna `git status`. Klik dan nog een keer op je antwoord." }
 diagnose:
   - when: { upToDate: true }
     text: "De nieuwe commits staan al in je bestanden. Dat gebeurt met `git pull`. Klik boven in dit scherm op Herstel oefenmap. Haal de commits dan alleen op."
@@ -77,5 +77,5 @@ followUp:
           - { text: "`behind`", correct: true, feedback: "`behind` betekent: op de remote staan nieuwe commits. Die staan nog niet in je bestanden." }
           - { text: "`ahead of`", feedback: "Dat staat er als jij commits hebt die nog niet op de remote staan." }
       needs:
-        - { git: ["status"], text: "Typ eerst `git status` in de terminal en druk op Enter. Klik daarna nog een keer op je antwoord." }
+        - { ran: ["status"], text: "Typ eerst `git status` in de terminal en druk op Enter. Klik daarna nog een keer op je antwoord." }
       hint: "Zoek de regel die begint met `Your branch is`."

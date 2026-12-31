@@ -30,7 +30,7 @@ ask:
     - { text: "`3 euro`", correct: true, feedback: "Bij `actie` hoort de commit `Verander prijs voor actie`." }
     - { text: "`6 euro`", feedback: "`6 euro` hoort bij `zomer`. Bekijk in de afbeelding naar welke branch de pijl wijst." }
 needs:
-  - { branch: actie, text: "Maak eerst `actie` de huidige branch. Open dan `kaartje.md`. Klik daarna nog een keer op je antwoord." }
+  - { state: { branch: actie }, text: "Maak eerst `actie` de huidige branch. Open dan `kaartje.md`. Klik daarna nog een keer op je antwoord." }
 diagnose:
   - when: { not: { branch: actie } }
     text: "In het vak repository van de afbeelding wijst de pijl nog niet naar `actie`. Ga eerst naar die branch."
@@ -78,5 +78,5 @@ followUp:
           - { text: "`20 uur`", feedback: "`20 uur` hoort bij `main`." }
           - { text: "`14 uur`", correct: true, feedback: "Deze tijd staat in de commit `Verander tijd voor vakantie`." }
       needs:
-        - { branch: vakantie, text: "Maak eerst `vakantie` de huidige branch. Open dan `film.md`. Klik daarna nog een keer op je antwoord." }
+        - { state: { branch: vakantie }, text: "Maak eerst `vakantie` de huidige branch. Open dan `film.md`. Klik daarna nog een keer op je antwoord." }
       hint: "Gebruik `git switch vakantie`. Open daarna `film.md`."

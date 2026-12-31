@@ -22,7 +22,7 @@ note:
   wrong: "Zoek in de terminal de regel met `Your branch is ahead of`. Typ alleen het getal achter `by`."
   saved: "2 commits staan nog niet op de remote."
   needs:
-    - { git: [status], text: "Typ eerst `git status` in de terminal en druk op Enter. Klik daarna nog een keer op Bewaar je notitie." }
+    - { ran: [status], text: "Typ eerst `git status` in de terminal en druk op Enter. Klik daarna nog een keer op Bewaar je notitie." }
 do:
   what: "Lees in je notitie hoeveel commits nog niet op de remote staan. Zet die commits op de remote."
   where: "In de terminal, onder aan je scherm. De huidige map is `sport`."
@@ -73,7 +73,7 @@ followUp:
           - { text: "2", feedback: "Lees het getal achter `by` nog een keer." }
           - { text: "1", correct: true, feedback: "Er staat `by 1 commit`." }
       needs:
-        - { git: ["status"], text: "Typ eerst `git status` in de terminal en druk op Enter. Klik daarna nog een keer op je antwoord." }
+        - { ran: ["status"], text: "Typ eerst `git status` in de terminal en druk op Enter. Klik daarna nog een keer op je antwoord." }
       hint: "Zoek de regel met `ahead`. Lees het getal achter `by`."
     - question:
         text: "Waarom zet je de commit op de remote?"

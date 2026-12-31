@@ -29,12 +29,12 @@ ask:
     - { text: "In de commit `Voeg dieren toe`", correct: true, feedback: "Die commit hoort bij de branch `dieren`. Na `git switch dieren` staat `dieren.md` weer in `oefenmap`." }
     - { text: "In het vak staging area", feedback: "In het vak staging area van de afbeelding staat: `geen wijzigingen`." }
 needs:
-  - { branch: main, text: "Typ eerst `git switch main` in de terminal en druk op Enter. Klik daarna nog een keer op je antwoord." }
+  - { state: { branch: main }, text: "Typ eerst `git switch main` in de terminal en druk op Enter. Klik daarna nog een keer op je antwoord." }
 diagnose:
   - when: { not: { branch: main } }
     text: "In het vak repository van de afbeelding wijst de pijl nog niet naar `main`. Typ `git switch main` in de terminal."
 success: "De huidige branch is weer `main`. In `oefenmap` staan nu alleen de bestanden van `main`. `dieren.md` is bewaard in de commit `Voeg dieren toe`."
-gitSays:
+explainOutput:
   - line: "Switched to branch 'main'"
     meaning: "`'main'` is de naam van de huidige branch."
 help:

@@ -4,15 +4,18 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import { loadCourse } from "../src/core/loader.ts";
 import { T } from "../src/core/text.ts";
+import { config } from "../src/subject/config.ts";
+import * as own from "../src/subject/text.ts";
 
 const MAX_WORDS = 15;
 const DIFFICULT = [
   "middels", "teneinde", "derhalve", "echter", "tevens", "indien", "reeds", "omtrent", "betreffende", "uitvoering geven",
-  "implementeren", "initialiseren", "genereren", "functionaliteit", "parameter", "argument", "repositories", "directory's",
+  "implementeren", "initialiseren", "genereren", "functionaliteit", "parameter", "argument", "directory's",
   "fout", "onvoldoende", "simpelweg", "uiteraard", "vanzelfsprekend",
 ];
-/** Terms that would replace a fixed English term. */
-const VARIANTS = ["tekening", "plaatje", "werkmap", "tussenstation", "vastleggen", "committen", "stagen", "klaarzetgebied", "opslagplaats"];
+/** Words that would replace a fixed term. */
+const VARIANTS = ["tekening", "plaatje", "werkmap", ...config.avoidWords];
+const PROGRAMS = [...config.programs, "pwd", "ls", "cd", "mkdir"].join("|"), THINGS = [...config.notAPerson, "terminal", "commando", "computer", "afbeelding"].join("|");
 
 /** An instruction names the folder, box or window. The student should never have to guess what is meant. */
 const IMPLICIT: [RegExp, string][] = [
@@ -22,8 +25,8 @@ const IMPLICIT: [RegExp, string][] = [
 /** Some students take every word literally. A program does not speak, know or want, and "kies" needs visible options. */
 const FIGURATIVE: [RegExp, string][] = [
   [/\b(?:zegt|vertelt)\b/i, "a text, program or picture does not speak: say what is written and where"],
-  [/\b(?:Git|terminal|commando|computer|afbeelding) (?:weet|wil|denkt|vraagt|kent|kende|wacht|ziet|antwoordt|houdt|merkt|volgt|kijkt|koos|kiest)\b/i, "a program is not a person: say what it does or shows"],
-  [/\b(?:weet|wist|vraag aan|antwoord van) (?:Git|de terminal)\b/i, "a program is not a person: say what it does or shows"],
+  [new RegExp(`\\b(?:${THINGS}) (?:weet|wil|denkt|vraagt|kent|kende|wacht|ziet|antwoordt|houdt|merkt|volgt|kijkt|koos|kiest)\\b`, "i"), "a program is not a person: say what it does or shows"],
+  [new RegExp(`\\b(?:weet|wist|vraag aan|antwoord van) (?:de )?(?:${THINGS})\\b`, "i"), "a program is not a person: say what it does or shows"],
   [/\bkies zelf\b/i, "\"kies\" needs visible options: use \"bedenk\""],
   [/\b(?:door (?:je )?mappen lopen|erheen|(?<!pijl )omhoog)\b/i, "say to which folder the student goes"],
   [/\b(?:je|ik) (?:\w+ )?(?:bent|ben|was) (?:\w+ )?in\b|\b(?:ben|was) (?:je|ik)\b[^.?!]*\bin\b|\bwaarin (?:je|ik) (?:nu )?(?:bent|ben|was)\b|\bwaar je bent\b|\bin welke map (?:je|ik|ben|is de terminal)\b|\bterminal (?:is|gaat|staat) (?:\w+ )?(?:in|naar)\b|\bje bent hier\b|\bwerkmap\b/i, "use the fixed term \"de huidige map\""],
@@ -40,9 +43,10 @@ const root = path.resolve(import.meta.dirname, "../lessons");
 const { problems, course } = loadCourse(root);
 
 // The first time a command or option is the new concept, the text tells where its name comes from.
-const named = new Set(["git"]);
+// The name of a program of the subject is explained in the introduction.
+const named = new Set(config.programs);
 for (const task of course.sections.flatMap(({ section: s }) => (s ? [...s.explanation, ...s.practice] : []))) {
-  for (const [, code] of (task.newConcept ?? "").matchAll(/`((?:git|pwd|ls|cd|mkdir)\b[^`]*)`/g)) {
+  for (const [, code] of (task.newConcept ?? "").matchAll(new RegExp(`\`((?:${PROGRAMS})\\b[^\`]*)\``, "g"))) {
     for (const word of code!.split(" ").filter((w) => /^(?:--?)?[a-z]+$/.test(w) && !named.has(w))) {
       named.add(word);
       const told = new RegExp(`\`${word}\` (?:komt van|is Engels voor|betekent)|\\*\\*${word}\\*\\*`).test((task.text ?? "").split("## Meer weten")[0]!);
@@ -57,7 +61,7 @@ function collect(value: unknown, where: string): void {
   else if (Array.isArray(value)) value.forEach((v, i) => collect(v, `${where}.${i}`));
   else if (value && typeof value === "object") {
     for (const [key, v] of Object.entries(value)) {
-      if (!["setup", "check", "when", "state", "after", "id", "message", "command", "write", "openFile", "remote", "teammate", "terminal", "line", "shell", "tree", "here", "hide", "folder", "visited", "git", "branch", "branches", "switch", "answer", "learningGoals", "light", "dark", "output", "example", "old", "new", "file", "newIn", "icon", "author", "svg"].includes(key)) collect(v, `${where}.${key}`);
+      if (!["setup", "check", "when", "state", "after", "id", "message", "program", "verb", "command", "write", "openFile", "terminal", "line", "shell", "tree", "here", "hide", "folder", "visited", "ran", "answer", "learningGoals", "light", "dark", "output", "example", "old", "new", "file", "oldIn", "newIn", "icon", "author", "svg"].includes(key)) collect(v, `${where}.${key}`);
     }
   }
 }
@@ -69,8 +73,9 @@ for (const file of fs.readdirSync(root, { recursive: true, encoding: "utf8" })) 
   if (file.endsWith(".yaml")) collect(parse(fs.readFileSync(full, "utf8")), file);
 }
 collect(T, "src/core/text.ts");
+collect(Object.values(own), "src/subject/text.ts");
 const { contributes } = JSON.parse(fs.readFileSync(path.resolve(root, "../package.json"), "utf8"));
-collect({ commands: contributes.commands.map((c: { title: string }) => c.title), views: contributes.views.gitTutor.map((v: { name: string }) => v.name),
+collect({ commands: contributes.commands.map((c: { title: string }) => c.title), views: contributes.views[config.id].map((v: { name: string }) => v.name),
   viewsWelcome: contributes.viewsWelcome.map((w: { contents: string }) => w.contents.replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")) }, "package.json");
 
 let sentences = 0, words = 0;
@@ -89,10 +94,10 @@ for (const { where, text } of texts) {
 for (const { where, text } of texts) {
   for (const [pattern, advice] of [...IMPLICIT, ...FIGURATIVE, ...FAR]) if (pattern.test(text)) problems.push(`${where}: ${advice}: ${text.trim().slice(0, 80)}`);
 }
-// Example output is exactly what the student sees. Git itself writes "<file>..." in its tips.
+// Example output is exactly what the student sees. Some tools write "..." themselves.
 for (const task of course.sections.flatMap(({ section: s }) => (s ? [...s.explanation, ...s.practice, ...s.challenges] : []))) {
-  for (const line of [...(task.gitSays ?? []).map((l) => l.line ?? ""), ...(task.example ?? []).map((x) => x.text)]) {
-    if (line.replaceAll("<file>...", "").replace(/^Cloning into .*/m, "").includes("...")) problems.push(`${task.id}: no "..." in example output: ${line}`);
+  for (const line of [...(task.explainOutput ?? []).map((l) => l.line ?? ""), ...(task.example ?? []).map((x) => x.text)]) {
+    if (config.outputExceptions.reduce((text, own) => text.replace(own, ""), line).includes("...")) problems.push(`${task.id}: no "..." in example output: ${line}`);
   }
 }
 for (const problem of problems) console.error(problem);

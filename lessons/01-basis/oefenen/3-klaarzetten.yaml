@@ -19,7 +19,7 @@ diagnose:
   - when: { fileStaged: lijst.md }
     text: "`lijst.md` staat in het vak staging area van de afbeelding. De wijziging staat dus klaar. Er staat nog maar één cirkel in het vak repository. Er is dus nog geen nieuwe commit."
 success: "Bovenaan in het vak repository van de afbeelding staat nu een cirkel met jouw bericht. De nieuwste commit staat altijd bovenaan. Je wijziging is dus bewaard."
-gitSays:
+explainOutput:
   - line: "[main e97d5df] Zet oplader op de paklijst"
     meaning: "Je ziet hier geen `root-commit` meer. Dat betekent: dit is niet de eerste commit. Vlak voor het haakje `]` staat weer de hash. Achter het haakje `]` staat jouw bericht."
   - line: "1 file changed, 1 insertion(+)"

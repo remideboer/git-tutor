@@ -32,10 +32,10 @@ ask:
     - { text: "`Changes not staged for commit:`", correct: true, feedback: "*Not staged* betekent: nog niet klaargezet. `reis.md` staat dus in de working directory." }
     - { text: "`On branch main`", feedback: "Deze regel is geen kop. Er staat geen dubbele punt aan het einde." }
 needs:
-  - { git: ["status"], text: "Typ eerst `git status` in de terminal en druk op Enter. Klik daarna nog een keer op je antwoord." }
+  - { ran: ["status"], text: "Typ eerst `git status` in de terminal en druk op Enter. Klik daarna nog een keer op je antwoord." }
 diagnose: []
 success: "`reis.md` staat onder `Changes not staged for commit:`. Dat is hetzelfde als het vak working directory in de afbeelding."
-gitSays:
+explainOutput:
   - line: "On branch main"
     meaning: "Achter `On branch` staat `main` of `master`. Wat `main` is, leer je in het onderdeel Branches."
   - line: "Changes not staged for commit:"
@@ -87,5 +87,5 @@ followUp:
           - { text: "Deze wijzigingen zitten al in een commit.", feedback: "Let op het woord *not*. Dat betekent: niet." }
           - { text: "Deze wijzigingen staan nog niet klaar.", correct: true, feedback: "Ze staan nog in de working directory." }
       needs:
-        - { git: ["status"], text: "Typ eerst `git status` in de terminal en druk op Enter. Klik daarna nog een keer op je antwoord." }
+        - { ran: ["status"], text: "Typ eerst `git status` in de terminal en druk op Enter. Klik daarna nog een keer op je antwoord." }
       hint: "*Not staged* betekent: nog niet klaargezet."

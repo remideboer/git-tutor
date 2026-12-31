@@ -14,8 +14,8 @@ diagnose:
   - when: { isRepository: false }
     text: "In de vakken staging area en repository van de afbeelding staat nog: `nog niet aanwezig`. `oefenmap` is dus nog geen repository."
 success: "In het vak repository van de afbeelding staat nu `nog geen commits`. Daaraan zie je dat `oefenmap` een repository is. Git kan nu je werk bewaren."
-gitSays:
-  - line: "Initialized empty Git repository in {gitpad}/.git/"
+explainOutput:
+  - line: "Initialized empty Git repository in {toolpad}/.git/"
     meaning: "Je ziet `Initialized` en `Git repository`. Dat betekent: Git heeft een repository gemaakt."
   - meaning: "Je ziet ook `empty`. Dat betekent *leeg*: Git heeft nog niets bewaard. Je eigen bestanden staan er nog."
   - meaning: "Achter `in` staat het pad van de repository op jouw computer. De laatste naam in dat pad is `.git`. Over `.git` gaat de volgende stap."

@@ -28,10 +28,10 @@ ask:
     - { text: "`dieren`", feedback: "`dieren` is ook een branch. Voor `dieren` staat geen `*`." }
     - { text: "`main`", correct: true, feedback: "Voor `main` staat een `*`. Dat betekent: `main` is de huidige branch." }
 needs:
-  - { git: ["branch"], text: "Typ eerst `git branch` in de terminal en druk op Enter. Klik daarna nog een keer op je antwoord." }
+  - { ran: ["branch"], text: "Typ eerst `git branch` in de terminal en druk op Enter. Klik daarna nog een keer op je antwoord." }
 diagnose: []
 success: "De repository heeft twee branches: `main` en `dieren`. De huidige branch is `main`. In het vak repository van de afbeelding wijst de pijl naar `main`."
-gitSays:
+explainOutput:
   - line: "  dieren"
     meaning: "`dieren` is de naam van een branch."
   - line: "* main"
@@ -77,5 +77,5 @@ followUp:
           - { text: "`main`", feedback: "Voor `main` staat nu geen `*`." }
           - { text: "`vijver`", correct: true, feedback: "Voor `vijver` staat een `*`." }
       needs:
-        - { git: ["branch"], text: "Typ eerst `git branch` in de terminal en druk op Enter. Klik daarna nog een keer op je antwoord." }
+        - { ran: ["branch"], text: "Typ eerst `git branch` in de terminal en druk op Enter. Klik daarna nog een keer op je antwoord." }
       hint: "Typ `git branch`. Zoek het sterretje `*`."

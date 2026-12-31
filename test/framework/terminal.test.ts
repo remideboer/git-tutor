@@ -4,16 +4,17 @@ import { execFileSync } from "node:child_process";
 import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
-import { test } from "node:test";
-import { loadCourse } from "../src/core/loader.ts";
-import { describePicture, renderPicture } from "../src/core/picture.ts";
-import { allKnown, levelOf, loadProgress, tasksUntilOpen } from "../src/core/progress.ts";
-import { placeName, renderScreen, textFor } from "../src/core/render.ts";
-import { acceptQuestion, buildPrompt } from "../src/core/socratic.ts";
-import { T } from "../src/core/text.ts";
-import { course, MemoryStore, section, Student, terminal } from "./helpers.ts";
+import { describe, test } from "node:test";
+import { loadCourse } from "../../src/core/loader.ts";
+import { describePicture, renderPicture } from "../../src/core/picture.ts";
+import { allKnown, levelOf, loadProgress, tasksUntilOpen } from "../../src/core/progress.ts";
+import { placeName, renderScreen, textFor } from "../../src/core/render.ts";
+import { acceptQuestion, buildPrompt } from "../../src/core/socratic.ts";
+import { T } from "../../src/core/text.ts";
+import { course as realCourse, finished, MemoryStore } from "../helpers.ts";
+import { course, files, les, Student, terminal } from "./fixture.ts";
 
-const BASIS = course.sections.findIndex((s) => s.id === "basis");
+const LES = 1;
 const items = terminal.startCheck!.items;
 
 async function atStartCheck(store?: MemoryStore): Promise<Student> {
@@ -33,22 +34,22 @@ async function answer(s: Student, right: boolean): Promise<void> {
   await engine.dispatch({ type: "nextItem" });
 }
 
-const isOpen = (s: Student) => tasksUntilOpen(course, BASIS, s.engine.progress) === 0;
+const isOpen = (s: Student) => tasksUntilOpen(course, LES, s.engine.progress) === 0;
 
-test("a student who knows the terminal opens Basis with the start check alone", async () => {
+test("a student who knows the terminal opens section 1 with the start check alone", async () => {
   const s = await atStartCheck();
   assert.equal(isOpen(s), false);
   await s.engine.dispatch({ type: "startCheck" });
   for (const _ of items) await answer(s, true);
   assert.equal(allKnown(terminal, s.engine.own), true);
-  assert.ok(isOpen(s) && s.engine.progress.opened.includes("basis"));
+  assert.ok(isOpen(s) && s.engine.progress.opened.includes("les"));
   assert.ok(s.engine.progress.badges["eerste-map"]);
   assert.equal(levelOf(terminal, s.engine.own).level, 1);
   const html = renderScreen(s.engine);
-  assert.match(html, /openSection&quot;,&quot;id&quot;:&quot;basis/);
+  assert.match(html, /openSection&quot;,&quot;id&quot;:&quot;les/);
   assert.ok(html.includes(T.startPassed));
 
-  // Doing the lessons anyway does not lock Basis again.
+  // Doing the lessons anyway does not lock section 1 again.
   await s.engine.dispatch({ type: "learn" });
   assert.deepEqual(s.engine.run.place, { phase: "explain", index: 0 });
   assert.ok(isOpen(s));
@@ -110,22 +111,23 @@ test("a running start check survives a restart", async () => {
   assert.ok(later.engine.state!.folders.includes("foto"));
 });
 
-test("a student who already worked in Basis keeps it open", () => {
+test("a student who already worked in section 1 keeps it open", () => {
   const store = new MemoryStore();
-  const basis = { tasks: {}, quiz: {}, challengeRuns: 0, challengeAchieved: false };
-  store.text = JSON.stringify({ version: 2, sections: { basis }, badges: {}, opened: [], current: "basis" });
-  assert.equal(tasksUntilOpen(course, BASIS, loadProgress(store)), 0);
+  const section = { tasks: {}, quiz: {}, challengeRuns: 0, challengeAchieved: false };
+  store.text = JSON.stringify({ version: 2, sections: { les: section }, badges: {}, opened: [], current: "les" });
+  assert.equal(tasksUntilOpen(course, LES, loadProgress(store)), 0);
 });
 
 test("switching between sections prepares the step again, with its own files", async () => {
-  const basis = await new Student().start();
-  await basis.engine.dispatch({ type: "next" });
-  const { store, sandbox: { root } } = basis;
+  const first = await new Student().start();
+  await first.engine.dispatch({ type: "next" });
+  const { store, sandbox: { root } } = first, files = Object.keys(first.engine.state!.workingFiles);
   const other = await new Student({ sectionId: "terminal", store, root }).start();
-  await other.goTo("uitleg-mkdir");
+  await other.goTo("uitleg-tab");
+  assert.notDeepEqual(Object.keys(other.engine.state!.workingFiles), files);
   const back = await new Student({ store, root }).start();
-  assert.equal(back.engine.section, section);
-  assert.deepEqual([Object.keys(back.engine.state!.workingFiles), back.engine.state!.folders], [["plan.md"], []]);
+  assert.equal(back.engine.section, les);
+  assert.deepEqual(Object.keys(back.engine.state!.workingFiles), files);
 });
 
 test("the texts fit the terminal of the student", async () => {
@@ -150,21 +152,21 @@ test("the texts fit the terminal of the student", async () => {
 });
 
 test("lesson files with Windows line endings give the same lessons", (t) => {
-  const temporary = fs.mkdtempSync(path.join(os.tmpdir(), "git-tutor-"));
+  const temporary = fs.mkdtempSync(path.join(os.tmpdir(), "tutor-"));
   t.after(() => fs.rmSync(temporary, { recursive: true, force: true }));
   const copy = path.join(temporary, "lessons");
-  fs.cpSync(path.resolve(import.meta.dirname, "../lessons"), copy, { recursive: true });
+  fs.cpSync(files, copy, { recursive: true });
   for (const file of fs.readdirSync(copy, { recursive: true, encoding: "utf8" }).filter((f) => /\.(?:md|yaml|svg)$/.test(f))) {
     const full = path.join(copy, file);
     fs.writeFileSync(full, fs.readFileSync(full, "utf8").replace(/\r?\n/g, "\r\n"));
   }
-  assert.deepEqual(loadCourse(copy), { course, problems: [] });
+  assert.deepEqual(loadCourse(copy), loadCourse(files));
 });
 
 test("no lesson text uses an unknown shell or a loose marker", () => {
-  for (const task of [terminal, section].flatMap((s) => [...s.explanation, ...s.practice, ...s.challenges])) {
+  for (const task of realCourse.sections.flatMap((s) => s.section ?? []).flatMap((s) => [...s.explanation, ...s.practice, ...s.challenges])) {
     for (const line of (task.text ?? "").split("\n").filter((l) => l.startsWith(":::"))) assert.match(line, /^:::( (powershell|zsh|bash)+)*$/);
-    for (const line of task.gitSays ?? []) for (const shell of line.shell ?? []) assert.ok(["powershell", "zsh", "bash"].includes(shell));
+    for (const line of task.explainOutput ?? []) for (const shell of line.shell ?? []) assert.ok(["powershell", "zsh", "bash"].includes(shell));
   }
 });
 
@@ -178,7 +180,7 @@ test("the real terminal of this computer prints the signs that the lesson explai
   if (windows) {
     // PowerShell fills the line after the last column with spaces, and the date depends on the computer.
     assert.match(run("pwd"), /^Path\s*\r?\n----\s*\r?\n/m);
-    const header = terminal.explanation.find((t) => t.id === "uitleg-ls")!.gitSays!.find((l) => l.line?.startsWith("Mode"))!.line!;
+    const header = terminal.explanation.find((t) => t.id === "uitleg-ls")!.explainOutput!.find((l) => l.line?.startsWith("Mode"))!.line!;
     assert.deepEqual(list.split(/\r?\n/).filter((l) => /^(?:Mode|----) /.test(l)).map((l) => l.trim().split(/ +/)), header.split("\n").map((l) => l.split(/ +/)));
     assert.match(list, /\s7 plan\.md\s*$/m, "the size in the example is right");
     assert.match(list, /^d\S*\s.*\sfoto\s*$/m);
@@ -238,7 +240,58 @@ test("the example shows the real path of the student, and the model never gets i
   const folder = s.engine.folderPath(s.engine.shell);
   assert.ok(html.includes(`<pre class="path"><code>${folder}</code></pre>`), html);
   assert.equal(folder.toLowerCase(), s.sandbox.env.practiceDir.toLowerCase());
-  assert.doesNotMatch(html, /\{(?:git)?pad\}/);
-  assert.ok(!html.includes(T.gitSaysNote), "the path is exact");
+  assert.doesNotMatch(html, /\{(?:tool)?pad\}/);
+  assert.ok(!html.includes(T.outputNote), "the path is exact");
   assert.ok(!JSON.stringify(buildPrompt({ section: terminal, task: s.engine.task!, state: s.engine.state!, commands: [], helpShown: 4, turns: [] })).includes(folder));
+});
+
+describe("a step that was not done", () => {
+  const at = async (sectionId: string, id: string, tracked: boolean) => {
+    const s = await new Student({ sectionId, tracked }).start();
+    await s.goTo(id);
+    return s;
+  };
+
+  test("the lesson works when VS Code cannot tell the folder of the terminal", async () => {
+    const s = await at("terminal", "oefenen-terug", false);
+    await s.answerRight();
+    assert.equal(finished(s), false, "the question comes after the note");
+    await s.noteRight();
+    await s.answerRight();
+    assert.equal(finished(s), true);
+  });
+
+  test("the note accepts any order and form, and keeps only the text of the lesson", async () => {
+    for (const text of ["stoel.md, lamp.md", "Lamp en Stoel", " lamp.md\tSTOEL.md ", "`lamp.md` `stoel.md`"]) {
+      const s = await at("terminal", "oefenen-terug", true);
+      await s.type("cd links");
+      await s.engine.dispatch({ type: "note", text: "lamp.md en Kim" });
+      assert.ok(s.engine.moment.noteWrong);
+      await s.engine.dispatch({ type: "note", text });
+      assert.equal(s.engine.openNote, undefined, text);
+      assert.doesNotMatch(s.store.text!, /Kim|STOEL/);
+    }
+  });
+
+  test("the picture hides the names until the student has found them", async () => {
+    const s = await at("terminal", "oefenen-terug", true);
+    const names = () => { const html = renderScreen(s.engine).split("<figure>").slice(1).join(""); return ["stoel.md", "kast.md"].map((n) => html.includes(n)); };
+    assert.deepEqual(names(), [false, false]);
+    assert.ok(!renderScreen(s.engine).includes(T.pictureAfter), "the end of part 2 is not the end of part 1");
+    await s.type("cd links");
+    await s.noteRight();
+    assert.deepEqual(names(), [true, false], "the note shows the names in links");
+    assert.match(renderScreen(s.engine), /Jouw notitie/);
+    await s.type("cd ../rechts");
+    await s.answerRight();
+    assert.deepEqual(names(), [true, true]);
+  });
+
+  test("the request to do a step first goes away after the student moves", async () => {
+    const s = await at("terminal", "oefenen-cd", true);
+    await s.answerRight();
+    assert.match(s.engine.moment.need!, /`oefenmap`.*`school`/);
+    await s.type("cd school");
+    assert.equal(s.engine.moment.need, undefined);
+  });
 });

@@ -27,7 +27,7 @@ diagnose:
   - when: { not: { branch: dieren } }
     text: "In het vak repository van de afbeelding wijst de pijl nog niet naar `dieren`. Typ `git switch dieren` in de terminal."
 success: "De huidige branch is nu `dieren`. Bij `dieren` hoort de commit `Voeg dieren toe`. Daarom staat `dieren.md` nu in `oefenmap`."
-gitSays:
+explainOutput:
   - line: "Switched to branch 'dieren'"
     meaning: "*Switched to branch* betekent: gewisseld naar de branch. `'dieren'` is de naam van de huidige branch."
 help:

@@ -33,7 +33,7 @@ function applyLook(): void {
   const accent = parseColour(style.getPropertyValue("--vscode-focusBorder"), page) ?? page;
   const task = accent.map((c, i) => Math.round(c * tint + page[i]! * (1 - tint))) as Rgb;
   for (const name of COLOUR_NAMES) {
-    const wanted = look.own[name] ?? look.theme[light ? "light" : "dark"][name];
+    const wanted = look.own[name] ?? look.theme[light ? "light" : "dark"][name]!;
     const shown = toHex(readable(parseColour(wanted)!, [page, box, task], tint, high ? 7 : 4.5));
     body.style.setProperty(`--${name}`, shown);
     const field = document.getElementById(`colour-${name}`) as HTMLInputElement | null;

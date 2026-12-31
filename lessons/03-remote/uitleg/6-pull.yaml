@@ -35,7 +35,7 @@ diagnose:
   - when: { upToDate: false }
     text: "In het vak repository van de afbeelding heeft `Verander reis` nog een open cirkel. Typ `git pull` in de terminal."
 success: "`Bezoek: museum` staat nu in `reis.md` op jouw computer. In het vak repository van de afbeelding heeft `Verander reis` een dichte cirkel."
-gitSays:
+explainOutput:
   - line: "Updating 1a2b3c4..5d6e7f8"
     meaning: "*Updating* betekent: bijwerken. `1a2b3c4` en `5d6e7f8` zijn korte hashes. De laatste hash hoort bij `Verander reis`."
   - line: "Fast-forward"

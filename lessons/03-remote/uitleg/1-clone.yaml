@@ -20,7 +20,7 @@ diagnose:
   - when: { isRepository: false }
     text: "In het vak repository van de afbeelding staat: `nog niet aanwezig`. Er is dus nog geen kopie in de map `reis`. Typ `git clone ../server/reis.git` in de terminal."
 success: "In `oefenmap` staat nu de map `reis`. `reis` is jouw kopie van de remote. Alle bestanden en commits van de remote zitten ook in `reis`."
-gitSays:
+explainOutput:
   - line: "Cloning into 'reis'..."
     meaning: "*Cloning into* betekent: maakt een kopie in. `'reis'` is de naam van de nieuwe map. De drie puntjes achter `'reis'` betekenen hier: Git is bezig."
   - line: "done."

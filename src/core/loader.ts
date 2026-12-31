@@ -1,10 +1,12 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { isMap, isScalar, isSeq, LineCounter, parseDocument, type Document } from "yaml";
-import { CHECK_NAMES } from "./checks.ts";
+import { config } from "../subject/config.ts";
+import { subject } from "../subject/index.ts";
+import { checkNames } from "./checks.ts";
 import { COLOUR_NAMES, isColour, type Theme } from "./colours.ts";
 import { DEMO_COMMANDS, splitCommand } from "./sandbox.ts";
-import type { Badge, Course, GitErrorRule, QuizItem, Section, StartCheck, Task } from "./types.ts";
+import type { Badge, Course, ErrorRule, QuizItem, Section, StartCheck, Task } from "./types.ts";
 
 type Path = (string | number)[];
 
@@ -72,8 +74,8 @@ function validateQuestion(s: Source, at: Path): void {
 function validateCheck(s: Source, at: Path): void {
   const value = s.get(at);
   const keys = value && typeof value === "object" ? Object.keys(value) : [];
-  if (keys.length !== 1 || !(CHECK_NAMES as readonly string[]).includes(keys[0]!)) {
-    return s.fail(at, `unknown check "${keys.join(", ")}". Use one of: ${CHECK_NAMES.join(", ")}`);
+  if (keys.length !== 1 || !checkNames().includes(keys[0]!)) {
+    return s.fail(at, `unknown check "${keys.join(", ")}". Use one of: ${checkNames().join(", ")}`);
   }
   const key = keys[0]!;
   if (key === "all" || key === "any") for (const i of s.list([...at, key])) validateCheck(s, [...at, key, i]);
@@ -87,10 +89,11 @@ function validateInstruction(s: Source, at: Path): void {
 function validateNeeds(s: Source, at: Path): void {
   if (s.get(at) === undefined) return;
   for (const i of s.list(at)) {
-    const need = s.get([...at, i]) ?? {}, kinds = ["folder", "visited", "commands", "git", "branch"].filter((k) => k in need);
-    if (kinds.length !== 1) s.fail([...at, i], "needs exactly one of: folder, visited, commands, git, branch");
+    const need = s.get([...at, i]) ?? {}, kinds = ["folder", "visited", "commands", "ran", "state"].filter((k) => k in need);
+    if (kinds.length !== 1) s.fail([...at, i], "needs exactly one of: folder, visited, commands, ran, state");
     if (kinds[0] !== "folder") s.text(...at, i, "text");
-    if (kinds[0] === "git") s.list([...at, i, "git"]);
+    if (kinds[0] === "ran") s.list([...at, i, "ran"]);
+    if (kinds[0] === "state") validateCheck(s, [...at, i, "state"]);
   }
 }
 
@@ -102,19 +105,19 @@ function validateNote(s: Source, at: Path, followUp = false): void {
   validateNeeds(s, [...at, "needs"]);
 }
 
-/** A hidden name must belong to a file in the practice folder, or the picture would still show it. */
+/** A hidden name must belong to a file in the practice folder or to another name of the subject, or the picture would still show it. */
 function validateHide(s: Source, at: Path): void {
-  const files = (s.get([...at, "setup"]) ?? []).map((step: any) => step?.write?.path ?? step?.branch);
-  files.push("main");
+  const steps = s.get([...at, "setup"]) ?? [];
+  const names = [...steps.map((step: any) => step?.write?.path), ...(subject.names?.(steps) ?? [])];
   (s.get([...at, "hide"]) ?? []).forEach((file: string, i: number) => {
-    if (!files.includes(file)) s.fail([...at, "hide", i], `"${file}" is not a file or branch in setup`);
+    if (!names.includes(file)) s.fail([...at, "hide", i], `"${file}" is not a name in setup`);
   });
 }
 
 function validateSetup(s: Source, at: Path): void {
   for (const i of s.list(at)) {
     const key = Object.keys(s.get([...at, i]) ?? {})[0] ?? "";
-    if (!["init", "write", "folder", "stage", "commit", "remote", "teammate", "clone", "fetch", "terminal", "branch", "switch"].includes(key)) s.fail([...at, i], `unknown setup step "${key}"`);
+    if (!["write", "folder", "terminal", ...Object.keys(subject.steps)].includes(key)) s.fail([...at, i], `unknown setup step "${key}"`);
   }
 }
 
@@ -131,9 +134,12 @@ function loadTask(root: string, file: string, problems: string[], challenge = fa
   if (s.get(["compare"])) {
     s.text("compare", "file");
     for (const side of ["old", "new"]) s.list(["compare", side]);
-    if (!["working", "staged", "repository"].includes(s.get(["compare", "newIn"]))) s.fail(["compare"], "newIn must be working, staged or repository");
+    for (const key of ["oldIn", "newIn"]) {
+      const zone = s.get(["compare", key]);
+      if (zone !== undefined && !config.zones.some((z) => z.id === zone)) s.fail(["compare", key], `use one of: ${config.zones.map((z) => z.id).join(", ")}`);
+    }
   }
-  if (s.get(["gitSays"]) !== undefined) for (const i of s.list(["gitSays"])) s.text("gitSays", i, "meaning");
+  if (s.get(["explainOutput"]) !== undefined) for (const i of s.list(["explainOutput"])) s.text("explainOutput", i, "meaning");
   if (s.get(["example"]) !== undefined) for (const i of s.list(["example"])) s.text("example", i, "text");
   if (!challenge && !s.get(["after"])) s.fail(["after"], "a picture of the situation after the task is missing");
   if (s.get(["halfway"])) s.text("halfway", "title");
@@ -250,9 +256,12 @@ export function loadCourse(root: string): { course: Course; problems: string[] }
     const { folder, ...entry } = index.get(["sections", i]);
     // A preparation comes before section 1 and does not change the numbers of the other sections.
     const number = entry.preparation ? 0 : ++count;
-    return { ...entry, number, ...(folder ? { section: { ...loadSection(root, folder, problems), number } } : {}) };
+    if (!folder) return { ...entry, number };
+    const section = loadSection(root, folder, problems);
+    if (section.id !== entry.id) index.fail(["sections", i], `the id is "${entry.id}", but ${folder}/onderdeel.yaml has the id "${section.id}"`);
+    return { ...entry, number, section: { ...section, number } };
   });
-  const errors = new Source(root, path.join(root, "gedeeld", "git-meldingen.yaml"), problems);
+  const errors = new Source(root, path.join(root, "gedeeld", "meldingen.yaml"), problems);
   for (const i of errors.list(["errors"])) for (const key of ["id", "meaning", "firstStep"]) errors.text("errors", i, key);
   const badges = new Source(root, path.join(root, "gedeeld", "badges.yaml"), problems);
   for (const i of badges.list(["badges"])) {
@@ -270,7 +279,7 @@ export function loadCourse(root: string): { course: Course; problems: string[] }
     }
   }
   return {
-    course: { sections, errors: (errors.data.errors ?? []) as GitErrorRule[], badges: (badges.data.badges ?? []) as Badge[], themes: (colours.data.themes ?? []) as Theme[] },
+    course: { sections, errors: (errors.data.errors ?? []) as ErrorRule[], badges: (badges.data.badges ?? []) as Badge[], themes: (colours.data.themes ?? []) as Theme[] },
     problems,
   };
 }

@@ -1,17 +1,17 @@
 // Colours with a fixed meaning. Used by the lesson panel, the content check and the tests. No dependency on VS Code.
 
-/** Pink, blue, purple and green in the default theme. The meaning is the same in every theme. */
-export const COLOUR_NAMES = ["working", "staged", "repository", "good"] as const;
-export type ColourName = (typeof COLOUR_NAMES)[number];
+import { config } from "../subject/config.ts";
+
+/** The zones of the subject, and "good" for what is done. The meaning is the same in every theme. */
+export const COLOUR_NAMES: string[] = [...config.zones.map((z) => z.id), "good"];
+export type ColourName = string;
 export type Palette = Record<ColourName, string>;
 export interface Theme { id: string; title: string; description: string; light: Palette; dark: Palette }
 /** What the panel needs: the theme, and the colours that the student chose. */
 export interface Look { theme: Theme; own: Partial<Palette> }
 
 /** The setting of VS Code that holds the student's own colour. */
-export const SETTINGS: Record<ColourName, string> = {
-  working: "colors.workingDirectory", staged: "colors.stagingArea", repository: "colors.repository", good: "colors.done",
-};
+export const SETTINGS: Record<ColourName, string> = Object.fromEntries([...config.zones.map((z) => [z.id, `colors.${z.setting}`]), ["good", "colors.done"]]);
 
 export type Rgb = [number, number, number];
 export const isColour = (text: unknown): text is string => typeof text === "string" && /^#[0-9a-f]{6}$/i.test(text);

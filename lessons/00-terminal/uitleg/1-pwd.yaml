@@ -30,7 +30,7 @@ needs:
   - { commands: 1, text: "Typ eerst `pwd` in de terminal en druk op Enter. Klik daarna nog een keer op je antwoord." }
 diagnose: []
 success: "De huidige map is `oefenmap`. Dat is de laatste naam in het pad."
-gitSays:
+explainOutput:
   - shell: [powershell]
     line: "Path"
     meaning: "*Path* is Engels voor pad. Dit woord staat boven het pad."

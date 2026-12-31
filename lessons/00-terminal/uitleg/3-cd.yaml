@@ -26,7 +26,7 @@ needs:
   - { folder: foto }
 diagnose: []
 success: "De huidige map is nu `foto`. Dat zie je aan de naam vlak voor `{teken}`."
-gitSays:
+explainOutput:
   - meaning: "Er staat geen melding onder `cd foto`. Dat betekent: het is gelukt. Op de nieuwe regel kun je weer typen."
   - meaning: "Bij veel commando's zie je alleen een melding als er iets misgaat. Dat is normaal."
 help:

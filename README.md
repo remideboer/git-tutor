@@ -19,13 +19,17 @@ Approved design (Dutch): https://claude.ai/artifact/TkAcmY8iuUWW2kH31TtccR
 
 Requires Node 22.18 or newer. Students need Git 2.23 or newer.
 
+This tutor runs on the tutor framework (`tutor-framework`, next to this folder). `TUTOR.md` describes the subject, `docs/` the rules for every
+tutor. The files in `framework.lock.json` are shared: bring a change in them back with `node tools/sync.mjs pull ../git-tutor` in that folder.
+
 ## Structure
 
-- `lessons/`: all lesson content. See `docs/lesson-format.md`.
+- `lessons/`: all lesson content. See `docs/lesson-format.md` and, for what is special about Git, `src/subject/lesson-format.md`.
+- `src/subject/`: everything about Git: checks, setup steps, state, log, pictures, texts.
 - `src/core/`: lesson flow, checks, practice folder, progress and screens. No VS Code API.
 - `src/vscode/`: sidebar, lesson panel, terminal and Copilot.
 - `src/webview/`: the small script inside the lesson panel.
-- `test/`: automated tests. The language model is mocked.
+- `test/`: automated tests. The language model is mocked. `test/cases.ts` holds the solutions of every task, `test/framework/` is shared.
 - `prototypes/copilot/`: showed that `vscode.lm` works with `github.copilot.enable` off.
 
 ## Design decisions
@@ -47,7 +51,7 @@ Requires Node 22.18 or newer. Students need Git 2.23 or newer.
   messages. It stays local, is deleted when a lesson opens or the window closes, and is not part of progress.
 - **Student settings.** The global Git configuration is never changed. Identity comes from environment
   variables and a repository template.
-- **Copilot.** `socratic.ts` builds the prompt without commit messages, unknown file names, addresses or
+- **Copilot.** `socratic.ts` builds the prompt without commit messages, names that are not from the lesson, addresses or
   tokens. A reply is shown only if it is one short question without a Git command.
 - **Colours.** The values are in `lessons/gedeeld/kleuren.yaml`, not in the style sheet. A student chooses a theme or own
   colours in the screen "Uiterlijk" or in the VS Code settings `gitTutor.*`; both use the same settings. The panel script

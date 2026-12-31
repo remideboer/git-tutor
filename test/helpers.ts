@@ -3,21 +3,18 @@ import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
 import { Engine } from "../src/core/engine.ts";
-import { fillHashes, gitVariables } from "../src/core/git.ts";
 import { loadCourse } from "../src/core/loader.ts";
 import type { ProgressStore } from "../src/core/progress.ts";
 import { Sandbox, splitCommand } from "../src/core/sandbox.ts";
 import type { TutorModel } from "../src/core/socratic.ts";
-import { TraceReader } from "../src/core/trace.ts";
-import type { Need, Progress } from "../src/core/types.ts";
+import { toCommand } from "../src/core/explain.ts";
+import type { Course, Need, Progress } from "../src/core/types.ts";
+import { config } from "../src/subject/config.ts";
+import { subject } from "../src/subject/index.ts";
+import { reachState } from "./cases.ts";
 
 export const lessons = path.resolve(import.meta.dirname, "../lessons");
 export const { course, problems } = loadCourse(lessons);
-export const section = course.sections.find((s) => s.id === "basis")!.section!;
-export const history = course.sections.find((s) => s.id === "geschiedenis")!.section!;
-export const remote = course.sections.find((s) => s.id === "remote")!.section!;
-export const branches = course.sections.find((s) => s.id === "branches")!.section!;
-export const terminal = course.sections.find((s) => s.id === "terminal")!.section!;
 
 /** Keeps progress as text, like VS Code does between sessions. */
 export class MemoryStore implements ProgressStore {
@@ -26,14 +23,14 @@ export class MemoryStore implements ProgressStore {
   async save(progress: Progress): Promise<void> { this.text = JSON.stringify(progress); }
 }
 
-export const temporaryFolder = () => fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "git-tutor-")));
+export const temporaryFolder = () => fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "tutor-")));
 
 /** A student who types commands in a terminal and edits files. */
 export class Student {
   readonly sandbox: Sandbox;
   readonly store: MemoryStore;
   readonly engine: Engine;
-  private reader = new TraceReader();
+  private reader = subject.log?.reader();
   private offset = 0;
   /** The folder of the imitated terminal, seen from the practice folder. */
   folder = ".";
@@ -41,14 +38,14 @@ export class Student {
   /** VS Code tells the folder of the terminal and when a command ends. */
   private readonly tracked: boolean;
 
-  constructor(options: { tracked?: boolean; root?: string; store?: MemoryStore; model?: TutorModel; sectionId?: string } = {}) {
+  constructor(options: { tracked?: boolean; root?: string; store?: MemoryStore; model?: TutorModel; sectionId?: string; course?: Course } = {}) {
     this.sandbox = new Sandbox(options.root ?? path.join(temporaryFolder(), "sandbox"));
     // A new step opens a new terminal in the practice folder.
     this.sandbox.beforeRebuild = async () => { this.folder = "."; if (this.tracked) this.engine.movedTo("."); };
     this.sandbox.afterRebuild = async () => { this.folder = this.sandbox.startFolder; if (this.tracked) this.engine.movedTo(this.folder); };
     this.tracked = options.tracked ?? false;
     this.store = options.store ?? new MemoryStore();
-    this.engine = new Engine({ course, sectionId: options.sectionId ?? section.id, sandbox: this.sandbox, store: this.store, model: options.model });
+    this.engine = new Engine({ course: options.course ?? course, sectionId: options.sectionId ?? "terminal", sandbox: this.sandbox, store: this.store, model: options.model });
   }
 
   async start(): Promise<this> {
@@ -65,37 +62,46 @@ export class Student {
     this.engine.commandEnded();
   }
 
-  /** Real Git, with Git's own log switched on. */
+  /** The real program. Its own log, or else its exit code and output, tells the lesson what happened. */
   private async run(line: string): Promise<void> {
-    const [program, ...args] = splitCommand(fillHashes(line, this.engine.state));
+    const text = subject.fill?.(line, this.engine.state) ?? line, [program, ...args] = splitCommand(text);
     const cwd = path.join(this.sandbox.env.practiceDir, this.folder);
     if (program === "cd" || program === "mkdir") {
       const target = path.join(cwd, args[0]!);
       if (program === "mkdir") fs.mkdirSync(target);
       else if (fs.statSync(target, { throwIfNoEntry: false })?.isDirectory()) this.folder = path.relative(this.sandbox.env.practiceDir, target).replaceAll("\\", "/") || ".";
-      return this.engine.repositoryChanged();
+      return this.engine.folderChanged();
     }
     if (program === "ls" || program === "pwd") return;
+    let exit = 0, output = "";
     try {
       execFileSync(program!, args, {
         cwd, stdio: "pipe",
-        env: { ...process.env, ...gitVariables(this.sandbox.env), GIT_TRACE2_EVENT: this.sandbox.traceFile },
+        env: { ...process.env, ...subject.variables(this.sandbox.env), ...subject.log?.variables(this.sandbox.traceFile) },
       });
-    } catch { /* the message is in Git's log */ }
+    } catch (error) {
+      const failed = error as { status?: number; stdout?: Buffer; stderr?: Buffer };
+      exit = failed.status ?? 1;
+      output = `${failed.stdout ?? ""}${failed.stderr ?? ""}`;
+    }
+    if (!this.reader) {
+      const command = toCommand(text, exit, output);
+      return this.engine.folderChanged(command && [command], command && [command]);
+    }
     const log = fs.existsSync(this.sandbox.traceFile) ? fs.readFileSync(this.sandbox.traceFile, "utf8") : "";
     const commands = this.reader.push(log.slice(this.offset));
     this.offset = log.length;
-    await this.engine.repositoryChanged(commands, this.reader.takeLooking());
+    await this.engine.folderChanged(commands, this.reader.takeLooking());
   }
 
   async edit(file: string, text: string): Promise<void> {
     fs.appendFileSync(this.sandbox.filePath(file), text);
-    await this.engine.repositoryChanged();
+    await this.engine.folderChanged();
   }
 
   async replace(file: string, text: string): Promise<void> {
     fs.writeFileSync(this.sandbox.filePath(file), text);
-    await this.engine.repositoryChanged();
+    await this.engine.folderChanged();
   }
 
   /** "edit file: text" adds a line, "write file: text" replaces everything (\\n is a new line), "right answer" and "wrong answer" answer a question, anything else is a command. */
@@ -135,8 +141,11 @@ export class Student {
       if (need.visited) await go(need.visited);
       if (need.folder) await go(need.folder);
       for (let i = 0; i < (need.commands ?? 0); i++) await this.type("ls");
-      if (need.branch) await this.type(`git switch ${need.branch}`);
-      if (need.git) await this.type(`git ${need.git[0]!.replace(/ !\S+/, "")}`);
+      if (need.state) await reachState(this, need.state);
+      if (need.ran) {
+        const command = need.ran[0]!.replace(/ !\S+/, "");
+        await this.type(config.programs.includes(command.split(" ")[0]!) ? command : `${config.programs[0]} ${command}`);
+      }
     }
   }
 
@@ -164,4 +173,33 @@ export class Student {
     for (let i = 0; i < 4; i++) await this.engine.dispatch({ type: "help" });
     await this.engine.dispatch({ type: "check" });
   }
+}
+
+/** What a program of the subject prints in the folder of the terminal, as the student sees it: output and messages in one text. */
+export function realOutput(s: Student, command: string): string {
+  const [program, ...args] = splitCommand(subject.fill?.(command, s.engine.state) ?? command);
+  const file = path.join(s.sandbox.root, "output.txt"), out = fs.openSync(file, "w");
+  try {
+    execFileSync(program!, args, { cwd: path.join(s.sandbox.env.practiceDir, s.folder), stdio: ["ignore", out, out], env: { ...process.env, ...subject.variables(s.sandbox.env) } });
+  } catch (error) {
+    // A lesson may also show a command that fails, but not a program that is missing.
+    if ((error as { status?: number | null }).status == null) throw error;
+  } finally { fs.closeSync(out); }
+  return fs.readFileSync(file, "utf8");
+}
+
+/** Per task id: actions that do not finish the task, and another way that does. `Student.act` explains the notation. */
+export type Cases = Record<string, { incorrect: string[]; alternative: string[] }>;
+
+export const finished = (s: Student) => s.engine.run.mode === "done" || s.engine.run.mode === "questions";
+
+/** Does the demonstration of a task as a student: every command, every file, and the right answers. */
+export async function finishTask(s: Student): Promise<void> {
+  const task = s.engine.task!;
+  for (const step of task.demo) {
+    if (step.command) await s.type(step.command);
+    else if (step.write) { await s.sandbox.runDemoStep(step); await s.engine.folderChanged(); }
+    if (s.engine.openNote) await s.noteRight();
+  }
+  if (task.ask) await s.answerRight();
 }

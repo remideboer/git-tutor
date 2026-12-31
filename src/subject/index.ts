@@ -1,0 +1,143 @@
+import * as fs from "node:fs/promises";
+import * as path from "node:path";
+import { includes } from "../core/checks.ts";
+import type { Subject } from "../core/subject.ts";
+import type { Picture, State } from "../core/types.ts";
+import { branchPicture, fillHashes, gitVariables, gitVersion, readState, templateDir, TEMPLATE_CONFIG } from "./git.ts";
+import { describeGitChange, describeZones, renderZones } from "./picture.ts";
+import { fromBeforeFramework, fromVersion1 } from "./progress.ts";
+import { addTeammateCommit, git, remoteDir, SERVER_FOLDER, TEAMMATE_FOLDER } from "./repository.ts";
+import { G } from "./text.ts";
+import { TraceReader } from "./trace.ts";
+
+const MINIMUM_GIT = [2, 23] as const;
+const has = (list: { path: string }[], file: string) => list.some((f) => f.path === file);
+const holds = (list: { hash: string }[], newest: { hash: string } | undefined) => !!newest && list.some((c) => c.hash === newest.hash);
+const within = ({ is, min }: { is?: number; min?: number }, count: number) => (is === undefined || count === is) && (min === undefined || count >= min);
+const branch = (state: State, name: string) => state.branches?.list.find((b) => b.name === name);
+
+/** The picture on the first screen of a section, per kind of picture. A new kind needs one line here. */
+const INTRO: Record<string, { title: string; text: string; picture: Picture }> = {
+  basic: { title: G.goalPicture, text: G.goalPictureText, picture: { repository: true, working: ["plan.md"], staged: ["plan.md"], commits: ["Voeg plan toe"] } },
+  history: { title: G.goalHistory, text: G.goalHistoryText, picture: { repository: true, working: ["plan.md"], staged: ["lijst.md"], commits: ["Voeg lijst toe", "Voeg plan toe"], hashes: ["b7d91e4", "4f0a2c8"] } },
+  remote: { title: G.goalRemote, text: G.goalRemoteText, picture: { repository: true, working: [], staged: [], commits: ["Voeg lijst toe", "Voeg plan toe"], remote: ["Voeg plan toe"] } },
+  branches: { title: G.goalBranches, text: G.goalBranchesText, picture: { repository: true, working: [], staged: [], branch: "idee", branches: { main: ["Voeg lijst toe", "Voeg plan toe"], idee: ["Probeer idee", "Voeg lijst toe", "Voeg plan toe"] } } },
+};
+
+export const subject: Subject = {
+  checks: {
+    isRepository: (wanted: boolean, s) => s.repository === wanted,
+    newCommits: (wanted: { is?: number; min?: number }, s, baseline) => within(wanted, s.commits.length - baseline),
+    headCommitFiles: (files: string[], s) => JSON.stringify(s.commits[0]?.files ?? []) === JSON.stringify([...files].sort()),
+    fileCommitted: (file: string, s) => file in s.headFiles && !has(s.staged, file) && !has(s.working, file),
+    fileStaged: (file: string, s) => has(s.staged, file),
+    filePending: (file: string, s) => has(s.staged, file) || has(s.working, file),
+    fileInWorkingDirectory: (file: string, s) => has(s.working, file),
+    nothingStaged: (wanted: boolean, s) => (s.staged.length === 0) === wanted,
+    fileInHead: (file: string, s) => file in s.headFiles,
+    headFileContains: (wanted: { path: string; text: string }, s) => includes(s.headFiles[wanted.path], wanted.text),
+    hasRemote: (wanted: boolean, s) => !!s.remote === wanted,
+    pushed: (wanted: boolean, s) => holds(s.remote?.commits ?? [], s.commits[0]) === wanted,
+    fetched: (wanted: boolean, s) => holds([...s.fetched, ...s.commits], s.remote?.commits[0]) === wanted,
+    upToDate: (wanted: boolean, s) => holds(s.commits, s.remote?.commits[0]) === wanted,
+    remoteFileContains: (wanted: { path: string; text: string }, s) => includes(s.remote?.files[wanted.path], wanted.text),
+    branch: (name: string, s) => s.branches?.current === name,
+    branchExists: (name: string, s) => !!branch(s, name),
+    commitsOn: (wanted: { branch: string; is?: number; min?: number }, s) => !!branch(s, wanted.branch) && within(wanted, branch(s, wanted.branch)!.commits.length),
+    branchFileContains: (wanted: { branch: string; path: string; text: string }, s) => includes(branch(s, wanted.branch)?.files[wanted.path], wanted.text),
+  },
+  steps: {
+    async init(_, box) {
+      await git(box, ["init", "-q"]);
+      // Older versions of Git always start with "master". The lessons about branches name the first branch.
+      await git(box, ["symbolic-ref", "HEAD", "refs/heads/main"]);
+    },
+    branch: (name: string, box) => git(box, ["checkout", "-q", "-b", name]),
+    switch: (name: string, box) => git(box, ["checkout", "-q", name]),
+    stage: (file: string, box) => git(box, ["add", "--", file]),
+    commit: (message: string, box) => git(box, ["commit", "-q", "-m", message]),
+    remote: (name: string, box) => git(box, ["init", "-q", "--bare", `../${SERVER_FOLDER}/${name}.git`]),
+    clone: (_, box) => git(box, ["clone", "-q", `../${SERVER_FOLDER}/${box.filesFolder}.git`]),
+    fetch: (_, box) => git(box, ["fetch", "-q"]),
+    teammate: (value, box) => addTeammateCommit(box, value.write, value.commit),
+  },
+  follow(steps) {
+    let filesFolder: string | undefined, startFolder: string | undefined;
+    for (const step of steps) {
+      if ("remote" in step) filesFolder = step.remote;
+      if ("clone" in step) startFolder = filesFolder;
+    }
+    return { filesFolder, startFolder };
+  },
+  names: (steps) => ["main", ...steps.flatMap((step) => ("branch" in step ? step.branch : []))],
+  sideFolders: [SERVER_FOLDER, TEAMMATE_FOLDER],
+  async create({ env }) {
+    await fs.mkdir(templateDir(env), { recursive: true });
+    await fs.writeFile(path.join(templateDir(env), "config"), TEMPLATE_CONFIG);
+  },
+  ignored: [".git"],
+  variables: gitVariables,
+  read: (box, base) => readState(box.env, base, box.filesFolder === "." ? undefined : { name: box.filesFolder, dir: remoteDir(box) }, box.kind === "branches"),
+  baseline: (state) => state.commits.length,
+  run: { git: (args, folder, box) => git(box, args, folder) },
+  log: { variables: (file) => ({ GIT_TRACE2_EVENT: file }), reader: () => new TraceReader() },
+  tool: {
+    async check() {
+      const version = await gitVersion();
+      if (!version) return "missing";
+      return version[0] > MINIMUM_GIT[0] || (version[0] === MINIMUM_GIT[0] && version[1] >= MINIMUM_GIT[1]) ? "ready" : "old";
+    },
+    website: "https://git-scm.com/downloads",
+  },
+  picture: {
+    of: (state, kind) => ({
+      repository: state.repository,
+      working: state.repository ? state.working.map((f) => f.path) : Object.keys(state.workingFiles).sort(),
+      staged: state.staged.map((f) => f.path),
+      commits: state.commits.map((c) => c.message),
+      ...(state.remote ? { fetched: state.fetched.map((c) => c.message), remote: state.remote.commits.map((c) => c.message) } : {}),
+      ...(state.branches ? branchPicture(state.branches) : {}),
+      ...(kind === "history" ? { hashes: state.commits.map((c) => c.hash) } : {}),
+    }),
+    draw: renderZones,
+    describe: describeZones,
+    key: (p) => [p.repository !== false, p.working ?? [], p.staged ?? [], p.commits ?? [], p.fetched ?? [], p.remote ?? [], p.branch ?? "", Object.entries(p.branches ?? {}).sort()],
+    notes: (now, after) => [G.pictureNote, now.hashes && G.hashNote, now.remote && G.remoteNote, now.branches && G.branchNote, now.branches && now.hidden?.length && G.branchHidden, (now.fetched?.length || after?.fetched?.length) && G.fetchedNote].filter(Boolean).join(" "),
+    same: (now) => (now.hashes ? G.pictureSameGit : G.pictureSameLook),
+    intro: (kind) => INTRO[kind ?? "basic"] ?? INTRO.basic!,
+    /** The commits that are there already keep their hash in the picture of the situation after the task. */
+    complete: (after, now) => now.hashes
+      ? { ...after, hashes: (after.commits ?? []).map((message) => now.hashes![now.commits!.indexOf(message)] ?? G.picture.newHash) } : after,
+  },
+  comparePlaces: (c) => {
+    const [was, is] = c.newIn === "repository" ? [G.picture.compareBefore, G.picture.compareAfter]
+      : [G.picture.compareCommit, c.newIn === "staged" ? G.picture.compareStaged : G.picture.compareWorking];
+    return [{ title: was, zone: "repository" }, { title: is, zone: c.newIn! }];
+  },
+  describeChange: describeGitChange,
+  placeholders(state) {
+    const latest = state.commits[0];
+    return {
+      message: latest?.message ?? "", files: latest?.files.join(" en ") ?? "", commits: state.commits.length,
+      branch: state.branches?.current ? `\`${state.branches.current}\`` : "",
+      pending: state.working.map((f) => f.path).join(" en "),
+    };
+  },
+  fill: fillHashes,
+  describeForModel(state: State, name) {
+    const names = (list: { path: string }[]) => list.map((f) => name(f.path)).join(", ") || "leeg";
+    // Only numbers: a message of a commit can hold personal data.
+    const remote = state.remote ? ` Commits op de remote: ${state.remote.commits.length}. Opgehaald, maar nog niet in de bestanden: ${state.fetched.length}.` : "";
+    // The name of a branch can hold personal data too.
+    const branchName = (n: string | undefined) => (n === "main" ? n : name(n ?? "", "[andere branch]"));
+    const branches = state.branches ? ` Branches: ${state.branches.list.map((b) => `${branchName(b.name)} met ${b.commits.length} commits`).join(", ")}. Huidige branch: ${branchName(state.branches.current)}.` : "";
+    return state.repository
+      ? `Toestand: working directory: ${names(state.working)}. Staging area: ${names(state.staged)}. Aantal commits: ${state.commits.length}.${remote}${branches}`
+      : state.remote ? "Toestand: er is nog geen kopie van de remote." : "Toestand: de map is nog geen repository.";
+  },
+  migrate(progress) {
+    const basis = progress.sections.basis;
+    if ((progress.version as number) === 1 && basis) fromVersion1(basis);
+    for (const { run } of Object.values(progress.sections)) if (run) fromBeforeFramework(run);
+  },
+};

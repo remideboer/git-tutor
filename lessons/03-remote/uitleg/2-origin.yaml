@@ -26,10 +26,10 @@ ask:
     - { text: "`origin`", correct: true, feedback: "De naam `origin` staat achter `up to date with`, vóór de `/`." }
     - { text: "`main` of `master`", feedback: "`main` of `master` staat achter de `/`. De naam van de remote staat vóór de `/`." }
 needs:
-  - { git: ["status"], text: "Typ eerst `cd reis` in de terminal. Typ daarna `git status`. Klik dan nog een keer op je antwoord." }
+  - { ran: ["status"], text: "Typ eerst `cd reis` in de terminal. Typ daarna `git status`. Klik dan nog een keer op je antwoord." }
 diagnose: []
 success: "De remote heet `origin`. `up to date with 'origin/main'` betekent: je repository heeft dezelfde commits als de remote. Op jouw scherm kan `master` staan in plaats van `main`."
-gitSays:
+explainOutput:
   - line: "On branch main"
     meaning: "Achter `On branch` staat `main` of `master`."
   - line: "Your branch is up to date with 'origin/main'."
@@ -74,5 +74,5 @@ followUp:
           - { text: "Ja, er staat `up to date`.", correct: true, feedback: "`up to date` betekent: bijgewerkt." }
           - { text: "Nee, er staat `nothing to commit`.", feedback: "`nothing to commit` betekent: er zijn geen wijzigingen voor een commit." }
       needs:
-        - { git: ["status"], text: "Typ eerst `cd huis` in de terminal. Typ daarna `git status`. Klik dan nog een keer op je antwoord." }
+        - { ran: ["status"], text: "Typ eerst `cd huis` in de terminal. Typ daarna `git status`. Klik dan nog een keer op je antwoord." }
       hint: "Typ eerst `cd huis`. Typ daarna `git status`."

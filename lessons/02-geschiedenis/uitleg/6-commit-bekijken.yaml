@@ -41,10 +41,10 @@ ask:
     - { text: "`Slapen: camping`", feedback: "Die wijziging staat klaar in de staging area. Ze zit nog niet in een commit." }
     - { text: "`Vervoer: trein`", feedback: "Voor deze regel staat geen `+`. De regel was er dus al." }
 needs:
-  - { git: ["show", "log -p", "log --patch"], text: "Bekijk eerst de commit in de terminal met `git show` en de hash. Klik daarna nog een keer op je antwoord." }
+  - { ran: ["show", "log -p", "log --patch"], text: "Bekijk eerst de commit in de terminal met `git show` en de hash. Klik daarna nog een keer op je antwoord." }
 diagnose: []
 success: "Voor `Slapen: hotel` staat een `+`. Die regel kwam er in deze commit bij. Zo bekijk je met een hash één commit."
-gitSays:
+explainOutput:
   - line: "commit 4a26f13b90704c63e6f5e1300bd8e841a3c04f13"
     meaning: "Achter `commit` staat de hele hash. De eerste 7 tekens van de hash zijn de korte hash die jij typte."
   - line: "Voeg hotel toe"
@@ -93,5 +93,5 @@ followUp:
           - { text: "`Titel: De boot`", feedback: "Voor deze regel staat geen `+`. De regel was er al." }
           - { text: "`Tijd: 20 uur`", correct: true, feedback: "Voor deze regel staat een `+`." }
       needs:
-        - { git: ["show", "log -p", "log --patch"], text: "Bekijk eerst de commit in de terminal met `git show` en de hash. Klik daarna nog een keer op je antwoord." }
+        - { ran: ["show", "log -p", "log --patch"], text: "Bekijk eerst de commit in de terminal met `git show` en de hash. Klik daarna nog een keer op je antwoord." }
       hint: "Kijk in de afbeelding naar de hash voor `Voeg tijd toe`."

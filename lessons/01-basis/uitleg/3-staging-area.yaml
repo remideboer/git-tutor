@@ -18,7 +18,7 @@ diagnose:
   - when: { fileInWorkingDirectory: plan.md }
     text: "`plan.md` staat nog in het vak working directory van de afbeelding."
 success: "`plan.md` staat nu in het vak staging area van de afbeelding. Dat betekent: het bestand staat klaar. Het komt in je volgende commit."
-gitSays:
+explainOutput:
   - meaning: "Op de nieuwe regel staat weer het teken `{teken}`. Het teken `{teken}` betekent: het commando is klaar. Er staat geen melding onder `git add`. Het ging dus goed."
   - meaning: "In de afbeelding zie je dat het is gelukt. `plan.md` staat in het vak staging area."
 help:

@@ -1,3 +1,4 @@
+import { subject } from "../subject/index.ts";
 import type { Course, GoalStatus, Place, Progress, Run, Section, SectionProgress, Task, TaskProgress } from "./types.ts";
 
 export interface ProgressStore { load(): Progress | undefined; save(progress: Progress): Promise<void> }
@@ -7,36 +8,16 @@ export const emptySection = (): SectionProgress => ({ tasks: {}, quiz: {}, chall
 export const emptyTask = (): TaskProgress => ({ attempts: 0, helpSteps: [], done: false, lastHelp: 0 });
 
 export const newRun = (place: Place): Run => ({
-  place, mode: "do", step: 0, baseCommits: 0, failures: 0, helpShown: 0, helpUsed: 0, stuck: false, questionAnswered: false,
+  place, mode: "do", step: 0, baseline: 0, failures: 0, helpShown: 0, helpUsed: 0, stuck: false, questionAnswered: false,
 });
 
 export function loadProgress(store: ProgressStore): Progress {
   const progress = structuredClone(store.load() ?? emptyProgress());
-  const basis = progress.sections.basis;
-  if ((progress.version as number) === 1 && basis) fromVersion1(basis);
+  subject.migrate?.(progress);
   progress.version = 2;
   // A section with progress is never locked again, also when a new section comes before it.
   for (const id of Object.keys(progress.sections)) if (!progress.opened.includes(id)) progress.opened.push(id);
   return progress;
-}
-
-/** Version 0.1.0 of the extension taught `git init` last, and its `oefenen-repository` is now `oefenen-project`. */
-function fromVersion1(basis: SectionProgress): void {
-  const { tasks, run } = basis;
-  const old = tasks["oefenen-repository"];
-  if (old) {
-    tasks["oefenen-project"] = old;
-    // The old task included `git init`. Its attempts count only once.
-    if (old.done) tasks["oefenen-repository"] = { ...old, attempts: 0 };
-    else delete tasks["oefenen-repository"];
-  }
-  if (run?.prepared === "oefenen-repository") run.prepared = "oefenen-project";
-  if (run?.place.phase === "explain") {
-    // The explanation is one story now: continue at the first step that is not done, from its own start state.
-    const order = ["uitleg-repository", "uitleg-git-map", "uitleg-staging", "uitleg-commit", "uitleg-working-directory"];
-    const open = order.findIndex((id) => !tasks[id]?.done);
-    basis.run = newRun({ phase: "explain", index: open < 0 ? order.length - 1 : open });
-  }
 }
 
 /** The student showed every learning goal of this task in the start check. */

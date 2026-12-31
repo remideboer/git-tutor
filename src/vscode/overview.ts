@@ -2,6 +2,7 @@ import * as vscode from "vscode";
 import { allKnown, goalStatus, levelOf, loadProgress, sectionStatus, tasksUntilOpen, type ProgressStore } from "../core/progress.ts";
 import { fill, T } from "../core/text.ts";
 import type { Course, GoalStatus } from "../core/types.ts";
+import { config } from "../subject/config.ts";
 
 interface Node { label: string; description?: string; tooltip?: string; icon: string; command?: vscode.Command; children?: Node[] }
 
@@ -39,7 +40,7 @@ export class Overview implements vscode.TreeDataProvider<Node> {
 
   private roots(): Node[] {
     const progress = loadProgress(this.store);
-    const open: vscode.Command = { command: "gitTutor.open", title: T.tree.continue };
+    const open: vscode.Command = { command: `${config.id}.open`, title: T.tree.continue };
     const sections = this.course.sections.map((entry, index): Node => {
       const label = entry.number ? `${entry.number}. ${entry.title}` : fill(T.tree.preparation, { title: entry.title });
       const { section } = entry;
@@ -55,7 +56,7 @@ export class Overview implements vscode.TreeDataProvider<Node> {
       return {
         label, icon: passed ? ICONS.underControl : ICONS[status],
         description: `${passed ? T.startPassed : T.status[status]} · ${fill(T.levelLine, { level: levelOf(section, own).level })}`,
-        command: { command: "gitTutor.openSection", title: entry.title, arguments: [entry.id] },
+        command: { command: `${config.id}.openSection`, title: entry.title, arguments: [entry.id] },
         children: section.learningGoals.map((goal) => {
           const s = goalStatus(section, goal.id, own);
           const known = s !== "underControl" && own?.known?.includes(goal.id);
@@ -71,7 +72,7 @@ export class Overview implements vscode.TreeDataProvider<Node> {
       { label: progress.current ? T.tree.continue : T.tree.start, icon: "play", command: open },
       ...sections,
       { label: T.badges, icon: "verified", children: badges },
-      { label: T.look.title, icon: "symbol-color", command: { command: "gitTutor.look", title: T.look.title } },
+      { label: T.look.title, icon: "symbol-color", command: { command: `${config.id}.look`, title: T.look.title } },
     ];
   }
 }

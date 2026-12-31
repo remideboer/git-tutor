@@ -28,7 +28,7 @@ ask:
     - { text: "`balkon`", feedback: "`balkon` staat bovenaan, maar er staat geen `*` voor." }
     - { text: "`kas`", correct: true, feedback: "Voor `kas` staat een `*`. Dat betekent: `kas` is de huidige branch." }
 needs:
-  - { git: ["branch", "status"], text: "Bekijk eerst de branches in de terminal. Klik daarna nog een keer op je antwoord." }
+  - { ran: ["branch", "status"], text: "Bekijk eerst de branches in de terminal. Klik daarna nog een keer op je antwoord." }
 diagnose: []
 success: "De repository heeft drie branches: `balkon`, `kas` en `main`. De huidige branch is `kas`."
 help:
@@ -73,5 +73,5 @@ followUp:
           - { text: "`kunst`", feedback: "Voor `kunst` staat geen `*`." }
           - { text: "`main`", correct: true, feedback: "Voor `main` staat een `*`." }
       needs:
-        - { git: ["branch", "status"], text: "Bekijk eerst de branches in de terminal. Klik daarna nog een keer op je antwoord." }
+        - { ran: ["branch", "status"], text: "Bekijk eerst de branches in de terminal. Klik daarna nog een keer op je antwoord." }
       hint: "Typ `git branch`. Zoek het sterretje `*`."

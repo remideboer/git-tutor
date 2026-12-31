@@ -31,7 +31,7 @@ diagnose:
   - when: { not: { branchExists: weer } }
     text: "In het vak repository van de afbeelding staat de naam `weer` nog niet. Typ `git switch -c weer` in de terminal."
 success: "De branch `weer` bestaat nu. In de afbeelding staan `main` en `weer` bij dezelfde commit: `Voeg kaarten toe`. De huidige branch is `weer`."
-gitSays:
+explainOutput:
   - line: "Switched to a new branch 'weer'"
     meaning: "*A new branch* betekent: een nieuwe branch. `'weer'` is de naam."
 help:

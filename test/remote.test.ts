@@ -1,40 +1,12 @@
 // Section 3: a remote on the student's own computer, and a teammate who also puts commits on it.
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
-import * as fs from "node:fs";
-import * as path from "node:path";
 import { test } from "node:test";
-import { gitVariables } from "../src/core/git.ts";
 import { describePicture, renderPicture } from "../src/core/picture.ts";
 import { renderScreen, steps } from "../src/core/render.ts";
-import { splitCommand } from "../src/core/sandbox.ts";
 import { T } from "../src/core/text.ts";
-import { remote, Student } from "./helpers.ts";
+import { remote, Student } from "./sections.ts";
 
 const start = (options = {}) => new Student({ sectionId: "remote", tracked: true, ...options }).start();
-
-test("the explained lines are really printed by Git", async () => {
-  const s = await start();
-  // Hashes, sizes, times and the branch name differ. Git on Windows can write the same folder with another drive letter.
-  const same = (text: string) => text.replaceAll("{gitpad}", s.engine.folderPath("git")).replace(/\b[0-9a-f]{7,40}\b|\b(?:main|master)\b/g, "*").replace(/\s+/g, " ").trim().toLowerCase();
-  for (const task of [...remote.explanation, ...remote.practice].filter((t) => t.example)) {
-    await s.goTo(task.id);
-    let folder = s.sandbox.startFolder;
-    const outputs: string[] = [];
-    for (const step of task.demo) {
-      const [program, ...args] = splitCommand(step.command!);
-      if (program === "cd") { folder = args[0]!; continue; }
-      const log = path.join(s.sandbox.root, "output.txt"), out = fs.openSync(log, "w");
-      execFileSync(program!, args, { cwd: path.join(s.sandbox.env.practiceDir, folder), stdio: ["ignore", out, out], env: { ...process.env, ...gitVariables(s.sandbox.env) } });
-      fs.closeSync(out);
-      outputs.push(fs.readFileSync(log, "utf8"));
-    }
-    const real = outputs.join("\n").split("\n").map(same);
-    // The lines about sending and counting appear only in a real terminal and differ per version.
-    const shown = task.example![0]!.text.trimEnd().split("\n").filter((l) => !/objects|Delta|^Total|: Total/.test(l));
-    for (const line of [...shown, ...(task.gitSays ?? []).flatMap((l) => l.line ?? [])]) assert.ok(real.includes(same(line)), `${task.id}: ${line}\n${real.join("\n")}`);
-  }
-});
 
 test("a teammate puts a commit on the remote after the clone, only once", async () => {
   const s = await start();

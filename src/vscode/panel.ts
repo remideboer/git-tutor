@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto";
 import * as vscode from "vscode";
 import type { Look } from "../core/colours.ts";
 import { T } from "../core/text.ts";
+import { config } from "../subject/config.ts";
 
 export type PanelMessage = { type: string; [key: string]: unknown };
 
@@ -59,7 +60,7 @@ export class LessonPanel implements vscode.Disposable {
     const roots = ["dist", "media"].map((f) => vscode.Uri.joinPath(this.extensionUri, f));
     // Beside the file the student edits, or alone in the window when nothing is open.
     const column = vscode.window.activeTextEditor ? vscode.ViewColumn.Beside : vscode.ViewColumn.One;
-    const panel = vscode.window.createWebviewPanel("gitTutor.lesson", T.course, { viewColumn: column, preserveFocus: true },
+    const panel = vscode.window.createWebviewPanel(`${config.id}.lesson`, T.course, { viewColumn: column, preserveFocus: true },
       { enableScripts: true, localResourceRoots: roots, retainContextWhenHidden: true });
     panel.iconPath = vscode.Uri.joinPath(this.extensionUri, "media", "icon-colour.svg");
     this.panel = panel;
@@ -73,7 +74,7 @@ export class LessonPanel implements vscode.Disposable {
     panel.webview.html = `<!DOCTYPE html><html lang="nl"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src ${panel.webview.cspSource}; script-src 'nonce-${nonce}';">
-<link rel="stylesheet" href="${uri("media", "style.css")}"><title>${T.course}</title></head>
+<link rel="stylesheet" href="${uri("media", "style.css")}"><link rel="stylesheet" href="${uri("media", "subject.css")}"><title>${T.course}</title></head>
 <body><main id="app"></main><div id="status" role="status" aria-live="polite"></div>
 <script nonce="${nonce}" src="${uri("dist", "webview.js")}"></script></body></html>`;
   }

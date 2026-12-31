@@ -21,7 +21,7 @@ diagnose:
   - when: { nothingStaged: true }
     text: "In het vak working directory van de afbeelding staat nog: `geen wijzigingen`. Zie je een rondje `●` naast `notities.md`? Dan is het bestand nog niet opgeslagen."
 success: "Bovenaan in het vak repository van de afbeelding staat nu een cirkel met jouw bericht. Je wijziging zit nu in die commit. Zo is je wijziging bewaard."
-gitSays:
+explainOutput:
   - line: "1 file changed, 1 insertion(+)"
     meaning: "Dit is de regel onder je bericht. `1 insertion(+)` betekent: er is één regel bij gekomen."
   - meaning: "Zie je ook `1 deletion(-)`? Dat betekent: er is één regel weg. Dat zie je aan het minteken `-`. Het woord *deletion* betekent verwijdering."

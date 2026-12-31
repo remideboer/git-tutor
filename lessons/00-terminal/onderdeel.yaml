@@ -2,7 +2,7 @@ id: terminal
 title: De terminal
 goal: "Je kunt in de terminal naar een andere map gaan. Je kunt ook een map maken."
 duration: "20 minuten"
-intro: "In de **terminal** typ je opdrachten voor je computer. Zo'n opdracht heet een **commando**. Git gebruik je straks ook in de terminal."
+intro: "In de **terminal** typ je opdrachten voor je computer. Zo'n opdracht heet een **commando**."
 picture: folders
 startCheck: startcheck
 learningGoals:
@@ -25,4 +25,4 @@ learningGoals:
 explanation: [1-pwd, 2-ls, 3-cd, 4-tab, 5-terug, 6-mkdir]
 practice: [1-ls, 2-pwd, 3-cd, 4-terug, 5-mkdir]
 challenges: [website, band]
-nextStep: "Je hebt alle leerdoelen van de terminal gehaald. In het volgende onderdeel gebruik je de terminal voor Git."
+nextStep: "Je hebt alle leerdoelen van de terminal gehaald. In het volgende onderdeel gebruik je de terminal weer."

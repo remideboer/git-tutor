@@ -1,0 +1,76 @@
+# What Git adds to the lesson format
+
+The general part is `docs/lesson-format.md`.
+
+Setup steps: `init: true`, `stage: a.md`, `commit: "Message"`, and those under "Remote".
+Picture: `working`, `staged` and `commits` are lists, `repository: false` when there is no repository yet.
+Questions of a challenge may use `{files}`, `{message}`, `{commits}` and `{pending}`.
+In `compare`, `newIn` is `working`, `staged` or `repository`.
+In `needs`, `ran` works for `status`, `diff`, `log`, `show` and `branch` without a name.
+
+## History
+
+- `picture: history` in `onderdeel.yaml` shows the hash of each commit in the picture.
+- `{hash1}` is the hash of the newest commit in the practice folder, `{hash2}` the one before it. It works in every
+  text, answer and `demo` command. Not in the terminal text of `explainOutput`: say there that the student's hash is different.
+- A question can have an `output`: text from the terminal that belongs to the question. Not translated or checked for words.
+
+## Remote
+
+`picture: remote` in `onderdeel.yaml` adds a box for the remote. A fetched commit that is not in the files yet has an open circle.
+The remote is a bare repository on the computer of the student: `server/<name>.git`, next to `oefenmap`. Nothing goes over the internet.
+
+| `setup` step | Meaning |
+|---|---|
+| `remote: reis` | an empty remote. File names in the rest of the task are inside `oefenmap/reis` |
+| `teammate: { write: { path, text }, commit }` | somebody else puts a commit on the remote |
+| `clone: true` | clones the remote; the terminal then opens in `reis` |
+| `fetch: true` | fetches in the clone |
+| `terminal: "."` | the terminal opens in this folder instead |
+
+`event: { when, steps }` runs `teammate` steps as soon as the check `when` is true, so the remote changes while the student works.
+`after` can also hold `remote` and `fetched`, both lists of commit messages, newest first.
+A pull that needs a merge stops with a message in every version of Git (`pull.ff=only`), because merging comes in a later section.
+
+## Branches
+
+`picture: branches` in `onderdeel.yaml` shows every branch in the repository box: one row for each commit, one lane for each branch, and an arrow at the current branch. Colour is extra: the names are always there.
+The first branch of a practice repository is always `main`, also when the student has another default in Git.
+
+| Setup step | Meaning |
+|---|---|
+| `branch: dieren` | makes the branch at the newest commit of the current branch and switches to it |
+| `switch: main` | switches to a branch that exists |
+
+`after` also holds `branch` (the current branch) and `branches` (for each name the commit messages, newest first, `main` first).
+`hide` also takes names of branches. `{branch}` in a challenge question is the current branch.
+
+| Check | True when |
+|---|---|
+| `branch: dieren` | this is the current branch |
+| `branchExists: dieren` | the branch exists |
+| `commitsOn: { branch, is }` or `{ branch, min }` | the number of commits that belong to the branch |
+| `branchFileContains: { branch, path, text }` | the file in the newest commit of the branch contains the text |
+
+`needs: [{ state: { branch: actie }, text }]`: the answer only counts when this is the current branch.
+The model only gets names of branches that are in the lesson. A name that the student made up becomes `[andere branch]`.
+
+## Checks
+
+| Check | True when |
+|---|---|
+| `isRepository: true` | the folder is a repository |
+| `newCommits: { is: 1 }` or `{ min: 1 }` | this many commits were made since the start of the task |
+| `headCommitFiles: [a.md]` | the last commit holds exactly these files |
+| `fileCommitted: a.md` | the file is in the last commit state and has no open changes |
+| `fileStaged: a.md` | a change is in the staging area |
+| `fileInWorkingDirectory: a.md` | a change is in the working directory |
+| `filePending: a.md` | a change is in one of these two |
+| `nothingStaged: true` | the staging area is empty |
+| `fileInHead: a.md` | the file is part of the last commit state |
+| `headFileContains: { path, text }` | the committed file contains the text |
+| `hasRemote: true` | the task has a remote |
+| `pushed: true` | the newest commit of the student is on the remote |
+| `fetched: true` | the newest commit of the remote is in the repository |
+| `upToDate: true` | the newest commit of the remote is also in the files. After `git clone` too |
+| `remoteFileContains: { path, text }` | the file on the remote contains the text |

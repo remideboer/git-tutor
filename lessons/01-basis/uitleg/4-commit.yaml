@@ -16,7 +16,7 @@ diagnose:
   - when: { fileStaged: plan.md }
     text: "`plan.md` staat nog in het vak staging area van de afbeelding. In het vak repository staat nog: `nog geen commits`."
 success: "In de afbeelding zie je een cirkel met `Voeg plan toe`. Dat is je commit. Daarin is `plan.md` bewaard. In de vakken working directory en staging area staat nu: `geen wijzigingen`. Je bestand is niet weg. Het staat nog in je map."
-gitSays:
+explainOutput:
   - line: "[main (root-commit) 74f6653] Voeg plan toe"
     meaning: "Tussen de haakjes `[` en `]` staan drie dingen. Het eerste is `main` of `master`. Wat `main` is, leer je in het onderdeel Branches."
   - meaning: "Achter `main` staat `root-commit`. `root-commit` betekent: dit is de eerste commit in deze repository."

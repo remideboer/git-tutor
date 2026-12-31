@@ -18,7 +18,7 @@ diagnose:
   - when: { not: { folderExists: video } }
     text: "In de afbeelding staat nog geen map `video`. Lees de naam in de terminal nog eens."
 success: "In de afbeelding staat nu de map `video`. De map `video` staat in `oefenmap`, want `oefenmap` is de huidige map."
-gitSays:
+explainOutput:
   - shell: [powershell]
     line: "    Directory: {pad}"
     meaning: "*Directory* is Engels voor map. Achter `Directory:` staat het pad van de huidige map."

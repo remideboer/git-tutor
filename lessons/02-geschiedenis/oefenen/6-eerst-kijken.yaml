@@ -20,7 +20,7 @@ note:
   wrong: "Zoek in de terminal de regel `+Nog niet af`. Boven die regel staat een regel met `diff --git`. Daarin staat de naam van het bestand."
   saved: "In `verslag.md` staat de regel `Nog niet af`."
   needs:
-    - { git: [diff], text: "Typ eerst `git diff` in de terminal en druk op Enter. Klik daarna nog een keer op Bewaar je notitie." }
+    - { ran: [diff], text: "Typ eerst `git diff` in de terminal en druk op Enter. Klik daarna nog een keer op Bewaar je notitie." }
 do:
   what: "Lees in je notitie welk bestand nog niet af is. Maak een commit met alleen het andere bestand."
   where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`. Je hoeft geen bestand te openen."
@@ -87,7 +87,7 @@ followUp:
           - { text: "`fotos.md`", correct: true, feedback: "Daar staat de regel `Hier komt nog tekst` met een `+` ervoor." }
           - { text: "`blog.md`", feedback: "Daar is alleen de titel veranderd." }
       needs:
-        - { git: ["diff"], text: "Typ eerst `git diff` in de terminal en druk op Enter. Klik daarna nog een keer op je antwoord." }
+        - { ran: ["diff"], text: "Typ eerst `git diff` in de terminal en druk op Enter. Klik daarna nog een keer op je antwoord." }
       hint: "Lees in `git diff` de regels met een `+` ervoor."
     - question:
         text: "Welk bestand zet je klaar?"

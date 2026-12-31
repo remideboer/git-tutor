@@ -1,14 +1,16 @@
+import { config } from "../subject/config.ts";
+import { subject } from "../subject/index.ts";
 import { evaluate } from "./checks.ts";
-import { fillHashes, toPicture, toTree, type RepoState } from "./git.ts";
+import { explainError, type Explanation } from "./explain.ts";
+import { toTree } from "./folder.ts";
 import { describeChange } from "./picture.ts";
 import { allKnown, awardBadges, emptySection, emptyTask, isKnown, levelOf, loadProgress, newRun, tasksUntilOpen, type ProgressStore } from "./progress.ts";
 import type { Sandbox } from "./sandbox.ts";
 import { acceptQuestion, buildPrompt, fallbackQuestion, MAX_TURNS, type TutorModel } from "./socratic.ts";
 import { fill, T } from "./text.ts";
-import { explainError, type Explanation, type GitCommand } from "./trace.ts";
 import type {
-  Check, Course, FollowUpStep, Instruction, Need, Note, Option, Picture, Place, Progress, Question, QuizItem, Run, Section, SectionEntry, SectionProgress, SetupStep,
-  Shell, StartItem, Task, TaskProgress,
+  Check, Command, Course, FollowUpStep, Instruction, Need, Note, Option, Picture, Place, Progress, Question, QuizItem, Run, Section, SectionEntry, SectionProgress, SetupStep,
+  Shell, StartItem, State, Task, TaskProgress,
 } from "./types.ts";
 
 export type Action =
@@ -41,12 +43,14 @@ export interface Moment {
   thinking?: boolean;
 }
 
-/** Only these Git commands are remembered. Their options say what was shown; other words can be personal, so they are left out. */
-const lookedAt = ({ verb, args }: { verb: string; args: string[] }) => [verb, ...args.filter((a) => a.startsWith("-"))].join(" ").replace("--cached", "--staged");
+/** The program, the first word and the options say what was shown. Other words can be personal, so they are left out. */
+const lookedAt = ({ program, verb, args }: Command) => [program, verb, ...args.filter((a) => a.startsWith("-")).map((a) => config.sameOptions?.[a] ?? a)].join(" ");
+/** In a lesson the name of the first program may be left out. */
+const withProgram = (command: string) => (config.programs.includes(command.split(" ")[0]!) ? command : `${config.programs[0]} ${command}`);
 const sameFolder = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
 /** The names in a note. Order, capitals, the ending `.md` and words like "en" do not matter. */
 const namesIn = (text: string) => [...new Set(text.toLowerCase().replace(/\.md\b/g, "").split(/[^\p{L}\p{N}_-]+/u).filter((w) => w && w !== "en" && w !== "-"))].sort();
-/** A follow-up step has no second demonstration, so there the log of Git can never keep a student from going on. */
+/** A follow-up step has no second demonstration, so there a missed command can never keep a student from going on. */
 const LAST_BLOCK = 3;
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
@@ -56,8 +60,8 @@ export class Engine {
   readonly course: Course;
   readonly section: Section;
   progress: Progress;
-  state: RepoState | undefined;
-  previousState: RepoState | undefined;
+  state: State | undefined;
+  previousState: State | undefined;
   moment: Moment = { changes: [], badges: [] };
   onChange: () => void = () => {};
   /** Texts about the terminal differ per shell. */
@@ -67,7 +71,7 @@ export class Engine {
   private readonly sandbox: Sandbox;
   private readonly store: ProgressStore;
   private readonly model: TutorModel | undefined;
-  private commands: GitCommand[] = [];
+  private commands: Command[] = [];
   private queue: Promise<unknown> = Promise.resolve();
   private dialogueId = 0;
 
@@ -77,7 +81,7 @@ export class Engine {
     if (!section) throw new Error(`Section ${input.sectionId} has no content.`);
     this.section = section;
     this.sandbox = input.sandbox;
-    this.sandbox.withBranches = section.picture === "branches";
+    this.sandbox.kind = section.picture;
     this.store = input.store;
     this.model = input.model;
     this.progress = loadProgress(input.store);
@@ -96,12 +100,12 @@ export class Engine {
     else this.own.run = newRun({ phase: place.phase, index: 0 });
   }
 
-  /** The practice folder as the student's terminal writes it, or as Git writes it. Only for the screen, never for the model: it can hold a name. */
-  folderPath(by: Shell | "git"): string {
+  /** The practice folder as the student's terminal writes it, or with forward slashes, as many tools write it. Only for the screen, never for the model: it can hold a name. */
+  folderPath(by: Shell | "tool"): string {
     const folder = this.sandbox.env.practiceDir.replace(/^[a-z]:/, (drive) => drive.toUpperCase());
     if (by === "powershell") return folder;
     const slashes = folder.replaceAll("\\", "/");
-    return by === "git" ? slashes : slashes.replace(/^([A-Z]):/, (_, drive: string) => `/${drive.toLowerCase()}`);
+    return by === "tool" ? slashes : slashes.replace(/^([A-Z]):/, (_, drive: string) => `/${drive.toLowerCase()}`);
   }
 
   get own(): SectionProgress { return (this.progress.sections[this.section.id] ??= emptySection()); }
@@ -138,9 +142,9 @@ export class Engine {
     return next?.section && tasksUntilOpen(this.course, index, this.progress) === 0 ? next : undefined;
   }
 
-  picture(state: RepoState, here?: string): Picture {
+  picture(state: State, here?: string): Picture {
     if (this.section.picture === "folders") return toTree(state, here);
-    return { ...toPicture(state), ...(this.section.picture === "history" ? { hashes: state.commits.map((c) => c.hash) } : {}) };
+    return subject.picture.of(state, this.section.picture);
   }
 
   /** The situation now. After a finished step without a signal from VS Code, the lesson knows where the student is. */
@@ -188,11 +192,11 @@ export class Engine {
     const { run, here } = this;
     const looked = run.looked ?? [], fresh = looked.slice(looked.lastIndexOf("") + 1);
     const ran = (command: string, list: string[]) => {
-      const [verb, ...options] = command.split(" ");
-      return list.some((l) => { const [v, ...given] = l.split(" "); return v === verb && options.every((o) => (o.startsWith("!") ? !given.includes(o.slice(1)) : given.includes(o))); });
+      const [program, verb, ...options] = withProgram(command).split(" ");
+      return list.some((l) => { const [by, v, ...given] = l.split(" "); return by === program && v === verb && options.every((o) => (o.startsWith("!") ? !given.includes(o.slice(1)) : given.includes(o))); });
     };
-    const missing = needs.find((n) => n.branch !== undefined ? this.state?.branches?.current !== n.branch : n.git
-      ? !(run.mode === "followUp" && run.failures >= LAST_BLOCK) && !n.git.some((c) => ran(c, n.fresh ? fresh : looked))
+    const missing = needs.find((n) => n.state ? !this.state || !evaluate(n.state, this.state, run.baseline) : n.ran
+      ? (subject.log || here !== undefined) && !(run.mode === "followUp" && run.failures >= LAST_BLOCK) && !n.ran.some((c) => ran(c, n.fresh ? fresh : looked))
       : here !== undefined && (
         (n.folder !== undefined && !sameFolder(here, n.folder)) ||
         (n.visited !== undefined && !run.visited?.some((v) => sameFolder(v, n.visited!))) ||
@@ -241,7 +245,7 @@ export class Engine {
       } else if (this.task && this.run.prepared !== undefined) {
         this.sandbox.follow(this.run.mode === "followUp" ? this.task.followUp.setup : this.task.setup);
         this.state = await this.sandbox.read();
-        const empty = !Object.keys(this.state.workingFiles).length && !this.state.folders.length && !this.state.repository;
+        const empty = !Object.keys(this.state.workingFiles).length && !this.state.folders.length && await this.sandbox.isEmpty();
         if (empty) await this.prepare();
         // A question that was still on its way when VS Code closed will not arrive any more.
         const last = this.run.dialogue?.at(-1);
@@ -254,8 +258,8 @@ export class Engine {
 
   dispatch(action: Action): Promise<void> { return this.enqueue(() => this.handle(action)); }
 
-  /** Called after a Git command or a change in the folder. `looking` are commands that began to show something; their text can still be open in the terminal. */
-  repositoryChanged(commands: GitCommand[] = [], looking: GitCommand[] = []): Promise<void> {
+  /** Called after a command of the subject or a change in the folder. `looking` are commands that began to show something; their text can still be open in the terminal. */
+  folderChanged(commands: Command[] = [], looking: Command[] = []): Promise<void> {
     return this.enqueue(async () => {
       if (this.run.place.phase === "check" && this.startItem && this.state) {
         if (await this.refresh()) this.moment.notYet = undefined;
@@ -456,7 +460,7 @@ export class Engine {
     delete this.run.ran;
     delete this.run.looked;
     delete this.run.event;
-    this.run.baseCommits = this.state.commits.length;
+    this.run.baseline = subject.baseline(this.state);
     this.run.before = this.picture(this.state, ".");
     this.moment.changes = [];
   }
@@ -465,7 +469,7 @@ export class Engine {
     let now = await this.sandbox.read();
     const before = this.state, { run, task } = this;
     // A teammate works at the same time, so the remote can change while the student is busy.
-    if (task?.event && !run.event && (run.mode === "do" || run.mode === "demo") && evaluate(task.event.when, now, run.baseCommits)) {
+    if (task?.event && !run.event && (run.mode === "do" || run.mode === "demo") && evaluate(task.event.when, now, run.baseline)) {
       run.event = true;
       await this.sandbox.apply(task.event.steps);
       now = await this.sandbox.read();
@@ -478,7 +482,7 @@ export class Engine {
     return true;
   }
 
-  private passes(check: Check): boolean { return evaluate(check, this.state!, this.run.baseCommits); }
+  private passes(check: Check): boolean { return evaluate(check, this.state!, this.run.baseline); }
 
   private diagnose(): string {
     if (this.run.mode === "followUp") return T.notYetFollowUp;
@@ -658,7 +662,7 @@ export class Engine {
     if (run.step < task.demo.length) {
       try {
         const step = task.demo[run.step]!;
-        await this.sandbox.runDemoStep(step.command ? { ...step, command: fillHashes(step.command, this.state) } : step);
+        await this.sandbox.runDemoStep(step.command ? { ...step, command: subject.fill?.(step.command, this.state) ?? step.command } : step);
       } catch {
         run.step = 0;
         this.moment.notice = T.demoRestarted;

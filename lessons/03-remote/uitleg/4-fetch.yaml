@@ -20,7 +20,7 @@ example:
       remote: Compressing objects: 100% (3/3), done.
       remote: Total 3 (delta 0), reused 0 (delta 0)
       Unpacking objects: 100% (3/3), 310 bytes | 310.00 KiB/s, done.
-      From {gitpad}/../server/reis
+      From {toolpad}/../server/reis
          1a2b3c4..5d6e7f8  main       -> origin/main
 after: { working: [], staged: [], fetched: [Verander reis], commits: [Voeg hotel toe, Voeg vervoer toe, Voeg reis toe], remote: [Verander reis, Voeg hotel toe, Voeg vervoer toe, Voeg reis toe] }
 check: { all: [{ fetched: true }, { upToDate: false }] }
@@ -30,8 +30,8 @@ diagnose:
   - when: { fetched: false }
     text: "In het vak repository van de afbeelding staat `Verander reis` nog niet. Typ `git fetch` in de terminal."
 success: "`Verander reis` staat met een open cirkel in het vak repository van de afbeelding. De commit is opgehaald. In `reis.md` op jouw computer is nog niets veranderd."
-gitSays:
-  - line: "From {gitpad}/../server/reis"
+explainOutput:
+  - line: "From {toolpad}/../server/reis"
     meaning: "Achter `From` staat het pad van de remote. *From* betekent: van."
   - line: "1a2b3c4..5d6e7f8  main       -> origin/main"
     meaning: "`5d6e7f8` is de korte hash van de nieuwste commit op de remote."

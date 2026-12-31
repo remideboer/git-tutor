@@ -1,14 +1,16 @@
-import type { RepoState } from "./git.ts";
-import type { GitCommand } from "./trace.ts";
-import { isKnownVerb } from "./trace.ts";
-import type { DialogueTurn, Note, Section, Task } from "./types.ts";
+import { config } from "../subject/config.ts";
+import { subject } from "../subject/index.ts";
+import { S } from "../subject/text.ts";
+import { isKnownWord } from "./explain.ts";
+import type { Command, DialogueTurn, Note, Section, State, Task } from "./types.ts";
 
 export const MAX_TURNS = 5;
 
 /** Throws when the model is missing, declined, out of quota or silent. */
 export interface TutorModel { ask(prompt: string): Promise<string> }
 
-const COMMAND = /\bgit\s+(?:-\S+\s+)*(?:add|branch|checkout|cherry-pick|clone|commit|diff|fetch|init|log|merge|pull|push|rebase|reset|restore|revert|rm|show|stash|status|switch|tag)\b|\b(?:mkdir|pwd|ls)\b|\bcd\s+(?:\.\.|[\w./-]+)/i;
+/** A word of the subject after its program, or a terminal command, looks like a ready-made command. */
+const COMMAND = new RegExp(`\\b(?:${config.programs.join("|") || "(?!)"})\\s+(?:-\\S+\\s+)*(?:${config.knownWords.filter((w) => /^\w/.test(w)).join("|") || "\\S+"})\\b|\\b(?:mkdir|pwd|ls)\\b|\\bcd\\s+(?:\\.\\.|[\\w./-]+)`, "i");
 
 /** Accepts exactly one short question without a ready-made command. */
 export function acceptQuestion(reply: string): string | undefined {
@@ -26,32 +28,26 @@ export function redact(text: string): string {
     .slice(0, 300);
 }
 
-/** Commands without commit messages or unknown words, because those can hold personal data. */
-export function summariseCommand(command: GitCommand, files: string[]): string {
-  const verb = isKnownVerb(command.verb) ? command.verb : "[onbekend commando]";
-  const args = command.args.filter((a) => files.includes(a) || [".", "-A", "-a", "-m", "-am"].includes(a));
-  return `git ${[verb, ...args].join(" ")} (${command.exit === 0 ? "gelukt" : "gaf een melding"})`;
+/** Commands without unknown words, because those can hold personal data. */
+export function summariseCommand(command: Command, files: string[]): string {
+  const verb = isKnownWord(command.verb) || files.includes(command.verb) ? command.verb : "[onbekend commando]";
+  const args = command.args.filter((a) => files.includes(a) || isKnownWord(a));
+  return `${command.program} ${[verb, ...args].join(" ")} (${command.exit === 0 ? "gelukt" : "gaf een melding"})`;
 }
 
 export function buildPrompt(input: {
-  section: Section; task: Task; note?: Note; state: RepoState; commands: GitCommand[]; helpShown: number; turns: DialogueTurn[];
+  section: Section; task: Task; note?: Note; state: State; commands: Command[]; helpShown: number; turns: DialogueTurn[];
 }): string {
   const { section, task, note, state, commands, helpShown, turns } = input;
-  const files = Object.keys({ ...state.workingFiles, ...state.headFiles });
-  // Only file names from the lesson are sent. A student may have made files with a personal name.
-  const lesson = JSON.stringify(task.setup) + JSON.stringify(task.followUp.setup);
+  const files = Object.keys(state.workingFiles);
+  // Only names from the lesson are sent. A student may have made up a personal name. The checks hold the names that a task asks for.
+  const lesson = JSON.stringify([task.setup, task.check, task.followUp.setup, task.followUp.steps.map((s) => s.check)]);
   const terminal = section.picture === "folders";
-  const name = (file: string) => (lesson.includes(`"${file}"`) || lesson.includes(`"${file}/`) ? file : "[ander bestand]");
-  const names = (list: { path: string }[]) => list.map((f) => name(f.path)).join(", ") || "leeg";
+  const name = (word: string, other = "[ander bestand]") => (lesson.includes(JSON.stringify(word)) || lesson.includes(`"${word}/`) ? word : other);
   const goals = section.learningGoals.filter((g) => task.learningGoals.includes(g.id)).map((g) => g.text).join(" ");
   const help = [task.help.question, task.help.look, task.help.hint, task.help.choice.text].slice(0, helpShown);
-  // Only numbers: a message of a commit can hold personal data.
-  const remote = state.remote ? ` Commits op de remote: ${state.remote.commits.length}. Opgehaald, maar nog niet in de bestanden: ${state.fetched.length}.` : "";
-  // The name of a branch can hold personal data too. Only names from the lesson are sent.
-  const branchName = (n: string | undefined) => (n && (n === "main" || (lesson + JSON.stringify([task.check, task.do])).includes(n)) ? n : "[andere branch]");
-  const branches = state.branches ? ` Branches: ${state.branches.list.map((b) => `${branchName(b.name)} met ${b.commits.length} commits`).join(", ")}. Huidige branch: ${branchName(state.branches.current)}.` : "";
   return [
-    `Je helpt een eerstejaarsstudent met ${terminal ? "de terminal" : "Git"}. De student zit vast en moet zelf de volgende stap vinden.`,
+    `Je helpt een eerstejaarsstudent met ${terminal ? "de terminal" : S.modelTopic}. De student zit vast en moet zelf de volgende stap vinden.`,
     "Regels:",
     "- Stel precies één korte vraag, van hoogstens 25 woorden.",
     "- Schrijf eenvoudig Nederlands op taalniveau 2F. Zeg 'je'.",
@@ -64,10 +60,8 @@ export function buildPrompt(input: {
     `Opdracht: ${(note?.do ?? task.do).what}`,
     ...(note ? [`De student schrijft op: ${note.label}`] : task.ask ? [`Vraag bij de opdracht: ${task.ask.text}`] : []),
     `Leerdoel: ${goals}`,
-    terminal ? `Mappen in de oefenmap: ${state.folders.map(name).join(", ") || "geen"}. Bestanden: ${Object.keys(state.workingFiles).map(name).join(", ") || "geen"}.`
-    : state.repository
-      ? `Toestand: working directory: ${names(state.working)}. Staging area: ${names(state.staged)}. Aantal commits: ${state.commits.length}.${remote}${branches}`
-      : state.remote ? "Toestand: er is nog geen kopie van de remote." : "Toestand: de map is nog geen repository.",
+    terminal ? `Mappen in de oefenmap: ${state.folders.map((f) => name(f)).join(", ") || "geen"}. Bestanden: ${Object.keys(state.workingFiles).map((f) => name(f)).join(", ") || "geen"}.`
+      : subject.describeForModel(state, name),
     `Laatste pogingen: ${commands.slice(-5).map((c) => summariseCommand(c, files.filter((f) => name(f) === f))).join("; ") || "geen commando's"}`,
     `Gebruikte hulp: ${help.join(" | ") || "geen"}`,
     ...turns.flatMap((t) => [`Jouw vraag: ${t.question}`, ...(t.answer ? [`Antwoord van de student: ${redact(t.answer)}`] : [])]),

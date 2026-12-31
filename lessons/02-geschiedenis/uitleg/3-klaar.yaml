@@ -29,12 +29,12 @@ ask:
     - { text: "`Changes to be committed:`", correct: true, feedback: "Dat betekent: deze wijzigingen komen in de volgende commit." }
     - { text: "`Changes not staged for commit:`", feedback: "Die kop zag je vóór `git add`. Kijk naar de tekst onder je laatste `git status`." }
 needs:
-  - { git: ["status"], fresh: true, text: "Typ na `git add reis.md` ook `git status` in de terminal. Klik daarna nog een keer op je antwoord." }
+  - { ran: ["status"], fresh: true, text: "Typ na `git add reis.md` ook `git status` in de terminal. Klik daarna nog een keer op je antwoord." }
 diagnose:
   - when: { fileInWorkingDirectory: reis.md }
     text: "`reis.md` staat nog in het vak working directory van de afbeelding. Zet de wijziging eerst klaar met `git add`."
 success: "`reis.md` staat onder `Changes to be committed:`. Dat is hetzelfde als het vak staging area in de afbeelding."
-gitSays:
+explainOutput:
   - line: "On branch main"
     meaning: "Achter `On branch` staat weer `main` of `master`."
   - line: "Changes to be committed:"
@@ -93,5 +93,5 @@ followUp:
           - { text: "`Changes not staged for commit:`", feedback: "Kijk naar de tekst onder je laatste commando." }
           - { text: "`Changes to be committed:`", correct: true, feedback: "`adres.md` komt dus in de volgende commit." }
       needs:
-        - { git: ["status"], fresh: true, text: "Typ `git status` in de terminal en druk op Enter. Klik daarna nog een keer op je antwoord." }
+        - { ran: ["status"], fresh: true, text: "Typ `git status` in de terminal en druk op Enter. Klik daarna nog een keer op je antwoord." }
       hint: "Zoek onder je laatste commando een regel met een dubbele punt aan het einde."

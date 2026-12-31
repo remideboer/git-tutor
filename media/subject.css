@@ -1,0 +1,11 @@
+/* One rule per zone of src/subject/config.ts. The panel script sets the colours. */
+.working { --zone: var(--working); }
+.staged { --zone: var(--staged); }
+.repository { --zone: var(--repository); }
+/* The remote box and a fetched commit. */
+.picture .commit.fetched { fill: var(--vscode-editor-background); stroke-width: 3; }
+.picture .zone.edge { fill: none; stroke-width: 1; }
+.picture .hash { font-family: var(--vscode-editor-font-family); font-size: 13px; }
+/* The name of a branch. The class "round" keeps the round corners in the game themes. */
+.picture .branch-name { fill: var(--vscode-editor-background); stroke: var(--vscode-foreground); stroke-width: 1.2; }
+.picture .branch-name.here { fill: color-mix(in srgb, var(--accent) 22%, transparent); stroke: var(--accent); stroke-width: 2.5; }

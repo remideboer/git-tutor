@@ -1,16 +1,19 @@
 // The order of the lessons, and progress that was saved by an older version.
 import assert from "node:assert/strict";
+import * as path from "node:path";
 import { test } from "node:test";
-import type { RepoState } from "../src/core/git.ts";
+import type { RepoState } from "../src/subject/git.ts";
 import { levelOf, loadProgress } from "../src/core/progress.ts";
 import { renderScreen } from "../src/core/render.ts";
 import type { SetupStep } from "../src/core/types.ts";
-import { MemoryStore, section, Student } from "./helpers.ts";
+import { Sandbox } from "../src/core/sandbox.ts";
+import { MemoryStore, temporaryFolder } from "./helpers.ts";
+import { history, section, Student } from "./sections.ts";
 
 const done = { attempts: 2, helpSteps: [1], done: true, lastHelp: 1 };
 const open = { attempts: 1, helpSteps: [], done: false, lastHelp: 0 };
 const run = (place: object, prepared?: string, rest: object = {}) => ({
-  place, prepared, mode: "do", step: 0, baseCommits: 0, failures: 0, helpShown: 0, helpUsed: 0, stuck: false, questionAnswered: false, ...rest,
+  place, prepared, mode: "do", step: 0, baseline: 0, failures: 0, helpShown: 0, helpUsed: 0, stuck: false, questionAnswered: false, ...rest,
 });
 
 /** Progress as version 0.1.0 of the extension stored it. */
@@ -41,16 +44,6 @@ test("explanation and practice both start in an ordinary folder and with git ini
     assert.equal(s.engine.state!.repository, false, task.id);
     await s.type("git init");
     assert.equal(s.engine.run.mode, "done", task.id);
-  }
-});
-
-test("each explanation step starts in the end state of the previous step", async () => {
-  const s = await new Student().start();
-  for (const [i, task] of section.explanation.entries()) {
-    const before = content(await s.sandbox.read());
-    await s.sandbox.build(task.setup);
-    if (i > 0) assert.deepEqual(content(await s.sandbox.read()), before, task.id);
-    for (const step of task.demo) await s.sandbox.runDemoStep(step);
   }
 });
 
@@ -133,4 +126,22 @@ test("a stored place follows the task id; an unknown task starts the phase again
     assert.equal(engine.run.prepared, engine.task!.id);
     assert.ok(renderScreen(engine));
   }
+});
+
+test("progress of 0.7.0: a step in progress goes on, with its commits and commands", async () => {
+  const load = async (sectionId: string, place: object, task: string, extra: object, folder: SetupStep[]) => {
+    const store = new MemoryStore(), { baseline: _, ...old } = run(place, task, extra) as { baseline?: number };
+    store.text = JSON.stringify({ version: 2, sections: { [sectionId]: { tasks: { [task]: open }, quiz: {}, challengeRuns: 0, challengeAchieved: false, run: old } }, badges: {}, opened: [sectionId], current: sectionId, folderOf: sectionId });
+    const root = path.join(temporaryFolder(), "sandbox"), sandbox = new Sandbox(root);
+    await sandbox.create();
+    await sandbox.build(folder);
+    return new Student({ root, store, sectionId }).start();
+  };
+  const task = history.explanation[0]!;
+  const looked = await load("geschiedenis", { phase: "explain", index: 0 }, task.id, { baseCommits: 2, looked: ["", "status"] }, task.setup);
+  await looked.answerRight();
+  assert.equal(looked.engine.run.mode, "done", "the command from before the update counts");
+  const cafe = section.challenges[0]!, counted = await load("basis", { phase: "challenge" }, cafe.id, { baseCommits: 0 }, cafe.setup);
+  for (const step of cafe.demo) { if (step.command) await counted.type(step.command); else { await counted.sandbox.runDemoStep(step); await counted.engine.folderChanged(); } }
+  assert.equal(counted.engine.run.mode, "questions", "new commits are counted from the start of the step");
 });

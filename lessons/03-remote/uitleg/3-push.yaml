@@ -22,7 +22,7 @@ example:
       Compressing objects: 100% (2/2), done.
       Writing objects: 100% (3/3), 310 bytes | 310.00 KiB/s, done.
       Total 3 (delta 0), reused 0 (delta 0)
-      To {gitpad}/../server/reis.git
+      To {toolpad}/../server/reis.git
          1a2b3c4..5d6e7f8  main -> main
 after: { working: [], staged: [], commits: [Voeg hotel toe, Voeg vervoer toe, Voeg reis toe], remote: [Voeg hotel toe, Voeg vervoer toe, Voeg reis toe] }
 check: { pushed: true }
@@ -30,8 +30,8 @@ diagnose:
   - when: { pushed: false }
     text: "In het vak remote van de afbeelding staat `Voeg hotel toe` nog niet. Typ `git push` in de terminal."
 success: "`Voeg hotel toe` staat nu in het vak repository en in het vak remote van de afbeelding. Je team kan de commit nu ophalen."
-gitSays:
-  - line: "To {gitpad}/../server/reis.git"
+explainOutput:
+  - line: "To {toolpad}/../server/reis.git"
     meaning: "Achter `To` staat het pad van de remote. *To* betekent: naar."
   - line: "1a2b3c4..5d6e7f8  main -> main"
     meaning: "`1a2b3c4` is de korte hash van de vorige commit op de remote. `5d6e7f8` is de korte hash van jouw nieuwste commit."

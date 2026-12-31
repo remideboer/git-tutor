@@ -1,11 +1,12 @@
 import MarkdownIt from "markdown-it";
+import { config } from "../subject/config.ts";
+import { subject } from "../subject/index.ts";
 import type { Engine } from "./engine.ts";
-import { fillHashes } from "./git.ts";
 import { describeCompare, describePicture, escapeHtml as e, renderCompare, renderPicture } from "./picture.ts";
 import { allKnown, goalFacts, goalStatus, isKnown, levelOf } from "./progress.ts";
 import { MAX_TURNS } from "./socratic.ts";
 import { fill, listWords, T } from "./text.ts";
-import type { Badge, Compare, Instruction, Note, Picture, Place, Question, Section, Shell, Task } from "./types.ts";
+import type { Badge, Compare, Instruction, Note, Picture, Place, Question, Shell, State, Task } from "./types.ts";
 
 // One new line in a lesson text is one new line on the screen, in the same paragraph.
 const markdown = new MarkdownIt({ html: false, linkify: false, breaks: true });
@@ -14,13 +15,15 @@ const markdown = new MarkdownIt({ html: false, linkify: false, breaks: true });
  * A sentence stays behind a question ("Zie je `:`? Druk dan op `q`."), because the two belong together.
  */
 export const steps = (text: string) => text.split(/(`[^`]*`)/).map((part, i) => (i % 2 ? part : part.replace(/([.!]) +/g, "$1\n"))).join("").trim();
-const TERMS: Record<string, string> = { "working directory": "working", "staging area": "staged", repository: "repository", remote: "repository", commit: "repository", commits: "repository" };
-const TERM = Object.keys(TERMS).sort((a, b) => b.length - a.length).join("|");
+const TERMS: Record<string, string> = Object.fromEntries(config.zones.flatMap((z) => z.terms.map((word) => [word.toLowerCase(), z.id])));
+/** Without terms this matches nothing. */
+const TERM = Object.keys(TERMS).sort((a, b) => b.length - a.length).join("|") || "(?!)";
+const COMMANDS = new RegExp(`<code>(?=(?:${[...config.programs, "cd", "mkdir"].join("|")}) |(?:pwd|ls|cd|mkdir|clear)</code>)`, "g");
 const term = (word: string, tag: string) => `<${tag} class="term ${TERMS[word.toLowerCase()]}">${word}</${tag}>`;
 
 /** Commands get their own look. A term in bold (its explanation) gets the colour of its box in the picture. */
 const colour = (html: string) => html
-  .replace(/<code>(?=(?:git|cd|mkdir) |(?:pwd|ls|cd|mkdir|clear)<\/code>)/g, '<code class="command">')
+  .replace(COMMANDS, '<code class="command">')
   .replace(new RegExp(`<strong>(${TERM})</strong>`, "gi"), (_, word: string) => term(word, "strong"));
 /** Gives every term in a short text the colour of its box. Leaves tags and code alone. */
 export const colourTerms = (html: string) => html.split(/(<code[^>]*>.*?<\/code>|<[^>]+>)/s)
@@ -51,22 +54,20 @@ function instruction(d: Instruction): string {
 }
 
 function question(q: Question, engine: Engine, action: "answer" | "choice", locked = false): string {
-  const f = engine.moment.feedback?.kind === action ? engine.moment.feedback : undefined;
+  // After a right answer the next question is on the screen already. A sign there would give its answer away.
+  const f = engine.moment.feedback?.kind === action && engine.moment.feedback.question === q ? engine.moment.feedback : undefined;
   const options = q.options.map((option, i) => {
     const mark = f?.option === i ? (f.correct ? "✓ " : "↻ ") : "";
     return `<li><button type="button" class="option" id="${action}-${i}"${locked ? " disabled" : ""} data-action="${e(JSON.stringify({ type: action, option: i }))}">${mark}${inline(option.text)}</button></li>`;
   }).join("");
-  return `<p class="question">${inline(fillRepository(q.text, engine))}</p>${q.output ? `<pre><code>${e(q.output.trimEnd())}</code></pre>` : ""}<ol class="options">${options}</ol>`;
+  return `<p class="question">${inline(fillOwn(q.text, engine))}</p>${q.output ? `<pre><code>${e(q.output.trimEnd())}</code></pre>` : ""}<ol class="options">${options}</ol>`;
 }
 
-/** Lets a question refer to the student's own repository. */
-function fillRepository(text: string, { state, run }: Engine): string {
-  const latest = state?.commits[0];
+/** Lets a question refer to the student's own work. */
+function fillOwn(text: string, { state, run }: Engine): string {
   return fill(text, {
-    message: latest?.message ?? "", files: latest?.files.join(" en ") ?? "", commits: state?.commits.length ?? 0,
+    ...(state && subject.placeholders?.(state)),
     made: listWords((state?.folders ?? []).filter((f) => !run.before?.tree?.includes(`${f}/`)).map((f) => `\`${f.split("/").at(-1)}\``)),
-    branch: state?.branches?.current ? `\`${state.branches.current}\`` : "",
-    pending: state?.working.map((f) => f.path).join(" en ") ?? "",
   });
 }
 
@@ -83,7 +84,7 @@ function feedback(engine: Engine, kind: "answer" | "choice" = "answer"): string 
 /** Repeats the answer above the feedback, because words like "deze regel" must have their meaning close by. */
 function repeated(engine: Engine, withQuestion: boolean): string {
   const { question: q, option } = engine.moment.feedback!;
-  return (withQuestion ? `<p><strong>${T.yourQuestion}</strong> ${inline(fillRepository(q.text, engine))}</p>` : "") +
+  return (withQuestion ? `<p><strong>${T.yourQuestion}</strong> ${inline(fillOwn(q.text, engine))}</p>` : "") +
     `<p><strong>${T.yourAnswer}</strong> ${inline(q.options[option]!.text)}</p>`;
 }
 
@@ -93,8 +94,8 @@ function messages(engine: Engine): string {
   if (moment.notice) parts.push(`<p class="notice">${inline(moment.notice)}</p>`);
   if (moment.changes.length) parts.push(box("info", T.changed, moment.changes.map((l) => `<p>${colourTerms(e(l))}</p>`).join("")));
   if (moment.error) {
-    parts.push(box("terminal", T.gitMessage,
-      p(`**${T.gitMeaning}** ${moment.error.meaning}`) + p(`**${T.gitFirstStep}:** ${steps(moment.error.firstStep)}`)));
+    parts.push(box("terminal", T.toolMessage,
+      p(`**${T.toolMeaning}** ${moment.error.meaning}`) + p(`**${T.toolFirstStep}:** ${steps(moment.error.firstStep)}`)));
   }
   return parts.join("");
 }
@@ -110,27 +111,26 @@ const savedNotes = ({ run }: Engine) => run.notes?.length ? box("info", T.noteHe
 /** Stands between the picture and the button, so the student sees it after the click. */
 const notYet = ({ moment }: Engine) => (moment.notYet ? box("later", T.notYet, p(steps(moment.notYet))) : "");
 
-const outputBlock = (text: string) => `<pre${/\{(?:git)?pad\}/.test(text) ? ' class="path"' : ""}><code>${e(text)}</code></pre>`;
+const outputBlock = (text: string) => `<pre${/\{(?:tool)?pad\}/.test(text) ? ' class="path"' : ""}><code>${e(text)}</code></pre>`;
 
 function example({ shell }: Engine, task: Task): string {
   const text = task.example?.find((x) => !x.shell || x.shell.includes(shell))?.text.trimEnd();
   if (!text) return "";
   // The real path or hash of the student needs no remark that names and numbers can be different.
-  return p(T.example) + outputBlock(text) + (/\d/.test(text.replace(/\{hash\d\}/g, "")) ? p(T.gitSaysNote, "quiet") : "");
+  return p(T.example) + outputBlock(text) + (/\d/.test(text.replace(/\{\w+\}/g, "")) ? p(T.outputNote, "quiet") : "");
 }
 
-/** The literal output of Git with its meaning, so the terminal holds no surprises. */
-export function gitSays({ shell, section }: Engine, task: Task): string {
-  const said = task.gitSays?.filter((l) => !l.shell || l.shell.includes(shell));
+/** The literal output with its meaning, so the terminal holds no surprises. */
+export function explainOutput({ shell }: Engine, task: Task): string {
+  const said = task.explainOutput?.filter((l) => !l.shell || l.shell.includes(shell));
   if (!said?.length) return "";
-  const terminal = section.picture === "folders";
   const lines = said.map((l) => `<li>${l.line ? outputBlock(l.line) : ""}${p(l.meaning)}</li>`).join("");
   const output = said.some((l) => l.line);
   // The real path of the student needs no remark that names can be different.
-  const exact = said.some((l) => /\{(?:git)?pad\}/.test(l.line ?? "")) && !said.some((l) => /\d/.test(l.line ?? ""));
-  const body = `${output ? "" : p(terminal ? T.terminalSaysNothing : T.gitSaysNothing)}<ul class="plain">${lines}</ul>${output && !exact ? p(T.gitSaysNote, "quiet") : ""}`;
+  const exact = said.some((l) => /\{(?:tool)?pad\}/.test(l.line ?? "")) && !said.some((l) => /\d/.test(l.line ?? ""));
+  const body = `${output ? "" : p(T.outputNothing)}<ul class="plain">${lines}</ul>${output && !exact ? p(T.outputNote, "quiet") : ""}`;
   // The student has already seen this output, so the explanation of each line is extra.
-  return box("terminal", terminal ? T.terminalSays : T.gitSays, task.example && output ? `<details><summary>${T.eachLine}</summary>${body}</details>` : body);
+  return box("terminal", T.output, task.example && output ? `<details><summary>${T.eachLine}</summary>${body}</details>` : body);
 }
 
 function badgeNews(engine: Engine): string {
@@ -173,10 +173,6 @@ function stuckBlock(engine: Engine): string {
     `<div class="choices"><div>${button(T.think, { type: "think" })}${p(T.thinkText)}</div><div>${button(T.show, { type: "show" })}${p(T.showText)}</div></div>`);
 }
 
-/** The commits that are there already keep their hash in the picture of the situation after the task. */
-const withHashes = (after: Picture, now: Picture): Picture => now.hashes
-  ? { ...after, hashes: (after.commits ?? []).map((message) => now.hashes![now.commits!.indexOf(message)] ?? T.picture.newHash) } : after;
-
 /**
  * On every screen exactly one picture is titled "De afbeelding": the situation of the student now. Texts call it "de afbeelding".
  * It stands directly below the text of a finished step, and directly above the button of an open one.
@@ -189,20 +185,20 @@ function taskPictures(engine: Engine, notYet = ""): string {
   const now = picture(T.pictureNow, veiled(current));
   const note = current.tree
     ? (current.here?.startsWith("..") ? `<p class="notice">${inline(T.outside)}</p>` : "") + p(steps(T.treeNote), "quiet") + (hidden.length ? p(T.treeHidden, "quiet") : "") + (current.here ? "" : p(T.treePrompt, "quiet"))
-    : p(steps(T.pictureNote + (current.hashes ? ` ${T.hashNote}` : "") + (current.remote ? ` ${T.remoteNote}` : "") + (current.branches ? ` ${T.branchNote}` : "") + ((current.fetched?.length || task.after?.fetched?.length) ? ` ${T.fetchedNote}` : "")), "quiet") + (current.branches && hidden.length ? p(T.branchHidden, "quiet") : "");
+    : p(steps(subject.picture.notes(veiled(current), task.after)), "quiet");
   const finished = run.mode === "done" || run.mode === "questions" || run.mode === "demo";
   const halfway = task.halfway && (run.mode === "do" || run.mode === "done")
     ? picture(fill(finished ? T.pictureHalfwayPast : T.pictureHalfway, { moment: task.halfway.title }), veiled(task.halfway)) : "";
   // A step that only shows something needs no second, identical picture.
-  const content = (v?: Picture) => JSON.stringify(v?.tree ? [v.tree, v.here] : [v?.repository !== false, v?.working ?? [], v?.staged ?? [], v?.commits ?? [], v?.fetched ?? [], v?.remote ?? [], v?.branch ?? "", Object.entries(v?.branches ?? {}).sort()]);
+  const content = (v?: Picture) => JSON.stringify(v?.tree ? [v.tree, v.here] : v && subject.picture.key ? subject.picture.key(v) : [v?.boxes, v?.missing ?? []]);
   const same = task.after && !halfway && content(task.after) === content(run.before);
-  if (same && (run.mode === "do" || run.mode === "done")) return now + p(current.tree ? T.pictureSame : current.hashes ? T.pictureSameGit : T.pictureSameLook) + note + notYet;
+  if (same && (run.mode === "do" || run.mode === "done")) return now + p(current.tree ? T.pictureSame : subject.picture.same(current)) + note + notYet;
   // The questions of a challenge are about the picture above them, so no other picture stands in between.
   if (finished) {
     const before = run.before && run.mode !== "questions" && !(run.mode === "demo" && run.step === 0) ? picture(T.pictureBefore, run.before) : "";
     return now + note + before + halfway;
   }
-  return (run.mode === "do" && task.after && !engine.openNote ? halfway + picture(T.pictureAfter, veiled(withHashes(task.after, current))) : "") + now + note + notYet;
+  return (run.mode === "do" && task.after && !engine.openNote ? halfway + picture(T.pictureAfter, veiled(subject.picture.complete?.(task.after, current) ?? task.after)) : "") + now + note + notYet;
 }
 
 /** Keeps the parts between "::: powershell" and ":::" only for the named shells. */
@@ -252,10 +248,10 @@ function taskScreen(engine: Engine): string {
     const challenge = run.place.phase === "challenge"
       ? p(run.helpUsed < 4 ? T.challengeAchieved : T.challengeWithHelp) + (run.helpUsed < 4 ? "" : button(T.challengeNew, { type: "newChallenge" })) : "";
     return `${title}${feedback(engine)}${box("good", T.done, p(task.success) + (moment.approach ? p(moment.approach) : "") + challenge)}` +
-      `${taskPictures(engine)}${seen}${gitSays(engine, task)}${badgeNews(engine)}`;
+      `${taskPictures(engine)}${seen}${explainOutput(engine, task)}${badgeNews(engine)}`;
   }
   if (engine.taskProgress?.done && run.prepared === undefined) {
-    return `${title}${explanation}${task.compare ? comparison(task.compare) : ""}${reading}${task.after ? picture(T.pictureDone, task.after) : ""}${gitSays(engine, task)}${p(T.doneBefore)}<p class="row">${button(T.again, { type: "again" })}</p>`;
+    return `${title}${explanation}${task.compare ? comparison(task.compare) : ""}${reading}${task.after ? picture(T.pictureDone, task.after) : ""}${explainOutput(engine, task)}${p(T.doneBefore)}<p class="row">${button(T.again, { type: "again" })}</p>`;
   }
   const note = engine.openNote;
   const ask = (note ? noteForm(note) : task.ask ? question(task.ask, engine, "answer") + feedback(engine) : "") + needed(engine);
@@ -281,9 +277,9 @@ function startCheckScreen(engine: Engine): string {
   const next = course.sections[course.sections.findIndex((s) => s.id === section.id) + 1]?.title ?? "";
   const heading = (text: string) => `<h1 id="title" tabindex="-1">${text}</h1>`;
   if (!own.check) {
-    return `${heading(T.phases.check)}${p(T.startIntro)}${p(fill(T.startWhat, { total: items.length, next }))}${p(T.startPart)}` +
+    return `${heading(T.phases.check)}${p(fill(T.startIntro, { title: section.title }))}${p(fill(T.startWhat, { total: items.length, next }))}${p(T.startPart)}` +
       `<p class="row">${button(T.startBegin, { type: "startCheck" }, "primary", "start-check")}</p>` +
-      `${p(T.startNew)}<p class="row">${button(T.startLearn, { type: "learn" }, "secondary", "learn")}</p>`;
+      `${p(fill(T.startNew, { title: section.title }))}<p class="row">${button(T.startLearn, { type: "learn" }, "secondary", "learn")}</p>`;
   }
   const item = moment.item?.item ?? startItem;
   if (item) {
@@ -313,23 +309,15 @@ function startFeedback(engine: Engine): string {
   return box(f.correct ? "good" : "later", f.correct ? T.right : T.notRight, repeated(engine, true) + p(f.text) + (f.correct ? "" : p(T.startLater)));
 }
 
-/** The picture on the first screen of a section, with its title and text. */
-const GOALS: Record<NonNullable<Section["picture"]> | "basic", { heading: string; text: string; example: Picture }> = {
-  basic: { heading: T.goalPicture, text: T.goalPictureText, example: { repository: true, working: ["plan.md"], staged: ["plan.md"], commits: ["Voeg plan toe"] } },
-  folders: { heading: T.goalTree, text: T.goalTreeText, example: { tree: ["foto/", "foto/strand.md", "plan.md"], here: "." } },
-  history: { heading: T.goalHistory, text: T.goalHistoryText, example: { repository: true, working: ["plan.md"], staged: ["lijst.md"], commits: ["Voeg lijst toe", "Voeg plan toe"], hashes: ["b7d91e4", "4f0a2c8"] } },
-  remote: { heading: T.goalRemote, text: T.goalRemoteText, example: { repository: true, working: [], staged: [], commits: ["Voeg lijst toe", "Voeg plan toe"], remote: ["Voeg plan toe"] } },
-  branches: { heading: T.goalBranches, text: T.goalBranchesText, example: { repository: true, working: [], staged: [], branch: "idee", branches: { main: ["Voeg lijst toe", "Voeg plan toe"], idee: ["Probeer idee", "Voeg lijst toe", "Voeg plan toe"] } } },
-};
-
 function goalScreen(engine: Engine): string {
   const { section } = engine;
   const total = section.explanation.length + section.practice.length + 2;
-  const { heading, text, example } = GOALS[section.picture ?? "basic"];
+  const { title, text, picture: example } = section.picture === "folders"
+    ? { title: T.goalTree, text: T.goalTreeText, picture: { tree: ["foto/", "foto/strand.md", "plan.md"], here: "." } } : subject.picture.intro(section.picture);
   return `<h1 id="title" tabindex="-1">${e(section.title)}</h1>${p(section.intro)}<h2>${T.goalHeading}</h2>${p(section.goal)}` +
     `<ul>${section.learningGoals.map((g) => `<li>${inline(g.text)}</li>`).join("")}</ul>` +
     p(T.goalNewWords) + p(fill(T.goalSteps, { total, duration: section.duration })) + p(T.goalPause) +
-    `<h2>${heading}</h2>${renderPicture(example)}<p>${colourTerms(inline(text))}</p>` +
+    `<h2>${e(title)}</h2>${renderPicture(example)}<p>${colourTerms(inline(text))}</p>` +
     `<h2>${T.goalLevels}</h2><ul>${LEVELS.map((k) => `<li>${levelPart(engine, k)}</li>`).join("")}</ul>`;
 }
 
@@ -421,6 +409,9 @@ function forward({ run, task, moment, canGoOn }: Engine): string {
   return canGoOn ? button(T.next, { type: "next" }, "primary", "next") : "";
 }
 
+/** Signs of the subject, such as `{hash1}`. */
+const fillOwnSigns = (text: string, state: State | undefined) => subject.fill?.(text, state) ?? text;
+
 /** The whole lesson screen. Every screen has the same places for progress, restore, content and navigation. */
 export function renderScreen(engine: Engine): string {
   const { run, moment } = engine;
@@ -433,8 +424,8 @@ export function renderScreen(engine: Engine): string {
   const first = run.place.phase === "goal";
   // Every item of the start check is a screen of its own.
   const item = run.place.phase === "check" ? moment.item?.item.id ?? engine.startItem?.id ?? String(!!engine.own.check) : "";
-  const fillPaths = (html: string) => html.replaceAll("{pad}", () => e(engine.folderPath(engine.shell))).replaceAll("{gitpad}", () => e(engine.folderPath("git")));
-  return fillHashes(fillPaths(forShell(engine.shell, `<header><div><p class="where">${e(engine.section.title)} · ${e(placeName(engine))}</p><ol class="phases">${phases}</ol>${hud(engine)}</div>` +
+  const fillPaths = (html: string) => html.replaceAll("{pad}", () => e(engine.folderPath(engine.shell))).replaceAll("{toolpad}", () => e(engine.folderPath("tool")));
+  return fillOwnSigns(fillPaths(forShell(engine.shell, `<header><div><p class="where">${e(engine.section.title)} · ${e(placeName(engine))}</p><ol class="phases">${phases}</ol>${hud(engine)}</div>` +
     `<div class="restore">${button(T.restore, { type: "restore" }, "secondary", "restore")}<p class="quiet">${T.safe}</p></div></header>` +
     `${welcome}<div class="screen" data-screen="${e(`${JSON.stringify(run.place)} ${run.mode} ${run.mode === "do" ? item + (run.notes?.length ?? "") : run.step}`)}">${body}</div>` +
     `<nav aria-label="Stappen">${first ? "" : button(T.previous, { type: "previous" }, "secondary", "previous")}` +
@@ -445,8 +436,8 @@ export function renderScreen(engine: Engine): string {
 export function announcement(engine: Engine): string {
   const { moment, run, task } = engine;
   const f = moment.feedback;
-  return fillHashes(forShell(engine.shell, [
-    moment.notice, ...moment.changes, moment.error && `${T.gitMessage}. ${moment.error.meaning}`, moment.notYet, moment.need, moment.noteWrong,
+  return fillOwnSigns(forShell(engine.shell, [
+    moment.notice, ...moment.changes, moment.error && `${T.toolMessage}. ${moment.error.meaning}`, moment.notYet, moment.need, moment.noteWrong,
     f && `${f.correct ? T.right : T.notRight} ${T.yourAnswer} ${f.question.options[f.option]!.text}${/[.?!]$/.test(f.question.options[f.option]!.text) ? "" : "."} ${f.text}`,
     moment.item?.item.success, engine.startCheckDone && run.place.phase === "check" ? T.startDone : "",
     run.mode === "done" && task ? `${T.done}. ${task.success}` : "",

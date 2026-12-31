@@ -24,10 +24,10 @@ ask:
     - { text: "`Zaal: De Linde`", correct: true, feedback: "Voor deze regel staat een `-`. Dit is de oude zaal." }
     - { text: "Er stond nog geen zaal.", feedback: "Kijk of in de terminal het bericht `Kies andere zaal` staat. Zoek daarna een regel met `-`." }
 needs:
-  - { git: ["show", "log -p", "log --patch"], text: "Bekijk eerst de commit `Kies andere zaal` in de terminal. Klik daarna nog een keer op je antwoord." }
+  - { ran: ["show", "log -p", "log --patch"], text: "Bekijk eerst de commit `Kies andere zaal` in de terminal. Klik daarna nog een keer op je antwoord." }
 diagnose: []
 success: "De oude zaal staat niet meer in `feest.md`. In de geschiedenis staat de oude zaal nog wel. Met de hash bekijk je de commit waarin de zaal veranderde."
-gitSays:
+explainOutput:
   - line: "Kies andere zaal"
     meaning: "Dit is het bericht. Zo zie je dat je de goede commit bekijkt."
   - line: "-Zaal: De Linde"
@@ -79,5 +79,5 @@ followUp:
           - { text: "Max", feedback: "Voor `Naam: Max` staat een `+`. Dat is de nieuwe naam." }
           - { text: "Boris", correct: true, feedback: "Voor `Naam: Boris` staat een `-`. Dat is de oude naam." }
       needs:
-        - { git: ["show", "log -p", "log --patch"], text: "Bekijk eerst de commit `Verander naam` in de terminal. Klik daarna nog een keer op je antwoord." }
+        - { ran: ["show", "log -p", "log --patch"], text: "Bekijk eerst de commit `Verander naam` in de terminal. Klik daarna nog een keer op je antwoord." }
       hint: "Gebruik `git show` met de hash van `Verander naam`."

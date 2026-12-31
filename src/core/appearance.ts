@@ -1,3 +1,5 @@
+import { config } from "../subject/config.ts";
+import { subject } from "../subject/index.ts";
 import { COLOUR_NAMES, type Look, type Theme } from "./colours.ts";
 import { escapeHtml as e, renderPicture } from "./picture.ts";
 import { T } from "./text.ts";
@@ -13,9 +15,9 @@ export function renderAppearance(themes: Theme[], { theme, own }: Look): string 
       `<strong>${chosen ? "✓ " : ""}${e(t.title)}</strong>${chosen ? ` (${T.look.chosen})` : ""}<br>${e(t.description)}</button></li>`;
   }).join("");
   const colours = COLOUR_NAMES.map((name) =>
-    `<li><label for="colour-${name}">${T.look.names[name]}</label> <input type="color" id="colour-${name}" data-colour="${name}">` +
+    `<li><label for="colour-${name}">${config.zones.find((z) => z.id === name)?.label ?? T.look.done}</label> <input type="color" id="colour-${name}" data-colour="${name}">` +
     `<span class="term ${name}">${T.look.example}</span><p class="quiet" data-adjusted="${name}" hidden>${T.look.adjusted}</p></li>`).join("");
-  const example = renderPicture({ repository: true, working: ["plan.md"], staged: ["lijst.md"], commits: ["Voeg plan toe"] });
+  const example = renderPicture(subject.picture.intro(undefined).picture);
   return `<div data-screen="look"><h1 id="title" tabindex="-1">${T.look.title}</h1><p>${T.look.intro}</p>` +
     `<h2>${T.look.themes}</h2><ul class="options">${choices}</ul>` +
     `<h2>${T.look.colours}</h2><p>${T.look.coloursText}</p><ul class="plain colours">${colours}</ul>` +

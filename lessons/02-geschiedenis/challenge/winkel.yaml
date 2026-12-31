@@ -114,7 +114,7 @@ followUp:
           - { text: "`Knippen: 28 euro`", feedback: "Voor deze regel staat een `+`. Dat is de nieuwe regel." }
           - { text: "`Knippen: 20 euro`", correct: true, feedback: "Voor deze regel staat een `-`. Dat is de oude regel." }
       needs:
-        - { git: ["show", "log -p", "log --patch"], text: "Bekijk eerst de commit `Verander tarief` in de terminal. Klik daarna nog een keer op je antwoord." }
+        - { ran: ["show", "log -p", "log --patch"], text: "Bekijk eerst de commit `Verander tarief` in de terminal. Klik daarna nog een keer op je antwoord." }
       hint: "Zoek de hash met `git log --oneline`. Gebruik die achter `git show`."
     - question:
         text: "Je zet de oude regel terug. Verandert de oude commit daardoor?"
