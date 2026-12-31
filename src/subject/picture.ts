@@ -14,6 +14,7 @@ export function describeZones(p: Picture): string[] {
     const name = (branch: string) => (p.hidden?.includes(branch) ? G.picture.altHiddenBranch : branch);
     return [
       fill(G.picture.altWorking, { files: names(p.working) }), fill(G.picture.altStaged, { files: names(p.staged) }),
+      ...(p.conflicts?.length ? [fill(G.picture.altConflict, { files: names(p.conflicts) })] : []), ...(p.merging ? [G.picture.altMerging] : []),
       ...Object.entries(p.branches).map(([branch, commits]) => fill(G.picture.altBranch, { name: name(branch), commits: commits.join("; ") })),
       ...[...parentsOf(p)].filter(([, from]) => from.length > 1).map(([message, from]) => fill(G.picture.altMerge, { message, commits: listWords(from) })),
       ...(p.branch ? [fill(G.picture.altCurrent, { name: name(p.branch) })] : []),
@@ -116,7 +117,7 @@ function renderBranches(p: Picture, narrow: boolean): string {
     `<rect class="zone ${kind}" x="${x}" y="${y + 1}" width="${width}" height="${height - 2}" rx="6"/><text class="zone-name ${kind}" x="${x + 12}" y="${y + 24}">${name}</text>`;
   const files = lists.map((list, i) => {
     const x = 1 + (narrow || !i ? 0 : half + gap), y = narrow && i ? high[0]! + gap : 0, kind = ZONES[i]!;
-    const items = list.slice(0, MAX_ROWS).map((name, row) => `<rect class="file ${kind}" x="${x + 12}" y="${y + 38 + row * step}" width="${half - 24}" height="26" rx="3"/><text x="${x + 22}" y="${y + 56 + row * step}">${escapeHtml(shorten(name, narrow ? 40 : 30))}</text>`).join("");
+    const items = list.slice(0, MAX_ROWS).map((name, row) => `<rect class="file ${kind}" x="${x + 12}" y="${y + 38 + row * step}" width="${half - 24}" height="26" rx="3"/><text x="${x + 22}" y="${y + 56 + row * step}">${escapeHtml(shorten(name, i || !p.conflicts?.includes(name) ? (narrow ? 40 : 30) : 20))}${!i && p.conflicts?.includes(name) ? ` <tspan class="here">${G.picture.conflict}</tspan>` : ""}</text>`).join("");
     const rest = list.length > MAX_ROWS ? `<text class="quiet" x="${x + 12}" y="${y + 56 + MAX_ROWS * step}">${fill(T.picture.more, { n: list.length - MAX_ROWS })}</text>` : "";
     return box(kind, G.picture[kind as "working"], x, y, half, high[i]!) + (items || `<text class="quiet" x="${x + 12}" y="${y + 56}">${T.picture.empty}</text>`) + rest;
   }).join("");
@@ -141,7 +142,7 @@ function renderBranches(p: Picture, narrow: boolean): string {
     return `<circle class="commit repository" cx="${x(i)}" cy="${y(i)}" r="8"/><text x="${text}" y="${y(i) + 5}">${escapeHtml(shorten(row.message.replaceAll("\u200b", ""), narrow ? 36 : 24))}</text>${names}`;
   }).join("");
   const height = 48 + Math.max(1, line) * step;
-  return frame(narrow, full + 2, top + height + 1, describeZones(p), files + box("repository", G.picture.repository, 1, top, full, height) +
+  return frame(narrow, full + 2, top + height + 1, describeZones(p), files + box("repository", G.picture.repository, 1, top, full, height) + (p.merging ? `<text class="quiet" x="${full - 11}" y="${top + 24}" text-anchor="end">${G.picture.merging}</text>` : "") +
     `<path class="line repository" d="${[...new Set(lines)].join("")}"/>${dots || `<text class="quiet" x="13" y="${top + 56}">${G.picture.emptyRepository}</text>`}`);
 }
 
@@ -167,9 +168,14 @@ export function describeGitChange(before: RepoState, now: RepoState, lines: stri
     for (const c of joined.reverse()) lines.push(fill(G.change.joined, { message: c.message, branch }));
   }
   for (const c of fresh.reverse()) lines.push(parents(c.hash).length > 1 ? fill(G.change.merge, { message: c.message }) : fill(remote?.commits.some((r) => r.hash === c.hash) && !elsewhere.length ? G.change.pulled : G.change.commit, { message: c.message, files: listWords(c.files) }));
+  const conflicts = (state: RepoState) => paths(state.working.filter((f) => f.status === "conflict"));
+  const clash = conflicts(now).filter((f) => !conflicts(before).includes(f)), solved = conflicts(before).filter((f) => !conflicts(now).includes(f));
+  if (clash.length) lines.push(fill(G.change.conflict, { files: listWords(clash) }));
+  if (before.merging && !now.merging && !fresh.length) lines.push(G.change.stopped);
+  else if (solved.length && now.merging) lines.push(fill(G.change.solved, { files: listWords(solved) }));
   const added = paths(now.staged).filter((f) => !paths(before.staged).includes(f));
   if (added.length) lines.push(fill(G.change.staged, { files: listWords(added) }));
-  const edited = paths(now.working).filter((f) => !paths(before.working).includes(f));
+  const edited = paths(now.working).filter((f) => !paths(before.working).includes(f) && !clash.includes(f));
   if (edited.length) lines.push(...edited.map((f) => fill(G.change.working, { files: f })));
   const removed = paths(before.staged).filter((f) => !paths(now.staged).includes(f));
   const brought = now.fetched.filter((c) => !before.fetched.some((b) => b.hash === c.hash));

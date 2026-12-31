@@ -1,0 +1,107 @@
+id: oefenen-conflict-maken
+title: Maak een merge conflict
+learningGoals: [ontstaan]
+setup:
+  - init: true
+  - write: { path: film.md, text: "Film: Robot\nPrijs: 8 euro\nZaal: 1\nTijd: 20 uur\nMuziek: ja\n" }
+  - stage: film.md
+  - commit: "Voeg film toe"
+  - branch: groot
+  - write: { path: film.md, text: "Film: Robot\nPrijs: 8 euro\nZaal: 3\nTijd: 20 uur\nMuziek: ja\n" }
+  - stage: film.md
+  - commit: "Verander film"
+  - switch: main
+do:
+  what: "Zorg dat er een merge conflict komt tussen `main` en `groot`. Typ `git show groot` en zoek de regel die daar is veranderd. Open `film.md` met de knop hieronder. Bedenk welke regel jij moet veranderen en sla het bestand op. Maak op `main` een commit met `film.md`. Voeg daarna `groot` samen met `main`. Beantwoord de vraag."
+  where: "De commando's typ je in de terminal, onder aan je scherm. De huidige map is `oefenmap`. `film.md` opent in de editor. De huidige branch is `main`."
+  result: "In het vak working directory van de afbeelding staat `film.md (conflict)`."
+  openFile: film.md
+after: { working: [film.md], conflicts: [film.md], merging: true, staged: [], branch: main, branches: { main: ["jouw bericht", "Voeg film toe"], groot: ["Verander film", "Voeg film toe"] } }
+check:
+  all:
+    - { merging: true }
+    - { conflict: film.md }
+ask:
+  text: "Waarom kwam er een merge conflict?"
+  options:
+    - { text: "Ik heb dezelfde regel veranderd als op `groot`.", correct: true, feedback: "Op `groot` is de regel met `Zaal` anders. Jij gaf die regel een andere tekst." }
+    - { text: "Ik heb hetzelfde bestand veranderd als op `groot`.", feedback: "Hetzelfde bestand is niet genoeg. Bij verschillende regels voegt Git de wijzigingen vaak zelf samen." }
+    - { text: "Ik heb een commit op `main` gemaakt.", feedback: "Een commit is nodig, maar niet genoeg. Vergelijk jouw regel met de regel op `groot`." }
+needs:
+  - { state: { conflict: film.md }, text: "Zorg eerst dat er een merge conflict komt in `film.md`. Klik daarna nog een keer op je antwoord." }
+diagnose:
+  - when: { merged: { branch: groot, into: main } }
+    text: "De branches zijn samengevoegd zonder conflict. Dat is nuttige informatie: deze wijziging geeft geen conflict. Klik boven in dit scherm op Herstel oefenmap. Geef nu op `main` dezelfde regel als op `groot` een andere tekst."
+  - when: { filePending: film.md }
+    text: "In `film.md` staat een wijziging zonder commit. Maak eerst een commit op `main`."
+  - when: { commitsOn: { branch: main, is: 1 } }
+    text: "Op `main` is nog geen nieuwe commit. Verander eerst een regel in `film.md` en maak een commit."
+  - when: { not: { conflict: film.md } }
+    text: "Op `main` staat een nieuwe commit. Voeg nu `groot` samen met `main`."
+success: "Je hebt zelf een merge conflict gemaakt. Op `main` en op `groot` is dezelfde regel anders geworden."
+help:
+  question: "Welke regel in `film.md` is op `groot` anders dan op `main`?"
+  look: "Typ `git show groot`. Kijk naar de regels met `-` en `+`. Zie je onderaan `:`? Druk dan op `q` om te stoppen."
+  hint: "Een conflict ontstaat als op beide branches dezelfde regel een andere tekst krijgt."
+  choice:
+    text: "Welke regel verander je op `main`?"
+    options:
+      - { text: "De regel met `Film`", feedback: "Die regel is op `groot` hetzelfde gebleven. Git kan de wijzigingen dan zelf samenvoegen." }
+      - { text: "De regel met `Zaal`", correct: true, feedback: "Typ een ander nummer dan `1` of `3`." }
+  smallerStep: "Verander eerst alleen de regel met `Zaal` en maak een commit. Voeg daarna pas samen."
+demo:
+  - write: { path: film.md, text: "Film: Robot\nPrijs: 8 euro\nZaal: 2\nTijd: 20 uur\nMuziek: ja\n" }
+    explain: "Op `groot` staat `Zaal: 3`. Op `main` staat nu `Zaal: 2`."
+  - command: git add film.md
+    explain: "`film.md` staat in het vak staging area van de afbeelding."
+  - command: git commit -m "Naar zaal 2"
+    explain: "`main` heeft nu een eigen commit met een andere tekst op dezelfde regel."
+  - command: git merge groot
+    explain: "Er is een merge conflict. Git kan niet bepalen of het `Zaal: 2` of `Zaal: 3` moet zijn."
+followUp:
+  title: Maak een conflict in een menu
+  setup:
+    - init: true
+    - write: { path: lunch.md, text: "Soep: ui\nBrood: wit\nFruit: peer\nDrinken: melk\n" }
+    - stage: lunch.md
+    - commit: "Voeg lunch toe"
+    - branch: zomer
+    - write: { path: lunch.md, text: "Soep: ui\nBrood: wit\nFruit: peer\nDrinken: water\n" }
+    - stage: lunch.md
+    - commit: "Verander drinken"
+    - switch: main
+  steps:
+    - question:
+        text: "Op `zomer` is de regel met `Drinken` veranderd. Welke regel verander je op `main` voor een conflict?"
+        options:
+          - { text: "De regel met `Drinken`", correct: true, feedback: "Geef die regel een andere tekst dan op `zomer`." }
+          - { text: "De regel met `Soep`", feedback: "Dan zijn er verschillende regels veranderd. Git voegt ze zelf samen." }
+      do:
+        what: "Open `lunch.md` met de knop hieronder. Verander `Drinken: melk` in `Drinken: thee` en sla het bestand op."
+        where: "`lunch.md` opent in de editor."
+        result: "In het vak working directory van de afbeelding staat `lunch.md`."
+        openFile: lunch.md
+      check: { all: [{ workingFileContains: { path: lunch.md, text: "Soep: ui" } }, { workingFileContains: { path: lunch.md, text: "Brood: wit" } }, { workingFileContains: { path: lunch.md, text: "Fruit: peer" } }, { workingFileContains: { path: lunch.md, text: "Drinken: thee" } }] }
+      hint: "Verander alleen de onderste regel. Sla op met Ctrl+S (Mac: Cmd+S)."
+    - question:
+        text: "Waarom maak je nu eerst een commit?"
+        options:
+          - { text: "`git merge` vergelijkt commits.", correct: true, feedback: "Een wijziging zonder commit hoort nog niet bij `main`." }
+          - { text: "Anders verdwijnt de branch `zomer`.", feedback: "`zomer` blijft bestaan, ook zonder commit op `main`." }
+      do:
+        what: "Maak op `main` een commit met `lunch.md`."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+        result: "In het vak repository van de afbeelding staat jouw commit bij `main`."
+      check: { branchFileContains: { branch: main, path: lunch.md, text: "Drinken: thee" } }
+      hint: "Typ `git add lunch.md` en daarna `git commit -m \"Verander drinken in thee\"`."
+    - question:
+        text: "Wat verwacht je als je `zomer` nu samenvoegt?"
+        options:
+          - { text: "Een fast-forward", feedback: "Dat kan niet. `main` heeft een eigen nieuwe commit." }
+          - { text: "Een merge conflict", correct: true, feedback: "Op beide branches is dezelfde regel anders geworden." }
+      do:
+        what: "Voeg `zomer` samen met `main`."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+        result: "In het vak working directory van de afbeelding staat `lunch.md (conflict)`."
+      check: { conflict: lunch.md }
+      hint: "Typ `git merge zomer` in de terminal."

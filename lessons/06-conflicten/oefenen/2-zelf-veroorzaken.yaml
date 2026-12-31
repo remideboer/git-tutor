@@ -1,0 +1,125 @@
+id: oefenen-zelf-veroorzaken
+title: Veroorzaak zelf een merge conflict
+learningGoals: [ontstaan]
+setup:
+  - init: true
+  - write: { path: pizza.md, text: "Pizza: kaas\nMaat: groot\nPrijs: 9 euro\n" }
+  - stage: pizza.md
+  - commit: "Voeg pizza toe"
+do:
+  what: "Veroorzaak een merge conflict in `pizza.md`. Maak daarvoor een branch met de naam `idee`. Bedenk welke wijzigingen en commits er nodig zijn. Voeg de branches `main` en `idee` daarna samen. Beantwoord de vraag."
+  where: "De commando's typ je in de terminal, onder aan je scherm. De huidige map is `oefenmap`. `pizza.md` opent in de editor. De huidige branch is `main`."
+  result: "In het vak working directory van de afbeelding staat `pizza.md (conflict)`."
+  openFile: pizza.md
+after: { working: [pizza.md], conflicts: [pizza.md], merging: true, staged: [], branch: main, branches: { main: ["jouw bericht op main", "Voeg pizza toe"], idee: ["jouw bericht op idee", "Voeg pizza toe"] } }
+check:
+  all:
+    - { merging: true }
+    - { conflict: pizza.md }
+ask:
+  text: "Wat is er nodig voor een merge conflict?"
+  options:
+    - { text: "Twee branches met elk een commit", feedback: "Dat is nodig, maar niet genoeg. Denk ook aan de regel die je veranderde." }
+    - { text: "Op beide branches een commit die dezelfde regel anders maakt", correct: true, feedback: "Pas bij het samenvoegen zie je het conflict." }
+    - { text: "Op één branch twee commits met dezelfde regel", feedback: "Op één branch volgen de commits elkaar op. Dan is er geen conflict." }
+needs:
+  - { state: { conflict: pizza.md }, text: "Zorg eerst dat er een merge conflict komt in `pizza.md`. Klik daarna nog een keer op je antwoord." }
+diagnose:
+  - when: { not: { branchExists: idee } }
+    text: "In het vak repository van de afbeelding staat nog geen branch `idee`. Maak die branch eerst."
+  - when: { filePending: pizza.md }
+    text: "In `pizza.md` staat een wijziging zonder commit. Maak eerst een commit."
+  - when: { commitsOn: { branch: idee, is: 1 } }
+    text: "Op `idee` is nog geen eigen commit. Ga naar `idee`, verander een regel in `pizza.md` en maak een commit."
+  - when: { commitsOn: { branch: main, is: 1 } }
+    text: "Op `main` is nog geen nieuwe commit. Ga naar `main` en verander daar dezelfde regel, met een andere tekst. Maak een commit."
+  - when: { any: [{ merged: { branch: idee, into: main } }, { merged: { branch: main, into: idee } }] }
+    text: "Er is geen conflict gekomen. Dat is nuttige informatie: er ontbreekt nog iets. Klik boven in dit scherm op Herstel oefenmap. Maak eerst `idee`. Verander daarna op beide branches dezelfde regel, elk met een andere tekst."
+  - when: { not: { conflict: pizza.md } }
+    text: "`main` en `idee` hebben allebei een eigen commit. Voeg ze nu samen."
+success: "Je hebt een merge conflict helemaal zelf veroorzaakt. Je weet nu wat ervoor nodig is."
+help:
+  question: "Hoeveel branches heb je nodig? En wat moet er op elke branch gebeuren?"
+  look: "Kijk in het vak repository van de afbeelding. Hebben `main` en `idee` allebei een eigen commit?"
+  hint: "Verander op beide branches dezelfde regel in `pizza.md`. Gebruik op elke branch een andere tekst."
+  choice:
+    text: "Op `idee` staat een commit met `Pizza: tonijn`. Wat doe je daarna?"
+    options:
+      - { text: "Ik voeg `idee` meteen samen met `main`.", feedback: "`main` heeft dan geen eigen nieuwe commit. Git verplaatst alleen de naam `main`." }
+      - { text: "Ik ga naar `main` en verander de regel met `Pizza`.", correct: true, feedback: "Maak daarna een commit op `main` en voeg `idee` samen." }
+      - { text: "Ik ga naar `main` en verander de regel met `Prijs`.", feedback: "Dat is een andere regel. Voor een conflict moet het dezelfde regel zijn." }
+  smallerStep: "Maak eerst alleen `idee` met één commit. Kijk in de afbeelding of de commit bij `idee` staat."
+demo:
+  - command: git switch -c idee
+    explain: "De nieuwe branch `idee` is nu de huidige branch."
+  - write: { path: pizza.md, text: "Pizza: tonijn\nMaat: groot\nPrijs: 9 euro\n" }
+    explain: "Op `idee` staat nu `Pizza: tonijn`."
+  - command: git add pizza.md
+    explain: "`pizza.md` staat in het vak staging area van de afbeelding."
+  - command: git commit -m "Neem tonijn"
+    explain: "`idee` heeft nu een eigen commit."
+  - command: git switch main
+    explain: "De huidige branch is `main`. In `pizza.md` staat weer `Pizza: kaas`."
+  - write: { path: pizza.md, text: "Pizza: groente\nMaat: groot\nPrijs: 9 euro\n" }
+    explain: "Op `main` staat nu `Pizza: groente`. Dat is dezelfde regel, met een andere tekst."
+  - command: git add pizza.md
+    explain: "`pizza.md` staat in het vak staging area van de afbeelding."
+  - command: git commit -m "Neem groente"
+    explain: "`main` heeft nu ook een eigen commit."
+  - command: git merge idee
+    explain: "Er is een merge conflict. Op beide branches is de regel met `Pizza` anders geworden."
+followUp:
+  title: Veroorzaak een conflict in een lied
+  setup:
+    - init: true
+    - write: { path: lied.md, text: "Titel: Regen\nTempo: snel\n" }
+    - stage: lied.md
+    - commit: "Voeg lied toe"
+    - branch: rustig
+  steps:
+    - question:
+        text: "De huidige branch is `rustig`. Wat is de eerste stap naar een conflict?"
+        options:
+          - { text: "Een regel veranderen op `rustig`", correct: true, feedback: "Daarna maak je een commit." }
+          - { text: "Meteen `git merge main` typen", feedback: "Er is nog niets veranderd. Er valt dus niets samen te voegen." }
+      do:
+        what: "Open `lied.md` met de knop hieronder. Verander `Tempo: snel` in `Tempo: langzaam` en sla het bestand op. Maak op `rustig` een commit met `lied.md`."
+        where: "De commando's typ je in de terminal, onder aan je scherm. De huidige map is `oefenmap`. `lied.md` opent in de editor."
+        result: "In het vak repository van de afbeelding staat jouw commit bij `rustig`."
+        openFile: lied.md
+      check: { all: [{ branchFileContains: { branch: rustig, path: lied.md, text: "Titel: Regen" } }, { branchFileContains: { branch: rustig, path: lied.md, text: "Tempo: langzaam" } }] }
+      hint: "Sla het bestand op met Ctrl+S (Mac: Cmd+S). Typ `git add lied.md` en daarna `git commit -m \"Speel langzaam\"`."
+    - question:
+        text: "Wat moet er nu op `main` gebeuren?"
+        options:
+          - { text: "Een andere regel veranderen", feedback: "Voor een conflict moet het dezelfde regel zijn als op `rustig`." }
+          - { text: "Dezelfde regel een andere tekst geven", correct: true, feedback: "Dan kan Git niet bepalen welke tekst goed is." }
+      do:
+        what: "Maak `main` de huidige branch."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+        result: "In het vak repository van de afbeelding wijst de pijl naar `main`."
+      check: { branch: main }
+      hint: "Typ `git switch main` in de terminal."
+    - question:
+        text: "Op `rustig` staat `Tempo: langzaam`. Wat typ je op `main` voor een conflict?"
+        options:
+          - { text: "`Tempo: heel snel`", correct: true, feedback: "Dezelfde regel krijgt dan op elke branch een andere tekst." }
+          - { text: "`Tempo: langzaam`", feedback: "Dan is de tekst op beide branches gelijk. Er is dan geen conflict." }
+      do:
+        what: "Open `lied.md` met de knop hieronder. Verander `Tempo: snel` in `Tempo: heel snel` en sla het bestand op. Maak op `main` een commit met `lied.md`."
+        where: "De commando's typ je in de terminal, onder aan je scherm. De huidige map is `oefenmap`. `lied.md` opent in de editor."
+        result: "In het vak repository van de afbeelding staat jouw commit bij `main`."
+        openFile: lied.md
+      check: { all: [{ branchFileContains: { branch: main, path: lied.md, text: "Titel: Regen" } }, { branchFileContains: { branch: main, path: lied.md, text: "Tempo: heel snel" } }] }
+      hint: "Sla het bestand op met Ctrl+S (Mac: Cmd+S). Typ `git add lied.md` en daarna `git commit -m \"Speel heel snel\"`."
+    - question:
+        text: "Wanneer zie je het conflict?"
+        options:
+          - { text: "Bij `git merge`", correct: true, feedback: "Dan vergelijkt Git de twee branches." }
+          - { text: "Bij `git commit`", feedback: "Een commit hoort bij één branch. Git vergelijkt dan geen branches." }
+      do:
+        what: "Voeg `rustig` samen met `main`."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+        result: "In het vak working directory van de afbeelding staat `lied.md (conflict)`."
+      check: { conflict: lied.md }
+      hint: "Typ `git merge rustig` in de terminal."

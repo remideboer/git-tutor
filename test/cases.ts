@@ -103,13 +103,44 @@ export const cases: Cases = {
     incorrect: ["git switch main", 'git commit -am "Honden"', "git switch main", 'git merge katten -m "Katten"'],
     alternative: ['git commit -am "Honden"', "git checkout main", "git merge honden", "git branch -d honden"],
   },
+  "uitleg-conflict": { incorrect: ["git switch laat", "right answer"], alternative: ["git merge laat -m \"Voeg laat samen\"", "right answer"] },
+  "uitleg-conflict-lezen": { incorrect: ["git merge --abort", "right answer"], alternative: ["git diff", "right answer"] },
+  "uitleg-conflict-aanpassen": { incorrect: ["write feest.md: Feest: zaterdag\\n<<<<<<< HEAD\\nTijd: 21 uur\\nPlaats: kantine\\n"], alternative: ["git checkout --theirs feest.md"] },
+  "uitleg-conflict-afmaken": { incorrect: ["git add feest.md"], alternative: ['git commit -am "Klaar"'] },
+  "uitleg-merge-stoppen": { incorrect: ["git status", "right answer"], alternative: ["git reset --merge", "right answer"] },
+  "oefenen-conflict-maken": {
+    incorrect: ["write film.md: Film: Robot 2\\nPrijs: 8 euro\\nZaal: 1\\nTijd: 20 uur\\nMuziek: ja\\n", 'git commit -am "Titel"', "git merge groot", "right answer"],
+    alternative: ["write film.md: Film: Robot\\nPrijs: 8 euro\\nZaal: 7\\nTijd: 20 uur\\nMuziek: ja\\n", 'git commit -am "Zaal"', "git switch groot", "git merge main", "right answer"],
+  },
+  "oefenen-zelf-veroorzaken": {
+    incorrect: ["git switch -c idee", "edit pizza.md: Extra: ui", 'git commit -am "Ui"', "git switch main", "git merge idee", "right answer"],
+    alternative: ["git branch idee", "edit pizza.md: Extra: ui", 'git commit -am "Ui"', "git switch idee", "edit pizza.md: Extra: ei", 'git commit -am "Ei"', "git merge main", "right answer"],
+  },
+  "oefenen-beide-regels": {
+    incorrect: ["git merge sport", 'git commit -am "Klaar"'],
+    alternative: ["git merge sport", "write tas.md: Tas: rood\\nBoek: wiskunde\\nSchoenen: blauw\\nSchrift: geel\\n", 'git commit -am "Beide"'],
+  },
+  "oefenen-knoppen": { incorrect: ["git checkout --ours logo.md", "git add logo.md", 'git commit -m "Groen"'], alternative: ["git checkout --theirs logo.md", 'git commit -am "Oranje"'] },
+  "oefenen-twee-bestanden": {
+    incorrect: ["write kop.md: Titel: Winterpret\\n", "git add kop.md"],
+    alternative: ["git checkout --theirs kop.md", "git checkout --ours voet.md", 'git commit -am "Winter"'],
+  },
+  "oefenen-merge-stoppen": { incorrect: ["git merge folder"], alternative: ["git reset --merge", "git merge folder"] },
+  "challenge-escaperoom": {
+    incorrect: ["write escaperoom.md: Kamer: kelder\\nTijd: 45 minuten\\nPrijs: 15 euro\\n", 'git commit -am "Klaar"'],
+    alternative: ["git merge --abort", "git merge kort", "git checkout --theirs escaperoom.md", 'git commit -am "Kort"'],
+  },
+  "challenge-fietsen": {
+    incorrect: ["git merge --abort", "git switch actie"],
+    alternative: ["git reset --merge", "git checkout actie", "git merge main", "write fietsen.md: Verhuur: Wiel\\nPrijs: 10 euro\\nActie: maandag gratis\\nHelm: 2 euro\\n", 'git commit -am "Beide"'],
+  },
 };
 
 export const exceptions = {
-  /** The folder check in Basis is done in the Explorer, which the extension cannot see. */
-  answerWithoutAction: ["uitleg-git-map"],
+  /** The folder check in Basis is done in the Explorer, which the extension cannot see. Reading a file in the editor leaves no trace either. */
+  answerWithoutAction: ["uitleg-git-map", "uitleg-conflict-lezen"],
   /** The text of these steps says which commit was added. */
-  freshStart: ["uitleg-push", "uitleg-fetch"],
+  freshStart: ["uitleg-push", "uitleg-fetch", "uitleg-merge-stoppen"],
 };
 
 /** Hashes, the branch name, dates, sizes and paths differ per computer. */
@@ -120,6 +151,14 @@ export function sameOutput(line: string): string | undefined {
 }
 
 export async function reachState(s: Student, state: Check): Promise<void> {
+  if ("conflict" in state) {
+    // The task says how the student gets there. Its own solution does the same.
+    const { task, run } = s.engine;
+    if (run.mode === "followUp") return s.type(/git merge [^`]+/.exec(s.engine.followUpStep!.hint)![0]);
+    for (const step of task!.demo) if (step.command) await s.type(step.command); else await s.replace(step.write!.path, step.write!.text);
+    return;
+  }
+  if ("not" in state && "merging" in state.not) return s.type("git merge --abort");
   if ("merged" in state) return s.type(`git merge ${state.merged.branch} -m "Voeg samen"`);
   if (!("branch" in state)) throw new Error(`Say here how a student reaches ${JSON.stringify(state)}`);
   await s.type(`git switch ${state.branch}`);
@@ -136,7 +175,8 @@ export function checkAfter(s: Student, task: Task): void {
   // The student makes up some messages, so those only have to be in the same place.
   const free = (list: Record<string, string[]> = {}) => Object.entries(list).map(([name, commits]) => [name, commits.length, commits.slice(1)]).sort();
   assert.deepEqual(free(s.engine.now.branches), free(after.branches));
-  if (s.engine.section.id === "mergen") assert.deepEqual(shape(s.engine.now), shape(after), "picture shows the right circles and lines");
+  assert.deepEqual([s.engine.now.conflicts ?? [], !!s.engine.now.merging], [after.conflicts ?? [], !!after.merging]);
+  if (["mergen", "conflicten"].includes(s.engine.section.id)) assert.deepEqual(shape(s.engine.now), shape(after), "picture shows the right circles and lines");
 }
 
 /** The picture without the messages: which row is in which lane, which names are there and how many commits it builds on. */
@@ -160,6 +200,13 @@ export async function solveFollowUp(s: Student, task: Task, index: number): Prom
     if (step.do.openFile) await s.edit(step.do.openFile, `${/"text":"([^"]+)"/.exec(all)![1]}\n`);
     else if (/branchFileContains|headCommitFiles/.test(all)) { await s.type(`git add ${target.find((f) => all.includes(`"${f}"`))}`); await s.type('git commit -m "Klaar"'); }
     else await s.type(engine.state!.branches!.list.some((b) => b.name === to) ? `git switch ${to}` : `git switch -c ${to}`);
+    return;
+  }
+  if (s.engine.section.id === "conflicten") {
+    // The hint names the commands. The check names the lines that stay in the file.
+    const wanted = [...all.replace(/\{"not":(?:\{[^{}]*\{[^{}]*\}\}|\{"any":\[.*?\]\})\}/g, "").matchAll(/"text":"([^"]+)"/g)].map((m) => `${m[1]}\n`);
+    if (step.do.openFile) await s.replace(step.do.openFile, wanted.join(""));
+    for (const [, command] of step.hint.matchAll(/`(git [^`]+)`/g)) await s.type(command!);
     return;
   }
   if (s.engine.section.id === "mergen") {

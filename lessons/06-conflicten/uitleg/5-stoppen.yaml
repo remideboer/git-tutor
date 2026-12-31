@@ -1,0 +1,104 @@
+id: uitleg-merge-stoppen
+title: Stop een merge
+learningGoals: [stoppen]
+newConcept: "`git merge --abort`"
+setup:
+  - init: true
+  - write: { path: feest.md, text: "Feest: zaterdag\nTijd: 20 uur\nPlaats: kantine\n" }
+  - stage: feest.md
+  - commit: "Voeg feest toe"
+  - branch: laat
+  - write: { path: feest.md, text: "Feest: zaterdag\nTijd: 21 uur\nPlaats: kantine\n" }
+  - stage: feest.md
+  - commit: "Begin om 21 uur"
+  - switch: main
+  - write: { path: feest.md, text: "Feest: zaterdag\nTijd: 19 uur\nPlaats: kantine\n" }
+  - stage: feest.md
+  - commit: "Begin om 19 uur"
+  - merge: { branch: laat, conflict: true }
+  - write: { path: feest.md, text: "Feest: zaterdag\nTijd: 21 uur\nPlaats: kantine\n" }
+  - stage: feest.md
+  - commit: "Los conflict op"
+  - branch: tuin
+  - write: { path: feest.md, text: "Feest: zaterdag\nTijd: 21 uur\nPlaats: tuin\n" }
+  - stage: feest.md
+  - commit: "Ga naar de tuin"
+  - switch: main
+  - write: { path: feest.md, text: "Feest: zaterdag\nTijd: 21 uur\nPlaats: aula\n" }
+  - stage: feest.md
+  - commit: "Ga naar de aula"
+  - merge: { branch: tuin, conflict: true }
+do:
+  what: "Typ `git merge --abort` en druk op Enter. Beantwoord de vraag."
+  where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`. De huidige branch is `main`."
+  result: "In het vak working directory van de afbeelding staat `geen wijzigingen`. In het vak repository is geen nieuwe commit."
+after: { working: [], staged: [], branch: main, branches: { main: ["Ga naar de aula", "Los conflict op", "Begin om 21 uur", "Begin om 19 uur", "Voeg feest toe"], laat: ["Begin om 21 uur", "Voeg feest toe"], tuin: ["Ga naar de tuin", "Los conflict op", "Begin om 21 uur", "Begin om 19 uur", "Voeg feest toe"] }, parents: { Los conflict op: ["Begin om 19 uur", "Begin om 21 uur"], Begin om 21 uur: ["Voeg feest toe"], Ga naar de aula: ["Los conflict op"], Ga naar de tuin: ["Los conflict op"] } }
+check:
+  all:
+    - { not: { merging: true } }
+    - { not: { merged: { branch: tuin, into: main } } }
+    - { branchFileContains: { branch: main, path: feest.md, text: "Plaats: aula" } }
+    - { branch: main }
+    - { not: { filePending: feest.md } }
+ask:
+  text: "Welke plaats staat er nu in `feest.md`?"
+  options:
+    - { text: "`aula`", correct: true, feedback: "Dat stond op `main` vóór de merge. `feest.md` is weer hetzelfde als toen." }
+    - { text: "`tuin`", feedback: "`tuin` staat alleen op de branch `tuin`. De merge is gestopt." }
+    - { text: "Beide plaatsen, met tekens ertussen", feedback: "Dat was tijdens de merge. Nu is de merge gestopt." }
+needs:
+  - { state: { not: { merging: true } }, text: "Typ eerst `git merge --abort` in de terminal en druk op Enter. Klik daarna nog een keer op je antwoord." }
+diagnose:
+  - when: { merged: { branch: tuin, into: main } }
+    text: "`tuin` is nu samengevoegd. In deze stap moest de merge stoppen. Klik boven in dit scherm op Herstel oefenmap en begin opnieuw."
+  - when: { merging: true }
+    text: "In het vak repository van de afbeelding staat nog: samenvoegen nog niet klaar. Typ `git merge --abort`."
+  - when: { filePending: feest.md }
+    text: "In `feest.md` staat een wijziging zonder commit. Klik boven in dit scherm op Herstel oefenmap en begin opnieuw."
+  - when: { not: { branch: main } }
+    text: "In het vak repository van de afbeelding wijst de pijl niet naar `main`. Typ `git switch main`."
+  - when: { not: { branchFileContains: { branch: main, path: feest.md, text: "Plaats: aula" } } }
+    text: "Op `main` staat niet meer `Plaats: aula`. Klik boven in dit scherm op Herstel oefenmap en begin opnieuw."
+success: "De merge is gestopt. `main` en `tuin` zijn hetzelfde gebleven. Je kunt later opnieuw samenvoegen."
+help:
+  question: "Wat staat er rechtsboven in het vak repository van de afbeelding?"
+  look: "Lees in de opdracht het deel met twee streepjes: `--abort`. Tussen `merge` en `--abort` staat een spatie."
+  hint: "`--abort` betekent: afbreken. Achter `--abort` staat geen naam van een branch."
+  choice:
+    text: "Welk commando stopt de merge?"
+    options:
+      - { text: "`git merge tuin`", feedback: "Dit commando begint een merge." }
+      - { text: "`git merge --abort`", correct: true, feedback: "Typ dit commando in de terminal." }
+      - { text: "`git commit`", feedback: "Een commit maakt de merge af. Jij wilt stoppen." }
+  smallerStep: "Typ eerst alleen `git merge` en een spatie. Typ daarachter `--abort`. Druk daarna op Enter."
+demo:
+  - command: git merge --abort
+    explain: "In de afbeelding staat geen `(conflict)` meer. In `feest.md` staat weer `Plaats: aula`."
+followUp:
+  title: Stop een merge in een planning
+  setup:
+    - init: true
+    - write: { path: planning.md, text: "Dag: maandag\nTaak: lezen\n" }
+    - stage: planning.md
+    - commit: "Voeg planning toe"
+    - branch: anders
+    - write: { path: planning.md, text: "Dag: maandag\nTaak: rekenen\n" }
+    - stage: planning.md
+    - commit: "Kies rekenen"
+    - switch: main
+    - write: { path: planning.md, text: "Dag: maandag\nTaak: schrijven\n" }
+    - stage: planning.md
+    - commit: "Kies schrijven"
+    - merge: { branch: anders, conflict: true }
+  steps:
+    - question:
+        text: "Wat gebeurt er met je bestanden na `git merge --abort`?"
+        options:
+          - { text: "Ze zijn weer zoals vóór de merge.", correct: true, feedback: "De commits van beide branches blijven ook bestaan." }
+          - { text: "Ze worden verwijderd.", feedback: "Je bestanden blijven staan. Alleen de merge stopt." }
+      do:
+        what: "Stop de merge."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+        result: "In het vak working directory van de afbeelding staat `geen wijzigingen`."
+      check: { all: [{ not: { merging: true } }, { not: { merged: { branch: anders, into: main } } }] }
+      hint: "Typ `git merge --abort` in de terminal."

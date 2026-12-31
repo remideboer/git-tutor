@@ -1,0 +1,67 @@
+# Elke vraag heeft minstens twee varianten. Na een gemist antwoord komt de volgende variant.
+questions:
+  - id: quiz-conflict-oorzaak
+    learningGoal: ontstaan
+    variants:
+      - text: "Wanneer komt er een merge conflict?"
+        options:
+          - { text: "Als twee branches hetzelfde bestand hebben", feedback: "Dat is bijna altijd zo. Het gaat om de regels die zijn veranderd." }
+          - { text: "Als dezelfde regel op beide branches een andere tekst heeft gekregen", correct: true, feedback: "Git kan dan niet bepalen welke tekst goed is." }
+          - { text: "Als je `-m` vergeet bij `git merge`", feedback: "`-m` is voor het bericht. Dat heeft niets met een conflict te maken." }
+      - text: "Op `main` staat een nieuwe commit: `Prijs: 5` wordt `Prijs: 6`. Bij welke branch komt er een conflict?"
+        options:
+          - { text: "Een branch met alleen een nieuwe regel onder aan een ander bestand", feedback: "Een ander bestand geeft hier geen conflict." }
+          - { text: "Een branch waarop `Prijs: 5` hetzelfde is gebleven", feedback: "Alleen `main` heeft de regel dan veranderd. Git neemt die wijziging over." }
+          - { text: "Een branch waarop `Prijs: 5` is veranderd in `Prijs: 7`", correct: true, feedback: "Dezelfde regel heeft dan op elke branch een andere tekst gekregen." }
+  - id: quiz-conflict-zelf-maken
+    learningGoal: ontstaan
+    variants:
+      - text: "Je wilt expres een conflict maken. Je maakt `test`, verandert een regel en maakt een commit. Wat moet er nog gebeuren vóór `git merge`?"
+        options:
+          - { text: "Op `main` dezelfde regel een andere tekst geven en een commit maken", correct: true, feedback: "Dan hebben beide branches een eigen versie van die regel." }
+          - { text: "Niets", feedback: "`main` heeft dan geen eigen nieuwe commit. Er komt een fast-forward." }
+          - { text: "De branch `test` verwijderen", feedback: "Dan is er niets meer om samen te voegen." }
+      - text: "Op beide branches is `Kleur: rood` veranderd in `Kleur: blauw`. Komt er een conflict in die regel?"
+        options:
+          - { text: "Ja, want dezelfde regel is veranderd.", feedback: "De nieuwe tekst is op beide branches gelijk. Git hoeft dus niets te bepalen." }
+          - { text: "Nee, want de nieuwe tekst is op beide branches gelijk.", correct: true, feedback: "Voor een conflict moet de tekst per branch anders zijn." }
+  - id: quiz-conflict-tekens
+    learningGoal: lezen
+    variants:
+      - text: "De huidige branch is `main`. Je voegt `krant` samen. Welke datum komt van `krant`?"
+        output: "Kop: Nieuws\n<<<<<<< HEAD\nDatum: 3 mei\n=======\nDatum: 8 mei\n>>>>>>> krant\n"
+        options:
+          - { text: "`3 mei`", feedback: "`3 mei` staat onder `<<<<<<< HEAD`. Dat is de huidige branch." }
+          - { text: "`8 mei`", correct: true, feedback: "`8 mei` staat boven `>>>>>>> krant`." }
+      - text: "Je opent een bestand en ziet dit. De huidige branch is `main`. Wat staat er op `main`?"
+        output: "Kop: Nieuws\n<<<<<<< HEAD\nDatum: 3 mei\n=======\nDatum: 8 mei\n>>>>>>> krant\n"
+        options:
+          - { text: "`Datum: 3 mei`", correct: true, feedback: "Onder `<<<<<<< HEAD` staat de versie van de huidige branch." }
+          - { text: "`Datum: 8 mei`", feedback: "Die regel staat boven `>>>>>>> krant` en komt van `krant`." }
+          - { text: "Beide datums", feedback: "Elke branch heeft één datum. Git zet ze alleen samen in het bestand." }
+  - id: quiz-conflict-afmaken
+    learningGoal: oplossen
+    variants:
+      - text: "Je hebt het conflict in `lijst.md` opgelost en opgeslagen. Welke stappen zijn er nog?"
+        options:
+          - { text: "Geen, opslaan is genoeg.", feedback: "Voor Git is het conflict nog niet opgelost." }
+          - { text: "`git add lijst.md` en daarna `git commit`", correct: true, feedback: "Met `git add` is het conflict voor Git opgelost. De commit maakt de merge af." }
+          - { text: "`git merge` opnieuw typen", feedback: "De merge is al begonnen. Je maakt hem af met een commit." }
+      - text: "Waarom controleer je een bestand op `<<<<<<<` vóór `git add`?"
+        options:
+          - { text: "Git controleert niet of de tekens weg zijn.", correct: true, feedback: "Anders komen de tekens in je commit." }
+          - { text: "Git verwijdert anders het bestand.", feedback: "Git verwijdert het bestand niet. De tekens komen dan wel in je commit." }
+          - { text: "`git add` werkt niet als er tekens staan.", feedback: "`git add` werkt dan wel. Juist daarom controleer je het zelf." }
+  - id: quiz-conflict-stoppen
+    learningGoal: stoppen
+    variants:
+      - text: "Je begon een merge met de verkeerde branch. Er is een conflict. Wat typ je?"
+        options:
+          - { text: "`git branch -d main`", feedback: "Dit commando verwijdert een branch. Het stopt geen merge." }
+          - { text: "`git merge --abort`", correct: true, feedback: "De merge stopt. Je bestanden zijn weer zoals vóór de merge." }
+          - { text: "`git commit`", feedback: "Een commit maakt de merge juist af." }
+      - text: "Je typt `git merge --abort`. Wat gebeurt er?"
+        options:
+          - { text: "De merge stopt en beide branches blijven hetzelfde.", correct: true, feedback: "Je kunt later opnieuw samenvoegen." }
+          - { text: "De andere branch wordt verwijderd.", feedback: "`--abort` verwijdert geen branch." }
+          - { text: "Git lost het conflict op.", feedback: "Een conflict los je zelf op. `--abort` stopt alleen de merge." }

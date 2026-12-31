@@ -117,6 +117,7 @@ Use only commands that work in all three. Do not use a sign, output or message o
 `gedeeld/meldingen.yaml` holds rules; the first match is shown and the last one matches every failure.
 A rule may name `program`, `verb` (first word after the program), `message` (part of the literal text), `unknownVerb: true`, `noArguments: true`,
 `minArguments: 3` (at least this many words after the verb, for a name with a space in it) and `state` (a check). `meaning` starts with the sign: "Je ziet `...`. Dat betekent: ...". `firstStep` is one thing to do now.
+`expected: true` is for a message that a task asks for: the explanation is shown, but it does not count as a failed attempt.
 Provoke every message with the real program, on the oldest version you support.
 
 ## Start check

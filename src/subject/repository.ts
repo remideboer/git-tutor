@@ -12,6 +12,7 @@ const TEAMMATE = { GIT_AUTHOR_NAME: "Teamgenoot", GIT_AUTHOR_EMAIL: "teamgenoot@
 
 export const remoteDir = (box: Sandbox) => path.join(box.root, SERVER_FOLDER, `${box.filesFolder}.git`);
 
+/** A merge that stops because of a conflict also counts as done. */
 export async function git(box: Sandbox, args: string[], cwd?: string): Promise<void> {
   const creates = ["init", "clone"].includes(args[0]!), folder = cwd ?? (creates ? box.env.practiceDir : box.workFolder);
   // Never let Git walk up to a repository outside the practice folder.
@@ -34,5 +35,6 @@ export async function addTeammateCommit(box: Sandbox, { path: file, text }: { pa
 
 async function succeed(box: Sandbox, args: string[], cwd: string, extra?: Record<string, string>): Promise<void> {
   const result = await runGit(box.env, args, cwd, extra);
+  if (result.code === 1 && args[0] === "merge" && /^CONFLICT/m.test(result.stdout)) return;
   if (result.code !== 0) throw new Error(`git ${args.find((a) => !a.startsWith("--"))} failed: ${result.stderr.trim()}`);
 }

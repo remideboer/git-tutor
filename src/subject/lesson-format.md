@@ -72,6 +72,21 @@ Write `parents` for a merge commit, and for the last commit of the branch that w
 
 After a branch is deleted, `merged` is false. Check the content then, with `branchFileContains`.
 
+## Merge conflicts
+
+`picture: conflict` in `onderdeel.yaml` is again the picture with branches. A file with a conflict gets `(conflict)` behind its name, and the repository box says that merging is not ready.
+
+| Setup step | Meaning |
+|---|---|
+| `merge: { branch, conflict: true }` | starts a merge that must stop with a conflict. Without `conflict` a conflict is a problem in the lesson |
+
+| Check | True when |
+|---|---|
+| `conflict: a.md` | Git could not merge this file, and it has not been added since |
+
+`after` can hold `conflicts: [a.md]` (also list the file in `working`) and `merging: true`.
+A file can be added with the signs `<<<<<<<`, `=======` and `>>>>>>>` still in it. Always check that these are gone.
+
 ## Checks
 
 | Check | True when |

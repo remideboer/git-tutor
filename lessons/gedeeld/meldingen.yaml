@@ -72,11 +72,42 @@ errors:
     message: "requires a value"
     meaning: "Je ziet `requires a value`. Dat betekent: achter `-c` staat nog geen naam."
     firstStep: "Typ achter `-c` een spatie en de naam van de nieuwe branch."
+  - id: commit-met-conflict
+    verb: commit
+    message: "you have unmerged files"
+    meaning: "Je ziet `you have unmerged files`. Dat betekent: in een bestand is het merge conflict nog niet opgelost. Er is geen commit gemaakt."
+    firstStep: "Kijk in de afbeelding achter welk bestand `(conflict)` staat. Pas dat bestand aan en zet het klaar met `git add`."
+  - id: merge-al-bezig
+    verb: merge
+    message: "you have unmerged files"
+    meaning: "Je ziet `you have unmerged files`. Dat betekent: er is al een merge bezig, met een conflict. Git begint geen nieuwe merge."
+    firstStep: "Los eerst het conflict op, of stop de merge met `git merge --abort`."
+  - id: merge-nog-niet-klaar
+    verb: merge
+    message: "have not concluded your merge"
+    meaning: "Je ziet `have not concluded your merge`. Dat betekent: er is al een merge bezig. Er is nog geen merge-commit."
+    firstStep: "Maak de merge af met `git commit -m` en een bericht, of stop hem met `git merge --abort`."
+  - id: niets-te-stoppen
+    verb: merge
+    message: "There is no merge to abort"
+    meaning: "Je ziet `There is no merge to abort`. Dat betekent: er is geen merge bezig. Er valt dus niets te stoppen."
+    firstStep: "Kijk in de opdracht wat de volgende stap is."
+  - id: wisselen-tijdens-merge
+    verb: switch
+    state: { merging: true }
+    meaning: "Er is een merge bezig. Daarom kun je nu niet naar een andere branch."
+    firstStep: "Maak de merge af, of stop hem met `git merge --abort`. Typ daarna je commando opnieuw."
+  - id: checkout-tijdens-merge
+    verb: checkout
+    state: { merging: true }
+    meaning: "Er is een merge bezig. Daarom kun je nu niet naar een andere branch."
+    firstStep: "Maak de merge af, of stop hem met `git merge --abort`. Typ daarna je commando opnieuw."
   - id: merge-conflict
     verb: merge
     state: { merging: true }
-    meaning: "Zie je `CONFLICT`? Dat betekent: op beide branches is dezelfde regel veranderd. Het samenvoegen is nog niet klaar."
-    firstStep: "Een conflict oplossen leer je in het volgende onderdeel. Klik nu boven in dit scherm op Herstel oefenmap en begin opnieuw."
+    expected: true
+    meaning: "Zie je `CONFLICT`? Dat betekent: op beide branches is dezelfde regel veranderd. Het samenvoegen is nog niet klaar. Achter `Merge conflict in` staat de naam van het bestand."
+    firstStep: "Staat er in de opdracht iets over een merge conflict? Doe dan de volgende stap van de opdracht. Klik anders boven in dit scherm op Herstel oefenmap."
   - id: merge-met-wijziging
     verb: merge
     message: "would be overwritten by merge"

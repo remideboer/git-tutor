@@ -1,0 +1,27 @@
+id: conflicten
+title: Merge conflicten oplossen
+goal: "Je kunt een merge conflict oplossen. Je weet ook hoe een merge conflict ontstaat."
+duration: "50 minuten"
+intro: "Soms kan Git twee branches niet zelf samenvoegen. Dat heet een **merge conflict**. Dat hoort bij samenwerken. Je lost het in een paar vaste stappen op."
+picture: conflict
+learningGoals:
+  - id: ontstaan
+    name: Oorzaak
+    text: "Je legt uit wat er nodig is voor een merge conflict."
+    exercise: oefenen-zelf-veroorzaken
+  - id: lezen
+    name: Conflict lezen
+    text: "Je herkent in een bestand welke regels van welke branch komen."
+    exercise: oefenen-knoppen
+  - id: oplossen
+    name: Conflict oplossen
+    text: "Je past het bestand aan en maakt daarna de merge-commit."
+    exercise: oefenen-beide-regels
+  - id: stoppen
+    name: Merge stoppen
+    text: "Je stopt een merge met `git merge --abort`."
+    exercise: oefenen-merge-stoppen
+explanation: [1-conflict, 2-lezen, 3-aanpassen, 4-afmaken, 5-stoppen]
+practice: [1-conflict-maken, 2-zelf-veroorzaken, 3-beide-regels, 4-knoppen, 5-twee-bestanden, 6-merge-stoppen]
+challenges: [escaperoom, fietsen]
+nextStep: "Je hebt alle leerdoelen van Merge conflicten oplossen gehaald. Het volgende onderdeel gaat over wijzigingen herstellen."

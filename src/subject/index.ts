@@ -15,7 +15,8 @@ const has = (list: { path: string }[], file: string) => list.some((f) => f.path 
 const holds = (list: { hash: string }[], newest: { hash: string } | undefined) => !!newest && list.some((c) => c.hash === newest.hash);
 const within = ({ is, min }: { is?: number; min?: number }, count: number) => (is === undefined || count === is) && (min === undefined || count >= min);
 /** The kinds of picture that show branches. */
-const BRANCHES = ["branches", "merge"];
+const BRANCHES = ["branches", "merge", "conflict"];
+const conflicts = (state: State) => state.working.filter((f) => f.status === "conflict").map((f) => f.path);
 const branch = (state: State, name: string) => state.branches?.list.find((b) => b.name === name);
 
 /** The picture on the first screen of a section, per kind of picture. A new kind needs one line here. */
@@ -24,6 +25,7 @@ const INTRO: Record<string, { title: string; text: string; picture: Picture }> =
   history: { title: G.goalHistory, text: G.goalHistoryText, picture: { repository: true, working: ["plan.md"], staged: ["lijst.md"], commits: ["Voeg lijst toe", "Voeg plan toe"], hashes: ["b7d91e4", "4f0a2c8"] } },
   remote: { title: G.goalRemote, text: G.goalRemoteText, picture: { repository: true, working: [], staged: [], commits: ["Voeg lijst toe", "Voeg plan toe"], remote: ["Voeg plan toe"] } },
   merge: { title: G.goalMerge, text: G.goalMergeText, picture: { repository: true, working: [], staged: [], branch: "main", branches: { main: ["Voeg idee samen", "Probeer idee", "Voeg lijst toe", "Voeg plan toe"], idee: ["Probeer idee", "Voeg plan toe"] }, parents: { "Voeg idee samen": ["Voeg lijst toe", "Probeer idee"], "Probeer idee": ["Voeg plan toe"] } } },
+  conflict: { title: G.goalConflict, text: G.goalConflictText, picture: { repository: true, working: ["plan.md"], conflicts: ["plan.md"], merging: true, staged: [], branch: "main", branches: { main: ["Begin om 9 uur", "Voeg plan toe"], idee: ["Begin om 10 uur", "Voeg plan toe"] } } },
   branches: { title: G.goalBranches, text: G.goalBranchesText, picture: { repository: true, working: [], staged: [], branch: "idee", branches: { main: ["Voeg lijst toe", "Voeg plan toe"], idee: ["Probeer idee", "Voeg lijst toe", "Voeg plan toe"] } } },
 };
 
@@ -50,6 +52,7 @@ export const subject: Subject = {
     branchFileContains: (wanted: { branch: string; path: string; text: string }, s) => includes(branch(s, wanted.branch)?.files[wanted.path], wanted.text),
     merged: (wanted: { branch: string; into: string }, s) => holds(branch(s, wanted.into)?.commits ?? [], branch(s, wanted.branch)?.commits[0]),
     merging: (wanted: boolean, s) => !!s.merging === wanted,
+    conflict: (file: string, s) => conflicts(s).includes(file),
   },
   steps: {
     async init(_, box) {
@@ -59,7 +62,11 @@ export const subject: Subject = {
     },
     branch: (name: string, box) => git(box, ["checkout", "-q", "-b", name]),
     switch: (name: string, box) => git(box, ["checkout", "-q", name]),
-    merge: (value: { branch: string; message?: string }, box) => git(box, ["merge", "-q", ...(value.message ? ["-m", value.message] : ["--no-edit"]), value.branch]),
+    async merge(value: { branch: string; message?: string; conflict?: true }, box) {
+      await git(box, ["merge", ...(value.message ? ["-m", value.message] : ["--no-edit"]), value.branch]);
+      const halfway = await fs.access(path.join(box.workFolder, ".git", "MERGE_HEAD")).then(() => true, () => false);
+      if (halfway !== !!value.conflict) throw new Error(`Merging ${value.branch} should ${value.conflict ? "" : "not "}give a conflict`);
+    },
     stage: (file: string, box) => git(box, ["add", "--", file]),
     commit: (message: string, box) => git(box, ["commit", "-q", "-m", message]),
     remote: (name: string, box) => git(box, ["init", "-q", "--bare", `../${SERVER_FOLDER}/${name}.git`]),
@@ -103,12 +110,14 @@ export const subject: Subject = {
       commits: state.commits.map((c) => c.message),
       ...(state.remote ? { fetched: state.fetched.map((c) => c.message), remote: state.remote.commits.map((c) => c.message) } : {}),
       ...(state.branches ? branchPicture(state.branches) : {}),
+      ...(conflicts(state).length ? { conflicts: conflicts(state) } : {}),
+      ...(state.merging ? { merging: true } : {}),
       ...(kind === "history" ? { hashes: state.commits.map((c) => c.hash) } : {}),
     }),
     draw: renderZones,
     describe: describeZones,
-    key: (p) => [p.repository !== false, p.working ?? [], p.staged ?? [], p.commits ?? [], p.fetched ?? [], p.remote ?? [], p.branch ?? "", Object.entries(p.branches ?? {}).sort()],
-    notes: (now, after) => [G.pictureNote, now.hashes && G.hashNote, now.remote && G.remoteNote, now.branches && G.branchNote, hasMerge(now, after) && G.mergeNote, now.branches && now.hidden?.length && G.branchHidden, (now.fetched?.length || after?.fetched?.length) && G.fetchedNote].filter(Boolean).join(" "),
+    key: (p) => [p.repository !== false, p.working ?? [], p.staged ?? [], p.commits ?? [], p.fetched ?? [], p.remote ?? [], p.branch ?? "", Object.entries(p.branches ?? {}).sort(), p.conflicts ?? [], !!p.merging],
+    notes: (now, after) => [G.pictureNote, now.hashes && G.hashNote, now.remote && G.remoteNote, now.branches && G.branchNote, (now.conflicts?.length || after?.conflicts?.length) && G.conflictNote, hasMerge(now, after) && G.mergeNote, now.branches && now.hidden?.length && G.branchHidden, (now.fetched?.length || after?.fetched?.length) && G.fetchedNote].filter(Boolean).join(" "),
     same: (now) => (now.hashes ? G.pictureSameGit : G.pictureSameLook),
     intro: (kind) => INTRO[kind ?? "basic"] ?? INTRO.basic!,
     /** The commits that are there already keep their hash in the picture of the situation after the task. */
@@ -136,7 +145,7 @@ export const subject: Subject = {
     const remote = state.remote ? ` Commits op de remote: ${state.remote.commits.length}. Opgehaald, maar nog niet in de bestanden: ${state.fetched.length}.` : "";
     // The name of a branch can hold personal data too.
     const branchName = (n: string | undefined) => (n === "main" ? n : name(n ?? "", "[andere branch]"));
-    const branches = state.branches ? ` Branches: ${state.branches.list.map((b) => `${branchName(b.name)} met ${b.commits.length} commits`).join(", ")}. Huidige branch: ${branchName(state.branches.current)}.` : "";
+    const branches = state.branches ? ` Branches: ${state.branches.list.map((b) => `${branchName(b.name)} met ${b.commits.length} commits`).join(", ")}. Huidige branch: ${branchName(state.branches.current)}.${state.merging ? ` Er is een merge bezig. Bestanden met een conflict: ${conflicts(state).map((f) => name(f)).join(", ") || "geen"}.` : ""}` : "";
     return state.repository
       ? `Toestand: working directory: ${names(state.working)}. Staging area: ${names(state.staged)}. Aantal commits: ${state.commits.length}.${remote}${branches}`
       : state.remote ? "Toestand: er is nog geen kopie van de remote." : "Toestand: de map is nog geen repository.";

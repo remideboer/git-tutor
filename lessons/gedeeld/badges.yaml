@@ -67,3 +67,15 @@ badges:
     icon: broom
     author: Delapouite
     tasks: [oefenen-opruimen]
+  - id: zelf-veroorzaakt
+    title: Zelf veroorzaakt
+    description: "Deze badge krijg je als je zelf een merge conflict veroorzaakt."
+    icon: crossed-chains
+    author: Lorc
+    tasks: [oefenen-zelf-veroorzaken]
+  - id: opgelost
+    title: Opgelost
+    description: "Deze badge krijg je voor je eerste opgeloste merge conflict."
+    icon: jigsaw-piece
+    author: Lorc
+    tasks: [uitleg-conflict-afmaken]

@@ -221,3 +221,15 @@ test("the next question of a challenge starts without a sign, because the feedba
   }
   assert.equal(s.engine.run.mode, "done");
 });
+
+test("a message that the task asks for is explained, but it is not a failed attempt", async () => {
+  const command = { program: "x", verb: "maak", args: [], exit: 1, messages: ["Error: x"] };
+  for (const expected of [undefined, true] as const) {
+    const rule = { id: "verwacht", message: "Error: x", meaning: "Dit hoort zo.", firstStep: "Lees de melding.", ...(expected ? { expected } : {}) };
+    const s = await new Student({ course: { ...course, errors: [rule] } }).start(), { engine } = s;
+    await s.goTo("oefenen-mkdir");
+    for (let i = 0; i < 2; i++) await engine.folderChanged([command]);
+    assert.match(renderScreen(engine), /Dit hoort zo\./);
+    assert.equal(engine.needsSmallerStep, !expected);
+  }
+});

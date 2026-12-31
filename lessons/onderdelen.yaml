@@ -7,7 +7,7 @@ sections:
   - { id: remote, title: Werken met een remote, folder: 03-remote }
   - { id: branches, title: Branches, folder: 04-branches }
   - { id: mergen, title: Mergen, folder: 05-mergen }
-  - { id: conflicten, title: Merge conflicten oplossen }
+  - { id: conflicten, title: Merge conflicten oplossen, folder: 06-conflicten }
   - { id: herstellen, title: Wijzigingen herstellen }
   - { id: gitlab, title: GitLab }
   - { id: eindopdracht, title: Eindopdracht }

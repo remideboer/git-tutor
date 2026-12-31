@@ -9,6 +9,8 @@ export const config: SubjectConfig = {
     // The lesson shows the folder .git, which VS Code normally hides.
     "files.exclude": { "**/.git": false },
     "git.autofetch": false,
+    // The lesson about conflicts shows the lines in the file itself.
+    "git.mergeEditor": false,
     "git.openRepositoryInParentFolders": "never",
   },
   programs: ["git"],

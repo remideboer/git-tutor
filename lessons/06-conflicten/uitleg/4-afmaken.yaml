@@ -1,0 +1,98 @@
+id: uitleg-conflict-afmaken
+title: Maak de merge af
+learningGoals: [oplossen]
+newConcept: "een merge afmaken na een conflict"
+setup:
+  - init: true
+  - write: { path: feest.md, text: "Feest: zaterdag\nTijd: 20 uur\nPlaats: kantine\n" }
+  - stage: feest.md
+  - commit: "Voeg feest toe"
+  - branch: laat
+  - write: { path: feest.md, text: "Feest: zaterdag\nTijd: 21 uur\nPlaats: kantine\n" }
+  - stage: feest.md
+  - commit: "Begin om 21 uur"
+  - switch: main
+  - write: { path: feest.md, text: "Feest: zaterdag\nTijd: 19 uur\nPlaats: kantine\n" }
+  - stage: feest.md
+  - commit: "Begin om 19 uur"
+  - merge: { branch: laat, conflict: true }
+  - write: { path: feest.md, text: "Feest: zaterdag\nTijd: 21 uur\nPlaats: kantine\n" }
+do:
+  what: "Typ `git add feest.md` en druk op Enter. Typ `git commit -m \"Los conflict op\"` en druk op Enter."
+  where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`. De huidige branch is `main`."
+  result: "In het vak repository van de afbeelding staat een merge-commit: `Los conflict op`. In het vak working directory staat geen `(conflict)` meer."
+after: { working: [], staged: [], branch: main, branches: { main: ["Los conflict op", "Begin om 21 uur", "Begin om 19 uur", "Voeg feest toe"], laat: ["Begin om 21 uur", "Voeg feest toe"] }, parents: { Los conflict op: ["Begin om 19 uur", "Begin om 21 uur"], Begin om 21 uur: ["Voeg feest toe"] } }
+check:
+  all:
+    - { not: { merging: true } }
+    - { merged: { branch: laat, into: main } }
+    - { branchFileContains: { branch: main, path: feest.md, text: "Tijd: 21 uur" } }
+    - { not: { any: [{ branchFileContains: { branch: main, path: feest.md, text: "<<<<<<<" } }, { branchFileContains: { branch: main, path: feest.md, text: "=======" } }, { branchFileContains: { branch: main, path: feest.md, text: ">>>>>>>" } }] } }
+diagnose:
+  - when: { any: [{ branchFileContains: { branch: main, path: feest.md, text: "<<<<<<<" } }, { branchFileContains: { branch: main, path: feest.md, text: "=======" } }, { branchFileContains: { branch: main, path: feest.md, text: ">>>>>>>" } }] }
+    text: "In de commit staan nog tekens van het conflict. Klik boven in dit scherm op Herstel oefenmap en begin opnieuw."
+  - when: { conflict: feest.md }
+    text: "In het vak working directory van de afbeelding staat nog `feest.md (conflict)`. Typ `git add feest.md`."
+  - when: { merging: true }
+    text: "Het conflict is opgelost. De merge is nog niet klaar. Typ `git commit -m \"Los conflict op\"`."
+  - when: { not: { merged: { branch: laat, into: main } } }
+    text: "De merge is gestopt. `laat` is nog niet samengevoegd. Klik boven in dit scherm op Herstel oefenmap en begin opnieuw."
+  - when: { not: { branchFileContains: { branch: main, path: feest.md, text: "Tijd: 21 uur" } } }
+    text: "In `feest.md` op `main` staat niet `Tijd: 21 uur`. Klik boven in dit scherm op Herstel oefenmap en begin opnieuw."
+success: "`laat` is samengevoegd met `main`. De merge-commit bevat de versie van `feest.md` die jij hebt gemaakt."
+help:
+  question: "Welke twee commando's gebruik je altijd om een wijziging te bewaren?"
+  look: "Kijk in de afbeelding in welk vak `feest.md` staat. Daar zie je welke stap nog moet."
+  hint: "Eerst zet je het bestand klaar. Daarna maak je een commit met een bericht."
+  choice:
+    text: "Wat is de juiste volgorde?"
+    options:
+      - { text: "Eerst `git add feest.md`, dan `git commit`", correct: true, feedback: "Met `git add` is het conflict voor Git opgelost. Daarna kan de commit gemaakt worden." }
+      - { text: "Eerst `git commit`, dan `git add feest.md`", feedback: "Git stopt dan. Voor Git is het conflict nog niet opgelost." }
+      - { text: "Alleen `git merge laat`", feedback: "De merge is al begonnen. Je hoeft hem alleen nog af te maken." }
+  smallerStep: "Typ eerst alleen `git add feest.md`. Kijk of `feest.md` in het vak staging area van de afbeelding staat."
+demo:
+  - command: git add feest.md
+    explain: "`feest.md` staat nu in het vak staging area van de afbeelding. Er staat geen `(conflict)` meer achter."
+  - command: git commit -m "Los conflict op"
+    explain: "`Los conflict op` is een merge-commit. De twee lijnen gaan naar `Begin om 19 uur` en `Begin om 21 uur`."
+followUp:
+  title: Maak een merge voor een wandeling af
+  setup:
+    - init: true
+    - write: { path: wandeling.md, text: "Route: bos\nKm: 5\n" }
+    - stage: wandeling.md
+    - commit: "Voeg wandeling toe"
+    - branch: lang
+    - write: { path: wandeling.md, text: "Route: bos\nKm: 9\n" }
+    - stage: wandeling.md
+    - commit: "Loop 9 km"
+    - switch: main
+    - write: { path: wandeling.md, text: "Route: bos\nKm: 7\n" }
+    - stage: wandeling.md
+    - commit: "Loop 7 km"
+    - merge: { branch: lang, conflict: true }
+    - write: { path: wandeling.md, text: "Route: bos\nKm: 9\n" }
+  steps:
+    - question:
+        text: "De tekens in `wandeling.md` zijn al weg. Waarvoor gebruik je nu `git add`?"
+        options:
+          - { text: "Dan is het conflict voor Git opgelost.", correct: true, feedback: "Het bestand staat dan klaar voor de merge-commit." }
+          - { text: "Dan verwijdert Git de tekens.", feedback: "De tekens verwijder je zelf in de editor." }
+      do:
+        what: "Zet `wandeling.md` klaar."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+        result: "In het vak staging area van de afbeelding staat `wandeling.md`."
+      check: { all: [{ not: { conflict: wandeling.md } }, { fileStaged: wandeling.md }] }
+      hint: "Typ `git add wandeling.md` in de terminal."
+    - question:
+        text: "Wat is er nog nodig om de merge af te maken?"
+        options:
+          - { text: "Nog een keer `git merge`", feedback: "De merge is al begonnen." }
+          - { text: "Een commit", correct: true, feedback: "Dat wordt de merge-commit." }
+      do:
+        what: "Maak de merge-commit met een duidelijk bericht."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+        result: "In het vak repository van de afbeelding staat jouw merge-commit bij `main`."
+      check: { merged: { branch: lang, into: main } }
+      hint: "Typ `git commit -m \"Los conflict op\"` in de terminal."

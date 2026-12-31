@@ -195,6 +195,8 @@ export interface ErrorRule {
   /** Only for a command with at least this many words after the verb, such as a name with a space in it. */
   minArguments?: number;
   state?: Check;
+  /** The message belongs to a task that goes well, so it does not count as a failed attempt. */
+  expected?: true;
   meaning: string;
   firstStep: string;
 }

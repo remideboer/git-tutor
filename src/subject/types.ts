@@ -1,5 +1,5 @@
 // The parts of a lesson that only this subject has. Only types.
-export interface PendingFile { path: string; status: "new" | "changed" | "deleted" }
+export interface PendingFile { path: string; status: "new" | "changed" | "deleted" | "conflict" }
 /** `parents` is only known in the sections about branches. A commit of a merge has two. */
 export interface Commit { hash: string; message: string; files: string[]; parents?: string[] }
 export interface Branch { name: string; commits: Commit[]; files: Record<string, string> }
@@ -44,7 +44,9 @@ export type SubjectCheck =
   | { branchFileContains: { branch: string; path: string; text: string } }
   /** The newest commit of `branch` also belongs to `into`. Both branches must exist. */
   | { merged: { branch: string; into: string } }
-  | { merging: boolean };
+  | { merging: boolean }
+  /** Git could not merge this file, and it has not been added since. */
+  | { conflict: string };
 
 export type SubjectStep =
   | { init: true }
@@ -61,8 +63,8 @@ export type SubjectStep =
   /** Makes a branch at the current commit and switches to it. */
   | { branch: string }
   | { switch: string }
-  /** Merges a branch into the current branch. The message is only used when Git makes a commit. */
-  | { merge: { branch: string; message?: string } };
+  /** Merges a branch into the current branch. The message is only used when Git makes a commit. With `conflict` the merge must stop halfway. */
+  | { merge: { branch: string; message?: string; conflict?: true } };
 
 export interface SubjectPicture {
   repository?: boolean;
@@ -77,6 +79,10 @@ export interface SubjectPicture {
   branches?: Record<string, string[]>;
   /** The commits on which a commit builds. Without a line here that is the next commit of the branch. */
   parents?: Record<string, string[]>;
+  /** The files in the working directory with a conflict. */
+  conflicts?: string[];
+  /** A merge has stopped halfway. */
+  merging?: boolean;
   /** The current branch. */
   branch?: string;
   /** The short hash of every commit in the picture. Only the section about history shows them. */

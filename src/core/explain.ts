@@ -4,7 +4,7 @@ import type { Command, ErrorRule, State } from "./types.ts";
 
 export const isKnownWord = (word: string) => config.knownWords.includes(word);
 
-export interface Explanation { id: string; meaning: string; firstStep: string }
+export interface Explanation { id: string; meaning: string; firstStep: string; expected?: true }
 
 /** Finds the first matching rule. The last rule in the lesson content matches every failure. */
 export function explainError(rules: ErrorRule[], command: Command, state: State): Explanation | undefined {
@@ -17,7 +17,7 @@ export function explainError(rules: ErrorRule[], command: Command, state: State)
     if (rule.message && !command.messages.some((m) => m.includes(rule.message!))) continue;
     if (rule.state && !evaluate(rule.state, state, 0)) continue;
     const fill = (text: string) => text.replaceAll("{verb}", command.verb);
-    return { id: rule.id, meaning: fill(rule.meaning), firstStep: fill(rule.firstStep) };
+    return { id: rule.id, meaning: fill(rule.meaning), firstStep: fill(rule.firstStep), ...(rule.expected ? { expected: true } : {}) };
   }
   return undefined;
 }

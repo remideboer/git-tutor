@@ -1,0 +1,85 @@
+id: uitleg-conflict-lezen
+title: Lees het conflict in het bestand
+learningGoals: [lezen]
+newConcept: "de tekens in een bestand met een conflict"
+setup:
+  - init: true
+  - write: { path: feest.md, text: "Feest: zaterdag\nTijd: 20 uur\nPlaats: kantine\n" }
+  - stage: feest.md
+  - commit: "Voeg feest toe"
+  - branch: laat
+  - write: { path: feest.md, text: "Feest: zaterdag\nTijd: 21 uur\nPlaats: kantine\n" }
+  - stage: feest.md
+  - commit: "Begin om 21 uur"
+  - switch: main
+  - write: { path: feest.md, text: "Feest: zaterdag\nTijd: 19 uur\nPlaats: kantine\n" }
+  - stage: feest.md
+  - commit: "Begin om 19 uur"
+  - merge: { branch: laat, conflict: true }
+do:
+  what: "Open `feest.md` met de knop hieronder. Verander nog niets. Beantwoord de vraag."
+  where: "`feest.md` opent in de editor."
+  result: "In `feest.md` staan drie regels met tekens: `<<<<<<<`, `=======` en `>>>>>>>`."
+  openFile: feest.md
+after: { working: [feest.md], conflicts: [feest.md], merging: true, staged: [], branch: main, branches: { main: ["Begin om 19 uur", "Voeg feest toe"], laat: ["Begin om 21 uur", "Voeg feest toe"] } }
+check:
+  all:
+    - { conflict: feest.md }
+    - { workingFileContains: { path: feest.md, text: "<<<<<<<" } }
+ask:
+  text: "Welke tijd komt van de branch `laat`?"
+  options:
+    - { text: "`19 uur`", feedback: "`19 uur` staat onder `<<<<<<< HEAD`. Die regel komt van de huidige branch." }
+    - { text: "`21 uur`", correct: true, feedback: "`21 uur` staat boven `>>>>>>> laat`. Achter de tekens staat de naam van de branch." }
+diagnose:
+  - when: { not: { workingFileContains: { path: feest.md, text: "<<<<<<<" } } }
+    text: "In `feest.md` staan de tekens `<<<<<<<` niet meer. Klik boven in dit scherm op Herstel oefenmap."
+  - when: { not: { conflict: feest.md } }
+    text: "In de afbeelding staat geen `(conflict)` meer achter `feest.md`. Klik boven in dit scherm op Herstel oefenmap."
+success: "Je herkent nu beide versies. Onder `<<<<<<< HEAD` staat de regel van `main`. Boven `>>>>>>> laat` staat de regel van `laat`."
+help:
+  question: "Welke naam staat er achter `>>>>>>>`?"
+  look: "Zoek in `feest.md` de regel met `>>>>>>> laat`. Welke tijd staat direct boven die regel?"
+  hint: "De regel `=======` staat tussen de twee versies. Eén versie staat erboven. De andere versie staat eronder."
+  choice:
+    text: "Tussen welke tekens staat de versie van `laat`?"
+    options:
+      - { text: "Tussen `<<<<<<<` en `=======`", feedback: "Daar staat de versie van de huidige branch." }
+      - { text: "Tussen `=======` en `>>>>>>>`", correct: true, feedback: "Lees nu welke tijd daar staat." }
+  smallerStep: "Zoek eerst alleen de regel `=======`. Lees daarna de regel eronder."
+demo:
+  - explain: "Achter `>>>>>>>` staat `laat`. De regel erboven is `Tijd: 21 uur`. Die tijd komt dus van `laat`."
+followUp:
+  title: Lees een conflict in een lijst
+  setup:
+    - init: true
+    - write: { path: hond.md, text: "Hond: Bo\nEten: 1 bak\n" }
+    - stage: hond.md
+    - commit: "Voeg hond toe"
+    - branch: dierenarts
+    - write: { path: hond.md, text: "Hond: Bo\nEten: 2 bakken\n" }
+    - stage: hond.md
+    - commit: "Geef 2 bakken"
+    - switch: main
+    - write: { path: hond.md, text: "Hond: Bo\nEten: 3 bakken\n" }
+    - stage: hond.md
+    - commit: "Geef 3 bakken"
+  steps:
+    - question:
+        text: "De huidige branch is `main`. Waar staat straks de regel van `main`?"
+        options:
+          - { text: "Onder `<<<<<<< HEAD`", correct: true, feedback: "`HEAD` is hier de huidige branch." }
+          - { text: "Boven `>>>>>>> dierenarts`", feedback: "Daar staat de regel van `dierenarts`." }
+      do:
+        what: "Voeg `dierenarts` samen met `main`. Open daarna `hond.md` met de knop hieronder. Beantwoord de vraag."
+        where: "De commando's typ je in de terminal, onder aan je scherm. De huidige map is `oefenmap`. `hond.md` opent in de editor."
+        result: "In `hond.md` staan de tekens `<<<<<<<`, `=======` en `>>>>>>>`."
+        openFile: hond.md
+      ask:
+        text: "Hoeveel eten staat er op de branch `dierenarts`?"
+        options:
+          - { text: "`2 bakken`", correct: true, feedback: "`2 bakken` staat boven `>>>>>>> dierenarts`." }
+          - { text: "`3 bakken`", feedback: "`3 bakken` staat onder `<<<<<<< HEAD`. Dat is de regel van `main`." }
+      needs:
+        - { state: { conflict: hond.md }, text: "Voeg eerst `dierenarts` samen met `main`. Open dan `hond.md`. Klik daarna nog een keer op je antwoord." }
+      hint: "Typ `git merge dierenarts`. Open daarna `hond.md` en zoek de regel met `>>>>>>> dierenarts`."

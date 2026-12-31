@@ -285,7 +285,7 @@ export class Engine {
       }
       if (changed || commands.length || looking.length) this.moment.need = undefined;
       if (await this.finishIfReady()) return;
-      if (error && (this.run.mode === "do" || this.run.mode === "followUp")) this.countFailure();
+      if (error && !error.expected && (this.run.mode === "do" || this.run.mode === "followUp")) this.countFailure();
     });
   }
 

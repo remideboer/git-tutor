@@ -107,6 +107,8 @@ async function readRepository(env: SandboxEnvironment, base: BaseState, root: st
   for (const item of status.stdout.split("\0").filter(Boolean)) {
     const [index = " ", work = " "] = item;
     const file = item.slice(3);
+    // A file with a conflict is not ready for a commit, so it only stands in the working directory.
+    if (/^(?:U.|.U|AA|DD)$/.test(index + work)) { state.working.push({ path: file, status: "conflict" }); continue; }
     if (index !== " " && index !== "?") state.staged.push({ path: file, status: statusOf(index) });
     if (work !== " ") state.working.push({ path: file, status: statusOf(work) });
   }

@@ -1,0 +1,90 @@
+id: uitleg-conflict
+title: Bekijk een merge conflict
+learningGoals: [ontstaan]
+newConcept: "een merge conflict"
+setup:
+  - init: true
+  - write: { path: feest.md, text: "Feest: zaterdag\nTijd: 20 uur\nPlaats: kantine\n" }
+  - stage: feest.md
+  - commit: "Voeg feest toe"
+  - branch: laat
+  - write: { path: feest.md, text: "Feest: zaterdag\nTijd: 21 uur\nPlaats: kantine\n" }
+  - stage: feest.md
+  - commit: "Begin om 21 uur"
+  - switch: main
+  - write: { path: feest.md, text: "Feest: zaterdag\nTijd: 19 uur\nPlaats: kantine\n" }
+  - stage: feest.md
+  - commit: "Begin om 19 uur"
+do:
+  what: "Typ `git merge laat` en druk op Enter. Beantwoord de vraag."
+  where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`. De huidige branch is `main`."
+  result: "In het vak working directory van de afbeelding staat `feest.md (conflict)`. In het vak repository is nog geen nieuwe commit."
+example:
+  - text: "Auto-merging feest.md\nCONFLICT (content): Merge conflict in feest.md\nAutomatic merge failed; fix conflicts and then commit the result.\n"
+after: { working: [feest.md], conflicts: [feest.md], merging: true, staged: [], branch: main, branches: { main: ["Begin om 19 uur", "Voeg feest toe"], laat: ["Begin om 21 uur", "Voeg feest toe"] } }
+check:
+  all:
+    - { merging: true }
+    - { conflict: feest.md }
+ask:
+  text: "Waarom kon Git `laat` niet samenvoegen?"
+  options:
+    - { text: "`feest.md` is op beide branches veranderd.", feedback: "Dat klopt, maar dat is niet genoeg voor een conflict. Vergelijk de regel met `Tijd` op beide branches." }
+    - { text: "Op beide branches is dezelfde regel anders geworden.", correct: true, feedback: "Op `main` staat `19 uur`. Op `laat` staat `21 uur`. Git kan niet bepalen welke tijd goed is." }
+    - { text: "De branch `laat` bestaat niet.", feedback: "`laat` staat in het vak repository van de afbeelding." }
+needs:
+  - { state: { conflict: feest.md }, text: "Typ eerst `git merge laat` in de terminal en druk op Enter. Klik daarna nog een keer op je antwoord." }
+diagnose:
+  - when: { merged: { branch: laat, into: main } }
+    text: "`laat` is al samengevoegd met `main`. Klik boven in dit scherm op Herstel oefenmap en begin opnieuw."
+  - when: { not: { branch: main } }
+    text: "In het vak repository van de afbeelding wijst de pijl niet naar `main`. Typ eerst `git switch main`."
+  - when: { not: { conflict: feest.md } }
+    text: "In het vak working directory van de afbeelding staat nog geen `(conflict)`. Typ `git merge laat` in de terminal."
+success: "Er is een merge conflict in `feest.md`. Rechtsboven in het vak repository van de afbeelding staat: samenvoegen nog niet klaar."
+explainOutput:
+  - line: "CONFLICT (content): Merge conflict in feest.md"
+    meaning: "In `feest.md` is op beide branches dezelfde regel veranderd."
+  - line: "Automatic merge failed; fix conflicts and then commit the result."
+    meaning: "Git kon niet alles zelf samenvoegen. Los het conflict op en maak daarna een commit."
+help:
+  question: "Welke regel in `feest.md` is op beide branches veranderd?"
+  look: "Kijk in het vak repository van de afbeelding. Lees het bericht van de nieuwste commit van `main` en van `laat`."
+  hint: "Je gebruikt hetzelfde commando als bij het samenvoegen van andere branches."
+  choice:
+    text: "Welk commando voegt `laat` samen met de huidige branch?"
+    options:
+      - { text: "`git merge main`", feedback: "`main` is de huidige branch. Zet de naam van de andere branch erachter." }
+      - { text: "`git merge laat`", correct: true, feedback: "Typ dit commando in de terminal." }
+      - { text: "`git switch laat`", feedback: "Dan wordt `laat` de huidige branch." }
+  smallerStep: "Typ eerst alleen `git merge` en een spatie. Typ daarachter `laat`. Druk daarna op Enter."
+demo:
+  - command: git merge laat
+    explain: "In het vak working directory van de afbeelding staat nu `feest.md (conflict)`. Er is nog geen nieuwe commit."
+followUp:
+  title: Bekijk een conflict in een rooster
+  setup:
+    - init: true
+    - write: { path: dienst.md, text: "Dienst: maandag\nNaam: Sara\n" }
+    - stage: dienst.md
+    - commit: "Voeg dienst toe"
+    - branch: ruil
+    - write: { path: dienst.md, text: "Dienst: maandag\nNaam: Tim\n" }
+    - stage: dienst.md
+    - commit: "Zet Tim op maandag"
+    - switch: main
+    - write: { path: dienst.md, text: "Dienst: maandag\nNaam: Eva\n" }
+    - stage: dienst.md
+    - commit: "Zet Eva op maandag"
+  steps:
+    - question:
+        text: "Op `main` staat `Naam: Eva`. Op `ruil` staat `Naam: Tim`. Wat gebeurt er bij het samenvoegen?"
+        options:
+          - { text: "Git gebruikt de nieuwste naam.", feedback: "Welke wijziging het nieuwst is, maakt niet uit." }
+          - { text: "Er komt een merge conflict.", correct: true, feedback: "Op beide branches is dezelfde regel anders geworden." }
+      do:
+        what: "Voeg `ruil` samen met `main`."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+        result: "In het vak working directory van de afbeelding staat `dienst.md (conflict)`."
+      check: { conflict: dienst.md }
+      hint: "Typ `git merge ruil` in de terminal."

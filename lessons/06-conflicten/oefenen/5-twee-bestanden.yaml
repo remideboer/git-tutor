@@ -1,0 +1,136 @@
+id: oefenen-twee-bestanden
+title: Los conflicten in twee bestanden op
+learningGoals: [lezen, oplossen]
+newConcept: "een merge met twee conflicten"
+setup:
+  - init: true
+  - write: { path: kop.md, text: "Titel: Welkom\n" }
+  - write: { path: voet.md, text: "Tel: 1234\n" }
+  - stage: kop.md
+  - stage: voet.md
+  - commit: "Voeg pagina toe"
+  - branch: winter
+  - write: { path: kop.md, text: "Titel: Winterpret\n" }
+  - write: { path: voet.md, text: "Tel: 5678\n" }
+  - stage: kop.md
+  - stage: voet.md
+  - commit: "Maak pagina winters"
+  - switch: main
+  - write: { path: kop.md, text: "Titel: Hallo\n" }
+  - write: { path: voet.md, text: "Tel: 1200\n" }
+  - stage: kop.md
+  - stage: voet.md
+  - commit: "Verander pagina"
+  - merge: { branch: winter, conflict: true }
+do:
+  what: "De merge met `winter` is al begonnen. Bewaar in `kop.md` de titel van `winter`. Bewaar in `voet.md` het telefoonnummer van `main`. Sla beide bestanden op en maak de merge af."
+  where: "`kop.md` opent met de knop hieronder in de editor. Klik daarna in de Verkenner van VS Code op `voet.md`. De commando's typ je in de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+  result: "In het vak repository van de afbeelding staat jouw merge-commit bij `main`. In het vak working directory staat `geen wijzigingen`."
+  openFile: kop.md
+after: { working: [], staged: [], branch: main, branches: { main: ["jouw bericht", "Maak pagina winters", "Verander pagina", "Voeg pagina toe"], winter: ["Maak pagina winters", "Voeg pagina toe"] }, parents: { jouw bericht: ["Verander pagina", "Maak pagina winters"], Maak pagina winters: ["Voeg pagina toe"] } }
+check:
+  all:
+    - { not: { merging: true } }
+    - { branch: main }
+    - { merged: { branch: winter, into: main } }
+    - { not: { any: [{ branchFileContains: { branch: main, path: kop.md, text: "<<<<<<<" } }, { branchFileContains: { branch: main, path: kop.md, text: "=======" } }, { branchFileContains: { branch: main, path: kop.md, text: ">>>>>>>" } }] } }
+    - { not: { any: [{ branchFileContains: { branch: main, path: voet.md, text: "<<<<<<<" } }, { branchFileContains: { branch: main, path: voet.md, text: "=======" } }, { branchFileContains: { branch: main, path: voet.md, text: ">>>>>>>" } }] } }
+    - { branchFileContains: { branch: main, path: kop.md, text: "Titel: Winterpret" } }
+    - { branchFileContains: { branch: main, path: voet.md, text: "Tel: 1200" } }
+diagnose:
+  - when: { any: [{ any: [{ branchFileContains: { branch: main, path: kop.md, text: "<<<<<<<" } }, { branchFileContains: { branch: main, path: kop.md, text: "=======" } }, { branchFileContains: { branch: main, path: kop.md, text: ">>>>>>>" } }] }, { any: [{ branchFileContains: { branch: main, path: voet.md, text: "<<<<<<<" } }, { branchFileContains: { branch: main, path: voet.md, text: "=======" } }, { branchFileContains: { branch: main, path: voet.md, text: ">>>>>>>" } }] }] }
+    text: "In de commit staan nog tekens van een conflict. Klik boven in dit scherm op Herstel oefenmap en begin opnieuw."
+  - when: { all: [{ merging: true }, { any: [{ workingFileContains: { path: kop.md, text: "<<<<<<<" } }, { workingFileContains: { path: kop.md, text: "=======" } }, { workingFileContains: { path: kop.md, text: ">>>>>>>" } }] }] }
+    text: "In `kop.md` staan nog tekens: `<<<<<<<`, `=======` of `>>>>>>>`. Verwijder die regels en sla op. Typ daarna `git add kop.md`."
+  - when: { all: [{ merging: true }, { any: [{ workingFileContains: { path: voet.md, text: "<<<<<<<" } }, { workingFileContains: { path: voet.md, text: "=======" } }, { workingFileContains: { path: voet.md, text: ">>>>>>>" } }] }] }
+    text: "In `voet.md` staan nog tekens: `<<<<<<<`, `=======` of `>>>>>>>`. Verwijder die regels en sla op. Typ daarna `git add voet.md`."
+  - when: { any: [{ conflict: kop.md }, { conflict: voet.md }] }
+    text: "In het vak working directory van de afbeelding staat nog `(conflict)` achter een bestand. Zet dat bestand klaar met `git add`."
+  - when: { merging: true }
+    text: "Beide conflicten zijn opgelost. De merge is nog niet klaar. Maak nu een commit."
+  - when: { not: { merged: { branch: winter, into: main } } }
+    text: "De merge is gestopt. `winter` is nog niet samengevoegd. Klik boven in dit scherm op Herstel oefenmap en begin opnieuw."
+  - when: { not: { all: [{ branchFileContains: { branch: main, path: kop.md, text: "Titel: Winterpret" } }, { branchFileContains: { branch: main, path: voet.md, text: "Tel: 1200" } }] } }
+    text: "Op `main` staat niet de titel van `winter` met het nummer van `main`. Klik boven in dit scherm op Herstel oefenmap en begin opnieuw."
+  - when: { not: { branch: main } }
+    text: "De pijl in de afbeelding wijst niet naar `main`. Ga naar `main`."
+success: "Je loste twee conflicten op in één merge. In `kop.md` staat de titel van `winter`. In `voet.md` staat het nummer van `main`."
+help:
+  question: "Welke twee bestanden hebben een conflict?"
+  look: "Kijk in het vak working directory van de afbeelding. Achter welke bestanden staat `(conflict)`?"
+  hint: "Los eerst `kop.md` op en daarna `voet.md`. Zet beide klaar. Maak dan pas de commit."
+  choice:
+    text: "Hoeveel commits maak je voor deze merge?"
+    options:
+      - { text: "Eén", correct: true, feedback: "In de merge-commit zitten beide bestanden." }
+      - { text: "Twee, voor elk bestand één", feedback: "Git maakt geen commit als er nog een conflict is." }
+  smallerStep: "Los eerst alleen `kop.md` op en typ `git add kop.md`. Kijk wat er in de afbeelding verandert."
+demo:
+  - write: { path: kop.md, text: "Titel: Winterpret\n" }
+    explain: "In `kop.md` staat alleen nog de titel van `winter`."
+  - command: git add kop.md
+    explain: "Achter `kop.md` staat geen `(conflict)` meer. Achter `voet.md` nog wel."
+  - write: { path: voet.md, text: "Tel: 1200\n" }
+    explain: "In `voet.md` staat alleen nog het nummer van `main`."
+  - command: git add voet.md
+    explain: "In de afbeelding staat nergens meer `(conflict)`."
+  - command: git commit -m "Voeg winter samen"
+    explain: "Er is één merge-commit voor beide bestanden."
+followUp:
+  title: Los twee conflicten in een spel op
+  setup:
+    - init: true
+    - write: { path: speler.md, text: "Speler: 1\n" }
+    - write: { path: score.md, text: "Score: 10\n" }
+    - stage: speler.md
+    - stage: score.md
+    - commit: "Voeg spel toe"
+    - branch: makkelijk
+    - write: { path: speler.md, text: "Speler: 2\n" }
+    - write: { path: score.md, text: "Score: 20\n" }
+    - stage: speler.md
+    - stage: score.md
+    - commit: "Maak spel makkelijk"
+    - switch: main
+    - write: { path: speler.md, text: "Speler: 3\n" }
+    - write: { path: score.md, text: "Score: 30\n" }
+    - stage: speler.md
+    - stage: score.md
+    - commit: "Maak spel moeilijk"
+    - merge: { branch: makkelijk, conflict: true }
+  steps:
+    - question:
+        text: "Er zijn twee bestanden met een conflict. Hoe begin je?"
+        options:
+          - { text: "Met één bestand", correct: true, feedback: "Daarna doe je hetzelfde met het andere bestand." }
+          - { text: "Met een commit", feedback: "Git maakt nog geen commit. Eerst moeten de conflicten opgelost zijn." }
+      do:
+        what: "Open `speler.md` met de knop hieronder. Bewaar `Speler: 2` van `makkelijk` en sla het bestand op. Zet `speler.md` klaar."
+        where: "De commando's typ je in de terminal, onder aan je scherm. De huidige map is `oefenmap`. `speler.md` opent in de editor."
+        result: "In de afbeelding staat alleen nog `(conflict)` achter `score.md`."
+        openFile: speler.md
+      check: { all: [{ workingFileContains: { path: speler.md, text: "Speler: 2" } }, { not: { workingFileContains: { path: speler.md, text: "Speler: 3" } } }, { not: { any: [{ workingFileContains: { path: speler.md, text: "<<<<<<<" } }, { workingFileContains: { path: speler.md, text: "=======" } }, { workingFileContains: { path: speler.md, text: ">>>>>>>" } }] } }, { not: { conflict: speler.md } }] }
+      hint: "Verwijder de regels met tekens en `Speler: 3`. Sla het bestand op. Typ `git add speler.md`."
+    - question:
+        text: "Achter `score.md` staat nog `(conflict)`. Kun je nu al een commit maken?"
+        options:
+          - { text: "Ja, `speler.md` is klaar.", feedback: "Git maakt pas een commit als alle conflicten zijn opgelost." }
+          - { text: "Nee, `score.md` heeft nog een conflict.", correct: true, feedback: "Los dat eerst op." }
+      do:
+        what: "Open `score.md` met de knop hieronder. Bewaar `Score: 20` van `makkelijk` en sla het bestand op. Zet `score.md` klaar."
+        where: "De commando's typ je in de terminal, onder aan je scherm. De huidige map is `oefenmap`. `score.md` opent in de editor."
+        result: "In de afbeelding staat nergens meer `(conflict)`."
+        openFile: score.md
+      check: { all: [{ workingFileContains: { path: score.md, text: "Score: 20" } }, { not: { workingFileContains: { path: score.md, text: "Score: 30" } } }, { not: { any: [{ workingFileContains: { path: score.md, text: "<<<<<<<" } }, { workingFileContains: { path: score.md, text: "=======" } }, { workingFileContains: { path: score.md, text: ">>>>>>>" } }] } }, { not: { conflict: score.md } }] }
+      hint: "Verwijder de regels met tekens en `Score: 30`. Sla het bestand op. Typ `git add score.md`."
+    - question:
+        text: "Beide bestanden staan klaar. Wat doe je nu?"
+        options:
+          - { text: "Ik maak één commit.", correct: true, feedback: "Dat is de merge-commit." }
+          - { text: "Ik typ `git merge makkelijk`.", feedback: "De merge is al begonnen." }
+      do:
+        what: "Maak de merge-commit met een duidelijk bericht."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+        result: "In het vak repository van de afbeelding staat jouw merge-commit bij `main`."
+      check: { merged: { branch: makkelijk, into: main } }
+      hint: "Typ `git commit -m \"Voeg makkelijk samen\"` in de terminal."
