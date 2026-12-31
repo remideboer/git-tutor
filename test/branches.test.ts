@@ -19,6 +19,10 @@ test("messages about branches are explained", async () => {
   assert.equal(await seen("uitleg-branch-maken", "git switch weer"), "branch-onbekend");
   assert.equal(await seen("uitleg-switch", "git switch"), "branch-zonder-naam");
   assert.equal(await seen("uitleg-branch-maken", "git switch -c"), "branch-nieuw-zonder-naam");
+  assert.equal(await seen("uitleg-checkout", "git checkout mian"), "checkout-onbekend");
+  assert.equal(await seen("uitleg-checkout-b", "git checkout -b mooi weer2"), "checkout-met-spatie");
+  assert.equal(await seen("uitleg-checkout-b", "git checkout -b"), "checkout-zonder-naam");
+  assert.equal(await seen("uitleg-checkout-b", "git checkout -b dieren"), "branch-bestaat-al");
 });
 
 test("after switching, the lesson names the branch and does not call old commits new", async () => {

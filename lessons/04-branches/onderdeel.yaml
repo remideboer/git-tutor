@@ -1,7 +1,7 @@
 id: branches
 title: Branches
 goal: "Je kunt een branch maken en naar een andere branch wisselen. Zo houd je nieuw werk apart."
-duration: "45 minuten"
+duration: "60 minuten"
 intro: "Je wilt iets nieuws proberen. Je andere versie moet hetzelfde blijven. Daarvoor gebruik je een **branch**: een reeks commits met een eigen naam."
 picture: branches
 learningGoals:
@@ -21,7 +21,11 @@ learningGoals:
     name: Apart werken
     text: "Je maakt een commit op een eigen branch en legt uit waarom `main` hetzelfde blijft."
     exercise: oefenen-apart
-explanation: [1-branch, 2-switch, 3-terug, 4-maken, 5-commit]
-practice: [1-bekijken, 2-wisselen, 3-maken, 4-apart, 5-vanaf-main, 6-eerst-bewaren]
+  - id: checkout
+    name: Checkout herkennen
+    text: "Je gebruikt `git checkout` en `git checkout -b`, en je weet welk commando met `git switch` hetzelfde doet."
+    exercise: oefenen-checkout
+explanation: [1-branch, 2-switch, 3-terug, 4-maken, 5-commit, 6-checkout, 7-checkout-b]
+practice: [1-bekijken, 2-wisselen, 3-maken, 4-apart, 5-vanaf-main, 6-eerst-bewaren, 7-voorbeeld]
 challenges: [bakker, schoolfeest]
 nextStep: "Je hebt alle leerdoelen van Branches gehaald. Het volgende onderdeel gaat over mergen: twee branches samenvoegen."

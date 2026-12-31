@@ -10,10 +10,6 @@ Typ je `git switch di` en druk je op Tab? In sommige terminals komt de naam `die
 
 ## Meer weten
 
-**Zie je ergens `git checkout`?**
-
-`git checkout dieren` doet hetzelfde als `git switch dieren`. `git checkout` is ouder en kan nog meer dingen. Daarom leer je hier `git switch`.
-
 **Waar zie je de huidige branch nog meer?**
 
 `git status` begint met `On branch dieren`. Links onder in VS Code staat de naam ook.

@@ -1,0 +1,81 @@
+id: uitleg-checkout
+title: Ga naar een branch met git checkout
+learningGoals: [checkout]
+newConcept: "`git checkout`"
+setup:
+  - init: true
+  - write: { path: regels.md, text: "# Regels\n\nIedereen krijgt 5 kaarten.\n" }
+  - stage: regels.md
+  - commit: Voeg regels toe
+  - write: { path: kaarten.md, text: "Kaart: draak\n" }
+  - stage: kaarten.md
+  - commit: Voeg kaarten toe
+  - branch: dieren
+  - write: { path: dieren.md, text: "Dier: wolf\n" }
+  - stage: dieren.md
+  - commit: Voeg dieren toe
+  - switch: main
+  - branch: weer
+  - write: { path: regels.md, text: "# Regels\n\nIedereen krijgt 5 kaarten.\nBij regen: pak een kaart.\n" }
+  - stage: regels.md
+  - commit: Voeg regen toe
+do:
+  what: "Typ `git checkout main` en druk op Enter. Beantwoord de vraag."
+  where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+  result: "In het vak repository van de afbeelding wijst de pijl naar `main`."
+example:
+  - text: "Switched to branch 'main'\n"
+after: { working: [], staged: [], branch: main, branches: { main: [Voeg kaarten toe, Voeg regels toe], dieren: [Voeg dieren toe, Voeg kaarten toe, Voeg regels toe], weer: [Voeg regen toe, Voeg kaarten toe, Voeg regels toe] } }
+check: { branch: main }
+ask:
+  text: "Je ziet op internet `git checkout dieren`. Welk commando doet hetzelfde?"
+  options:
+    - { text: "`git switch dieren`", correct: true, feedback: "Met beide commando's wordt `dieren` de huidige branch." }
+    - { text: "`git switch -c dieren`", feedback: "`-c` maakt een nieuwe branch. `git checkout dieren` gaat naar een branch die al bestaat." }
+    - { text: "`git branch`", feedback: "`git branch` laat de branches zien. De huidige branch blijft hetzelfde." }
+needs:
+  - { state: { branch: main }, text: "Typ eerst `git checkout main` in de terminal en druk op Enter. Klik daarna nog een keer op je antwoord." }
+diagnose:
+  - when: { not: { branch: main } }
+    text: "In het vak repository van de afbeelding wijst de pijl nog niet naar `main`. Typ `git checkout main` in de terminal."
+success: "De huidige branch is `main`. `git checkout main` en `git switch main` doen hetzelfde. Zie je `git checkout` in een voorbeeld? Dan weet je nu wat het doet."
+explainOutput:
+  - line: "Switched to branch 'main'"
+    meaning: "Deze tekst is hetzelfde als na `git switch main`. `'main'` is de naam van de huidige branch."
+help:
+  question: "Naar welke branch wijst de pijl in de afbeelding? Naar welke branch wil je?"
+  look: "Lees in de opdracht het woord na `git`. Welk woord stond daar bij het wisselen met `git switch`?"
+  hint: "Bij `git checkout` en bij `git switch` zet je de naam van de branch achter het commando."
+  choice:
+    text: "Welk commando maakt `main` de huidige branch?"
+    options:
+      - { text: "`git checkout main`", correct: true, feedback: "Typ `git checkout main` in de terminal." }
+      - { text: "`git commit main`", feedback: "`git commit` maakt een commit. Je wilt naar een andere branch." }
+  smallerStep: "Typ eerst alleen `git checkout` en een spatie. Typ daarachter `main`. Druk daarna op Enter."
+demo:
+  - command: git checkout main
+    explain: "In het vak repository van de afbeelding wijst de pijl nu naar `main`. Dat is hetzelfde als na `git switch main`."
+followUp:
+  title: Ga met git checkout naar een branch met spelers
+  setup:
+    - init: true
+    - write: { path: team.md, text: "Team: De Valken\n" }
+    - stage: team.md
+    - commit: Voeg team toe
+    - branch: spelers
+    - write: { path: spelers.md, text: "Speler: Noor\n" }
+    - stage: spelers.md
+    - commit: Voeg spelers toe
+    - switch: main
+  steps:
+    - question:
+        text: "Wat doet `git checkout spelers`?"
+        options:
+          - { text: "Het maakt een nieuwe branch `spelers`.", feedback: "`spelers` bestaat al. `git checkout` met alleen een naam maakt geen nieuwe branch." }
+          - { text: "Het maakt `spelers` de huidige branch.", correct: true, feedback: "Dat is hetzelfde als `git switch spelers`." }
+      do:
+        what: "Maak `spelers` de huidige branch. Gebruik `git checkout`."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+        result: "In het vak repository van de afbeelding wijst de pijl naar `spelers`."
+      check: { branch: spelers }
+      hint: "Typ `git checkout`, dan een spatie en dan `spelers`."

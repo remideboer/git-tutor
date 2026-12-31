@@ -23,11 +23,12 @@ questions:
           - { text: "Git heeft `foto.md` voorgoed verwijderd.", feedback: "`foto.md` is bewaard in een commit op de branch `foto`." }
           - { text: "In de map staan nu de bestanden van `main`.", correct: true, feedback: "Na `git switch foto` staat `foto.md` weer in de map." }
           - { text: "De commit is mislukt.", feedback: "De commit staat op de branch `foto`." }
-      - text: "Je wilt verder werken op de branch `foto`. Die branch bestaat al. Welk commando gebruik je?"
+      - text: "Je typt `git switch main` en ziet dit. Wat is er gebeurd?"
+        output: "error: Your local changes to the following files would be overwritten by checkout:\n        plan.md\nPlease commit your changes or stash them before you switch branches.\nAborting\n"
         options:
-          - { text: "`git switch foto`", correct: true, feedback: "Git zet dan ook de bestanden van `foto` in de map." }
-          - { text: "`git switch -c foto`", feedback: "`-c` maakt een nieuwe branch. `foto` bestaat al." }
-          - { text: "`cd foto`", feedback: "Met `cd` ga je naar een map. `foto` is een branch." }
+          - { text: "Je wijziging in `plan.md` is weg.", feedback: "`Aborting` betekent: Git is gestopt. Je wijziging is er nog." }
+          - { text: "Git is gestopt, want van `plan.md` is nog geen commit gemaakt.", correct: true, feedback: "Maak eerst een commit. Typ daarna `git switch main` opnieuw." }
+          - { text: "De branch `main` bestaat niet.", feedback: "Dan staat er `invalid reference`." }
   - id: quiz-maken
     learningGoal: maken
     variants:
@@ -54,17 +55,16 @@ questions:
           - { text: "`main` krijgt ook drie commits.", feedback: "Commits komen alleen op de huidige branch." }
           - { text: "`main` blijft hetzelfde.", correct: true, feedback: "De drie commits horen alleen bij `test`." }
           - { text: "`main` wordt verwijderd.", feedback: "Een commit verwijdert geen branch." }
-  - id: quiz-eerst-bewaren
-    learningGoal: wisselen
+  - id: quiz-checkout
+    learningGoal: checkout
     variants:
-      - text: "Je typt `git switch main` en ziet dit. Wat is er gebeurd?"
-        output: "error: Your local changes to the following files would be overwritten by checkout:\n        plan.md\nPlease commit your changes or stash them before you switch branches.\nAborting\n"
+      - text: "In een voorbeeld op internet staat `git checkout -b menu`. Wat gebeurt er als je dit typt?"
         options:
-          - { text: "Je wijziging in `plan.md` is weg.", feedback: "`Aborting` betekent: Git is gestopt. Je wijziging is er nog." }
-          - { text: "Git is gestopt, want van `plan.md` is nog geen commit gemaakt.", correct: true, feedback: "Maak eerst een commit. Typ daarna `git switch main` opnieuw." }
-          - { text: "De branch `main` bestaat niet.", feedback: "Dan staat er `invalid reference`." }
-      - text: "Je hebt `plan.md` veranderd. Je wilt naar een andere branch. Wat doe je eerst?"
+          - { text: "Git gaat naar de branch `menu`, die al bestaat.", feedback: "Dat doet `git checkout menu`, zonder `-b`." }
+          - { text: "Git maakt de branch `menu` en die wordt de huidige branch.", correct: true, feedback: "`git switch -c menu` doet hetzelfde." }
+          - { text: "Git maakt een commit met de naam `menu`.", feedback: "Een commit maak je met `git commit`." }
+      - text: "Een teamgenoot typt altijd `git checkout main`. Welk commando doet hetzelfde?"
         options:
-          - { text: "Ik maak een commit met `plan.md`.", correct: true, feedback: "Zo is je wijziging bewaard op de huidige branch." }
-          - { text: "Ik verwijder `plan.md`.", feedback: "Dan ben je je wijziging kwijt." }
-          - { text: "Ik typ `git init`.", feedback: "De repository is er al." }
+          - { text: "`git switch main`", correct: true, feedback: "Met beide commando's wordt `main` de huidige branch." }
+          - { text: "`git switch -c main`", feedback: "`-c` maakt een nieuwe branch. `main` bestaat al." }
+          - { text: "`git branch`", feedback: "`git branch` laat alleen de branches zien." }

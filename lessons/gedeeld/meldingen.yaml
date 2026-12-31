@@ -31,11 +31,11 @@ errors:
   - id: wisselen-met-wijziging
     message: "would be overwritten by checkout"
     meaning: "Je ziet `would be overwritten` en `Aborting`. Dat betekent: Git is gestopt. In een bestand staat een wijziging zonder commit."
-    firstStep: "Je wijziging is er nog. Maak eerst een commit. Typ daarna `git switch` opnieuw."
+    firstStep: "Je wijziging is er nog. Maak eerst een commit. Typ daarna je commando opnieuw."
   - id: branch-bestaat-al
     message: "branch named"
     meaning: "Je ziet `already exists`. Dat betekent: er is al een branch met deze naam."
-    firstStep: "Wil je naar die branch? Laat dan `-c` weg."
+    firstStep: "Wil je naar die branch? Laat dan `-c` of `-b` weg."
   - id: branch-met-spatie
     verb: switch
     minArguments: 3
@@ -47,6 +47,21 @@ errors:
     message: "invalid reference"
     meaning: "Je ziet `invalid reference`. Dat betekent: er is geen branch met deze naam."
     firstStep: "Typ `git branch` en vergelijk de namen letter voor letter. Wil je een nieuwe branch? Zet dan `-c` voor de naam."
+  - id: checkout-onbekend
+    verb: checkout
+    message: "did not match any file"
+    meaning: "Je ziet `did not match`. Dat betekent: er is geen branch en geen bestand met deze naam."
+    firstStep: "Typ `git branch` en vergelijk de namen letter voor letter. Wil je een nieuwe branch? Zet dan `-b` voor de naam."
+  - id: checkout-met-spatie
+    verb: checkout
+    message: "is not a commit and a branch"
+    meaning: "Je ziet `is not a commit`. Achter `-b` staan twee namen met een spatie ertussen. De tweede naam bestaat niet."
+    firstStep: "Wil je één naam? Gebruik dan geen spatie, maar een streepje, zoals `nieuw-logo`."
+  - id: checkout-zonder-naam
+    verb: checkout
+    message: "requires a value"
+    meaning: "Je ziet `requires a value`. Dat betekent: achter `-b` staat nog geen naam."
+    firstStep: "Typ achter `-b` een spatie en de naam van de nieuwe branch."
   - id: branch-zonder-naam
     verb: switch
     noArguments: true

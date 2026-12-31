@@ -1,6 +1,6 @@
 id: challenge-schoolfeest
 title: Houd twee ideeën voor een schoolfeest apart
-learningGoals: [bekijken, wisselen, maken, apart]
+learningGoals: [bekijken, wisselen, maken, apart, checkout]
 setup:
   - init: true
   - write: { path: feest.md, text: "Zaal: aula\n" }
@@ -60,6 +60,10 @@ questions:
       - { text: "Bij alle branches", feedback: "Kijk in de afbeelding. Alleen één naam staat bij deze commit." }
       - { text: "Bij `main`", feedback: "`main` staat nog bij `Voeg feest toe`." }
       - { text: "Alleen bij `snacks`", correct: true, feedback: "De commit komt op de branch die op dat moment de huidige branch is." }
+  - text: "Op internet staat `git checkout -b snacks`. Welk commando doet hetzelfde?"
+    options:
+      - { text: "`git switch -c snacks`", correct: true, feedback: "`-b` en `-c` maken allebei een nieuwe branch." }
+      - { text: "`git switch snacks`", feedback: "Zonder `-c` zoekt Git een branch die al bestaat." }
 help:
   question: "In welk vak van de afbeelding staat `muziek.md` nu? Is die wijziging al bewaard?"
   look: "Kijk in het vak repository van de afbeelding. Bij welke commit staat `main`? Bij welke commit staat `muziek`?"

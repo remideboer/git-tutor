@@ -1,6 +1,6 @@
 id: challenge-bakker
 title: Probeer een idee voor een bakker
-learningGoals: [bekijken, wisselen, maken, apart]
+learningGoals: [bekijken, wisselen, maken, apart, checkout]
 setup:
   - init: true
   - write: { path: prijzen.md, text: "Brood: 3 euro\n" }
@@ -58,6 +58,10 @@ questions:
     options:
       - { text: "Ik haal de regel over koffie weg.", feedback: "Die regel staat niet op `main`. Kijk in de afbeelding welke commits bij `main` horen." }
       - { text: "Niets", correct: true, feedback: "De commit over koffie hoort niet bij `main`." }
+  - text: "De bakker gebruikt altijd `git checkout`. Met welk commando maakt de bakker `koffie` de huidige branch?"
+    options:
+      - { text: "`git checkout -b koffie`", feedback: "`-b` maakt een nieuwe branch. `koffie` bestaat al." }
+      - { text: "`git checkout koffie`", correct: true, feedback: "`git switch koffie` doet hetzelfde." }
 help:
   question: "Bij welke branch begint een nieuwe branch als je nu `git switch -c` typt?"
   look: "Kijk in het vak repository van de afbeelding naar welke naam de pijl wijst."
