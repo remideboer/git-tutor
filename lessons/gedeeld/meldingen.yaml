@@ -19,6 +19,12 @@ errors:
     verb: clone
     meaning: "Zie je `does not exist`? Dat betekent: op dit pad staat geen remote."
     firstStep: "Vergelijk het pad teken voor teken met de opdracht. Let op de twee punten `..` aan het begin."
+  - id: push-geweigerd-na-reset
+    verb: push
+    message: "failed to push some refs"
+    state: { fetched: true }
+    meaning: "Zie je `rejected`? Dat betekent: geweigerd. Op de remote staat een commit die niet bij jouw branch hoort."
+    firstStep: "Typ `git pull`. Dan hoort die commit weer bij jouw branch."
   - id: push-geweigerd
     verb: push
     message: "failed to push some refs"
@@ -192,6 +198,46 @@ errors:
     verb: add
     meaning: "Git kon de wijziging niet klaarzetten. Zie je `index.lock`? Dan gebruikt een ander programma Git misschien nog."
     firstStep: "Wacht even en typ het commando daarna opnieuw."
+  - id: restore-zonder-bestand
+    verb: restore
+    message: "you must specify path"
+    meaning: "Je ziet `you must specify path(s) to restore`. Dat betekent: er staat geen bestandsnaam achter `git restore`."
+    firstStep: "Typ achter `git restore` een spatie en de naam van het bestand."
+  - id: restore-onbekend
+    verb: restore
+    message: "did not match any file"
+    meaning: "Je ziet `did not match any file`. Dat betekent: Git kan geen bestand met deze naam vinden."
+    firstStep: "Vergelijk de naam met de afbeelding. Let ook op `.md` aan het einde."
+  - id: revert-zonder-no-edit
+    verb: revert
+    message: "problem with the editor"
+    meaning: "Je ziet `problem with the editor`. Dat betekent hier: `--no-edit` ontbreekt. De omgekeerde wijziging staat al klaar in de staging area. Er is nog geen nieuwe commit."
+    firstStep: "Typ `git commit -m` en een kort bericht tussen dubbele aanhalingstekens."
+  - id: revert-met-wijziging
+    verb: revert
+    message: "local changes would be overwritten by"
+    meaning: "Je ziet `would be overwritten by revert`. Dat betekent: Git is gestopt. Er staat nog een wijziging zonder commit."
+    firstStep: "Kijk in de afbeelding welk bestand in het vak staging area of working directory staat. Herstel dat bestand eerst, of maak er een commit van."
+  - id: revert-conflict
+    verb: revert
+    message: "could not revert"
+    meaning: "Je ziet `could not revert`. Dat betekent: latere commits hebben dezelfde regels veranderd. Git kan deze commit niet zelf terugdraaien."
+    firstStep: "Typ `git revert --abort`. Controleer daarna welke hash je nodig hebt."
+  - id: revert-onbekend
+    verb: revert
+    message: "bad revision"
+    meaning: "Je ziet `bad revision`. Dat betekent: er is geen commit met deze hash."
+    firstStep: "Vergelijk de tekens een voor een met de hash in de afbeelding."
+  - id: revert-zonder-hash
+    verb: revert
+    noArguments: true
+    meaning: "Je ziet een lange lijst met `usage: git revert`. Dat betekent: er staat geen hash achter `git revert`. De lange lijst mag je overslaan."
+    firstStep: "Typ achter `git revert --no-edit` een spatie en de hash van de commit."
+  - id: reset-met-bestand
+    verb: reset
+    message: "reset with paths"
+    meaning: "Je ziet `reset with paths`. Dat betekent: Git leest een deel van je commando als bestandsnaam."
+    firstStep: "Typ achter `git reset` alleen de optie en één hash. Zet in de hash geen spatie."
   - id: hash-onbekend
     message: "ambiguous argument"
     meaning: "Je ziet `ambiguous argument`. Dat betekent: Git kan de hash of de naam achter je commando niet vinden."

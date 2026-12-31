@@ -134,24 +134,50 @@ export const cases: Cases = {
     incorrect: ["git merge --abort", "git switch actie"],
     alternative: ["git reset --merge", "git checkout actie", "git merge main", "write fietsen.md: Verhuur: Wiel\\nPrijs: 10 euro\\nActie: maandag gratis\\nHelm: 2 euro\\n", 'git commit -am "Beide"'],
   },
+  "uitleg-restore": { incorrect: ["git add kamp.md", "right answer"], alternative: ["git checkout -- kamp.md", "right answer"] },
+  "uitleg-restore-staged": { incorrect: ["git restore kamp.md", "right answer"], alternative: ["git reset kamp.md", "right answer"] },
+  "uitleg-revert": { incorrect: ["git revert --no-edit {hash2}", "right answer"], alternative: ["git revert --no-edit HEAD", "right answer"] },
+  "uitleg-reset-soft": { incorrect: ["git reset --mixed {hash2}", "right answer"], alternative: ["git reset --soft HEAD~1", "right answer"] },
+  "uitleg-reset-mixed": { incorrect: ["git reset --hard {hash2}", "right answer"], alternative: ["git reset {hash2}", "right answer"] },
+  "uitleg-reset-hard": { incorrect: ["git reset --soft {hash2}", "right answer"], alternative: ["git reset --mixed {hash2}", "git restore kamp.md", "right answer"] },
+  "uitleg-gedeelde-commit": { incorrect: ["git reset --hard {hash2}", "git push", "right answer"], alternative: ["git revert --no-edit HEAD", "git push origin HEAD", "right answer"] },
+  "oefenen-verkeerde-wijziging": { incorrect: ["git restore les.md"], alternative: ["git checkout -- toets.md"] },
+  "oefenen-niet-in-commit": { incorrect: ['git commit -m "Alles"'], alternative: ["git reset wachtwoord.md", 'git commit -m "Zaal"'] },
+  "oefenen-oudere-commit": { incorrect: ["git revert --no-edit {hash1}"], alternative: ["git revert --no-edit HEAD~1"] },
+  "oefenen-vergeten-bestand": { incorrect: ["git add bron.md", 'git commit -m "Bron"'], alternative: ["git add bron.md", "git commit --amend --no-edit"] },
+  // Unstaging with `git restore --staged` after `reset --soft` goes wrong in Git before 2.25.1: the commit still holds both files.
+  "oefenen-splitsen": {
+    incorrect: ["git reset --mixed {hash2}", "git add .", 'git commit -m "Weer alles"'],
+    alternative: ["git reset --soft {hash2}", "git reset --mixed HEAD", "git add rock.md", 'git commit -m "Rock"', "git add jazz.md", 'git commit -m "Jazz"'],
+  },
+  "oefenen-proef-weg": { incorrect: ["git reset --hard {hash2}"], alternative: ["git reset --mixed {hash3}", "git restore robot.md"] },
+  "oefenen-gedeeld-of-niet": { incorrect: ["git revert --no-edit {hash1}", "right answer"], alternative: ["git reset --hard HEAD~1", "right answer"] },
+  "challenge-theater": {
+    incorrect: ["git reset --hard {hash2}"],
+    alternative: ["git restore --staged notitie.md", "git reset --hard HEAD~1", "git revert --no-edit HEAD", "git push origin HEAD"],
+  },
+  "challenge-dierentuin": {
+    incorrect: ["git restore dieren.md", "git reset --hard {hash2}"],
+    alternative: ["git reset --mixed HEAD~1", "git revert --no-edit HEAD", "git push", "git restore dieren.md"],
+  },
 };
 
 export const exceptions = {
   /** The folder check in Basis is done in the Explorer, which the extension cannot see. Reading a file in the editor leaves no trace either. */
   answerWithoutAction: ["uitleg-git-map", "uitleg-conflict-lezen"],
   /** The text of these steps says which commit was added. */
-  freshStart: ["uitleg-push", "uitleg-fetch", "uitleg-merge-stoppen"],
+  freshStart: ["uitleg-push", "uitleg-fetch", "uitleg-merge-stoppen", "uitleg-restore-staged", "uitleg-revert", "uitleg-reset-soft", "uitleg-reset-mixed", "uitleg-reset-hard", "uitleg-gedeelde-commit"],
 };
 
 /** Hashes, the branch name, dates, sizes and paths differ per computer. */
 export function sameOutput(line: string): string | undefined {
   // The lines about sending and counting appear only in a real terminal and differ per version.
-  if (/objects|Delta|^Total|: Total/.test(line)) return undefined;
+  if (/objects|Delta|^Total|: Total|^ Date: /.test(line)) return undefined;
   return line.replace(/\b[0-9a-f]{7,40}\b|\b(?:main|master)\b|^Date: .*|^Author: .*|(?<=^Merge made by the ')(?:ort|recursive)/g, "*").replace(/\s+/g, " ").trim().toLowerCase();
 }
 
 export async function reachState(s: Student, state: Check): Promise<void> {
-  if ("conflict" in state) {
+  if ("conflict" in state || s.engine.section.id === "herstellen") {
     // The task says how the student gets there. Its own solution does the same.
     const { task, run } = s.engine;
     if (run.mode === "followUp") return s.type(/git merge [^`]+/.exec(s.engine.followUpStep!.hint)![0]);
@@ -202,7 +228,7 @@ export async function solveFollowUp(s: Student, task: Task, index: number): Prom
     else await s.type(engine.state!.branches!.list.some((b) => b.name === to) ? `git switch ${to}` : `git switch -c ${to}`);
     return;
   }
-  if (s.engine.section.id === "conflicten") {
+  if (["conflicten", "herstellen"].includes(s.engine.section.id)) {
     // The hint names the commands. The check names the lines that stay in the file.
     const wanted = [...all.replace(/\{"not":(?:\{[^{}]*\{[^{}]*\}\}|\{"any":\[.*?\]\})\}/g, "").matchAll(/"text":"([^"]+)"/g)].map((m) => `${m[1]}\n`);
     if (step.do.openFile) await s.replace(step.do.openFile, wanted.join(""));

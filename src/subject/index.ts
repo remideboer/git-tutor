@@ -16,6 +16,8 @@ const holds = (list: { hash: string }[], newest: { hash: string } | undefined) =
 const within = ({ is, min }: { is?: number; min?: number }, count: number) => (is === undefined || count === is) && (min === undefined || count >= min);
 /** The kinds of picture that show branches. */
 const BRANCHES = ["branches", "merge", "conflict"];
+/** The kinds of picture that show the hash of every commit. */
+const HASHES = ["history", "undo"];
 const conflicts = (state: State) => state.working.filter((f) => f.status === "conflict").map((f) => f.path);
 const branch = (state: State, name: string) => state.branches?.list.find((b) => b.name === name);
 
@@ -23,16 +25,24 @@ const branch = (state: State, name: string) => state.branches?.list.find((b) => 
 const INTRO: Record<string, { title: string; text: string; picture: Picture }> = {
   basic: { title: G.goalPicture, text: G.goalPictureText, picture: { repository: true, working: ["plan.md"], staged: ["plan.md"], commits: ["Voeg plan toe"] } },
   history: { title: G.goalHistory, text: G.goalHistoryText, picture: { repository: true, working: ["plan.md"], staged: ["lijst.md"], commits: ["Voeg lijst toe", "Voeg plan toe"], hashes: ["b7d91e4", "4f0a2c8"] } },
+  undo: { title: G.goalUndo, text: G.goalUndoText, picture: { repository: true, working: ["plan.md"], staged: ["lijst.md"], commits: ["Voeg lijst toe", "Voeg plan toe"], hashes: ["b7d91e4", "4f0a2c8"] } },
   remote: { title: G.goalRemote, text: G.goalRemoteText, picture: { repository: true, working: [], staged: [], commits: ["Voeg lijst toe", "Voeg plan toe"], remote: ["Voeg plan toe"] } },
   merge: { title: G.goalMerge, text: G.goalMergeText, picture: { repository: true, working: [], staged: [], branch: "main", branches: { main: ["Voeg idee samen", "Probeer idee", "Voeg lijst toe", "Voeg plan toe"], idee: ["Probeer idee", "Voeg plan toe"] }, parents: { "Voeg idee samen": ["Voeg lijst toe", "Probeer idee"], "Probeer idee": ["Voeg plan toe"] } } },
   conflict: { title: G.goalConflict, text: G.goalConflictText, picture: { repository: true, working: ["plan.md"], conflicts: ["plan.md"], merging: true, staged: [], branch: "main", branches: { main: ["Begin om 9 uur", "Voeg plan toe"], idee: ["Begin om 10 uur", "Voeg plan toe"] } } },
   branches: { title: G.goalBranches, text: G.goalBranchesText, picture: { repository: true, working: [], staged: [], branch: "idee", branches: { main: ["Voeg lijst toe", "Voeg plan toe"], idee: ["Probeer idee", "Voeg lijst toe", "Voeg plan toe"] } } },
 };
 
+/** The hashes of commits in the picture after the task. A commit that does not exist yet has no hash. */
+const hashesOf = (messages: string[] = [], now: Picture): string[] => {
+  const known = new Map([[now.remote, now.remoteHashes], [now.fetched, now.fetchedHashes], [now.commits, now.hashes]].flatMap(([names = [], hashes = []]) => names.map((name, i) => [name, hashes[i]!] as const)));
+  return messages.map((message) => known.get(message) ?? G.picture.newHash);
+};
+
 export const subject: Subject = {
   checks: {
     isRepository: (wanted: boolean, s) => s.repository === wanted,
     newCommits: (wanted: { is?: number; min?: number }, s, baseline) => within(wanted, s.commits.length - baseline),
+    hasCommit: (message: string, s) => s.commits.some((c) => c.message === message),
     headCommitFiles: (files: string[], s) => JSON.stringify(s.commits[0]?.files ?? []) === JSON.stringify([...files].sort()),
     fileCommitted: (file: string, s) => file in s.headFiles && !has(s.staged, file) && !has(s.working, file),
     fileStaged: (file: string, s) => has(s.staged, file),
@@ -112,7 +122,8 @@ export const subject: Subject = {
       ...(state.branches ? branchPicture(state.branches) : {}),
       ...(conflicts(state).length ? { conflicts: conflicts(state) } : {}),
       ...(state.merging ? { merging: true } : {}),
-      ...(kind === "history" ? { hashes: state.commits.map((c) => c.hash) } : {}),
+      ...(HASHES.includes(kind ?? "") ? { hashes: state.commits.map((c) => c.hash) } : {}),
+      ...(HASHES.includes(kind ?? "") && state.remote ? { fetchedHashes: state.fetched.map((c) => c.hash), remoteHashes: state.remote.commits.map((c) => c.hash) } : {}),
     }),
     draw: renderZones,
     describe: describeZones,
@@ -122,7 +133,7 @@ export const subject: Subject = {
     intro: (kind) => INTRO[kind ?? "basic"] ?? INTRO.basic!,
     /** The commits that are there already keep their hash in the picture of the situation after the task. */
     complete: (after, now) => now.hashes
-      ? { ...after, hashes: (after.commits ?? []).map((message) => now.hashes![now.commits!.indexOf(message)] ?? G.picture.newHash) } : after,
+      ? { ...after, hashes: hashesOf(after.commits, now), ...(after.remote ? { fetchedHashes: hashesOf(after.fetched, now), remoteHashes: hashesOf(after.remote, now) } : {}) } : after,
   },
   comparePlaces: (c) => {
     const [was, is] = c.newIn === "repository" ? [G.picture.compareBefore, G.picture.compareAfter]

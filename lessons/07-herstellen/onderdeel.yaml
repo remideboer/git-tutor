@@ -1,0 +1,27 @@
+id: herstellen
+title: Wijzigingen herstellen
+goal: "Je kunt een verkeerde wijziging herstellen. Je kunt ook uitleggen welk commando daarbij past."
+duration: "60 minuten"
+intro: "Iedereen maakt weleens een verkeerde wijziging of een verkeerde commit. Met Git kun je dat herstellen. Welk commando je nodig hebt, hangt af van de plaats van de wijziging."
+picture: undo
+learningGoals:
+  - id: bestand
+    name: Bestand herstellen
+    text: "Je herstelt een wijziging die nog niet in een commit zit, met `git restore`."
+    exercise: oefenen-verkeerde-wijziging
+  - id: omkeren
+    name: Commit terugdraaien
+    text: "Je draait een commit terug met een nieuwe commit, met `git revert`."
+    exercise: oefenen-oudere-commit
+  - id: teruggaan
+    name: Teruggaan naar een commit
+    text: "Je gaat terug naar een oudere commit met `git reset`. Je legt uit wat `--soft`, `--mixed` en `--hard` doen."
+    exercise: oefenen-splitsen
+  - id: kiezen
+    name: Het goede commando
+    text: "Je legt uit wanneer je `git revert` gebruikt en wanneer je `git reset` gebruikt."
+    exercise: oefenen-gedeeld-of-niet
+explanation: [1-restore, 2-restore-staged, 3-revert, 4-reset-soft, 5-reset-mixed, 6-reset-hard, 7-gedeelde-commit]
+practice: [1-verkeerde-wijziging, 2-niet-in-commit, 3-oudere-commit, 4-vergeten-bestand, 5-splitsen, 6-proef-weg, 7-gedeeld-of-niet]
+challenges: [theater, dierentuin]
+nextStep: "Je hebt alle leerdoelen van Wijzigingen herstellen gehaald. Het volgende onderdeel gaat over GitLab."

@@ -22,6 +22,8 @@ export interface SubjectState {
 export type SubjectCheck =
   | { isRepository: boolean }
   | { newCommits: { is?: number; min?: number } }
+  /** A commit with exactly this message belongs to the current branch. */
+  | { hasCommit: string }
   | { headCommitFiles: string[] }
   | { fileCommitted: string }
   | { fileStaged: string }
@@ -85,6 +87,9 @@ export interface SubjectPicture {
   merging?: boolean;
   /** The current branch. */
   branch?: string;
-  /** The short hash of every commit in the picture. Only the section about history shows them. */
+  /** The short hash of every commit in the picture. Only the sections about history and undoing show them. */
   hashes?: string[];
+  /** The same for the commits in `fetched` and `remote`. */
+  fetchedHashes?: string[];
+  remoteHashes?: string[];
 }

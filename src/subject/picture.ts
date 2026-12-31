@@ -7,6 +7,8 @@ import { G } from "./text.ts";
 
 const ZONES = ["working", "staged", "repository"] as const;
 
+const withHashes = (messages: string[], hashes: string[] = []) => messages.map((c, i) => (hashes[i] ? `${hashes[i]} ${c}` : c)).join("; ");
+
 /** The same information as the picture, for screen readers and for students who prefer text. */
 export function describeZones(p: Picture): string[] {
   const names = (list: string[] | undefined) => (list?.length ? listWords(list) : T.picture.empty);
@@ -20,15 +22,15 @@ export function describeZones(p: Picture): string[] {
       ...(p.branch ? [fill(G.picture.altCurrent, { name: name(p.branch) })] : []),
     ].map((line) => line.replaceAll("\u200b", ""));
   }
-  const remote = p.remote ? [fill(G.picture.altRemote, { commits: p.remote.length ? p.remote.join("; ") : G.picture.emptyRepository })] : [];
+  const remote = p.remote ? [fill(G.picture.altRemote, { commits: p.remote.length ? withHashes(p.remote, p.remoteHashes) : G.picture.emptyRepository })] : [];
   if (p.repository === false) return p.remote ? [G.picture.altNoClone, ...remote] : [fill(G.picture.altFiles, { files: names(p.working) }), G.picture.altNone];
   return [
     fill(G.picture.altWorking, { files: names(p.working) }),
     fill(G.picture.altStaged, { files: names(p.staged) }),
     p.commits?.length
-      ? fill(G.picture.altCommits, { commits: p.commits.map((c, i) => (p.hashes?.[i] ? `${p.hashes[i]} ${c}` : c)).join("; ") })
+      ? fill(G.picture.altCommits, { commits: withHashes(p.commits, p.hashes) })
       : `${fill(G.picture.altCommits, { commits: G.picture.emptyRepository })}`,
-    ...(p.fetched?.length ? [fill(G.picture.altFetched, { commits: p.fetched.join("; ") })] : []), ...remote,
+    ...(p.fetched?.length ? [fill(G.picture.altFetched, { commits: withHashes(p.fetched, p.fetchedHashes) })] : []), ...remote,
   ];
 }
 
@@ -38,7 +40,7 @@ export function renderZones(p: Picture, narrow: boolean): string {
   const gap = narrow ? 10 : 14, missing = p.repository === false;
   const working = p.working ?? [], staged = p.staged ?? [], fetched = p.fetched?.length ?? 0, history = [...(p.fetched ?? []), ...(p.commits ?? [])], lists = [working, staged, history];
   // With a hash in front of the message, the last box needs more room.
-  const width = (i: number) => narrow ? NARROW : 172 + (i === 2 ? (p.hashes ? 84 : p.remote ? 48 : 0) : 0);
+  const width = (i: number) => narrow ? NARROW : 172 + (i === 2 ? (p.hashes ? 110 : p.remote ? 48 : 0) : 0);
   const rows = lists.map((l) => Math.max(1, Math.min(l.length, MAX_ROWS + 1)));
   const height = (i: number) => 48 + (narrow ? rows[i]! : Math.max(...rows)) * 32;
   const before = (i: number, size: (n: number) => number) => [0, 1, 2].slice(0, i).reduce((sum, n) => sum + size(n) + gap, 0);
@@ -54,13 +56,13 @@ export function renderZones(p: Picture, narrow: boolean): string {
     `<rect class="file ${ZONES[i]}" x="${x(i) + 12}" y="${y(i) + 38 + row * 32}" width="${width(i) - 24}" height="26" rx="3"/>` +
     `<text x="${x(i) + 22}" y="${y(i) + 56 + row * 32}">${escapeHtml(shorten(name, narrow ? 40 : 19))}</text>`).join("") + rest(i, list);
   // An open circle is a fetched commit: it is in the repository, but not in the files yet.
-  const commits = (list: string[], open = fetched, left = x(2), top = y(2), max = narrow ? (p.hashes ? 30 : 39) : p.hashes ? 20 : p.remote ? 24 : 18) => {
+  const commits = (list: string[], open = fetched, left = x(2), top = y(2), max = narrow ? (p.hashes ? 30 : 39) : p.hashes ? 24 : p.remote ? 24 : 18, hashes = p.hashes && [...(p.fetchedHashes ?? []), ...p.hashes]) => {
     const shown = list.slice(0, MAX_ROWS);
     const line = shown.length > 1 ? `<path class="line repository" d="M${left + 22} ${top + 51}V${top + 51 + (shown.length - 1) * 32}"/>` : "";
     return line + shown.map((message, row) =>
       `<circle class="commit repository${row < open ? " fetched" : ""}" cx="${left + 22}" cy="${top + 51 + row * 32}" r="8"/>` +
-      (p.hashes ? `<text class="hash" x="${left + 38}" y="${top + 56 + row * 32}">${escapeHtml(p.hashes[row] ?? "")}</text>` : "") +
-      `<text x="${left + 38 + (p.hashes ? 68 : 0)}" y="${top + 56 + row * 32}">${escapeHtml(shorten(message, max))}</text>`).join("") +
+      (hashes ? `<text class="hash" x="${left + 38}" y="${top + 56 + row * 32}">${escapeHtml(hashes[row] ?? "")}</text>` : "") +
+      `<text x="${left + 38 + (hashes ? 68 : 0)}" y="${top + 56 + row * 32}">${escapeHtml(shorten(message, max))}</text>`).join("") +
       (list.length > MAX_ROWS ? `<text class="quiet" x="${left + 12}" y="${top + 56 + MAX_ROWS * 32}">${fill(T.picture.more, { n: list.length - MAX_ROWS })}</text>` : "");
   };
   const right = x(narrow ? 0 : 2) + width(2), end = y(2) + height(2);
@@ -68,7 +70,7 @@ export function renderZones(p: Picture, narrow: boolean): string {
   const far = p.remote ?? [], farHeight = 48 + Math.max(1, Math.min(far.length, MAX_ROWS + 1)) * 32, farTop = end + 22;
   const farBox = p.remote ? `<rect class="zone repository" x="1" y="${farTop + 1}" width="${right - 1}" height="${farHeight - 2}" rx="6"/><rect class="zone repository edge" x="5" y="${farTop + 5}" width="${right - 9}" height="${farHeight - 10}" rx="4"/>` +
     `<text class="zone-name repository" x="16" y="${farTop + 26}">${G.picture.remote}</text>` +
-    (far.length ? commits(far, 0, 4, farTop, narrow ? 38 : 60) : `<text class="quiet" x="16" y="${farTop + 56}">${G.picture.emptyRepository}</text>`) : "";
+    (far.length ? commits(far, 0, 4, farTop, narrow ? (p.remoteHashes ? 29 : 38) : 60, p.remoteHashes) : `<text class="quiet" x="16" y="${farTop + 56}">${G.picture.emptyRepository}</text>`) : "";
   const gone = missing && !!p.remote;
   return frame(narrow, right + 1, (p.remote ? farTop + farHeight : end) + 1, describeZones(p),
     zone(0, G.picture.working, gone) + zone(1, G.picture.staged, missing) + zone(2, G.picture.repository, missing) +
@@ -167,6 +169,9 @@ export function describeGitChange(before: RepoState, now: RepoState, lines: stri
     const joined = now.commits.filter((c) => known.has(c.hash) && !before.commits.some((b) => b.hash === c.hash));
     for (const c of joined.reverse()) lines.push(fill(G.change.joined, { message: c.message, branch }));
   }
+  // `git reset` moves the branch back. After switching, the other commits still belong to their own branch.
+  const gone = before.commits.filter((c) => !now.commits.some((n) => n.hash === c.hash)), still = new Set((now.branches?.list ?? []).flatMap((b) => b.commits).map((c) => c.hash));
+  if (branch === before.branches?.current) for (const c of gone) if (!still.has(c.hash)) lines.push(fill(G.change.gone, { message: c.message }));
   for (const c of fresh.reverse()) lines.push(parents(c.hash).length > 1 ? fill(G.change.merge, { message: c.message }) : fill(remote?.commits.some((r) => r.hash === c.hash) && !elsewhere.length ? G.change.pulled : G.change.commit, { message: c.message, files: listWords(c.files) }));
   const conflicts = (state: RepoState) => paths(state.working.filter((f) => f.status === "conflict"));
   const clash = conflicts(now).filter((f) => !conflicts(before).includes(f)), solved = conflicts(before).filter((f) => !conflicts(now).includes(f));
@@ -181,5 +186,7 @@ export function describeGitChange(before: RepoState, now: RepoState, lines: stri
   const brought = now.fetched.filter((c) => !before.fetched.some((b) => b.hash === c.hash));
   lines.push(...brought.reverse().map((c) => fill(G.change.fetched, { message: c.message })), ...elsewhere);
   if (removed.length && !fresh.length) lines.push(...removed.map((f) => fill(G.change.unstaged, { files: f })));
+  const cleaned = paths(before.working).filter((f) => ![...paths(now.working), ...paths(now.staged)].includes(f));
+  if (cleaned.length && !fresh.length && !before.merging) lines.push(...cleaned.map((f) => fill(G.change.cleaned, { files: f })));
   return lines;
 }

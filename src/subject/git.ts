@@ -145,6 +145,8 @@ export function branchPicture({ current, list }: NonNullable<RepoState["branches
   return { branches: Object.fromEntries(list.map((b) => [b.name, b.commits.map((c) => texts.get(c.hash)!)])), parents: Object.fromEntries(commits.map((c) => [texts.get(c.hash)!, (c.parents ?? []).map((p) => texts.get(p)!)])), ...(current ? { branch: current } : {}) };
 }
 
-/** Texts and demo commands can name a commit of the practice repository: {hash1} is the newest commit. */
+/** Texts and demo commands can name a commit of the practice repository: {hash1} is the newest commit, {hash:Voeg plan toe} the one with that message. */
 export const fillHashes = (text: string, state: RepoState | undefined): string =>
-  text.replace(/\{hash(\d)\}/g, (all, n: string) => state?.commits[Number(n) - 1]?.hash ?? all);
+  text.replace(/\{hash(\d)\}/g, (all, n: string) => state?.commits[Number(n) - 1]?.hash ?? all)
+    // A commit that has left the branch has no hash in the picture any more.
+    .replace(/\{hash:([^}]+)\}/g, (all, message: string) => (state ? [...state.commits, ...state.fetched].find((c) => c.message === message)?.hash ?? "hash" : all));

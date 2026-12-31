@@ -1,0 +1,117 @@
+id: challenge-dierentuin
+title: Herstel het werk van een dierentuin
+learningGoals: [bestand, omkeren, teruggaan, kiezen]
+setup:
+  - remote: dierentuin
+  - teammate: { write: { path: dieren.md, text: "Dier: aap\nDier: leeuw\n" }, commit: "Voeg dieren toe" }
+  - teammate: { write: { path: open.md, text: "Open: 9 uur\n" }, commit: "Voeg tijd toe" }
+  - teammate: { write: { path: open.md, text: "Open: 21 uur\n" }, commit: "Verander tijd" }
+  - clone: true
+  - write: { path: pinguin.md, text: "Pinguin: Pim\n" }
+  - stage: pinguin.md
+  - commit: "Voeg pinguin toe"
+  - write: { path: dieren.md, text: "Dier: aap\n" }
+do:
+  what: "Er zijn drie dingen misgegaan. Eerst `dieren.md`: de regel `Dier: leeuw` is per ongeluk verwijderd. Haal die wijziging weg. Daarna de commit `Voeg pinguin toe`: die maakte je te vroeg. Die commit mag niet meer bij je branch horen. `pinguin.md` moet wel blijven en mag niet klaarstaan. Als laatste de commit `Verander tijd`: daardoor staat er `Open: 21 uur` in `open.md`. Zorg dat er op de remote weer `Open: 9 uur` staat."
+  where: "In de terminal, onder aan je scherm. De huidige map is `dierentuin`. Kijk in de afbeelding welke commits op de remote staan. Bedenk zelf welke stappen je doet."
+  result: "In het vak repository en het vak remote van de afbeelding staan dezelfde 4 commits. In het vak working directory staat alleen `pinguin.md`."
+check:
+  all:
+    - { hasCommit: "Verander tijd" }
+    - { not: { hasCommit: "Voeg pinguin toe" } }
+    - { fileInWorkingDirectory: pinguin.md }
+    - { not: { fileStaged: pinguin.md } }
+    - { not: { filePending: dieren.md } }
+    - { headFileContains: { path: dieren.md, text: "Dier: leeuw" } }
+    - { pushed: true }
+    - { remoteFileContains: { path: open.md, text: "Open: 9 uur" } }
+    - { newCommits: { is: 0 } }
+diagnose:
+  - when: { remoteFileContains: { path: pinguin.md, text: Pim } }
+    text: "`Voeg pinguin toe` staat nu op de remote. Die commit was alleen van jou. Klik boven in dit scherm op Herstel oefenmap en begin opnieuw."
+  - when: { not: { fileExists: pinguin.md } }
+    text: "`pinguin.md` is weg. Dat bestand moest blijven. Klik boven in dit scherm op Herstel oefenmap en begin opnieuw."
+  - when: { not: { hasCommit: "Verander tijd" } }
+    text: "`Verander tijd` hoort niet meer bij je branch, maar staat nog wel op de remote. Die commit is al gedeeld. Klik boven in dit scherm op Herstel oefenmap en begin opnieuw."
+  - when: { hasCommit: "Voeg pinguin toe" }
+    text: "In het vak repository van de afbeelding staat nog `Voeg pinguin toe`. Staat die commit ook in het vak remote?"
+  - when: { fileStaged: pinguin.md }
+    text: "`pinguin.md` staat klaar in het vak staging area van de afbeelding. Haal het bestand daaruit."
+  - when: { filePending: dieren.md }
+    text: "In de afbeelding staat nog een wijziging in `dieren.md`. Die wijziging zit nog niet in een commit. Welk commando past daarbij?"
+  - when: { not: { headFileContains: { path: open.md, text: "Open: 9 uur" } } }
+    text: "In `open.md` staat nog `Open: 21 uur`. De commit `Verander tijd` staat ook op de remote. Welk commando past daarbij?"
+  - when: { pushed: false }
+    text: "In je eigen repository klopt de tijd. In het vak remote van de afbeelding staat je nieuwste commit nog niet."
+  - when: { not: { headFileContains: { path: dieren.md, text: "Dier: leeuw" } } }
+    text: "In `dieren.md` ontbreekt `Dier: leeuw` nog. Klik boven in dit scherm op Herstel oefenmap en begin opnieuw."
+  - when: { not: { newCommits: { is: 0 } } }
+    text: "In het vak repository van de afbeelding staan geen 4 commits. Klik boven in dit scherm op Herstel oefenmap en begin opnieuw."
+success: "In `dieren.md` staat `Dier: leeuw` weer. `pinguin.md` zit niet meer in een commit. Op de remote staat weer `Open: 9 uur`."
+questions:
+  - text: "Waarom gebruik je voor `Voeg pinguin toe` niet `--hard`?"
+    options:
+      - { text: "Dan is `pinguin.md` ook weg.", correct: true, feedback: "Je wilde het bestand houden. Alleen de commit was te vroeg." }
+      - { text: "Met `--hard` blijft de commit bestaan.", feedback: "Ook met `--hard` hoort de commit niet meer bij je branch." }
+      - { text: "`--hard` werkt alleen met een remote.", feedback: "`--hard` werkt ook zonder remote." }
+  - text: "Je nieuwste commit heeft het bericht: {message}. Waarom was die extra commit nodig?"
+    options:
+      - { text: "Elke wijziging heeft een extra commit nodig.", feedback: "`dieren.md` herstelde je zonder commit." }
+      - { text: "`Verander tijd` was al gedeeld met je team.", correct: true, feedback: "Met een nieuwe commit krijgt iedereen de goede tijd." }
+  - text: "Wat is er gebeurd met de verkeerde wijziging in `dieren.md`?"
+    options:
+      - { text: "Git heeft die bewaard in een commit.", feedback: "De wijziging zat nog niet in een commit." }
+      - { text: "Die wijziging is weg.", correct: true, feedback: "Git heeft geen kopie van een wijziging zonder commit." }
+help:
+  question: "Welke drie dingen moet je herstellen? In welk vak staat elk ding?"
+  look: "Vergelijk in de afbeelding het vak repository met het vak remote. Welke commit staat maar in één vak?"
+  hint: "Bepaal per wijziging of er een commit van is. Is die commit al gedeeld?"
+  choice:
+    text: "De commit `Voeg pinguin toe` moet weg, maar `pinguin.md` blijft. Wat past daarbij?"
+    options:
+      - { text: "`git revert`", feedback: "Dan is `pinguin.md` weg en komt er een extra commit bij." }
+      - { text: "`git reset --mixed`", correct: true, feedback: "`pinguin.md` staat daarna in de working directory." }
+      - { text: "`git reset --hard`", feedback: "Dan is `pinguin.md` weg." }
+  smallerStep: "Herstel eerst alleen `dieren.md`. Kijk of het bestand weg is uit het vak working directory van de afbeelding."
+demo:
+  - command: git restore dieren.md
+    explain: "`dieren.md` staat niet meer in het vak working directory van de afbeelding."
+  - command: git reset --mixed {hash:Verander tijd}
+    explain: "`Voeg pinguin toe` stond niet op de remote. De commit is weg en `pinguin.md` is er nog."
+  - command: git revert --no-edit {hash:Verander tijd}
+    explain: "`Verander tijd` staat wel op de remote. Daarom komt er een nieuwe commit die het omgekeerde doet."
+  - command: git push
+    explain: "De nieuwe commit staat nu ook op de remote."
+followUp:
+  title: Herstel het werk van een zwembad
+  setup:
+    - remote: zwembad
+    - teammate: { write: { path: bad.md, text: "Bad: groot\nDiepte: 2 meter\n" }, commit: "Voeg bad toe" }
+    - teammate: { write: { path: bad.md, text: "Bad: groot\nDiepte: 20 meter\n" }, commit: "Verander diepte" }
+    - clone: true
+    - write: { path: glijbaan.md, text: "Glijbaan: rood\n" }
+    - stage: glijbaan.md
+    - commit: "Voeg glijbaan toe"
+  steps:
+    - question:
+        text: "`Voeg glijbaan toe` is te vroeg gemaakt. Het bestand wil je houden. Welke optie past daarbij?"
+        options:
+          - { text: "`--mixed`", correct: true, feedback: "`glijbaan.md` staat daarna in de working directory." }
+          - { text: "`--hard`", feedback: "Dan is `glijbaan.md` weg." }
+      do:
+        what: "Zorg dat `Voeg glijbaan toe` niet meer bij je branch hoort. `glijbaan.md` moet in de working directory staan."
+        where: "In de terminal, onder aan je scherm. De huidige map is `zwembad`."
+        result: "In het vak working directory van de afbeelding staat `glijbaan.md`."
+      check: { all: [{ newCommits: { is: -1 } }, { fileInWorkingDirectory: glijbaan.md }, { nothingStaged: true }] }
+      hint: "Typ `git reset --mixed {hash:Verander diepte}` in de terminal."
+    - question:
+        text: "`Verander diepte` staat ook in het vak remote. Welk commando past daarbij?"
+        options:
+          - { text: "`git reset`", feedback: "Op de remote blijft de commit dan staan." }
+          - { text: "`git revert`", correct: true, feedback: "Er komt een nieuwe commit die je kunt delen." }
+      do:
+        what: "Draai `Verander diepte` terug. Zet de nieuwe commit daarna op de remote."
+        where: "In de terminal, onder aan je scherm. De huidige map is `zwembad`."
+        result: "In het vak remote van de afbeelding staan 3 commits."
+      check: { all: [{ pushed: true }, { hasCommit: "Verander diepte" }, { remoteFileContains: { path: bad.md, text: "Diepte: 2 meter" } }] }
+      hint: "Typ `git revert --no-edit {hash:Verander diepte}` en daarna `git push`."

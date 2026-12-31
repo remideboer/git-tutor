@@ -1,0 +1,72 @@
+id: oefenen-verkeerde-wijziging
+title: Herstel alleen het goede bestand
+learningGoals: [bestand]
+setup:
+  - init: true
+  - write: { path: les.md, text: "Les: Git\nLokaal: 12\nDocent: Kim\n" }
+  - write: { path: toets.md, text: "Toets: Git\nDatum: 5 mei\nTijd: 9 uur\n" }
+  - stage: les.md
+  - stage: toets.md
+  - commit: "Voeg rooster toe"
+  - write: { path: les.md, text: "Les: Git\nLokaal: 14\nDocent: Kim\n" }
+  - write: { path: toets.md, text: "Toets: Git\nTijd: 9 uur\n" }
+do:
+  what: "Twee bestanden hebben een wijziging. In één bestand is per ongeluk een regel verwijderd. Typ `git diff` en zoek welk bestand dat is. Haal alleen de wijziging in dat bestand weg. De wijziging in het andere bestand moet blijven."
+  where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+  result: "In het vak working directory van de afbeelding staat nog één bestand."
+after: { working: [les.md], staged: [], commits: ["Voeg rooster toe"] }
+check:
+  all:
+    - { not: { filePending: toets.md } }
+    - { workingFileContains: { path: toets.md, text: "Datum: 5 mei" } }
+    - { fileInWorkingDirectory: les.md }
+    - { workingFileContains: { path: les.md, text: "Lokaal: 14" } }
+    - { newCommits: { is: 0 } }
+diagnose:
+  - when: { newCommits: { min: 1 } }
+    text: "Er is een nieuwe commit. In deze oefening maak je geen commit. Klik boven in dit scherm op Herstel oefenmap en begin opnieuw."
+  - when: { not: { filePending: les.md } }
+    text: "De wijziging in `les.md` is ook weg. Die moest blijven. Klik boven in dit scherm op Herstel oefenmap en begin opnieuw."
+  - when: { any: [{ fileStaged: les.md }, { fileStaged: toets.md }] }
+    text: "In het vak staging area van de afbeelding staat een bestand. Haal het daaruit met `git restore --staged`."
+  - when: { filePending: toets.md }
+    text: "`toets.md` staat nog in het vak working directory van de afbeelding. Lees in `git diff` welke regel daar weg is."
+success: "In `toets.md` staat de regel `Datum: 5 mei` weer. De wijziging in `les.md` is er nog."
+help:
+  question: "Welke regel begint in `git diff` met `-`, zonder een regel met `+` erbij?"
+  look: "Typ `git diff`. Achter `+++ b/` staat de naam van het bestand. Zie je onderaan `:`? Druk dan op `q` om te stoppen."
+  hint: "Bij een verwijderde regel staat alleen een `-`. Bij een veranderde regel staan een `-` en een `+`."
+  choice:
+    text: "In welk bestand is een regel verwijderd?"
+    options:
+      - { text: "`les.md`", feedback: "In `les.md` is een regel veranderd: `Lokaal: 12` is nu `Lokaal: 14`." }
+      - { text: "`toets.md`", correct: true, feedback: "De regel `Datum: 5 mei` is weg. Herstel dit bestand." }
+  smallerStep: "Typ eerst alleen `git diff` en schrijf op in welk bestand `Datum: 5 mei` weg is."
+demo:
+  - command: git diff
+    explain: "Voor `Datum: 5 mei` staat een `-`. Er staat geen regel met `+` bij. Die regel is dus verwijderd uit `toets.md`."
+  - command: git restore toets.md
+    explain: "In `toets.md` staat de regel weer. `les.md` staat nog in het vak working directory van de afbeelding."
+followUp:
+  title: Herstel een spel
+  setup:
+    - init: true
+    - write: { path: regels.md, text: "Spelers: 4\nBeurt: 1 minuut\n" }
+    - write: { path: kaart.md, text: "Kaart: draak\nKracht: 5\n" }
+    - stage: regels.md
+    - stage: kaart.md
+    - commit: "Voeg spel toe"
+    - write: { path: regels.md, text: "Spelers: 4\nBeurt: 2 minuten\n" }
+    - write: { path: kaart.md, text: "Kracht: 5\n" }
+  steps:
+    - question:
+        text: "Je typt `git restore kaart.md`. Wat gebeurt er met `regels.md`?"
+        options:
+          - { text: "`regels.md` blijft hetzelfde.", correct: true, feedback: "`git restore` verandert alleen het bestand dat je noemt." }
+          - { text: "Ook `regels.md` wordt hersteld.", feedback: "`regels.md` staat niet in het commando." }
+      do:
+        what: "In `kaart.md` is de regel `Kaart: draak` verwijderd. Haal die wijziging weg. De wijziging in `regels.md` moet blijven."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+        result: "In het vak working directory van de afbeelding staat alleen `regels.md`."
+      check: { all: [{ not: { filePending: kaart.md } }, { workingFileContains: { path: regels.md, text: "2 minuten" } }] }
+      hint: "Typ `git restore kaart.md` in de terminal."

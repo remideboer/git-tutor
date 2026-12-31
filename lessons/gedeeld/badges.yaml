@@ -79,3 +79,15 @@ badges:
     icon: jigsaw-piece
     author: Lorc
     tasks: [uitleg-conflict-afmaken]
+  - id: teruggedraaid
+    title: Teruggedraaid
+    description: "Deze badge krijg je als je voor het eerst een commit terugdraait."
+    icon: anticlockwise-rotation
+    author: Delapouite
+    tasks: [uitleg-revert]
+  - id: bewust-hersteld
+    title: Bewust hersteld
+    description: "Deze badge krijg je als je zelf bepaalt welk commando bij een vergissing past."
+    icon: shield-reflect
+    author: Lorc
+    tasks: [oefenen-gedeeld-of-niet]

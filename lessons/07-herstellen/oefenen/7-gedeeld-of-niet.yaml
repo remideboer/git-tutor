@@ -1,0 +1,77 @@
+id: oefenen-gedeeld-of-niet
+title: Bepaal zelf welk commando past
+learningGoals: [kiezen, teruggaan]
+setup:
+  - remote: club
+  - teammate: { write: { path: club.md, text: "Club: schaken\n" }, commit: "Voeg club toe" }
+  - teammate: { write: { path: leden.md, text: "Leden: 12\n" }, commit: "Voeg leden toe" }
+  - clone: true
+  - write: { path: mop.md, text: "Mop: volgt nog\n" }
+  - stage: mop.md
+  - commit: "Voeg mop toe"
+do:
+  what: "De commit `Voeg mop toe` was een vergissing. `mop.md` is niet meer nodig. Kijk in de afbeelding of `Voeg mop toe` ook op de remote staat. Herstel de vergissing. Er mag alleen een extra commit bij komen als dat echt nodig is. Beantwoord daarna de vraag."
+  where: "In de terminal, onder aan je scherm. De huidige map is `club`."
+  result: "`mop.md` is weg. In het vak repository van de afbeelding staat `Voeg mop toe` niet meer."
+after: { working: [], staged: [], commits: ["Voeg leden toe", "Voeg club toe"], remote: ["Voeg leden toe", "Voeg club toe"] }
+check:
+  all:
+    - { newCommits: { is: -1 } }
+    - { hasCommit: "Voeg leden toe" }
+    - { not: { fileExists: mop.md } }
+    - { not: { filePending: mop.md } }
+ask:
+  text: "Waarom mag je hier `git reset` gebruiken?"
+  options:
+    - { text: "`Voeg mop toe` staat niet op de remote.", correct: true, feedback: "Alleen jij had deze commit. Er is dus geen extra commit nodig." }
+    - { text: "`Voeg mop toe` is de nieuwste commit.", feedback: "Ook de nieuwste commit kan al gedeeld zijn. Kijk altijd in het vak remote." }
+    - { text: "`mop.md` is een klein bestand.", feedback: "De grootte van een bestand maakt niet uit." }
+needs:
+  - { state: { all: [{ newCommits: { is: -1 } }, { not: { fileExists: mop.md } }] }, text: "Herstel eerst de vergissing. Klik daarna nog een keer op je antwoord." }
+diagnose:
+  - when: { remoteFileContains: { path: mop.md, text: Mop } }
+    text: "`Voeg mop toe` staat nu op de remote. Klik boven in dit scherm op Herstel oefenmap en begin opnieuw."
+  - when: { newCommits: { min: 1 } }
+    text: "`mop.md` is weg, maar er is een extra commit. `Voeg mop toe` stond nog niet op de remote. Het kon dus zonder extra commit. Klik boven in dit scherm op Herstel oefenmap en begin opnieuw."
+  - when: { not: { hasCommit: "Voeg leden toe" } }
+    text: "`Voeg leden toe` hoort ook niet meer bij je branch. Die commit staat op de remote en moest blijven. Klik boven in dit scherm op Herstel oefenmap en begin opnieuw."
+  - when: { hasCommit: "Voeg mop toe" }
+    text: "`Voeg mop toe` staat nog in het vak repository van de afbeelding. Staat die commit ook in het vak remote?"
+  - when: { fileExists: mop.md }
+    text: "De commit is weg, maar `mop.md` staat nog in je map. Klik boven in dit scherm op Herstel oefenmap en begin opnieuw. Gebruik nu een optie die ook de wijziging weghaalt."
+success: "`Voeg mop toe` hoort niet meer bij je branch. Er is geen extra commit nodig geweest."
+help:
+  question: "Staat `Voeg mop toe` in één vak of in twee vakken van de afbeelding?"
+  look: "Vergelijk in de afbeelding het vak repository met het vak remote. Welke commit staat maar in één vak?"
+  hint: "Een commit die alleen jij hebt, mag je van je branch halen. Een gedeelde commit draai je terug."
+  choice:
+    text: "`Voeg mop toe` staat niet op de remote. Je hebt `mop.md` niet meer nodig. Wat past het best?"
+    options:
+      - { text: "`git revert`", feedback: "Dat kan, maar dan komt er een extra commit bij. Dat is hier niet nodig." }
+      - { text: "`git reset --hard`", correct: true, feedback: "Gebruik de hash van de commit waar je naar terug wilt." }
+      - { text: "`git restore`", feedback: "De wijziging zit al in een commit." }
+  smallerStep: "Schrijf eerst op welke commits in het vak remote van de afbeelding staan."
+demo:
+  - command: git reset --hard {hash:Voeg leden toe}
+    explain: "`Voeg mop toe` hoort niet meer bij je branch en `mop.md` is weg. Je repository en de remote hebben weer dezelfde commits."
+followUp:
+  title: Herstel een vergissing voor een koor
+  setup:
+    - remote: koor
+    - teammate: { write: { path: koor.md, text: "Koor: zon\n" }, commit: "Voeg koor toe" }
+    - clone: true
+    - write: { path: test.md, text: "Test: 1 2 3\n" }
+    - stage: test.md
+    - commit: "Voeg test toe"
+  steps:
+    - question:
+        text: "`Voeg test toe` staat niet in het vak remote. Welk commando past daarbij?"
+        options:
+          - { text: "`git reset`", correct: true, feedback: "Alleen jij hebt deze commit." }
+          - { text: "`git push`", feedback: "Dan deel je de vergissing met je team." }
+      do:
+        what: "Zorg dat `Voeg test toe` niet meer bij je branch hoort. `test.md` moet ook weg zijn."
+        where: "In de terminal, onder aan je scherm. De huidige map is `koor`."
+        result: "In het vak repository van de afbeelding staat alleen `Voeg koor toe`."
+      check: { all: [{ newCommits: { is: -1 } }, { not: { fileExists: test.md } }] }
+      hint: "Typ `git reset --hard {hash:Voeg koor toe}` in de terminal."

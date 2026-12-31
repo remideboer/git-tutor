@@ -21,7 +21,7 @@ Each operation gets its own section. A section builds only on earlier sections.
 | 4. Branches | making branches and switching | ready |
 | 5. Mergen | fast-forward, merge commit, changes in the same file, deleting a branch | ready |
 | 6. Merge conflicten oplossen | how a conflict starts, reading, solving, stopping a merge | ready |
-| 7. Wijzigingen herstellen | restore, revert, reset (soft, mixed, hard) and when to choose which | to do |
+| 7. Wijzigingen herstellen | restore, revert, reset (soft, mixed, hard) and when to choose which | ready |
 | 8. GitLab | access token, issue, merge request, review | to do; first ask who reviews: a fellow student, the teacher or a prepared review |
 | 9. Final assignment | the complete workflow | to do |
 

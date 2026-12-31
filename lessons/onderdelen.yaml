@@ -8,6 +8,6 @@ sections:
   - { id: branches, title: Branches, folder: 04-branches }
   - { id: mergen, title: Mergen, folder: 05-mergen }
   - { id: conflicten, title: Merge conflicten oplossen, folder: 06-conflicten }
-  - { id: herstellen, title: Wijzigingen herstellen }
+  - { id: herstellen, title: Wijzigingen herstellen, folder: 07-herstellen }
   - { id: gitlab, title: GitLab }
   - { id: eindopdracht, title: Eindopdracht }

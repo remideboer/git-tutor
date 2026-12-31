@@ -15,6 +15,9 @@ In `needs`, `ran` works for `status`, `diff`, `log`, `show` and `branch` without
   text, answer and `demo` command. Not in the terminal text of `explainOutput`: say there that the student's hash is different.
 - A question can have an `output`: text from the terminal that belongs to the question. Not translated or checked for words.
 
+- `{hash:Voeg plan toe}` is the hash of the commit with this message, also when its place changes. Use it where a student can remove commits.
+  When the commit no longer belongs to the branch, the text shows the word `hash`.
+
 ## Remote
 
 `picture: remote` in `onderdeel.yaml` adds a box for the remote. A fetched commit that is not in the files yet has an open circle.
@@ -86,6 +89,16 @@ After a branch is deleted, `merged` is false. Check the content then, with `bran
 
 `after` can hold `conflicts: [a.md]` (also list the file in `working`) and `merging: true`.
 A file can be added with the signs `<<<<<<<`, `=======` and `>>>>>>>` still in it. Always check that these are gone.
+
+## Undoing
+
+`picture: undo` in `onderdeel.yaml` shows the normal boxes with the hash of each commit, also on the remote. Only the introduction is different from `history`.
+
+| Check | True when |
+|---|---|
+| `hasCommit: Voeg plan toe` | a commit with exactly this message belongs to the current branch |
+
+`git revert` needs `--no-edit` in the practice terminal, because the editor is off. Without it Git stops with the change in the staging area.
 
 ## Checks
 

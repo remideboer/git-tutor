@@ -1,0 +1,129 @@
+id: challenge-theater
+title: Herstel het werk van een theater
+learningGoals: [bestand, omkeren, teruggaan, kiezen]
+setup:
+  - remote: theater
+  - teammate: { write: { path: programma.md, text: "Show: circus\nPrijs: 10 euro\n" }, commit: "Voeg programma toe" }
+  - teammate: { write: { path: programma.md, text: "Show: circus\nPrijs: 100 euro\n" }, commit: "Verander prijs" }
+  - clone: true
+  - write: { path: proef.md, text: "Proef: vuur op het podium\n" }
+  - stage: proef.md
+  - commit: "Voeg proef toe"
+  - write: { path: notitie.md, text: "Vraag: is er een pauze?\n" }
+  - stage: notitie.md
+do:
+  what: "Er zijn drie dingen misgegaan. Herstel ze in deze volgorde. Eerst `notitie.md`: dat bestand staat klaar, maar mag niet in een commit. Het bestand moet wel in je map blijven. Daarna de commit `Voeg proef toe`: die mag niet meer bij je branch horen. `proef.md` is niet meer nodig. Als laatste de commit `Verander prijs`: daardoor staat er `Prijs: 100 euro` in `programma.md`. Zorg dat er op de remote weer `Prijs: 10 euro` staat."
+  where: "In de terminal, onder aan je scherm. De huidige map is `theater`. Kijk in de afbeelding welke commits op de remote staan. Bedenk zelf welke stappen je doet."
+  result: "In het vak repository en het vak remote van de afbeelding staan dezelfde 3 commits. In het vak working directory staat alleen `notitie.md`."
+check:
+  all:
+    - { hasCommit: "Verander prijs" }
+    - { not: { hasCommit: "Voeg proef toe" } }
+    - { not: { fileExists: proef.md } }
+    - { pushed: true }
+    - { remoteFileContains: { path: programma.md, text: "Prijs: 10 euro" } }
+    - { fileInWorkingDirectory: notitie.md }
+    - { not: { fileStaged: notitie.md } }
+    - { newCommits: { is: 0 } }
+diagnose:
+  - when: { remoteFileContains: { path: proef.md, text: Proef } }
+    text: "`Voeg proef toe` staat nu op de remote. Die commit was alleen van jou. Klik boven in dit scherm op Herstel oefenmap en begin opnieuw."
+  - when: { fileInHead: notitie.md }
+    text: "`notitie.md` zit nu in een commit. Dat was niet de bedoeling. Klik boven in dit scherm op Herstel oefenmap en begin opnieuw."
+  - when: { not: { fileExists: notitie.md } }
+    text: "`notitie.md` is weg. Het bestand stond nog klaar toen je `--hard` gebruikte. Klik boven in dit scherm op Herstel oefenmap en begin opnieuw. Haal `notitie.md` eerst uit de staging area."
+  - when: { fileStaged: notitie.md }
+    text: "In het vak staging area van de afbeelding staat nog `notitie.md`. Begin met dat bestand."
+  - when: { not: { hasCommit: "Verander prijs" } }
+    text: "`Verander prijs` hoort niet meer bij je branch, maar staat nog wel op de remote. Die commit is al gedeeld. Klik boven in dit scherm op Herstel oefenmap en begin opnieuw."
+  - when: { hasCommit: "Voeg proef toe" }
+    text: "In het vak repository van de afbeelding staat nog `Voeg proef toe`. Staat die commit ook in het vak remote?"
+  - when: { fileExists: proef.md }
+    text: "`Voeg proef toe` is weg uit de afbeelding, maar `proef.md` staat nog in je map. Klik boven in dit scherm op Herstel oefenmap en begin opnieuw."
+  - when: { not: { headFileContains: { path: programma.md, text: "Prijs: 10 euro" } } }
+    text: "In `programma.md` staat nog `Prijs: 100 euro`. De commit `Verander prijs` staat ook op de remote. Welk commando past daarbij?"
+  - when: { pushed: false }
+    text: "In je eigen repository klopt de prijs. In het vak remote van de afbeelding staat je nieuwste commit nog niet."
+  - when: { not: { newCommits: { is: 0 } } }
+    text: "In het vak repository van de afbeelding staan geen 3 commits. Klik boven in dit scherm op Herstel oefenmap en begin opnieuw."
+success: "`notitie.md` staat niet meer klaar. `Voeg proef toe` hoort niet meer bij je branch. Op de remote staat weer `Prijs: 10 euro`."
+questions:
+  - text: "Waarom kon je `Voeg proef toe` met `git reset` weghalen?"
+    options:
+      - { text: "Die commit stond alleen in jouw repository.", correct: true, feedback: "Je team had de commit nog niet. Er was dus geen extra commit nodig." }
+      - { text: "Die commit had maar één bestand.", feedback: "Het aantal bestanden maakt niet uit." }
+      - { text: "Die commit was nieuwer dan `Verander prijs`.", feedback: "Het gaat er niet om hoe nieuw een commit is. Het gaat erom of hij is gedeeld." }
+  - text: "Je nieuwste commit heeft het bericht: {message}. Waarom staat `Verander prijs` nog in de afbeelding?"
+    options:
+      - { text: "`git revert` maakt een nieuwe commit en verwijdert niets.", correct: true, feedback: "De nieuwe commit doet het omgekeerde van `Verander prijs`." }
+      - { text: "`git push` heeft `Verander prijs` teruggezet.", feedback: "`Verander prijs` is nooit weg geweest." }
+  - text: "Waarom staat `notitie.md` nog in je map?"
+    options:
+      - { text: "`git restore --staged` maakt een kopie.", feedback: "`git restore --staged` maakt geen kopie. Het bestand zelf is hetzelfde gebleven." }
+      - { text: "`git restore --staged` verandert alleen de staging area.", correct: true, feedback: "Het bestand in je map blijft hetzelfde." }
+help:
+  question: "Welke drie dingen moet je herstellen? In welk vak staat elk ding?"
+  look: "Vergelijk in de afbeelding het vak repository met het vak remote. Welke commit staat maar in één vak?"
+  hint: "Bepaal per wijziging of er een commit van is. Is die commit al gedeeld?"
+  choice:
+    text: "Welk commando past bij de commit `Verander prijs`?"
+    options:
+      - { text: "`git reset`", feedback: "`Verander prijs` staat ook op de remote. De commit is dus gedeeld." }
+      - { text: "`git revert`", correct: true, feedback: "Zet de nieuwe commit daarna op de remote." }
+      - { text: "`git restore`", feedback: "De wijziging zit al in een commit." }
+  smallerStep: "Haal eerst alleen `notitie.md` uit de staging area. Kijk of het bestand in het vak working directory van de afbeelding staat."
+demo:
+  - command: git restore --staged notitie.md
+    explain: "`notitie.md` staat in het vak working directory van de afbeelding."
+  - command: git reset --hard {hash:Verander prijs}
+    explain: "`Voeg proef toe` stond niet op de remote. Daarom mag de commit weg, met de wijziging."
+  - command: git revert --no-edit {hash:Verander prijs}
+    explain: "`Verander prijs` staat wel op de remote. Daarom komt er een nieuwe commit die het omgekeerde doet."
+  - command: git push
+    explain: "De nieuwe commit staat nu ook op de remote."
+followUp:
+  title: Herstel het werk van een bioscoop
+  setup:
+    - remote: bioscoop
+    - teammate: { write: { path: film.md, text: "Film: Robot\nZaal: 1\n" }, commit: "Voeg film toe" }
+    - teammate: { write: { path: film.md, text: "Film: Robot\nZaal: 99\n" }, commit: "Verander zaal" }
+    - clone: true
+    - write: { path: popcorn.md, text: "Popcorn: blauw\n" }
+    - stage: popcorn.md
+    - commit: "Probeer popcorn"
+    - write: { path: todo.md, text: "Bel de drukker\n" }
+    - stage: todo.md
+  steps:
+    - question:
+        text: "`todo.md` staat klaar, maar mag niet in een commit. Wat gebruik je?"
+        options:
+          - { text: "`git restore --staged`", correct: true, feedback: "Het bestand blijft in je map staan." }
+          - { text: "`git reset --hard`", feedback: "Dan kun je `todo.md` kwijtraken." }
+      do:
+        what: "Haal `todo.md` uit de staging area."
+        where: "In de terminal, onder aan je scherm. De huidige map is `bioscoop`."
+        result: "`todo.md` staat in de afbeelding in het vak working directory."
+      check: { all: [{ not: { fileStaged: todo.md } }, { fileInWorkingDirectory: todo.md }] }
+      hint: "Typ `git restore --staged todo.md` in de terminal."
+    - question:
+        text: "`Probeer popcorn` staat alleen in het vak repository. Wat betekent dat?"
+        options:
+          - { text: "De commit is al gedeeld.", feedback: "Dan stond hij ook in het vak remote." }
+          - { text: "Alleen jij hebt deze commit.", correct: true, feedback: "Je mag hem dus van je branch halen." }
+      do:
+        what: "Zorg dat `Probeer popcorn` niet meer bij je branch hoort. `popcorn.md` moet ook weg zijn."
+        where: "In de terminal, onder aan je scherm. De huidige map is `bioscoop`."
+        result: "In het vak repository van de afbeelding staan 2 commits."
+      check: { all: [{ newCommits: { is: -1 } }, { not: { fileExists: popcorn.md } }] }
+      hint: "Typ `git reset --hard {hash:Verander zaal}` in de terminal."
+    - question:
+        text: "`Verander zaal` staat ook in het vak remote. Wat doe je met die commit?"
+        options:
+          - { text: "Terugdraaien met een nieuwe commit", correct: true, feedback: "Je team krijgt de goede versie met `git pull`." }
+          - { text: "Weghalen met `git reset`", feedback: "Op de remote blijft de commit dan staan." }
+      do:
+        what: "Draai `Verander zaal` terug. Zet de nieuwe commit daarna op de remote."
+        where: "In de terminal, onder aan je scherm. De huidige map is `bioscoop`."
+        result: "In het vak remote van de afbeelding staan 3 commits."
+      check: { all: [{ pushed: true }, { hasCommit: "Verander zaal" }, { remoteFileContains: { path: film.md, text: "Zaal: 1\n" } }] }
+      hint: "Typ `git revert --no-edit {hash:Verander zaal}` en daarna `git push`."

@@ -1,0 +1,70 @@
+id: uitleg-restore
+title: Haal een wijziging weg
+learningGoals: [bestand]
+newConcept: "`git restore`"
+setup:
+  - init: true
+  - write: { path: kamp.md, text: "Kamp: bos\nDag: vrijdag\nEten: pasta\n" }
+  - stage: kamp.md
+  - commit: "Voeg kamp toe"
+  - write: { path: kamp.md, text: "Kamp: bos\nDag: maandag\nEten: pasta\n" }
+do:
+  what: "Typ `git restore kamp.md` en druk op Enter. Open daarna `kamp.md` met de knop hieronder. Beantwoord de vraag."
+  where: "De commando's typ je in de terminal, onder aan je scherm. De huidige map is `oefenmap`. `kamp.md` opent in de editor."
+  result: "In het vak working directory van de afbeelding staat `geen wijzigingen`."
+  openFile: kamp.md
+after: { working: [], staged: [], commits: ["Voeg kamp toe"] }
+check:
+  all:
+    - { not: { filePending: kamp.md } }
+    - { headFileContains: { path: kamp.md, text: "Dag: vrijdag" } }
+    - { newCommits: { is: 0 } }
+ask:
+  text: "Welke dag staat er nu in `kamp.md`?"
+  options:
+    - { text: "`vrijdag`", correct: true, feedback: "Dat staat ook in de commit `Voeg kamp toe`. De wijziging is weg." }
+    - { text: "`maandag`", feedback: "`maandag` was de wijziging. Na `git restore kamp.md` is die wijziging weg." }
+needs:
+  - { state: { not: { filePending: kamp.md } }, text: "Typ eerst `git restore kamp.md` in de terminal en druk op Enter. Klik daarna nog een keer op je antwoord." }
+diagnose:
+  - when: { newCommits: { min: 1 } }
+    text: "De verkeerde wijziging zit nu in een commit. Klik boven in dit scherm op Herstel oefenmap en begin opnieuw."
+  - when: { fileStaged: kamp.md }
+    text: "`kamp.md` staat nu in het vak staging area van de afbeelding. Klik boven in dit scherm op Herstel oefenmap en begin opnieuw."
+  - when: { filePending: kamp.md }
+    text: "In het vak working directory van de afbeelding staat nog `kamp.md`. Typ `git restore kamp.md`."
+success: "De wijziging in `kamp.md` is weg. In `kamp.md` staat weer `Dag: vrijdag`."
+help:
+  question: "In welk vak van de afbeelding staat `kamp.md`?"
+  look: "Lees in de opdracht het commando na `git`. Achter het commando staat de naam van het bestand."
+  hint: "De wijziging staat alleen in je working directory. Je hebt dus geen hash nodig."
+  choice:
+    text: "Welk commando haalt de wijziging weg?"
+    options:
+      - { text: "`git add kamp.md`", feedback: "Dan zet je de wijziging juist klaar." }
+      - { text: "`git restore kamp.md`", correct: true, feedback: "Typ dit commando in de terminal." }
+      - { text: "`git diff kamp.md`", feedback: "Met dit commando bekijk je de wijziging alleen." }
+  smallerStep: "Typ eerst alleen `git restore` en een spatie. Typ daarachter `kamp.md`. Druk daarna op Enter."
+demo:
+  - command: git restore kamp.md
+    explain: "In het vak working directory van de afbeelding staat nu `geen wijzigingen`. In `kamp.md` staat weer `Dag: vrijdag`."
+followUp:
+  title: Herstel een lijst met planten
+  setup:
+    - init: true
+    - write: { path: plant.md, text: "Plant: varen\nWater: 1 keer per week\n" }
+    - stage: plant.md
+    - commit: "Voeg plant toe"
+    - write: { path: plant.md, text: "Plant: varen\nWater: 9 keer per dag\n" }
+  steps:
+    - question:
+        text: "`plant.md` staat in het vak working directory. Wat gebeurt er met de wijziging na `git restore plant.md`?"
+        options:
+          - { text: "De wijziging is weg.", correct: true, feedback: "Git heeft geen kopie van een wijziging zonder commit." }
+          - { text: "De wijziging komt in een commit.", feedback: "`git restore` maakt geen commit." }
+      do:
+        what: "Haal de wijziging in `plant.md` weg."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+        result: "In het vak working directory van de afbeelding staat `geen wijzigingen`."
+      check: { all: [{ not: { filePending: plant.md } }, { newCommits: { is: 0 } }] }
+      hint: "Typ `git restore plant.md` in de terminal."

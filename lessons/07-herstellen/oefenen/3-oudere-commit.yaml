@@ -1,0 +1,80 @@
+id: oefenen-oudere-commit
+title: Draai een oudere commit terug
+learningGoals: [omkeren]
+setup:
+  - init: true
+  - write: { path: winkel.md, text: "Winkel: bloemen\nOpen: 9 uur\n" }
+  - stage: winkel.md
+  - commit: "Voeg winkel toe"
+  - write: { path: winkel.md, text: "Winkel: bloemen\nOpen: 19 uur\n" }
+  - stage: winkel.md
+  - commit: "Verander tijd"
+  - write: { path: bloem.md, text: "Bloem: tulp\n" }
+  - stage: bloem.md
+  - commit: "Voeg tulp toe"
+do:
+  what: "De commit `Verander tijd` is verkeerd. De winkel gaat om 9 uur open. Zoek de hash van `Verander tijd` in de afbeelding. Draai die commit terug. De commit `Voeg tulp toe` moet blijven."
+  where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+  result: "In het vak repository van de afbeelding staan 4 commits."
+after: { working: [], staged: [], commits: ["Revert \"Verander tijd\"", "Voeg tulp toe", "Verander tijd", "Voeg winkel toe"] }
+check:
+  all:
+    - { headFileContains: { path: winkel.md, text: "Open: 9 uur" } }
+    - { fileInHead: bloem.md }
+    - { hasCommit: "Verander tijd" }
+    - { hasCommit: "Voeg tulp toe" }
+    - { not: { filePending: winkel.md } }
+    - { newCommits: { min: 1 } }
+diagnose:
+  - when: { not: { all: [{ hasCommit: "Verander tijd" }, { hasCommit: "Voeg tulp toe" }] } }
+    text: "In de afbeelding staat een commit niet meer. In deze oefening moeten alle commits blijven. Klik boven in dit scherm op Herstel oefenmap en begin opnieuw."
+  - when: { fileStaged: winkel.md }
+    text: "De omgekeerde wijziging staat klaar in het vak staging area. Er is nog geen nieuwe commit. Maak nu een commit met een bericht."
+  - when: { not: { fileInHead: bloem.md } }
+    text: "`bloem.md` is weg. Je hebt `Voeg tulp toe` teruggedraaid. Klik boven in dit scherm op Herstel oefenmap en begin opnieuw."
+  - when: { not: { fileInHead: winkel.md } }
+    text: "`winkel.md` is weg. Klik boven in dit scherm op Herstel oefenmap en begin opnieuw."
+  - when: { filePending: winkel.md }
+    text: "In `winkel.md` staat een wijziging zonder commit. Klik boven in dit scherm op Herstel oefenmap en begin opnieuw."
+  - when: { not: { headFileContains: { path: winkel.md, text: "Open: 9 uur" } } }
+    text: "In `winkel.md` staat nog `Open: 19 uur`. Draai de commit `Verander tijd` terug."
+success: "In `winkel.md` staat weer `Open: 9 uur`. `Voeg tulp toe` hoort nog bij je branch."
+help:
+  question: "Welke commit is verkeerd: de nieuwste, de middelste of de oudste?"
+  look: "Lees in het vak repository van de afbeelding de berichten. Wat staat er voor `Verander tijd`?"
+  hint: "Achter `git revert --no-edit` staat de hash van de commit die je wilt terugdraaien."
+  choice:
+    text: "Welke hash heb je nodig?"
+    options:
+      - { text: "`{hash:Voeg tulp toe}`", feedback: "Deze hash hoort bij `Voeg tulp toe`. Die commit is goed." }
+      - { text: "`{hash:Verander tijd}`", correct: true, feedback: "Deze hash hoort bij `Verander tijd`." }
+      - { text: "`{hash:Voeg winkel toe}`", feedback: "Deze hash hoort bij `Voeg winkel toe`. Dan verdwijnt `winkel.md`." }
+  smallerStep: "Zoek eerst alleen de regel met `Verander tijd`. Schrijf de 7 tekens van de hash op."
+demo:
+  - command: git revert --no-edit {hash:Verander tijd}
+    explain: "Er is een nieuwe commit. In `winkel.md` staat weer `Open: 9 uur`. `bloem.md` is er nog."
+followUp:
+  title: Draai een oudere commit in een quiz terug
+  setup:
+    - init: true
+    - write: { path: vraag.md, text: "Vraag: 1 + 1\nAntwoord: 2\n" }
+    - stage: vraag.md
+    - commit: "Voeg vraag toe"
+    - write: { path: vraag.md, text: "Vraag: 1 + 1\nAntwoord: 3\n" }
+    - stage: vraag.md
+    - commit: "Verander antwoord"
+    - write: { path: prijs.md, text: "Prijs: beker\n" }
+    - stage: prijs.md
+    - commit: "Voeg prijs toe"
+  steps:
+    - question:
+        text: "`Verander antwoord` is verkeerd. Wat gebeurt er met `Voeg prijs toe` als je `git revert` gebruikt?"
+        options:
+          - { text: "`Voeg prijs toe` blijft bestaan.", correct: true, feedback: "`git revert` draait één commit terug." }
+          - { text: "`Voeg prijs toe` wordt ook teruggedraaid.", feedback: "Alleen de commit met de hash uit je commando wordt teruggedraaid." }
+      do:
+        what: "Draai de commit `Verander antwoord` terug."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+        result: "In het vak repository van de afbeelding staan 4 commits."
+      check: { all: [{ headFileContains: { path: vraag.md, text: "Antwoord: 2" } }, { fileInHead: prijs.md }, { hasCommit: "Verander antwoord" }] }
+      hint: "Typ `git revert --no-edit {hash:Verander antwoord}` in de terminal."
