@@ -1,0 +1,134 @@
+id: challenge-krant
+title: Werk samen aan een schoolkrant
+learningGoals: [clone, push, fetch, pull]
+setup:
+  - remote: krant
+  - teammate: { write: { path: artikelen.md, text: "Pagina 1: nieuws\n" }, commit: Voeg nieuws toe }
+event:
+  when: { upToDate: true }
+  steps:
+    - teammate: { write: { path: artikelen.md, text: "Pagina 1: nieuws\nPagina 2: sport\n" }, commit: Voeg sport toe }
+do:
+  what: "Je team maakt een schoolkrant. De remote is `../server/krant.git`. Zorg dat jouw regel `Pagina 3: puzzel` onderaan in `artikelen.md` op de remote komt. Je hebt nog geen kopie van de remote. Direct na jouw kopie zet een teamgenoot nog een commit op de remote. De regel van je teamgenoot moet blijven staan."
+  where: "De commando's typ je in de terminal, onder aan je scherm. De huidige map is eerst `oefenmap`. `artikelen.md` open je in de Explorer: klik op de map `krant` en daarna op `artikelen.md`. Bedenk zelf welke stappen je doet."
+  result: "In het vak remote van de afbeelding staan 3 commits. De bovenste commit is van jou."
+  openExplorer: true
+check:
+  all:
+    - upToDate: true
+    - pushed: true
+    - remoteFileContains: { path: artikelen.md, text: "Pagina 1: nieuws" }
+    - remoteFileContains: { path: artikelen.md, text: "Pagina 2: sport" }
+    - remoteFileContains: { path: artikelen.md, text: "Pagina 3: puzzel" }
+diagnose:
+  - when: { isRepository: false }
+    text: "In het vak repository van de afbeelding staat: `nog niet aanwezig`. Er is dus nog geen kopie van de remote in `oefenmap`."
+  - when: { all: [{ newCommits: { min: 2 } }, { upToDate: false }] }
+    text: "Jij maakte al een commit, maar je hebt de commit van je teamgenoot nog niet. Dan weigert Git je `git push`. Klik boven in dit scherm op Herstel oefenmap en begin opnieuw. Haal eerst de commit van je teamgenoot op."
+  - when: { upToDate: false }
+    text: "In het vak remote van de afbeelding staat `Voeg sport toe`. Die commit staat nog niet met een dichte cirkel in het vak repository."
+  - when: { all: [{ newCommits: { min: 3 } }, { not: { headFileContains: { path: artikelen.md, text: "Pagina 2: sport" } } }] }
+    text: "De regel `Pagina 2: sport` is weg uit `artikelen.md`. Die regel is van je teamgenoot en moet blijven. Klik boven in dit scherm op Herstel oefenmap en begin opnieuw."
+  - when: { fileStaged: artikelen.md }
+    text: "`artikelen.md` staat in het vak staging area van de afbeelding. Er is nog geen nieuwe commit."
+  - when: { filePending: artikelen.md }
+    text: "`artikelen.md` staat in het vak working directory van de afbeelding. De wijziging staat nog niet klaar."
+  - when: { not: { headFileContains: { path: artikelen.md, text: "Pagina 3: puzzel" } } }
+    text: "In je commits staat de regel `Pagina 3: puzzel` nog niet. Voeg de regel toe aan `artikelen.md` en sla het bestand op."
+  - when: { pushed: false }
+    text: "Je commit staat in het vak repository van de afbeelding. De commit staat nog niet in het vak remote."
+success: "In `artikelen.md` op de remote staan nu `Pagina 2: sport` en `Pagina 3: puzzel`. De regel van je teamgenoot en jouw regel staan er dus allebei. Welke commando's nodig waren, stond niet in de opdracht."
+questions:
+  - text: "Je wilt eerst alleen kijken of er iets nieuws op de remote staat. Wat gebruik je?"
+    options:
+      - { text: "`git fetch` en daarna `git status`", correct: true, feedback: "Je bestanden blijven dan hetzelfde. Achter `behind` zie je hoeveel commits er nieuw zijn." }
+      - { text: "Alleen `git status`", feedback: "`git status` haalt niets op. Je ziet dan misschien een oude stand." }
+      - { text: "`git pull`", feedback: "`git pull` verandert ook je bestanden." }
+  - text: "In jouw repository staan {commits} commits. Welke commit heeft jouw `git push` verstuurd?"
+    options:
+      - { text: "Alle commits opnieuw", feedback: "De commits van je teamgenoot stonden al op de remote." }
+      - { text: "De commit met het bericht: {message}", correct: true, feedback: "Alleen deze commit stond nog niet op de remote." }
+      - { text: "Geen enkele commit", feedback: "Kijk in de afbeelding naar de bovenste commit in het vak remote." }
+  - text: "Waarom gebruikte je `git clone` en niet `git init`?"
+    options:
+      - { text: "Omdat er al een repository was, met commits", correct: true, feedback: "`git clone` maakt een kopie met alle commits." }
+      - { text: "Omdat `git init` alleen op een server werkt", feedback: "`git init` werkt op je eigen computer. Je krijgt dan een lege repository." }
+      - { text: "Omdat `git clone` sneller typt", feedback: "Het gaat om het verschil: een kopie of een lege repository." }
+help:
+  question: "Wat heb je nodig voordat je `artikelen.md` kunt veranderen?"
+  look: "Vergelijk in de afbeelding het vak repository met het vak remote. Welke commit staat nog niet in allebei de vakken?"
+  hint: "Je hebt vier delen: een kopie maken, bijwerken, een commit maken en versturen. Git-commando's werken pas als `krant` de huidige map is."
+  choice:
+    text: "Je hebt een kopie. Er staat een nieuwe commit op de remote. Wat doe je eerst?"
+    options:
+      - { text: "Ik verander `artikelen.md` en maak een commit.", feedback: "Dan mis je de commit van je teamgenoot. Git weigert daarna je `git push`." }
+      - { text: "Ik zet de nieuwe commit in mijn bestanden.", correct: true, feedback: "Daarna kun je `artikelen.md` veranderen." }
+  smallerStep: "Maak eerst alleen de kopie. Ga daarna met `cd krant` naar de map `krant`."
+demo:
+  - command: git clone ../server/krant.git
+    explain: "In `oefenmap` staat nu de map `krant`. Je teamgenoot heeft daarna `Voeg sport toe` op de remote gezet."
+  - command: cd krant
+    explain: "De huidige map is nu `krant`. De Git-commando's werken nu met jouw kopie."
+  - command: git pull
+    explain: "`Voeg sport toe` staat nu ook in het vak repository van de afbeelding. In `artikelen.md` staat ook `Pagina 2: sport`."
+  - write: { path: artikelen.md, text: "Pagina 1: nieuws\nPagina 2: sport\nPagina 3: puzzel\n" }
+    explain: "`Pagina 3: puzzel` staat onderaan in `artikelen.md`. De andere regels zijn hetzelfde gebleven."
+  - command: git add artikelen.md
+    explain: "`artikelen.md` staat in het vak staging area van de afbeelding."
+  - command: git commit -m "Voeg puzzel toe"
+    explain: "De commit staat in het vak repository van de afbeelding. In het vak remote staat hij nog niet."
+  - command: git push
+    explain: "In het vak remote van de afbeelding staan nu 3 commits. Je team kan jouw regel ophalen."
+followUp:
+  title: Werk samen aan een kookboek
+  setup:
+    - remote: kookboek
+    - teammate: { write: { path: hoofdstukken.md, text: "Deel 1: soep\n" }, commit: Voeg soep toe }
+    - clone: true
+    - teammate: { write: { path: hoofdstukken.md, text: "Deel 1: soep\nDeel 2: pasta\n" }, commit: Voeg pasta toe }
+  steps:
+    - question:
+        text: "Je hebt al een kopie. Op de remote staat een nieuwe commit. Waarom maak je niet opnieuw een kopie?"
+        options:
+          - { text: "Omdat `git pull` mijn kopie bijwerkt", correct: true, feedback: "`git clone` gebruik je maar één keer per project." }
+          - { text: "Omdat een remote maar één kopie kan hebben", feedback: "Iedereen in je team kan een eigen kopie maken." }
+      do:
+        what: "Zet de commit van je teamgenoot in jouw bestanden."
+        where: "In de terminal, onder aan je scherm. De huidige map is `kookboek`."
+        result: "In het vak repository van de afbeelding staat `Voeg pasta toe` met een dichte cirkel."
+      check: { upToDate: true }
+      hint: "Gebruik `git pull`."
+    - question:
+        text: "Je verandert straks `hoofdstukken.md`. Waar staat die wijziging dan het eerst?"
+        options:
+          - { text: "Op de remote", feedback: "Op de remote komen alleen commits die iemand verstuurt." }
+          - { text: "In mijn working directory", correct: true, feedback: "Daarna zet je de wijziging klaar en maak je een commit." }
+      do:
+        what: "Voeg onderaan in `hoofdstukken.md` de regel `Deel 3: taart` toe. Sla het bestand op."
+        where: "In de editor, naast deze uitleg. De knop hieronder opent `hoofdstukken.md`."
+        result: "In de afbeelding staat `hoofdstukken.md` in het vak working directory."
+        openFile: hoofdstukken.md
+      check: { all: [{ workingFileContains: { path: hoofdstukken.md, text: "Deel 3: taart" } }, { workingFileContains: { path: hoofdstukken.md, text: "Deel 2: pasta" } }] }
+      hint: "Laat `Deel 2: pasta` staan. Typ `Deel 3: taart` op een nieuwe regel. Sla op met Ctrl+S (Mac: Cmd+S)."
+    - question:
+        text: "Waarom maak je een commit voordat je `git push` typt?"
+        options:
+          - { text: "Omdat `git push` alleen commits verstuurt", correct: true, feedback: "Een wijziging zonder commit blijft op je computer." }
+          - { text: "Omdat een commit meteen op de remote komt", feedback: "Een commit staat eerst alleen in je eigen repository." }
+      do:
+        what: "Zet `hoofdstukken.md` klaar. Maak een commit met een duidelijk bericht."
+        where: "In de terminal, onder aan je scherm. De huidige map is `kookboek`."
+        result: "In het vak repository van de afbeelding staat bovenaan jouw commit."
+      check: { all: [{ headCommitFiles: [hoofdstukken.md] }, { headFileContains: { path: hoofdstukken.md, text: "Deel 3: taart" } }] }
+      hint: "Gebruik eerst `git add hoofdstukken.md`. Gebruik daarna `git commit -m` met je bericht."
+    - question:
+        text: "Hoe zie je in de terminal dat je commit nog niet op de remote staat?"
+        options:
+          - { text: "Met `git status`: er staat `ahead`.", correct: true, feedback: "`ahead` betekent: jij hebt commits die nog niet op de remote staan." }
+          - { text: "Met `git status`: er staat `behind`.", feedback: "Dan staan er commits op de remote die jij nog niet in je bestanden hebt." }
+      do:
+        what: "Zet je commit op de remote."
+        where: "In de terminal, onder aan je scherm. De huidige map is `kookboek`."
+        result: "In het vak remote van de afbeelding staat bovenaan ook jouw commit."
+      check: { all: [{ pushed: true }, { remoteFileContains: { path: hoofdstukken.md, text: "Deel 3: taart" } }] }
+      hint: "Gebruik `git push`."

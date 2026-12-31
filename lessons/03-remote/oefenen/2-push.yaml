@@ -1,0 +1,88 @@
+id: oefenen-push
+title: Tel je commits en zet ze op de remote
+learningGoals: [push]
+newConcept: "`ahead`"
+setup:
+  - remote: sport
+  - teammate: { write: { path: voetbal.md, text: "Zaterdag: 10 uur\n" }, commit: Voeg voetbal toe }
+  - clone: true
+  - write: { path: tennis.md, text: "Zondag: 11 uur\n" }
+  - stage: tennis.md
+  - commit: Voeg tennis toe
+  - write: { path: judo.md, text: "Maandag: 19 uur\n" }
+  - stage: judo.md
+  - commit: Voeg judo toe
+note:
+  do:
+    what: "Typ `git status` en druk op Enter. Zoek achter `ahead of` het getal na `by`. Typ dat getal in het notitieveld op dit scherm."
+    where: "`git status` typ je in de terminal, onder aan je scherm. De huidige map is `sport`. Het notitieveld staat in dit scherm, onder deze opdracht."
+    result: "In dit scherm staat: Jouw notitie. Dan begint deel 2."
+  label: "Notitieveld: hoeveel commits staan nog niet op de remote? Typ alleen het getal."
+  answer: ["2"]
+  wrong: "Zoek in de terminal de regel met `Your branch is ahead of`. Typ alleen het getal achter `by`."
+  saved: "2 commits staan nog niet op de remote."
+  needs:
+    - { git: [status], text: "Typ eerst `git status` in de terminal en druk op Enter. Klik daarna nog een keer op Bewaar je notitie." }
+do:
+  what: "Lees in je notitie hoeveel commits nog niet op de remote staan. Zet die commits op de remote."
+  where: "In de terminal, onder aan je scherm. De huidige map is `sport`."
+  result: "In het vak remote van de afbeelding staan 2 commits meer."
+after: { working: [], staged: [], commits: [Voeg judo toe, Voeg tennis toe, Voeg voetbal toe], remote: [Voeg judo toe, Voeg tennis toe, Voeg voetbal toe] }
+check: { pushed: true }
+diagnose:
+  - when: { pushed: false }
+    text: "In het vak remote van de afbeelding staan `Voeg tennis toe` en `Voeg judo toe` nog niet. Gebruik het commando dat commits op de remote zet."
+success: "Alle commits staan nu ook in het vak remote van de afbeelding. Met één keer `git push` gingen er 2 commits naar de remote."
+help:
+  question: "Welke commits staan wel in het vak repository, maar niet in het vak remote?"
+  look: "Vergelijk in de afbeelding het vak repository met het vak remote."
+  hint: "Je hoeft niet elke commit apart te versturen. Eén commando is genoeg."
+  choice:
+    text: "Wat betekent `ahead by 2 commits`?"
+    options:
+      - { text: "Je teamgenoot heeft 2 nieuwe commits gemaakt.", feedback: "Dan staat er `behind`." }
+      - { text: "Jij hebt 2 commits die nog niet op de remote staan.", correct: true, feedback: "Zet die commits nu op de remote." }
+  smallerStep: "Typ alleen `git push`. Kijk daarna in het vak remote van de afbeelding."
+demo:
+  - command: git status
+    explain: "Er staat `ahead of 'origin/main' by 2 commits`. Twee commits staan dus nog niet op de remote."
+  - command: git push
+    explain: "`Voeg tennis toe` en `Voeg judo toe` staan nu ook in het vak remote van de afbeelding."
+followUp:
+  title: Tel je boeken en zet ze op de remote
+  setup:
+    - remote: boeken
+    - teammate: { write: { path: roman.md, text: "Boek: Oeroeg\n" }, commit: Voeg roman toe }
+    - clone: true
+    - write: { path: strip.md, text: "Strip: Asterix\n" }
+    - stage: strip.md
+    - commit: Voeg strip toe
+  steps:
+    - question:
+        text: "Je wilt weten of er nog commits naar de remote moeten. Wat typ je?"
+        options:
+          - { text: "`git status`", correct: true, feedback: "Achter `ahead` staat hoeveel commits dat zijn." }
+          - { text: "`git add`", feedback: "`git add` zet een wijziging klaar voor een commit." }
+      do:
+        what: "Typ `git status`. Beantwoord de vraag."
+        where: "In de terminal, onder aan je scherm. De huidige map is `boeken`."
+        result: "In de terminal staat een regel met het woord `ahead`."
+      ask:
+        text: "Hoeveel commits staan nog niet op de remote?"
+        options:
+          - { text: "2", feedback: "Lees het getal achter `by` nog een keer." }
+          - { text: "1", correct: true, feedback: "Er staat `by 1 commit`." }
+      needs:
+        - { git: ["status"], text: "Typ eerst `git status` in de terminal en druk op Enter. Klik daarna nog een keer op je antwoord." }
+      hint: "Zoek de regel met `ahead`. Lees het getal achter `by`."
+    - question:
+        text: "Waarom zet je de commit op de remote?"
+        options:
+          - { text: "Zodat mijn team de commit kan ophalen", correct: true, feedback: "Je team kan alleen ophalen wat op de remote staat." }
+          - { text: "Omdat Git mijn commit anders weggooit", feedback: "Je commit blijft ook zonder remote in je eigen repository staan." }
+      do:
+        what: "Zet je commit op de remote."
+        where: "In de terminal, onder aan je scherm. De huidige map is `boeken`."
+        result: "In het vak remote van de afbeelding staat nu ook `Voeg strip toe`."
+      check: { pushed: true }
+      hint: "Gebruik `git push`."

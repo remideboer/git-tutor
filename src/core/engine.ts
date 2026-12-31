@@ -238,6 +238,7 @@ export class Engine {
         this.own.run = { ...newRun(place), helpShown, helpUsed };
         if (!this.taskProgress?.done) await this.prepare();
       } else if (this.task && this.run.prepared !== undefined) {
+        this.sandbox.follow(this.run.mode === "followUp" ? this.task.followUp.setup : this.task.setup);
         this.state = await this.sandbox.read();
         const empty = !Object.keys(this.state.workingFiles).length && !this.state.folders.length && !this.state.repository;
         if (empty) await this.prepare();
@@ -453,14 +454,21 @@ export class Engine {
     delete this.run.visited;
     delete this.run.ran;
     delete this.run.looked;
+    delete this.run.event;
     this.run.baseCommits = this.state.commits.length;
     this.run.before = this.picture(this.state, ".");
     this.moment.changes = [];
   }
 
   private async refresh(): Promise<boolean> {
-    const now = await this.sandbox.read();
-    const before = this.state;
+    let now = await this.sandbox.read();
+    const before = this.state, { run, task } = this;
+    // A teammate works at the same time, so the remote can change while the student is busy.
+    if (task?.event && !run.event && (run.mode === "do" || run.mode === "demo") && evaluate(task.event.when, now, run.baseCommits)) {
+      run.event = true;
+      await this.sandbox.apply(task.event.steps);
+      now = await this.sandbox.read();
+    }
     this.state = now;
     if (!before || same(before, now)) return false;
     this.previousState = before;

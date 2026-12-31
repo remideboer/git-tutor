@@ -19,14 +19,30 @@ export type Check =
   | { fileInHead: string }
   | { headFileContains: { path: string; text: string } }
   | { workingFileContains: { path: string; text: string } }
-  | { folderExists: string };
+  | { folderExists: string }
+  /** The next four need a remote. "Pushed": the newest own commit is there. "Up to date": the newest commit of the remote is in the own files. */
+  | { hasRemote: boolean }
+  | { pushed: boolean }
+  | { fetched: boolean }
+  | { upToDate: boolean }
+  | { remoteFileContains: { path: string; text: string } };
 
 export type SetupStep =
   | { init: true }
   | { write: { path: string; text: string } }
   | { folder: string }
   | { stage: string }
-  | { commit: string };
+  | { commit: string }
+  /** An empty bare repository `server/<name>.git`. From here on, file names are inside the folder `<name>` in the practice folder. */
+  | { remote: string }
+  /** Somebody else puts a commit on the remote. */
+  | { teammate: { write: { path: string; text: string }; commit: string } }
+  /** Clones the remote. The terminal then opens in the clone. */
+  | { clone: true }
+  /** Fetches in the clone, without changing the files. */
+  | { fetch: true }
+  /** Opens the terminal in another folder, seen from the practice folder. */
+  | { terminal: string };
 
 /** The shell of the practice terminal. Its prompt and output differ, so some texts do too. */
 export type Shell = "powershell" | "zsh" | "bash";
@@ -36,6 +52,10 @@ export interface Picture {
   working?: string[];
   staged?: string[];
   commits?: string[];
+  /** Commits on the remote. Only the section about remotes shows this box. */
+  remote?: string[];
+  /** Commits that are in the repository after `git fetch`, but not in the files yet. */
+  fetched?: string[];
   /** The short hash of every commit in the picture. Only the section about history shows them. */
   hashes?: string[];
   /** A drawing of folders instead of the three Git boxes. A folder ends with a slash. */
@@ -113,6 +133,8 @@ export interface Task {
   text?: string;
   compare?: Compare;
   setup: SetupStep[];
+  /** Something that a teammate does while the student works, as soon as `when` is true. */
+  event?: { when: Check; steps: SetupStep[] };
   do: Instruction;
   after?: Picture;
   /** An extra picture between before and after, for a task with two commands. */
@@ -159,8 +181,8 @@ export interface Section {
   duration: string;
   /** Explains the subject on the first screen. */
   intro: string;
-  /** "folders" draws a folder tree instead of the three Git boxes. "history" adds the hash to every commit. */
-  picture?: "folders" | "history";
+  /** "folders" draws a folder tree instead of the three Git boxes. "history" adds the hash to every commit. "remote" adds a box for the remote. */
+  picture?: "folders" | "history" | "remote";
   startCheck?: StartCheck;
   learningGoals: LearningGoal[];
   explanation: Task[];
@@ -242,6 +264,8 @@ export interface Run {
   ran?: number;
   /** Git commands in this step that only show something, with their options. An empty text marks a change in the folder. */
   looked?: string[];
+  /** The event of this task has happened. */
+  event?: boolean;
   dialogue?: DialogueTurn[];
 }
 

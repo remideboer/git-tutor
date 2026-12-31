@@ -1,0 +1,73 @@
+id: uitleg-push
+title: Zet je commit op de remote
+learningGoals: [push]
+newConcept: "`git push`"
+setup:
+  - remote: reis
+  - teammate: { write: { path: reis.md, text: "# Reis\n\nLand: Peru\n" }, commit: Voeg reis toe }
+  - teammate: { write: { path: vervoer.md, text: "Heen: vliegtuig\n" }, commit: Voeg vervoer toe }
+  - clone: true
+  - write: { path: hotel.md, text: "Hotel: Zon\n" }
+  - stage: hotel.md
+  - commit: Voeg hotel toe
+do:
+  what: "Typ `git push` en druk op Enter."
+  where: "In de terminal, onder aan je scherm. De huidige map is `reis`."
+  result: "In het vak remote van de afbeelding staat nu ook `Voeg hotel toe`."
+example:
+  - text: |
+      Enumerating objects: 4, done.
+      Counting objects: 100% (4/4), done.
+      Delta compression using up to 8 threads
+      Compressing objects: 100% (2/2), done.
+      Writing objects: 100% (3/3), 310 bytes | 310.00 KiB/s, done.
+      Total 3 (delta 0), reused 0 (delta 0)
+      To {gitpad}/../server/reis.git
+         1a2b3c4..5d6e7f8  main -> main
+after: { working: [], staged: [], commits: [Voeg hotel toe, Voeg vervoer toe, Voeg reis toe], remote: [Voeg hotel toe, Voeg vervoer toe, Voeg reis toe] }
+check: { pushed: true }
+diagnose:
+  - when: { pushed: false }
+    text: "In het vak remote van de afbeelding staat `Voeg hotel toe` nog niet. Typ `git push` in de terminal."
+success: "`Voeg hotel toe` staat nu in het vak repository en in het vak remote van de afbeelding. Je team kan de commit nu ophalen."
+gitSays:
+  - line: "To {gitpad}/../server/reis.git"
+    meaning: "Achter `To` staat het pad van de remote. *To* betekent: naar."
+  - line: "1a2b3c4..5d6e7f8  main -> main"
+    meaning: "`1a2b3c4` is de korte hash van de vorige commit op de remote. `5d6e7f8` is de korte hash van jouw nieuwste commit."
+  - meaning: "`main -> main` betekent: van `main` in jouw repository naar `main` op de remote. Er kan ook `master` staan."
+help:
+  question: "Welke commit staat wel in het vak repository, maar niet in het vak remote?"
+  look: "Vergelijk in de afbeelding het vak repository met het vak remote."
+  hint: "De commit is al gemaakt. Je hoeft hem alleen nog op de remote te zetten."
+  choice:
+    text: "Welk commando zet een commit op de remote?"
+    options:
+      - { text: "`git add`", feedback: "`git add` zet een wijziging klaar voor een commit." }
+      - { text: "`git commit`", feedback: "`git commit` bewaart je werk in je eigen repository." }
+      - { text: "`git push`", correct: true, feedback: "Typ `git push` in de terminal." }
+  smallerStep: "Klik in de terminal. Typ `git push`. Je hoeft er niets achter te typen."
+demo:
+  - command: git push
+    explain: "`Voeg hotel toe` staat nu ook in het vak remote van de afbeelding."
+followUp:
+  title: Deel je nieuwe film
+  setup:
+    - remote: films
+    - teammate: { write: { path: lijst.md, text: "Film: Turks fruit\n" }, commit: Voeg lijst toe }
+    - clone: true
+    - write: { path: nieuw.md, text: "Film: Zwartboek\n" }
+    - stage: nieuw.md
+    - commit: Voeg nieuwe film toe
+  steps:
+    - question:
+        text: "Je hebt een commit gemaakt. Kan je team die commit nu ophalen?"
+        options:
+          - { text: "Ja, een commit staat meteen op de remote.", feedback: "Een commit staat eerst alleen in je eigen repository." }
+          - { text: "Nee, eerst moet de commit op de remote staan.", correct: true, feedback: "Daarvoor gebruik je `git push`." }
+      do:
+        what: "Zet je commit op de remote."
+        where: "In de terminal, onder aan je scherm. De huidige map is `films`."
+        result: "In het vak remote van de afbeelding staat nu ook `Voeg nieuwe film toe`."
+      check: { pushed: true }
+      hint: "Gebruik `git push`."

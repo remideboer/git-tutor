@@ -1,6 +1,4 @@
-Je hebt gezien wat er is veranderd. Nu zet je de wijziging klaar met `git add`. `git add` ken je al. Typ `git add re` en druk op Tab. Dan maakt de terminal de naam `reis.md` af.
-
-Kijk daarna opnieuw met `git status`.
+Nu zet je de wijziging klaar met `git add`. Typ je `git add re` en druk je op Tab? Dan maakt de terminal de naam `reis.md` af.
 
 ## Zo lees je de tekst in de terminal
 

@@ -4,6 +4,7 @@ import type { Check } from "./types.ts";
 export const CHECK_NAMES = [
   "all", "any", "not", "isRepository", "newCommits", "headCommitFiles", "fileCommitted", "fileStaged",
   "filePending", "fileInWorkingDirectory", "nothingStaged", "fileInHead", "headFileContains", "workingFileContains", "folderExists",
+  "hasRemote", "pushed", "fetched", "upToDate", "remoteFileContains",
 ] as const;
 
 const includes = (text: string | undefined, part: string) => (text ?? "").toLowerCase().includes(part.toLowerCase());
@@ -37,5 +38,12 @@ export function evaluate(check: Check, state: RepoState, baseCommits: number): b
     return includes(state.workingFiles[check.workingFileContains.path], check.workingFileContains.text);
   }
   if ("folderExists" in check) return state.folders.includes(check.folderExists);
+  const { remote, commits, fetched } = state;
+  const holds = (list: { hash: string }[], newest: { hash: string } | undefined) => !!newest && list.some((c) => c.hash === newest.hash);
+  if ("hasRemote" in check) return !!remote === check.hasRemote;
+  if ("pushed" in check) return holds(remote?.commits ?? [], commits[0]) === check.pushed;
+  if ("fetched" in check) return holds([...fetched, ...commits], remote?.commits[0]) === check.fetched;
+  if ("upToDate" in check) return holds(commits, remote?.commits[0]) === check.upToDate;
+  if ("remoteFileContains" in check) return includes(remote?.files[check.remoteFileContains.path], check.remoteFileContains.text);
   return false;
 }

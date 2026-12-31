@@ -1,5 +1,3 @@
-Je kunt naar een map gaan. Nu leer je hoe je weer teruggaat.
-
 Met `cd ..` ga je naar de map erboven. De twee punten `..` betekenen: de map waarin de huidige map staat.
 
 De map `foto` staat in `oefenmap`. Is `foto` de huidige map? Dan ga je met `cd ..` naar `oefenmap`.

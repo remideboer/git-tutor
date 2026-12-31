@@ -1,0 +1,71 @@
+id: uitleg-fetch
+title: Haal nieuwe commits op
+learningGoals: [fetch]
+newConcept: "`git fetch`"
+setup:
+  - remote: reis
+  - teammate: { write: { path: reis.md, text: "# Reis\n\nLand: Peru\n" }, commit: Voeg reis toe }
+  - teammate: { write: { path: vervoer.md, text: "Heen: vliegtuig\n" }, commit: Voeg vervoer toe }
+  - teammate: { write: { path: hotel.md, text: "Hotel: Zon\n" }, commit: Voeg hotel toe }
+  - clone: true
+  - teammate: { write: { path: reis.md, text: "# Reis\n\nLand: Peru\nBezoek: museum\n" }, commit: Verander reis }
+do:
+  what: "Typ `git fetch` en druk op Enter."
+  where: "In de terminal, onder aan je scherm. De huidige map is `reis`."
+  result: "In het vak repository van de afbeelding staat `Verander reis` met een open cirkel."
+example:
+  - text: |
+      remote: Enumerating objects: 5, done.
+      remote: Counting objects: 100% (5/5), done.
+      remote: Compressing objects: 100% (3/3), done.
+      remote: Total 3 (delta 0), reused 0 (delta 0)
+      Unpacking objects: 100% (3/3), 310 bytes | 310.00 KiB/s, done.
+      From {gitpad}/../server/reis
+         1a2b3c4..5d6e7f8  main       -> origin/main
+after: { working: [], staged: [], fetched: [Verander reis], commits: [Voeg hotel toe, Voeg vervoer toe, Voeg reis toe], remote: [Verander reis, Voeg hotel toe, Voeg vervoer toe, Voeg reis toe] }
+check: { all: [{ fetched: true }, { upToDate: false }] }
+diagnose:
+  - when: { upToDate: true }
+    text: "De nieuwe commit staat al in je bestanden. Dat gebeurt met `git pull`. Klik boven in dit scherm op Herstel oefenmap. Typ dan `git fetch`."
+  - when: { fetched: false }
+    text: "In het vak repository van de afbeelding staat `Verander reis` nog niet. Typ `git fetch` in de terminal."
+success: "`Verander reis` staat met een open cirkel in het vak repository van de afbeelding. De commit is opgehaald. In `reis.md` op jouw computer is nog niets veranderd."
+gitSays:
+  - line: "From {gitpad}/../server/reis"
+    meaning: "Achter `From` staat het pad van de remote. *From* betekent: van."
+  - line: "1a2b3c4..5d6e7f8  main       -> origin/main"
+    meaning: "`5d6e7f8` is de korte hash van de nieuwste commit op de remote."
+  - meaning: "`origin/main` is wat jouw repository heeft opgehaald van de remote. Er kan ook `origin/master` staan."
+help:
+  question: "Welke commit staat wel in het vak remote, maar niet in het vak repository?"
+  look: "Kijk in het vak remote van de afbeelding. Staat de bovenste commit ook in het vak repository?"
+  hint: "Je wilt de commit alleen ophalen. Je bestanden hoeven nog niet te veranderen."
+  choice:
+    text: "Welk commando haalt commits op en laat je bestanden hetzelfde?"
+    options:
+      - { text: "`git push`", feedback: "`git push` zet jouw commits op de remote." }
+      - { text: "`git fetch`", correct: true, feedback: "Typ `git fetch` in de terminal." }
+      - { text: "`git clone`", feedback: "`git clone` maakt een nieuwe kopie. Die heb je al." }
+  smallerStep: "Klik in de terminal. Typ `git fetch`. Je hoeft er niets achter te typen."
+demo:
+  - command: git fetch
+    explain: "`Verander reis` staat met een open cirkel in het vak repository van de afbeelding. De wijziging staat nog niet in je bestanden."
+followUp:
+  title: Haal een commit over de hond op
+  setup:
+    - remote: dieren
+    - teammate: { write: { path: kat.md, text: "Eten: vis\n" }, commit: Voeg kat toe }
+    - clone: true
+    - teammate: { write: { path: hond.md, text: "Eten: brokken\n" }, commit: Voeg hond toe }
+  steps:
+    - question:
+        text: "Wat gebeurt er met je bestanden na `git fetch`?"
+        options:
+          - { text: "Ze blijven hetzelfde.", correct: true, feedback: "`git fetch` haalt alleen de commits op." }
+          - { text: "Ze veranderen meteen.", feedback: "Je bestanden veranderen pas met `git pull`. Dat commando leer je straks." }
+      do:
+        what: "Haal de nieuwe commit op. Je bestanden moeten hetzelfde blijven."
+        where: "In de terminal, onder aan je scherm. De huidige map is `dieren`."
+        result: "In het vak repository van de afbeelding staat `Voeg hond toe` met een open cirkel."
+      check: { fetched: true }
+      hint: "Gebruik `git fetch`."

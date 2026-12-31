@@ -45,6 +45,8 @@ export function buildPrompt(input: {
   const names = (list: { path: string }[]) => list.map((f) => name(f.path)).join(", ") || "leeg";
   const goals = section.learningGoals.filter((g) => task.learningGoals.includes(g.id)).map((g) => g.text).join(" ");
   const help = [task.help.question, task.help.look, task.help.hint, task.help.choice.text].slice(0, helpShown);
+  // Only numbers: a message of a commit can hold personal data.
+  const remote = state.remote ? ` Commits op de remote: ${state.remote.commits.length}. Opgehaald, maar nog niet in de bestanden: ${state.fetched.length}.` : "";
   return [
     `Je helpt een eerstejaarsstudent met ${terminal ? "de terminal" : "Git"}. De student zit vast en moet zelf de volgende stap vinden.`,
     "Regels:",
@@ -61,8 +63,8 @@ export function buildPrompt(input: {
     `Leerdoel: ${goals}`,
     terminal ? `Mappen in de oefenmap: ${state.folders.map(name).join(", ") || "geen"}. Bestanden: ${Object.keys(state.workingFiles).map(name).join(", ") || "geen"}.`
     : state.repository
-      ? `Toestand: working directory: ${names(state.working)}. Staging area: ${names(state.staged)}. Aantal commits: ${state.commits.length}.`
-      : "Toestand: de map is nog geen repository.",
+      ? `Toestand: working directory: ${names(state.working)}. Staging area: ${names(state.staged)}. Aantal commits: ${state.commits.length}.${remote}`
+      : state.remote ? "Toestand: er is nog geen kopie van de remote." : "Toestand: de map is nog geen repository.",
     `Laatste pogingen: ${commands.slice(-5).map((c) => summariseCommand(c, files.filter((f) => name(f) === f))).join("; ") || "geen commando's"}`,
     `Gebruikte hulp: ${help.join(" | ") || "geen"}`,
     ...turns.flatMap((t) => [`Jouw vraag: ${t.question}`, ...(t.answer ? [`Antwoord van de student: ${redact(t.answer)}`] : [])]),

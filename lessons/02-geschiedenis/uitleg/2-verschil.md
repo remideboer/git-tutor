@@ -1,5 +1,3 @@
-Je weet nu dat `reis.md` is veranderd. Je weet nog niet wat er is veranderd.
-
 `diff` komt van *difference*: verschil. Met `git diff` zie je de regels die anders zijn.
 
 ## Zo lees je de tekst in de terminal
@@ -15,10 +13,8 @@ Heb je één woord veranderd? Dan zie je de hele regel twee keer. Eerst zie je d
 De tekst past niet in het venster van de terminal. Zie je `:`? Dan staat er nog meer tekst onder. Zie je `(END)`? Dan zie je het einde van de tekst.
 
 1. Druk op de pijl omlaag om verder te lezen.
-2. Druk op de letter `q` om te stoppen.
+2. Druk op de letter `q` om te stoppen. De `q` komt van *quit*: stoppen.
 3. Zie je weer `{teken}`? Dan kun je het volgende commando typen.
-
-De `q` komt van het woord *quit*. *Quit* betekent stoppen.
 
 ## Meer weten
 

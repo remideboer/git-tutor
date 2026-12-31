@@ -96,6 +96,8 @@ summary { padding: .25rem 0; cursor: pointer; }
 .picture .zone-name.working, .picture .zone-name.staged, .picture .zone-name.repository { fill: var(--zone); }
 .picture .file { fill: var(--vscode-editor-background); stroke: var(--zone); stroke-width: 1.5; }
 .picture .commit { fill: var(--zone); stroke: var(--zone); }
+.picture .commit.fetched { fill: var(--vscode-editor-background); stroke-width: 3; }
+.picture .zone.edge { fill: none; stroke-width: 1; }
 .picture .line { fill: none; stroke: var(--zone); stroke-width: 2; }
 .picture .folder, .picture .file.plain { fill: var(--vscode-editor-background); stroke: var(--vscode-foreground); stroke-width: 1.2; }
 .picture .folder { fill: color-mix(in srgb, var(--vscode-foreground) 10%, transparent); }

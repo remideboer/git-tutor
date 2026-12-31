@@ -1,6 +1,4 @@
-De huidige map is `oefenmap`. De map `foto` staat daarin. Je gaat nu naar `foto`.
-
-`cd` komt van *change directory*: ga naar een andere map. Achter `cd` typ je de naam van die map. Die map is daarna de huidige map.
+`cd` komt van *change directory*: ga naar een andere map. Achter `cd` typ je de naam van die map.
 
 ## Zo zie je dat het is gelukt
 

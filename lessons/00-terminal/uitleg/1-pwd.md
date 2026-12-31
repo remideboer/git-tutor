@@ -1,17 +1,16 @@
 In de **terminal** typ je opdrachten voor je computer. Zo'n opdracht heet een **commando**.
 
-De terminal werkt altijd met één map tegelijk. Die map heet de **huidige map**. Je commando's werken met die map. Daarom wil je weten welke map dat is.
+De terminal werkt altijd met één map tegelijk. Die map heet de **huidige map**.
 
 `pwd` komt van *print working directory*: toon de huidige map. Je ziet dan het **pad** van die map. Een pad is de weg naar een map of een bestand.
 
 ## Zo typ je een commando
 
 1. Klik in de terminal. Die staat onder aan je scherm.
-2. Zoek de laatste regel in de terminal. Meestal staat op die regel de naam van de map: `oefenmap`.
-3. Aan het einde van die regel staat het teken `{teken}`. Het teken `{teken}` betekent: je kunt nu typen.
-4. Typ je commando achter `{teken}`.
-5. Druk op Enter. Dan pas voert de computer het commando uit.
-6. Zie je onderaan weer `{teken}`? Dan is het commando klaar.
+2. Zoek op de laatste regel in de terminal het teken `{teken}`.
+3. Typ je commando achter `{teken}`.
+4. Druk op Enter.
+5. Zie je onderaan weer `{teken}`? Dan is het commando klaar.
 
 ## Zo lees je een pad
 
@@ -41,7 +40,7 @@ Kijk dan naar de onderste regel in de terminal. Achter `PS` staat daar ook het p
 
 - Nog niet op Enter gedrukt? Gebruik Backspace en typ het opnieuw.
 - Wel op Enter gedrukt? Druk op de pijl omhoog. Dan staat je vorige commando er weer.
-- Zie je een melding? Lees hem rustig. Er is niets kapot. Je kunt het commando opnieuw typen.
+- Zie je een melding? Er is niets kapot. Typ het commando opnieuw.
 
 **Handige toetsen en commando's**
 

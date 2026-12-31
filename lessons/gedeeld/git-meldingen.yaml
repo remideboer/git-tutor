@@ -5,6 +5,29 @@ errors:
     unknownVerb: true
     meaning: "Je ziet `is not a git command`. Dat betekent: er is geen Git-commando met de naam `{verb}`."
     firstStep: "Kijk naar de spelling van het woord na `git`."
+  - id: geen-repository-in-map
+    message: "not a git repository"
+    state: { hasRemote: true }
+    meaning: "Je ziet `not a git repository`. Dat betekent: de huidige map is geen repository."
+    firstStep: "Lees de naam vlak voor `{teken}`. Ga met `cd` naar de map van je kopie."
+  - id: clone-bestaat-al
+    verb: clone
+    message: "already exists"
+    meaning: "Je ziet `already exists`. Dat betekent: de map met jouw kopie bestaat al."
+    firstStep: "Je hoeft geen nieuwe kopie te maken. Ga met `cd` naar de map van je kopie."
+  - id: clone-pad
+    verb: clone
+    meaning: "Zie je `does not exist`? Dat betekent: op dit pad staat geen remote."
+    firstStep: "Vergelijk het pad teken voor teken met de opdracht. Let op de twee punten `..` aan het begin."
+  - id: push-geweigerd
+    verb: push
+    message: "failed to push some refs"
+    meaning: "Zie je `rejected`? Dat betekent: geweigerd. Op de remote staat een commit die jij nog niet hebt."
+    firstStep: "Klik boven in dit scherm op Herstel oefenmap. Begin met `git pull`. Verander daarna pas je bestand."
+  - id: pull-gestopt
+    verb: pull
+    meaning: "Zie je `Aborting` of `aborting`? Dat betekent: Git is gestopt. Je bestanden zijn nog hetzelfde."
+    firstStep: "Klik boven in dit scherm op Herstel oefenmap. Begin met `git pull`. Verander daarna pas je bestand."
   - id: geen-repository
     message: "not a git repository"
     meaning: "Je ziet `not a git repository`. Dat betekent: de huidige map is nog geen repository."

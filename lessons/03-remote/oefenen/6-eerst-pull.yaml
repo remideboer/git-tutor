@@ -1,0 +1,111 @@
+id: oefenen-eerst-pull
+title: Haal eerst op en deel daarna
+learningGoals: [pull, push]
+setup:
+  - remote: feest
+  - teammate: { write: { path: taken.md, text: "Eten: Noor\n" }, commit: Voeg taken toe }
+  - clone: true
+  - teammate: { write: { path: taken.md, text: "Eten: Noor\nMuziek: Sam\n" }, commit: Voeg muziek toe }
+do:
+  what: "Zet eerst de nieuwe commit van je teamgenoot in jouw bestanden. Open daarna `taken.md` met de knop hieronder. Voeg onderaan de regel `Drinken: Lisa` toe. Sla het bestand op. Maak een commit met `taken.md`. Zet je commit op de remote."
+  where: "De commando's typ je in de terminal, onder aan je scherm. De huidige map is `feest`. Het bestand opent in de editor."
+  result: "In het vak remote van de afbeelding staan 3 commits. De bovenste commit is van jou."
+  openFile: taken.md
+after: { working: [], staged: [], commits: [jouw bericht, Voeg muziek toe, Voeg taken toe], remote: [jouw bericht, Voeg muziek toe, Voeg taken toe] }
+check:
+  all:
+    - upToDate: true
+    - pushed: true
+    - remoteFileContains: { path: taken.md, text: "Muziek: Sam" }
+    - remoteFileContains: { path: taken.md, text: "Drinken: Lisa" }
+diagnose:
+  - when: { all: [{ newCommits: { min: 1 } }, { upToDate: false }] }
+    text: "Jij maakte al een commit, maar je hebt de commit van je teamgenoot nog niet. Dan weigert Git je `git push`. Klik boven in dit scherm op Herstel oefenmap. Begin opnieuw met `git pull`."
+  - when: { upToDate: false }
+    text: "`Voeg muziek toe` staat nog niet met een dichte cirkel in het vak repository van de afbeelding. Begin met `git pull`."
+  - when: { fileStaged: taken.md }
+    text: "`taken.md` staat in het vak staging area van de afbeelding. Maak nu een commit."
+  - when: { filePending: taken.md }
+    text: "`taken.md` staat in het vak working directory van de afbeelding. Zet het bestand klaar met `git add`."
+  - when: { not: { headFileContains: { path: taken.md, text: "Drinken: Lisa" } } }
+    text: "In je commits staat de regel `Drinken: Lisa` nog niet. Voeg de regel toe aan `taken.md` en sla het bestand op."
+  - when: { not: { headFileContains: { path: taken.md, text: "Muziek: Sam" } } }
+    text: "De regel `Muziek: Sam` is weg. Die regel is van je teamgenoot en moet blijven. Klik boven in dit scherm op Herstel oefenmap en begin opnieuw."
+  - when: { pushed: false }
+    text: "Je commit staat in het vak repository van de afbeelding. De commit staat nog niet in het vak remote. Gebruik `git push`."
+success: "In `taken.md` op de remote staan nu `Muziek: Sam` en `Drinken: Lisa`. De regel van je teamgenoot en jouw regel staan er dus allebei."
+help:
+  question: "Staat er iets op de remote dat jij nog niet hebt?"
+  look: "Kijk in het vak remote van de afbeelding. Staat de bovenste commit ook in het vak repository?"
+  hint: "De volgorde is: eerst ophalen, dan veranderen, dan een commit maken en dan versturen."
+  choice:
+    text: "Waarmee begin je?"
+    options:
+      - { text: "Met `git pull`", correct: true, feedback: "Dan heb je de regel van je teamgenoot, voordat jij iets verandert." }
+      - { text: "Met `git push`", feedback: "Je hebt nog geen eigen commit om te versturen." }
+      - { text: "Met `git commit`", feedback: "Dan mis je de commit van je teamgenoot. Git weigert daarna je `git push`." }
+  smallerStep: "Doe eerst alleen `git pull`. Open daarna `taken.md` en kijk of `Muziek: Sam` erin staat."
+demo:
+  - command: git pull
+    explain: "`Voeg muziek toe` staat nu in het vak repository van de afbeelding. In `taken.md` staat ook `Muziek: Sam`."
+  - write: { path: taken.md, text: "Eten: Noor\nMuziek: Sam\nDrinken: Lisa\n" }
+    explain: "De nieuwe regel staat onderaan in `taken.md`. De regel van je teamgenoot blijft staan."
+  - command: git add taken.md
+    explain: "`taken.md` staat in het vak staging area van de afbeelding."
+  - command: git commit -m "Voeg drinken toe"
+    explain: "De commit staat in het vak repository van de afbeelding. In het vak remote staat hij nog niet."
+  - command: git push
+    explain: "In het vak remote van de afbeelding staan nu alle 3 de commits."
+followUp:
+  title: Haal eerst de nieuwe route op
+  setup:
+    - remote: wandeling
+    - teammate: { write: { path: route.md, text: "Start: station\n" }, commit: Voeg start toe }
+    - clone: true
+    - teammate: { write: { path: route.md, text: "Start: station\nPauze: park\n" }, commit: Voeg pauze toe }
+  steps:
+    - question:
+        text: "Je wilt iets toevoegen aan `route.md`. Waarom typ je eerst `git pull`?"
+        options:
+          - { text: "Zodat ik de nieuwste versie van mijn team heb", correct: true, feedback: "Daarna kun je je eigen commit versturen." }
+          - { text: "Omdat ik het bestand anders niet kan openen", feedback: "Je kunt het bestand openen. Het is dan alleen een oude versie." }
+      do:
+        what: "Zet de commit van je teamgenoot in jouw bestanden."
+        where: "In de terminal, onder aan je scherm. De huidige map is `wandeling`."
+        result: "In het vak repository van de afbeelding staat `Voeg pauze toe` met een dichte cirkel."
+      check: { upToDate: true }
+      hint: "Gebruik `git pull`."
+    - question:
+        text: "In `route.md` staat nu de regel `Pauze: park`. Wat doe je met die regel?"
+        options:
+          - { text: "Ik haal hem weg.", feedback: "De regel is van je teamgenoot. Laat hem staan." }
+          - { text: "Ik laat hem staan.", correct: true, feedback: "Zo blijft het werk van je teamgenoot bewaard." }
+      do:
+        what: "Voeg onderaan in `route.md` de regel `Einde: haven` toe. Sla het bestand op."
+        where: "In de editor, naast deze uitleg. De knop hieronder opent `route.md`."
+        result: "In de afbeelding staat `route.md` in het vak working directory."
+        openFile: route.md
+      check: { all: [{ workingFileContains: { path: route.md, text: "Einde: haven" } }, { workingFileContains: { path: route.md, text: "Pauze: park" } }] }
+      hint: "Laat `Pauze: park` staan. Typ `Einde: haven` op een nieuwe regel. Sla op met Ctrl+S (Mac: Cmd+S)."
+    - question:
+        text: "Je wijziging staat in het vak working directory. Welke twee commando's komen nu?"
+        options:
+          - { text: "Eerst `git commit`, dan `git add`", feedback: "Eerst zet je klaar. Daarna maak je de commit." }
+          - { text: "Eerst `git add`, dan `git commit`", correct: true, feedback: "Zo komt je wijziging in een commit." }
+      do:
+        what: "Zet `route.md` klaar. Maak een commit met een duidelijk bericht."
+        where: "In de terminal, onder aan je scherm. De huidige map is `wandeling`."
+        result: "In het vak repository van de afbeelding staat bovenaan jouw commit."
+      check: { all: [{ headCommitFiles: [route.md] }, { headFileContains: { path: route.md, text: "Einde: haven" } }] }
+      hint: "Gebruik eerst `git add route.md`. Gebruik daarna `git commit -m` met je bericht."
+    - question:
+        text: "Wat gebeurt er als je nu `git push` typt?"
+        options:
+          - { text: "Mijn commit komt op de remote.", correct: true, feedback: "Je team kan hem daarna ophalen." }
+          - { text: "De commits van mijn team komen in mijn bestanden.", feedback: "Dat gebeurt met `git pull`." }
+      do:
+        what: "Zet je commit op de remote."
+        where: "In de terminal, onder aan je scherm. De huidige map is `wandeling`."
+        result: "In het vak remote van de afbeelding staat bovenaan ook jouw commit."
+      check: { all: [{ pushed: true }, { remoteFileContains: { path: route.md, text: "Einde: haven" } }] }
+      hint: "Gebruik `git push`."

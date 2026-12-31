@@ -1,6 +1,4 @@
-Je weet wat de huidige map is. Nu wil je zien wat er in die map staat.
-
-`ls` komt van *list*: lijst. Je krijgt een lijst van de bestanden en mappen in de huidige map. Er verandert niets.
+`ls` komt van *list*: lijst. Je krijgt een lijst van de bestanden en mappen in de huidige map.
 
 ::: powershell
 ## Zo lees je de lijst

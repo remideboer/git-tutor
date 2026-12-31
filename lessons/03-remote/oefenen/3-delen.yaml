@@ -1,0 +1,85 @@
+id: oefenen-delen
+title: Verander, bewaar en deel
+learningGoals: [push]
+setup:
+  - remote: winkel
+  - teammate: { write: { path: boodschappen.md, text: "Melk\nBrood\n" }, commit: Voeg boodschappen toe }
+  - clone: true
+do:
+  what: "Open `boodschappen.md` met de knop hieronder. Voeg onderaan een regel toe. Bedenk zelf de tekst. Sla het bestand op. Maak een commit met `boodschappen.md`. Zet je commit op de remote."
+  where: "Het bestand opent in de editor. De commando's typ je in de terminal, onder aan je scherm. De huidige map is `winkel`."
+  result: "In de afbeelding staat jouw commit in het vak repository en in het vak remote."
+  openFile: boodschappen.md
+after: { working: [], staged: [], commits: [jouw bericht, Voeg boodschappen toe], remote: [jouw bericht, Voeg boodschappen toe] }
+check: { all: [{ newCommits: { min: 1 } }, { headCommitFiles: [boodschappen.md] }, { pushed: true }] }
+diagnose:
+  - when: { newCommits: { min: 1 } }
+    text: "Jouw commit staat in het vak repository van de afbeelding. De commit staat nog niet in het vak remote. Zet hem nog op de remote."
+  - when: { fileStaged: boodschappen.md }
+    text: "`boodschappen.md` staat in het vak staging area van de afbeelding. Er is nog geen nieuwe commit."
+  - when: { filePending: boodschappen.md }
+    text: "`boodschappen.md` staat in het vak working directory van de afbeelding. Zet het bestand eerst klaar met `git add`."
+  - when: { newCommits: { is: 0 } }
+    text: "In het vak working directory van de afbeelding staat nog geen wijziging. Heb je `boodschappen.md` veranderd en opgeslagen?"
+success: "Jouw commit staat in het vak repository en in het vak remote van de afbeelding. Je team kan de nieuwe regel nu ophalen."
+help:
+  question: "In welk vak van de afbeelding staat je wijziging nu? In welk vak moet hij komen?"
+  look: "Kijk in de afbeelding naar de vakken working directory, staging area, repository en remote. Een wijziging gaat in die volgorde."
+  hint: "Je kent alle stappen al: opslaan, klaarzetten, een commit maken en versturen."
+  choice:
+    text: "Je hebt een commit gemaakt. Wat is de laatste stap?"
+    options:
+      - { text: "`git push`", correct: true, feedback: "Daarna staat je commit ook op de remote." }
+      - { text: "`git clone`", feedback: "`git clone` maakt een kopie. Die heb je al." }
+      - { text: "`git fetch`", feedback: "`git fetch` haalt commits van je team op." }
+  smallerStep: "Verander eerst alleen `boodschappen.md` en sla het op. Kijk of het bestand in het vak working directory van de afbeelding staat."
+demo:
+  - write: { path: boodschappen.md, text: "Melk\nBrood\nKaas\n" }
+    explain: "De wijziging staat in het vak working directory van de afbeelding."
+  - command: git add boodschappen.md
+    explain: "De wijziging staat nu in het vak staging area van de afbeelding."
+  - command: git commit -m "Voeg kaas toe"
+    explain: "De commit staat in het vak repository van de afbeelding. In het vak remote staat hij nog niet."
+  - command: git push
+    explain: "De commit staat nu ook in het vak remote van de afbeelding."
+followUp:
+  title: Deel een nieuwe vraag met je team
+  setup:
+    - remote: vragen
+    - teammate: { write: { path: lijst.md, text: "Wie maakt de poster?\n" }, commit: Voeg vraag toe }
+    - clone: true
+  steps:
+    - question:
+        text: "Je verandert straks `lijst.md`. Ziet je team die wijziging meteen?"
+        options:
+          - { text: "Ja, want we hebben dezelfde remote.", feedback: "Op de remote staan alleen commits die iemand heeft verstuurd." }
+          - { text: "Nee, eerst maak ik een commit en verstuur ik die.", correct: true, feedback: "De wijziging staat eerst alleen op jouw computer." }
+      do:
+        what: "Voeg onderaan in `lijst.md` een vraag toe. Bedenk zelf de tekst. Sla het bestand op."
+        where: "In de editor, naast deze uitleg. De knop hieronder opent `lijst.md`."
+        result: "In de afbeelding staat `lijst.md` in het vak working directory."
+        openFile: lijst.md
+      check: { any: [{ filePending: lijst.md }, { newCommits: { min: 1 } }] }
+      hint: "Zie je een rondje `●` naast de bestandsnaam? Sla het bestand dan op met Ctrl+S (Mac: Cmd+S)."
+    - question:
+        text: "Wat doe je voordat je een commit maakt?"
+        options:
+          - { text: "Ik zet `lijst.md` klaar met `git add`.", correct: true, feedback: "Alleen wat klaarstaat, komt in de commit." }
+          - { text: "Ik typ `git push`.", feedback: "Dat doe je pas na de commit." }
+      do:
+        what: "Zet `lijst.md` klaar. Maak een commit met een duidelijk bericht."
+        where: "In de terminal, onder aan je scherm. De huidige map is `vragen`."
+        result: "In het vak repository van de afbeelding staat bovenaan jouw commit."
+      check: { all: [{ newCommits: { min: 1 } }, { headCommitFiles: [lijst.md] }] }
+      hint: "Gebruik eerst `git add lijst.md`. Gebruik daarna `git commit -m` met je bericht."
+    - question:
+        text: "Waar staat je commit nu?"
+        options:
+          - { text: "Op de remote", feedback: "Vergelijk in de afbeelding het vak repository met het vak remote." }
+          - { text: "Alleen in mijn eigen repository", correct: true, feedback: "Je team kan de commit nog niet ophalen." }
+      do:
+        what: "Zet je commit op de remote."
+        where: "In de terminal, onder aan je scherm. De huidige map is `vragen`."
+        result: "In het vak remote van de afbeelding staat bovenaan ook jouw commit."
+      check: { all: [{ newCommits: { min: 1 } }, { pushed: true }] }
+      hint: "Gebruik `git push`."

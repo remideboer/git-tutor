@@ -24,7 +24,7 @@ lessons/
 
 | Field | Meaning |
 |---|---|
-| `setup` | Start state: `init`, `write`, `folder`, `stage` and `commit` steps |
+| `setup` | Start state: `init`, `write`, `folder`, `stage` and `commit` steps, and those under "Remote" |
 | `do` | `what`, `where`, `result` and optionally `openFile` or `openExplorer: true` for a button |
 | `after` | Picture of the situation after the task (not used in a challenge) |
 | `example` | The whole output of the command: a list of `text`, optionally with `shell`. It is shown after the instruction, above the part of the text that starts with `## Zo lees je` |
@@ -82,6 +82,16 @@ the picture. Not: "Maak `css` in `project/website`." But: "`css` komt in `websit
 `project` staat in `oefenmap`." If the student may choose something, such as a text, say so. The content check refuses
 "deze map", "eerste vak" and a `where` that is only "In de terminal."
 
+## Writing rule: one step on one line
+
+Never put steps behind each other in one paragraph. Each step has its own line, in the same paragraph, with normal line spacing.
+
+- In `what`, `where`, `result`, help steps, hints, `needs`, `diagnose` and `firstStep` the extension puts every sentence on its own line.
+  Only a sentence after a question stays on the same line: "Zie je `:`? Druk dan op `q`."
+- In a Markdown file, start a new line in the text for the next step. One new line is a line break, an empty line is a new paragraph.
+  Use a numbered list when the order matters.
+- Write short. Leave out a sentence that only repeats the previous step or announces the next one.
+
 ## Writing rule: every word is literally true
 
 Some students, for example students with autism, read every word literally. Read each sentence that way and check that it is still true.
@@ -131,6 +141,23 @@ Check with real Git output which signs a student can see, also when the student 
   text, answer and `demo` command. Not in the terminal text of `gitSays`: say there that the student's hash is different.
 - A question can have an `output`: text from the terminal that belongs to the question. Not translated or checked for words.
 
+## Remote
+
+`picture: remote` in `onderdeel.yaml` adds a box for the remote. A fetched commit that is not in the files yet has an open circle.
+The remote is a bare repository on the computer of the student: `server/<name>.git`, next to `oefenmap`. Nothing goes over the internet.
+
+| `setup` step | Meaning |
+|---|---|
+| `remote: reis` | an empty remote. File names in the rest of the task are inside `oefenmap/reis` |
+| `teammate: { write: { path, text }, commit }` | somebody else puts a commit on the remote |
+| `clone: true` | clones the remote; the terminal then opens in `reis` |
+| `fetch: true` | fetches in the clone |
+| `terminal: "."` | the terminal opens in this folder instead |
+
+`event: { when, steps }` runs `teammate` steps as soon as the check `when` is true, so the remote changes while the student works.
+`after` can also hold `remote` and `fetched`, both lists of commit messages, newest first.
+A pull that needs a merge stops with a message in every version of Git (`pull.ff=only`), because merging comes in a later section.
+
 ## Checks
 
 | Check | True when |
@@ -147,6 +174,11 @@ Check with real Git output which signs a student can see, also when the student 
 | `headFileContains: { path, text }` | the committed file contains the text |
 | `workingFileContains: { path, text }` | the file in the folder contains the text |
 | `folderExists: a/b` | the folder exists |
+| `hasRemote: true` | the task has a remote |
+| `pushed: true` | the newest commit of the student is on the remote |
+| `fetched: true` | the newest commit of the remote is in the repository |
+| `upToDate: true` | the newest commit of the remote is also in the files. After `git clone` too |
+| `remoteFileContains: { path, text }` | the file on the remote contains the text |
 
 Combine checks with `all`, `any` and `not`. A new kind of check needs a change in `src/core/checks.ts`.
 

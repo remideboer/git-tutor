@@ -1,0 +1,82 @@
+id: uitleg-behind
+title: Bekijk hoeveel commits er nieuw zijn
+learningGoals: [fetch]
+newConcept: "`behind`"
+setup:
+  - remote: reis
+  - teammate: { write: { path: reis.md, text: "# Reis\n\nLand: Peru\n" }, commit: Voeg reis toe }
+  - teammate: { write: { path: vervoer.md, text: "Heen: vliegtuig\n" }, commit: Voeg vervoer toe }
+  - teammate: { write: { path: hotel.md, text: "Hotel: Zon\n" }, commit: Voeg hotel toe }
+  - clone: true
+  - teammate: { write: { path: reis.md, text: "# Reis\n\nLand: Peru\nBezoek: museum\n" }, commit: Verander reis }
+  - fetch: true
+do:
+  what: "Typ `git status` en druk op Enter. Beantwoord de vraag."
+  where: "In de terminal, onder aan je scherm. De huidige map is `reis`."
+  result: "In de terminal staat een regel met het woord `behind`."
+example:
+  - text: |
+      On branch main
+      Your branch is behind 'origin/main' by 1 commit, and can be fast-forwarded.
+        (use "git pull" to update your local branch)
+
+      nothing to commit, working tree clean
+after: { working: [], staged: [], fetched: [Verander reis], commits: [Voeg hotel toe, Voeg vervoer toe, Voeg reis toe], remote: [Verander reis, Voeg hotel toe, Voeg vervoer toe, Voeg reis toe] }
+ask:
+  text: "Welk deel van de regel laat zien hoeveel commits er nieuw zijn?"
+  options:
+    - { text: "`On branch main`", feedback: "In deze regel staat geen aantal." }
+    - { text: "`by 1 commit`", correct: true, feedback: "Er is 1 commit die nog niet in je bestanden staat." }
+    - { text: "`nothing to commit`", feedback: "Dat gaat over je eigen wijzigingen. Die zijn er nu niet." }
+needs:
+  - { git: ["status"], text: "Typ eerst `git status` in de terminal en druk op Enter. Klik daarna nog een keer op je antwoord." }
+diagnose: []
+success: "`behind 'origin/main' by 1 commit` betekent: op de remote staat 1 commit die nog niet in je bestanden staat. In de afbeelding heeft die commit een open cirkel."
+gitSays:
+  - line: "Your branch is behind 'origin/main' by 1 commit, and can be fast-forwarded."
+    meaning: "*Behind* betekent: achter. Achter `by` staat het aantal commits."
+  - line: "(use \"git pull\" to update your local branch)"
+    meaning: "Dit is een tip. Met `git pull` zet je de commits in je bestanden. Dat doe je in de volgende stap."
+  - line: "nothing to commit, working tree clean"
+    meaning: "Je hebt zelf geen wijzigingen voor een commit."
+help:
+  question: "Welk commando laat zien of je repository is bijgewerkt?"
+  look: "Zoek in de terminal de regel die begint met `Your branch is behind`. Lees wat er achter `by` staat."
+  hint: "`by` staat vlak voor een getal. Dat getal is het aantal commits."
+  choice:
+    text: "Wat betekent `behind`?"
+    options:
+      - { text: "Op de remote staan commits die jij nog niet in je bestanden hebt.", correct: true, feedback: "Zoek nu het getal achter `by`." }
+      - { text: "Jij hebt commits die nog niet op de remote staan.", feedback: "Dan staat er een ander woord: `ahead`." }
+  smallerStep: "Typ `git status`. Lees alleen de tweede regel van de tekst."
+demo:
+  - command: git status
+    explain: "In de terminal staat `behind 'origin/main' by 1 commit`. Er is dus 1 commit die nog niet in je bestanden staat."
+followUp:
+  title: Bekijk hoeveel spellen er nieuw zijn
+  setup:
+    - remote: spellen
+    - teammate: { write: { path: bord.md, text: "Spel: schaken\n" }, commit: Voeg bordspel toe }
+    - clone: true
+    - teammate: { write: { path: kaart.md, text: "Spel: pesten\n" }, commit: Voeg kaartspel toe }
+    - teammate: { write: { path: bal.md, text: "Spel: voetbal\n" }, commit: Voeg balspel toe }
+    - fetch: true
+  steps:
+    - question:
+        text: "Je hebt `git fetch` getypt. Hoe zie je in de terminal hoeveel commits er nieuw zijn?"
+        options:
+          - { text: "Met `git push`", feedback: "`git push` zet jouw commits op de remote." }
+          - { text: "Met `git status`", correct: true, feedback: "Het aantal staat achter `by`." }
+      do:
+        what: "Typ `git status`. Beantwoord de vraag."
+        where: "In de terminal, onder aan je scherm. De huidige map is `spellen`."
+        result: "In de terminal staat een regel met het woord `behind`."
+      ask:
+        text: "Hoeveel commits staan nog niet in je bestanden?"
+        options:
+          - { text: "1", feedback: "Lees het getal achter `by` nog een keer." }
+          - { text: "2", correct: true, feedback: "Er staat `by 2 commits`." }
+          - { text: "3", feedback: "Er staan 3 commits op de remote. Eén daarvan had je al." }
+      needs:
+        - { git: ["status"], text: "Typ eerst `git status` in de terminal en druk op Enter. Klik daarna nog een keer op je antwoord." }
+      hint: "Zoek de regel met `behind`. Lees het getal achter `by`."

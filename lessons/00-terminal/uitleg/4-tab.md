@@ -1,10 +1,10 @@
-Een lange naam typen kost tijd. Een typefout is snel gemaakt. De terminal kan de naam voor je afmaken.
-
-Typ de eerste letters van een naam en druk op de toets **Tab**. De terminal zoekt dan een naam die zo begint en vult die aan.
+De terminal kan een lange naam voor je afmaken:
+1. Typ de eerste letters van de naam.
+2. Druk op de toets **Tab**.
+3. Lees de naam die er nu staat.
+4. Druk op Enter. Tab voert het commando nog niet uit.
 
 Tab zit links op je toetsenbord, boven Caps Lock. Op de toets staat vaak het woord `Tab` of twee pijlen.
-
-Tab voert het commando nog niet uit. Dat doe je daarna zelf met Enter.
 
 ## Zo lees je de regel na Tab
 

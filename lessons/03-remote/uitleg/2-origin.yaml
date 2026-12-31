@@ -1,0 +1,78 @@
+id: uitleg-origin
+title: Ga naar je kopie en kijk
+learningGoals: [clone]
+newConcept: "`origin`"
+setup:
+  - remote: reis
+  - teammate: { write: { path: reis.md, text: "# Reis\n\nLand: Peru\n" }, commit: Voeg reis toe }
+  - teammate: { write: { path: vervoer.md, text: "Heen: vliegtuig\n" }, commit: Voeg vervoer toe }
+  - clone: true
+  - terminal: "."
+do:
+  what: "Typ `cd reis` en druk op Enter. Typ `git status` en druk op Enter. Beantwoord de vraag."
+  where: "In de terminal, onder aan je scherm. De huidige map is eerst `oefenmap`. Na `cd reis` is de huidige map `reis`."
+  result: "In de terminal staat een regel met `up to date`."
+example:
+  - text: |
+      On branch main
+      Your branch is up to date with 'origin/main'.
+
+      nothing to commit, working tree clean
+after: { working: [], staged: [], commits: [Voeg vervoer toe, Voeg reis toe], remote: [Voeg vervoer toe, Voeg reis toe] }
+ask:
+  text: "Welke korte naam heeft de remote?"
+  options:
+    - { text: "`reis`", feedback: "`reis` is de naam van de map met jouw kopie." }
+    - { text: "`origin`", correct: true, feedback: "De naam `origin` staat achter `up to date with`, vóór de `/`." }
+    - { text: "`main` of `master`", feedback: "`main` of `master` staat achter de `/`. De naam van de remote staat vóór de `/`." }
+needs:
+  - { git: ["status"], text: "Typ eerst `cd reis` in de terminal. Typ daarna `git status`. Klik dan nog een keer op je antwoord." }
+diagnose: []
+success: "De remote heet `origin`. `up to date with 'origin/main'` betekent: je repository heeft dezelfde commits als de remote. Op jouw scherm kan `master` staan in plaats van `main`."
+gitSays:
+  - line: "On branch main"
+    meaning: "Achter `On branch` staat `main` of `master`."
+  - line: "Your branch is up to date with 'origin/main'."
+    meaning: "*Up to date* betekent: bijgewerkt. `origin` is de naam van de remote."
+  - line: "nothing to commit, working tree clean"
+    meaning: "*Nothing to commit* betekent: er zijn geen wijzigingen voor een commit."
+help:
+  question: "Welke naam staat er vlak voor `{teken}`? Is dat al `reis`?"
+  look: "Zoek in de terminal de regel die begint met `Your branch`. Lees het woord vlak voor de `/`."
+  hint: "`git status` werkt alleen in een repository. De repository is de map `reis`."
+  choice:
+    text: "Je ziet `not a git repository`. Wat doe je dan?"
+    options:
+      - { text: "Ik ga met `cd reis` naar de repository.", correct: true, feedback: "Typ daarna opnieuw `git status`." }
+      - { text: "Ik typ `git init`.", feedback: "Dan maak je van `oefenmap` een nieuwe repository. Je hebt er al een: `reis`." }
+  smallerStep: "Typ eerst alleen `cd reis`. Kijk of `reis` vlak voor `{teken}` staat."
+demo:
+  - command: cd reis
+    explain: "De huidige map is nu `reis`. In `reis` staat de map `.git`."
+  - command: git status
+    explain: "In de terminal staat: `Your branch is up to date with 'origin/main'.` De remote heet dus `origin`."
+followUp:
+  title: Kijk in je kopie van het huis
+  setup:
+    - remote: huis
+    - teammate: { write: { path: kamers.md, text: "Kamer: keuken\n" }, commit: Voeg kamers toe }
+    - clone: true
+    - terminal: "."
+  steps:
+    - question:
+        text: "Je hebt net `git clone` gebruikt. Waarom typ je daarna `cd`?"
+        options:
+          - { text: "Omdat `git clone` niet naar de nieuwe map gaat", correct: true, feedback: "De huidige map blijft hetzelfde na `git clone`." }
+          - { text: "Omdat `cd` de bestanden ophaalt", feedback: "De bestanden staan al in de nieuwe map. Met `cd` ga je naar die map." }
+      do:
+        what: "Ga naar de map `huis`. Bekijk met `git status` of je kopie is bijgewerkt. Beantwoord de vraag."
+        where: "In de terminal, onder aan je scherm. De huidige map is eerst `oefenmap`."
+        result: "In de terminal staat een regel met `origin`."
+      ask:
+        text: "Heeft je repository dezelfde commits als de remote?"
+        options:
+          - { text: "Ja, er staat `up to date`.", correct: true, feedback: "`up to date` betekent: bijgewerkt." }
+          - { text: "Nee, er staat `nothing to commit`.", feedback: "`nothing to commit` betekent: er zijn geen wijzigingen voor een commit." }
+      needs:
+        - { git: ["status"], text: "Typ eerst `cd huis` in de terminal. Typ daarna `git status`. Klik dan nog een keer op je antwoord." }
+      hint: "Typ eerst `cd huis`. Typ daarna `git status`."

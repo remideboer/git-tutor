@@ -1,8 +1,8 @@
-In `git log` zag je achter `commit` een lange rij tekens. Dat is de **hash** van de commit.
+In `git log` staat achter `commit` een lange rij tekens. Dat is de **hash** van de commit.
 
-Een hash is de naam van een commit. Git maakt die naam zelf. Elke commit heeft een andere hash. Twee commits kunnen hetzelfde bericht hebben. Hun hash is toch verschillend.
+Een hash is de naam van een commit. Git maakt die naam zelf. Elke commit heeft een andere hash.
 
-De hele hash heeft 40 tekens. Dat is lang. Vaak zijn de eerste 7 tekens genoeg. Die eerste 7 tekens heten de korte hash.
+De hele hash heeft 40 tekens. Vaak zijn de eerste 7 tekens genoeg. Die eerste 7 tekens heten de korte hash.
 
 `--oneline` komt van *one line*: één regel. Met `git log --oneline` staat elke commit op één regel, met de korte hash.
 

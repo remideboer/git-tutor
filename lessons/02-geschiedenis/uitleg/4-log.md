@@ -1,5 +1,3 @@
-Tot nu toe keek je naar wijzigingen. Nu kijk je naar je commits.
-
 `log` is Engels voor: lijst van wat er is gebeurd. Met `git log` zie je alle commits.
 
 ## Zo lees je de tekst in de terminal
@@ -9,7 +7,9 @@ Tot nu toe keek je naar wijzigingen. Nu kijk je naar je commits.
 - Achter `Author:` staat wie de commit maakte. Achter `Date:` staat wanneer dat was.
 - Onder `Date:` staat het bericht.
 
-Zie je onderaan `:`? Dan is er nog meer tekst. Druk op de pijl omlaag om de rest te lezen. Druk daarna op `q` om te stoppen.
+Zie je onderaan `:`? Dan is er nog meer tekst.
+Druk op de pijl omlaag om de rest te lezen.
+Druk op `q` om te stoppen.
 
 ## Meer weten
 

@@ -31,3 +31,15 @@ badges:
     icon: spyglass
     author: Lorc
     tasks: [oefenen-eerst-kijken]
+  - id: gedeeld
+    title: Gedeeld
+    description: "Deze badge krijg je als je voor het eerst een commit op een remote zet."
+    icon: share
+    author: Delapouite
+    tasks: [uitleg-push]
+  - id: samenwerken
+    title: Samenwerken
+    description: "Deze badge krijg je als je eerst ophaalt en daarna pas deelt."
+    icon: shaking-hands
+    author: Delapouite
+    tasks: [oefenen-eerst-pull]

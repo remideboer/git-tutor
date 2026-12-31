@@ -1,0 +1,61 @@
+id: oefenen-pull
+title: Lees de nieuwe tijd van je teamgenoot
+learningGoals: [pull]
+setup:
+  - remote: school
+  - teammate: { write: { path: tijden.md, text: "Maandag: 9 uur\nDinsdag: 10 uur\n" }, commit: Voeg tijden toe }
+  - clone: true
+  - teammate: { write: { path: tijden.md, text: "Maandag: 11 uur\nDinsdag: 10 uur\n" }, commit: Verander tijd op maandag }
+do:
+  what: "Een teamgenoot heeft de tijd op maandag veranderd. Zet die wijziging in jouw bestanden. Open daarna `tijden.md` met de knop hieronder. Beantwoord de vraag."
+  where: "De commando's typ je in de terminal, onder aan je scherm. De huidige map is `school`. Het bestand `tijden.md` opent in de editor."
+  result: "In de afbeelding staan dezelfde commits in het vak repository en in het vak remote. In `tijden.md` staat een andere tijd achter `Maandag`."
+  openFile: tijden.md
+after: { working: [], staged: [], commits: [Verander tijd op maandag, Voeg tijden toe], remote: [Verander tijd op maandag, Voeg tijden toe] }
+check: { upToDate: true }
+ask:
+  text: "Hoe laat begint maandag nu?"
+  options:
+    - { text: "9 uur", feedback: "Dat was de oude tijd. Lees in `tijden.md` de regel met `Maandag`." }
+    - { text: "10 uur", feedback: "Dat is de tijd van dinsdag. Lees in `tijden.md` de regel met `Maandag`." }
+    - { text: "11 uur", correct: true, feedback: "`Maandag: 11 uur` staat nu ook in jouw bestand." }
+needs:
+  - { commands: 1, text: "Zet eerst de wijziging in jouw bestanden. Dat doe je met een commando in de terminal. Open daarna `tijden.md`. Klik dan nog een keer op je antwoord." }
+diagnose:
+  - when: { fetched: false }
+    text: "In het vak repository van de afbeelding staat `Verander tijd op maandag` nog niet. Haal de commit op en zet de wijziging in je bestanden."
+  - when: { upToDate: false }
+    text: "`Verander tijd op maandag` heeft in de afbeelding een open cirkel. De commit is opgehaald, maar staat nog niet in je bestanden."
+success: "`Maandag: 11 uur` staat nu in `tijden.md` op jouw computer. In de afbeelding staan dezelfde commits in het vak repository en in het vak remote."
+help:
+  question: "Moet je alleen kijken, of moet de wijziging ook in je bestanden komen?"
+  look: "Kijk in de afbeelding naar `Verander tijd op maandag`. In welk vak staat die commit?"
+  hint: "Je zoekt een commando dat ophaalt én je bestanden bijwerkt."
+  choice:
+    text: "Welk commando zet de wijziging in je bestanden?"
+    options:
+      - { text: "`git fetch`", feedback: "Na `git fetch` zijn je bestanden nog hetzelfde." }
+      - { text: "`git pull`", correct: true, feedback: "Typ `git pull` in de terminal. Open daarna `tijden.md`." }
+  smallerStep: "Typ eerst alleen `git pull`. Kijk of `Verander tijd op maandag` in het vak repository van de afbeelding staat."
+demo:
+  - command: git pull
+    explain: "`Verander tijd op maandag` staat nu in het vak repository van de afbeelding. In `tijden.md` staat `Maandag: 11 uur`."
+followUp:
+  title: Lees het nieuwe lokaal
+  setup:
+    - remote: les
+    - teammate: { write: { path: lokaal.md, text: "Lokaal: 12\n" }, commit: Voeg lokaal toe }
+    - clone: true
+    - teammate: { write: { path: lokaal.md, text: "Lokaal: 30\n" }, commit: Verander lokaal }
+  steps:
+    - question:
+        text: "Een teamgenoot heeft `lokaal.md` veranderd. Hoe komt die wijziging in jouw bestand?"
+        options:
+          - { text: "Vanzelf", feedback: "Git haalt niets vanzelf op." }
+          - { text: "Met `git pull`", correct: true, feedback: "`git pull` haalt de commit op en werkt je bestand bij." }
+      do:
+        what: "Zet de wijziging van je teamgenoot in jouw bestanden."
+        where: "In de terminal, onder aan je scherm. De huidige map is `les`."
+        result: "In het vak repository van de afbeelding staat `Verander lokaal` met een dichte cirkel."
+      check: { upToDate: true }
+      hint: "Gebruik `git pull`."

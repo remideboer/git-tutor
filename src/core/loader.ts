@@ -113,7 +113,7 @@ function validateHide(s: Source, at: Path): void {
 function validateSetup(s: Source, at: Path): void {
   for (const i of s.list(at)) {
     const key = Object.keys(s.get([...at, i]) ?? {})[0] ?? "";
-    if (!["init", "write", "folder", "stage", "commit"].includes(key)) s.fail([...at, i], `unknown setup step "${key}"`);
+    if (!["init", "write", "folder", "stage", "commit", "remote", "teammate", "clone", "fetch", "terminal"].includes(key)) s.fail([...at, i], `unknown setup step "${key}"`);
   }
 }
 
@@ -122,6 +122,7 @@ function loadTask(root: string, file: string, problems: string[], challenge = fa
   for (const key of ["id", "title", "success"]) s.text(key);
   s.list(["learningGoals"]);
   validateSetup(s, ["setup"]);
+  if (s.get(["event"])) { validateCheck(s, ["event", "when"]); validateSetup(s, ["event", "steps"]); }
   validateInstruction(s, ["do"]);
   const ask = s.get(["ask"]);
   if (ask) validateQuestion(s, ["ask"]);

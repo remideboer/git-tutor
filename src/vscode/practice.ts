@@ -1,4 +1,4 @@
-import { realpathSync } from "node:fs";
+import { existsSync, realpathSync } from "node:fs";
 import * as fs from "node:fs/promises";
 import * as path from "node:path";
 import * as vscode from "vscode";
@@ -47,6 +47,7 @@ export class Practice implements vscode.Disposable {
     this.input = input;
     const { sandbox } = input;
     sandbox.beforeRebuild = async () => { await this.closePracticeFiles(); await this.freshTerminal(); };
+    sandbox.afterRebuild = async () => { if (this.terminal && sandbox.startFolder !== ".") this.replaceTerminal(); };
     const watcher = vscode.workspace.createFileSystemWatcher(new vscode.RelativePattern(vscode.Uri.file(sandbox.env.practiceDir), "**"));
     let timer: NodeJS.Timeout | undefined;
     const changed = () => {
@@ -128,23 +129,30 @@ export class Practice implements vscode.Disposable {
 
   /** A step always starts in the practice folder itself. Windows also refuses to delete a folder that a terminal is in. */
   private async freshTerminal(): Promise<void> {
-    const old = this.terminal;
-    if (!old) return;
+    if (!this.terminal) return;
     const entries = await fs.readdir(this.input.sandbox.env.practiceDir, { withFileTypes: true });
     const moved = this.engine?.here !== undefined && this.engine.here !== ".";
     if (!moved && !entries.some((entry) => entry.isDirectory() && entry.name !== ".git")) return;
-    this.terminal = undefined;
-    this.engine?.movedTo(undefined);
-    this.openTerminal(true);
-    old.dispose();
+    // Not in the folder of the next step yet, because that folder is built again.
+    this.replaceTerminal(this.input.sandbox.env.practiceDir);
   }
 
-  private openTerminal(preserveFocus: boolean): void {
+  /** The new terminal opens before the old one closes, so the panel stays where it is. */
+  private replaceTerminal(folder?: string): void {
+    const old = this.terminal;
+    this.terminal = undefined;
+    this.engine?.movedTo(undefined);
+    this.openTerminal(true, folder);
+    old?.dispose();
+  }
+
+  private openTerminal(preserveFocus: boolean, folder?: string): void {
     const { sandbox } = this.input;
+    const start = path.join(sandbox.env.practiceDir, sandbox.startFolder);
     this.terminal ??= vscode.window.createTerminal({
       shellPath: practiceShell(vscode.env.shell).shellPath,
       name: TERMINAL_NAME,
-      cwd: sandbox.env.practiceDir,
+      cwd: folder ?? (existsSync(start) ? start : sandbox.env.practiceDir),
       env: { ...gitVariables(sandbox.env), GIT_TRACE2_EVENT: sandbox.traceFile },
       isTransient: true,
     });

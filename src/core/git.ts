@@ -18,14 +18,20 @@ export interface RepoState {
   /** Every folder except .git, also an empty one. */
   folders: string[];
   headFiles: Record<string, string>;
+  /** Commits that `git fetch` brought in, but that are not in the files yet. */
+  fetched: Commit[];
+  remote?: { name: string; commits: Commit[]; files: Record<string, string> };
 }
 
 export interface GitEnvironment { practiceDir: string; templateDir: string }
 
 const IDENTITY = { name: "Student", email: "student@example.invalid" };
 
-/** Settings for new repositories. A template works in every Git version and leaves the global config alone. */
-export const TEMPLATE_CONFIG = `[user]\n\tname = ${IDENTITY.name}\n\temail = ${IDENTITY.email}\n[commit]\n\tgpgsign = false\n[core]\n\tautocrlf = false\n\tsafecrlf = false\n`;
+/**
+ * Settings for new repositories. A template works in every Git version and leaves the global config alone.
+ * `pull.ff` gives every version the same short answer when a pull needs a merge. Merging is a later section.
+ */
+export const TEMPLATE_CONFIG = `[user]\n\tname = ${IDENTITY.name}\n\temail = ${IDENTITY.email}\n[commit]\n\tgpgsign = false\n[core]\n\tautocrlf = false\n\tsafecrlf = false\n[pull]\n\tff = only\n`;
 
 /** Environment shared by the extension's own Git calls and the practice terminal. */
 export function gitVariables(env: GitEnvironment): Record<string, string> {
@@ -48,13 +54,13 @@ export function gitVariables(env: GitEnvironment): Record<string, string> {
   };
 }
 
-export function runGit(env: GitEnvironment, args: string[]): Promise<GitResult> {
+export function runGit(env: GitEnvironment, args: string[], cwd = env.practiceDir, extra: Record<string, string> = {}): Promise<GitResult> {
   const inherited = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^GIT_/i.test(key)));
   return new Promise((resolve, reject) => {
     execFile(
       "git",
       ["--no-optional-locks", "-c", "core.quotepath=off", ...args],
-      { cwd: env.practiceDir, env: { ...inherited, ...gitVariables(env) }, windowsHide: true, timeout: 20_000 },
+      { cwd, env: { ...inherited, ...gitVariables(env), ...extra }, windowsHide: true, timeout: 20_000 },
       (error, stdout, stderr) => {
         if (error && typeof error.code !== "number") return reject(error);
         resolve({ code: error ? Number(error.code) : 0, stdout, stderr });
@@ -95,19 +101,45 @@ function statusOf(letter: string): PendingFile["status"] {
   return letter === "D" ? "deleted" : "changed";
 }
 
-export async function readState(env: GitEnvironment): Promise<RepoState> {
+const LOG = ["log", "--format=%x1e%h%x1f%s%x1f", "--name-only", "--no-renames"];
+
+function parseLog({ code, stdout }: GitResult): Commit[] {
+  if (code !== 0) return [];
+  return stdout.split("\x1e").slice(1).map((record) => {
+    const [hash = "", message = "", files = ""] = record.split("\x1f");
+    return { hash, message, files: files.split("\n").filter(Boolean).sort() };
+  });
+}
+
+/** The files of the newest commit. `git` runs a command in one repository. */
+async function filesOf(git: (args: string[]) => Promise<GitResult>): Promise<Record<string, string>> {
+  const tree = await git(["ls-tree", "-r", "-z", "--name-only", "HEAD"]);
+  if (tree.code !== 0) return {};
+  return Object.fromEntries(await Promise.all(tree.stdout.split("\0").filter(Boolean)
+    .map(async (file) => [file, (await git(["show", `HEAD:${file}`])).stdout] as const)));
+}
+
+/** With a remote, the repository of the student is a folder in the practice folder with the same name. */
+export async function readState(env: GitEnvironment, remote?: { name: string; dir: string }): Promise<RepoState> {
+  if (!remote) return readRepository(env, env.practiceDir);
+  const bare = (args: string[]) => runGit(env, [`--git-dir=${remote.dir}`, ...args]);
+  const [state, log, files] = await Promise.all([readRepository(env, path.join(env.practiceDir, remote.name), true), bare(LOG), filesOf(bare)]);
+  return { ...state, remote: { name: remote.name, commits: parseLog(log), files } };
+}
+
+async function readRepository(env: GitEnvironment, root: string, tracking = false): Promise<RepoState> {
   const folders: string[] = [];
-  const workingFiles = await readWorkingFiles(env.practiceDir, folders);
+  const workingFiles = await exists(root) ? await readWorkingFiles(root, folders) : {};
   const state: RepoState = {
-    repository: await exists(path.join(env.practiceDir, ".git", "HEAD")),
-    working: [], staged: [], commits: [], workingFiles, folders: folders.sort(), headFiles: {},
+    repository: await exists(path.join(root, ".git", "HEAD")),
+    working: [], staged: [], commits: [], workingFiles, folders: folders.sort(), headFiles: {}, fetched: [],
   };
   if (!state.repository) return state;
 
-  const [status, log, tree] = await Promise.all([
-    runGit(env, ["status", "--porcelain=v1", "-z", "--no-renames", "--untracked-files=all"]),
-    runGit(env, ["log", "--format=%x1e%h%x1f%s%x1f", "--name-only", "--no-renames"]),
-    runGit(env, ["ls-tree", "-r", "-z", "--name-only", "HEAD"]),
+  const git = (args: string[]) => runGit(env, args, root);
+  const [status, log, files, fetched] = await Promise.all([
+    git(["status", "--porcelain=v1", "-z", "--no-renames", "--untracked-files=all"]), git(LOG), filesOf(git),
+    tracking ? git([...LOG, "HEAD..@{upstream}"]) : undefined,
   ]);
   for (const item of status.stdout.split("\0").filter(Boolean)) {
     const [index = " ", work = " "] = item;
@@ -115,17 +147,9 @@ export async function readState(env: GitEnvironment): Promise<RepoState> {
     if (index !== " " && index !== "?") state.staged.push({ path: file, status: statusOf(index) });
     if (work !== " ") state.working.push({ path: file, status: statusOf(work) });
   }
-  if (log.code === 0) {
-    for (const record of log.stdout.split("\x1e").slice(1)) {
-      const [hash = "", message = "", files = ""] = record.split("\x1f");
-      state.commits.push({ hash, message, files: files.split("\n").filter(Boolean).sort() });
-    }
-  }
-  if (tree.code === 0) {
-    await Promise.all(tree.stdout.split("\0").filter(Boolean).map(async (file) => {
-      state.headFiles[file] = (await runGit(env, ["show", `HEAD:${file}`])).stdout;
-    }));
-  }
+  state.commits = parseLog(log);
+  state.headFiles = files;
+  if (fetched) state.fetched = parseLog(fetched);
   return state;
 }
 
@@ -135,6 +159,7 @@ export function toPicture(state: RepoState): Picture {
     working: state.repository ? state.working.map((f) => f.path) : Object.keys(state.workingFiles).sort(),
     staged: state.staged.map((f) => f.path),
     commits: state.commits.map((c) => c.message),
+    ...(state.remote ? { fetched: state.fetched.map((c) => c.message), remote: state.remote.commits.map((c) => c.message) } : {}),
   };
 }
 

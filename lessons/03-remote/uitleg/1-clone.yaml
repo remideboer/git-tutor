@@ -1,0 +1,58 @@
+id: uitleg-clone
+title: Maak een kopie van de remote
+learningGoals: [clone]
+newConcept: "`git clone`"
+setup:
+  - remote: reis
+  - teammate: { write: { path: reis.md, text: "# Reis\n\nLand: Peru\n" }, commit: Voeg reis toe }
+  - teammate: { write: { path: vervoer.md, text: "Heen: vliegtuig\n" }, commit: Voeg vervoer toe }
+do:
+  what: "Typ `git clone ../server/reis.git` en druk op Enter."
+  where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+  result: "In de afbeelding staan twee commits in het vak repository. Dezelfde twee commits staan in het vak remote."
+example:
+  - text: |
+      Cloning into 'reis'...
+      done.
+after: { working: [], staged: [], commits: [Voeg vervoer toe, Voeg reis toe], remote: [Voeg vervoer toe, Voeg reis toe] }
+check: { upToDate: true }
+diagnose:
+  - when: { isRepository: false }
+    text: "In het vak repository van de afbeelding staat: `nog niet aanwezig`. Er is dus nog geen kopie in de map `reis`. Typ `git clone ../server/reis.git` in de terminal."
+success: "In `oefenmap` staat nu de map `reis`. `reis` is jouw kopie van de remote. Alle bestanden en commits van de remote zitten ook in `reis`."
+gitSays:
+  - line: "Cloning into 'reis'..."
+    meaning: "*Cloning into* betekent: maakt een kopie in. `'reis'` is de naam van de nieuwe map. De drie puntjes achter `'reis'` betekenen hier: Git is bezig."
+  - line: "done."
+    meaning: "`done.` betekent: klaar."
+help:
+  question: "Wat staat er in het vak remote van de afbeelding? Wat staat er in het vak repository?"
+  look: "Kijk in de opdracht naar het pad achter `git clone`. Het pad begint met twee punten en een `/`."
+  hint: "Je maakt een kopie van de hele repository. Je typt daarvoor `git clone` en het pad naar de remote."
+  choice:
+    text: "Welk commando maakt een kopie van een remote?"
+    options:
+      - { text: "`git init`", feedback: "`git init` maakt een nieuwe, lege repository." }
+      - { text: "`git clone` met het pad naar de remote", correct: true, feedback: "Typ achter `git clone` een spatie en dan het pad." }
+      - { text: "`git add` met het pad naar de remote", feedback: "`git add` zet een wijziging klaar voor een commit." }
+  smallerStep: "Typ eerst alleen `git clone` en een spatie. Typ daarachter `../server/reis.git`. Druk daarna op Enter."
+demo:
+  - command: git clone ../server/reis.git
+    explain: "Kijk in de afbeelding. In het vak repository staan nu dezelfde commits als in het vak remote. De kopie staat in de map `reis`."
+followUp:
+  title: Maak een kopie van de remote met recepten
+  setup:
+    - remote: recepten
+    - teammate: { write: { path: soep.md, text: "Soep: tomaat\n" }, commit: Voeg soep toe }
+  steps:
+    - question:
+        text: "Je team heeft al een repository op een remote. Hoe begin je?"
+        options:
+          - { text: "Met `git init`", feedback: "Dan krijg je een lege repository. De commits van je team zitten er niet in." }
+          - { text: "Met `git clone`", correct: true, feedback: "Dan krijg je een kopie met alle commits van je team." }
+      do:
+        what: "Maak een kopie van de remote. Het pad is `../server/recepten.git`."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+        result: "In de afbeelding staat dezelfde commit in het vak repository en in het vak remote."
+      check: { upToDate: true }
+      hint: "Typ `git clone`, dan een spatie en dan `../server/recepten.git`."

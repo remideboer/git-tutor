@@ -57,7 +57,7 @@ function collect(value: unknown, where: string): void {
   else if (Array.isArray(value)) value.forEach((v, i) => collect(v, `${where}.${i}`));
   else if (value && typeof value === "object") {
     for (const [key, v] of Object.entries(value)) {
-      if (!["setup", "check", "when", "state", "after", "id", "message", "command", "write", "openFile", "line", "shell", "tree", "here", "hide", "folder", "visited", "git", "answer", "learningGoals", "light", "dark", "output", "example", "old", "new", "file", "newIn", "icon", "author", "svg"].includes(key)) collect(v, `${where}.${key}`);
+      if (!["setup", "check", "when", "state", "after", "id", "message", "command", "write", "openFile", "remote", "teammate", "terminal", "line", "shell", "tree", "here", "hide", "folder", "visited", "git", "answer", "learningGoals", "light", "dark", "output", "example", "old", "new", "file", "newIn", "icon", "author", "svg"].includes(key)) collect(v, `${where}.${key}`);
     }
   }
 }
@@ -92,7 +92,7 @@ for (const { where, text } of texts) {
 // Example output is exactly what the student sees. Git itself writes "<file>..." in its tips.
 for (const task of course.sections.flatMap(({ section: s }) => (s ? [...s.explanation, ...s.practice, ...s.challenges] : []))) {
   for (const line of [...(task.gitSays ?? []).map((l) => l.line ?? ""), ...(task.example ?? []).map((x) => x.text)]) {
-    if (line.replaceAll("<file>...", "").includes("...")) problems.push(`${task.id}: no "..." in example output: ${line}`);
+    if (line.replaceAll("<file>...", "").replace(/^Cloning into .*/m, "").includes("...")) problems.push(`${task.id}: no "..." in example output: ${line}`);
   }
 }
 for (const problem of problems) console.error(problem);

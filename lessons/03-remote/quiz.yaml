@@ -1,0 +1,86 @@
+# Elke vraag heeft minstens twee varianten. Na een gemist antwoord komt de volgende variant.
+# "output" is tekst uit de terminal die bij de vraag hoort.
+questions:
+  - id: quiz-clone
+    learningGoal: clone
+    variants:
+      - text: "Je komt in een team dat al een repository op een remote heeft. Hoe begin je?"
+        options:
+          - { text: "Met `git clone`", correct: true, feedback: "Je krijgt een kopie met alle bestanden en alle commits." }
+          - { text: "Met `git init`", feedback: "Dan krijg je een lege repository, zonder de commits van je team." }
+          - { text: "Met `git push`", feedback: "`git push` verstuurt commits. Je hebt nog geen kopie." }
+      - text: "Je typte `git clone ../server/spel.git`. Daarna typ je `git status` en je ziet dit. Wat doe je?"
+        output: |
+          fatal: not a git repository
+        options:
+          - { text: "Ik typ `git init`.", feedback: "Er is al een repository: de map `spel`. Ga eerst naar die map." }
+          - { text: "Ik ga met `cd spel` naar de kopie.", correct: true, feedback: "`git clone` maakt de map `spel`, maar gaat er niet heen. Dat doe je zelf." }
+          - { text: "Ik typ nog een keer `git clone`.", feedback: "De kopie is er al. Ga eerst naar de map `spel`." }
+  - id: quiz-push
+    learningGoal: push
+    variants:
+      - text: "Je hebt een commit gemaakt. Je teamgenoot kan de commit niet ophalen. Wat is de oorzaak?"
+        options:
+          - { text: "Je hebt nog geen `git push` gebruikt.", correct: true, feedback: "De commit staat nog alleen in je eigen repository." }
+          - { text: "Je hebt nog geen `git fetch` gebruikt.", feedback: "`git fetch` haalt commits op. Het verstuurt niets." }
+          - { text: "Je bestand is te klein.", feedback: "De grootte van een bestand maakt niet uit." }
+      - text: "Je hebt een bestand veranderd en opgeslagen. Je typt `git push` en ziet dit. Wat betekent dat?"
+        output: |
+          Everything up-to-date
+        options:
+          - { text: "Je wijziging staat nu op de remote.", feedback: "Git verstuurt alleen commits. Er was nog geen commit." }
+          - { text: "Er was geen commit om te versturen.", correct: true, feedback: "Zet je wijziging eerst klaar en maak een commit." }
+          - { text: "De remote is weg.", feedback: "De remote is er nog. Er was alleen geen nieuwe commit." }
+  - id: quiz-ahead
+    learningGoal: push
+    variants:
+      - text: "Je typt `git status` en ziet dit. Wat betekent dat?"
+        output: |
+          Your branch is ahead of 'origin/main' by 2 commits.
+        options:
+          - { text: "Jij hebt 2 commits die nog niet op de remote staan.", correct: true, feedback: "Met `git push` zet je die commits op de remote." }
+          - { text: "Op de remote staan 2 commits die jij niet hebt.", feedback: "Dan staat er `behind`." }
+          - { text: "Je hebt 2 bestanden veranderd.", feedback: "Het gaat om commits. Dat staat achter `by`." }
+      - text: "Je typt `git status` en ziet dit. Welk commando past daarbij?"
+        output: |
+          Your branch is ahead of 'origin/main' by 1 commit.
+        options:
+          - { text: "`git pull`", feedback: "`git pull` haalt commits op. Jij hebt juist een commit om te versturen." }
+          - { text: "`git push`", correct: true, feedback: "`ahead` betekent: jij hebt een commit die nog niet op de remote staat." }
+          - { text: "`git init`", feedback: "De repository is er al." }
+  - id: quiz-fetch
+    learningGoal: fetch
+    variants:
+      - text: "Wat is het verschil tussen `git fetch` en `git pull`?"
+        options:
+          - { text: "`git fetch` verstuurt en `git pull` haalt op.", feedback: "Allebei halen ze commits op. Versturen doe je met `git push`." }
+          - { text: "Na `git fetch` zijn je bestanden nog hetzelfde. Na `git pull` zijn ze bijgewerkt.", correct: true, feedback: "`git pull` haalt op en werkt daarna je bestanden bij." }
+          - { text: "Er is geen verschil.", feedback: "Let op je bestanden. Alleen `git pull` werkt die bij." }
+      - text: "Je hebt `git fetch` getypt. Daarna zie je dit bij `git status`. Wat betekent dat?"
+        output: |
+          Your branch is behind 'origin/main' by 3 commits, and can be fast-forwarded.
+        options:
+          - { text: "Er zijn 3 commits die nog niet in je bestanden staan.", correct: true, feedback: "Met `git pull` zet je ze in je bestanden." }
+          - { text: "Je moet 3 commits versturen.", feedback: "Dan staat er `ahead`." }
+          - { text: "Er zijn 3 commits weg.", feedback: "Er is niets weg. Op de remote staan 3 commits die jij nog niet in je bestanden hebt." }
+      - text: "Bij `git status` staat `up to date`. Toch heeft je teamgenoot net een commit verstuurd. Hoe kan dat?"
+        options:
+          - { text: "Je hebt nog geen `git fetch` gebruikt.", correct: true, feedback: "`git status` haalt zelf niets op." }
+          - { text: "Je hebt nog geen `git push` gebruikt.", feedback: "`git push` verstuurt jouw commits. Het gaat hier om de commit van je teamgenoot." }
+  - id: quiz-pull
+    learningGoal: pull
+    variants:
+      - text: "Je gaat werken aan een bestand van je team. Wat doe je eerst?"
+        options:
+          - { text: "`git push`", feedback: "Je hebt nog niets om te versturen." }
+          - { text: "`git pull`", correct: true, feedback: "Zo begin je met de nieuwste versie." }
+          - { text: "`git commit`", feedback: "Er is nog geen wijziging voor een commit." }
+      - text: "Je typt `git pull` en ziet dit. Wat is er gebeurd?"
+        output: |
+          Fast-forward
+           plan.md | 1 +
+           1 file changed, 1 insertion(+)
+        options:
+          - { text: "In jouw `plan.md` is een regel bij gekomen.", correct: true, feedback: "`1 insertion(+)` betekent: er is één regel bij gekomen." }
+          - { text: "Jouw `plan.md` staat nu op de remote.", feedback: "Dat gebeurt met `git push`." }
+          - { text: "`plan.md` is verwijderd.", feedback: "Het plusteken `+` betekent: er is een regel bij gekomen." }

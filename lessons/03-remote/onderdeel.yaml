@@ -1,0 +1,27 @@
+id: remote
+title: Werken met een remote
+goal: "Je kunt commits delen met je team. Je kunt ook commits van je team ophalen."
+duration: "45 minuten"
+intro: "In een team werk je samen aan dezelfde bestanden. Daarvoor gebruik je een **remote**: een repository die je met je team deelt. In dit onderdeel leer je hoe je commits deelt en ophaalt."
+picture: remote
+learningGoals:
+  - id: clone
+    name: Clone
+    text: "Je maakt met `git clone` een kopie van een remote."
+    exercise: oefenen-clone
+  - id: push
+    name: Push
+    text: "Je zet met `git push` je commits op de remote."
+    exercise: oefenen-push
+  - id: fetch
+    name: Fetch
+    text: "Je haalt met `git fetch` nieuwe commits op en je bekijkt hoeveel het er zijn."
+    exercise: oefenen-fetch
+  - id: pull
+    name: Pull
+    text: "Je zet met `git pull` de commits van je team in je eigen bestanden."
+    exercise: oefenen-eerst-pull
+explanation: [1-clone, 2-origin, 3-push, 4-fetch, 5-behind, 6-pull]
+practice: [1-clone, 2-push, 3-delen, 4-fetch, 5-pull, 6-eerst-pull]
+challenges: [festival, krant]
+nextStep: "Je hebt alle leerdoelen van dit onderdeel gehaald. Het volgende onderdeel gaat over branches."

@@ -15,6 +15,7 @@ export const lessons = path.resolve(import.meta.dirname, "../lessons");
 export const { course, problems } = loadCourse(lessons);
 export const section = course.sections.find((s) => s.id === "basis")!.section!;
 export const history = course.sections.find((s) => s.id === "geschiedenis")!.section!;
+export const remote = course.sections.find((s) => s.id === "remote")!.section!;
 export const terminal = course.sections.find((s) => s.id === "terminal")!.section!;
 
 /** Keeps progress as text, like VS Code does between sessions. */
@@ -43,6 +44,7 @@ export class Student {
     this.sandbox = new Sandbox(options.root ?? path.join(temporaryFolder(), "sandbox"));
     // A new step opens a new terminal in the practice folder.
     this.sandbox.beforeRebuild = async () => { this.folder = "."; if (this.tracked) this.engine.movedTo("."); };
+    this.sandbox.afterRebuild = async () => { this.folder = this.sandbox.startFolder; if (this.tracked) this.engine.movedTo(this.folder); };
     this.tracked = options.tracked ?? false;
     this.store = options.store ?? new MemoryStore();
     this.engine = new Engine({ course, sectionId: options.sectionId ?? section.id, sandbox: this.sandbox, store: this.store, model: options.model });

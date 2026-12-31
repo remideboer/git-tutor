@@ -14,13 +14,15 @@ const shorten = (text: string, max: number) => (text.length > max ? `${text.slic
 export function describePicture(p: Picture): string[] {
   if (p.tree) return describeTree(p);
   const names = (list: string[] | undefined) => (list?.length ? listWords(list) : T.picture.empty);
-  if (p.repository === false) return [fill(T.picture.altFiles, { files: names(p.working) }), T.picture.altNone];
+  const remote = p.remote ? [fill(T.picture.altRemote, { commits: p.remote.length ? p.remote.join("; ") : T.picture.emptyRepository })] : [];
+  if (p.repository === false) return p.remote ? [T.picture.altNoClone, ...remote] : [fill(T.picture.altFiles, { files: names(p.working) }), T.picture.altNone];
   return [
     fill(T.picture.altWorking, { files: names(p.working) }),
     fill(T.picture.altStaged, { files: names(p.staged) }),
     p.commits?.length
       ? fill(T.picture.altCommits, { commits: p.commits.map((c, i) => (p.hashes?.[i] ? `${p.hashes[i]} ${c}` : c)).join("; ") })
       : `${fill(T.picture.altCommits, { commits: T.picture.emptyRepository })}`,
+    ...(p.fetched?.length ? [fill(T.picture.altFetched, { commits: p.fetched.join("; ") })] : []), ...remote,
   ];
 }
 
@@ -35,9 +37,9 @@ export const renderPicture = (p: Picture): string => shapes((narrow) => (p.tree 
 
 function renderZones(p: Picture, narrow: boolean): string {
   const gap = narrow ? 10 : 14, missing = p.repository === false;
-  const working = p.working ?? [], staged = p.staged ?? [], history = p.commits ?? [], lists = [working, staged, history];
+  const working = p.working ?? [], staged = p.staged ?? [], fetched = p.fetched?.length ?? 0, history = [...(p.fetched ?? []), ...(p.commits ?? [])], lists = [working, staged, history];
   // With a hash in front of the message, the last box needs more room.
-  const width = (i: number) => narrow ? NARROW : 172 + (i === 2 && p.hashes ? 84 : 0);
+  const width = (i: number) => narrow ? NARROW : 172 + (i === 2 ? (p.hashes ? 84 : p.remote ? 48 : 0) : 0);
   const rows = lists.map((l) => Math.max(1, Math.min(l.length, MAX_ROWS + 1)));
   const height = (i: number) => 48 + (narrow ? rows[i]! : Math.max(...rows)) * 32;
   const before = (i: number, size: (n: number) => number) => [0, 1, 2].slice(0, i).reduce((sum, n) => sum + size(n) + gap, 0);
@@ -52,20 +54,29 @@ function renderZones(p: Picture, narrow: boolean): string {
   const files = (i: number, list: string[]) => list.slice(0, MAX_ROWS).map((name, row) =>
     `<rect class="file ${ZONES[i]}" x="${x(i) + 12}" y="${y(i) + 38 + row * 32}" width="${width(i) - 24}" height="26" rx="3"/>` +
     `<text x="${x(i) + 22}" y="${y(i) + 56 + row * 32}">${escapeHtml(shorten(name, narrow ? 40 : 19))}</text>`).join("") + rest(i, list);
-  const commits = (list: string[]) => {
-    const shown = list.slice(0, MAX_ROWS), left = x(2), top = y(2), max = narrow ? (p.hashes ? 30 : 39) : p.hashes ? 20 : 18;
+  // An open circle is a fetched commit: it is in the repository, but not in the files yet.
+  const commits = (list: string[], open = fetched, left = x(2), top = y(2), max = narrow ? (p.hashes ? 30 : 39) : p.hashes ? 20 : p.remote ? 24 : 18) => {
+    const shown = list.slice(0, MAX_ROWS);
     const line = shown.length > 1 ? `<path class="line repository" d="M${left + 22} ${top + 51}V${top + 51 + (shown.length - 1) * 32}"/>` : "";
     return line + shown.map((message, row) =>
-      `<circle class="commit repository" cx="${left + 22}" cy="${top + 51 + row * 32}" r="8"/>` +
+      `<circle class="commit repository${row < open ? " fetched" : ""}" cx="${left + 22}" cy="${top + 51 + row * 32}" r="8"/>` +
       (p.hashes ? `<text class="hash" x="${left + 38}" y="${top + 56 + row * 32}">${escapeHtml(p.hashes[row] ?? "")}</text>` : "") +
-      `<text x="${left + 38 + (p.hashes ? 68 : 0)}" y="${top + 56 + row * 32}">${escapeHtml(shorten(message, max))}</text>`).join("") + rest(2, list);
+      `<text x="${left + 38 + (p.hashes ? 68 : 0)}" y="${top + 56 + row * 32}">${escapeHtml(shorten(message, max))}</text>`).join("") +
+      (list.length > MAX_ROWS ? `<text class="quiet" x="${left + 12}" y="${top + 56 + MAX_ROWS * 32}">${fill(T.picture.more, { n: list.length - MAX_ROWS })}</text>` : "");
   };
-  return frame(narrow, x(narrow ? 0 : 2) + width(2) + 1, y(2) + height(2) + 1, describePicture(p),
-    zone(0, T.picture.working, false) + zone(1, T.picture.staged, missing) + zone(2, T.picture.repository, missing) +
-    (working.length ? files(0, working) : note(0, T.picture.empty)) +
+  const right = x(narrow ? 0 : 2) + width(2), end = y(2) + height(2);
+  // The remote is another repository in another place, so it has its own row and a double edge.
+  const far = p.remote ?? [], farHeight = 48 + Math.max(1, Math.min(far.length, MAX_ROWS + 1)) * 32, farTop = end + 22;
+  const farBox = p.remote ? `<rect class="zone repository" x="1" y="${farTop + 1}" width="${right - 1}" height="${farHeight - 2}" rx="6"/><rect class="zone repository edge" x="5" y="${farTop + 5}" width="${right - 9}" height="${farHeight - 10}" rx="4"/>` +
+    `<text class="zone-name repository" x="16" y="${farTop + 26}">${T.picture.remote}</text>` +
+    (far.length ? commits(far, 0, 4, farTop, narrow ? 38 : 60) : `<text class="quiet" x="16" y="${farTop + 56}">${T.picture.emptyRepository}</text>`) : "";
+  const gone = missing && !!p.remote;
+  return frame(narrow, right + 1, (p.remote ? farTop + farHeight : end) + 1, describePicture(p),
+    zone(0, T.picture.working, gone) + zone(1, T.picture.staged, missing) + zone(2, T.picture.repository, missing) +
+    (working.length ? files(0, working) : note(0, gone ? T.picture.none : T.picture.empty)) +
     (missing ? note(1, T.picture.none) + note(2, T.picture.none)
       : (staged.length ? files(1, staged) : note(1, T.picture.empty)) +
-        (history.length ? commits(history) : note(2, T.picture.emptyRepository))));
+        (history.length ? commits(history) : note(2, T.picture.emptyRepository))) + farBox);
 }
 
 /** Where the two versions are, in words. */
@@ -143,16 +154,22 @@ export function describeChange(before: RepoState, now: RepoState): string[] {
   const created = now.folders.filter((f) => !before.folders.includes(f)), gone = before.folders.filter((f) => !now.folders.includes(f));
   if (created.length) lines.push(fill(T.change.folder, { files: listWords(created) }));
   if (gone.length) lines.push(fill(T.change.folderGone, { files: listWords(gone) }));
-  if (now.repository && !before.repository) return [...lines, T.change.repository];
+  const { remote } = now, had = new Set([...before.fetched, ...(before.remote?.commits ?? [])].map((c) => c.hash));
+  const own = new Set([...before.commits, ...now.commits].map((c) => c.hash));
+  const arrived = (remote?.commits ?? []).filter((c) => !had.has(c.hash)).reverse();
+  const elsewhere = arrived.map((c) => fill(own.has(c.hash) ? T.change.pushed : T.change.teammate, { message: c.message }));
+  if (now.repository && !before.repository) return [...lines, remote ? fill(T.change.cloned, { name: remote.name }) : T.change.repository, ...elsewhere];
   if (!now.repository || !before.repository) return lines;
   const known = new Set(before.commits.map((c) => c.hash));
   const fresh = now.commits.filter((c) => !known.has(c.hash));
-  for (const c of fresh.reverse()) lines.push(fill(T.change.commit, { message: c.message, files: listWords(c.files) }));
+  for (const c of fresh.reverse()) lines.push(fill(remote?.commits.some((r) => r.hash === c.hash) && !elsewhere.length ? T.change.pulled : T.change.commit, { message: c.message, files: listWords(c.files) }));
   const added = paths(now.staged).filter((f) => !paths(before.staged).includes(f));
   if (added.length) lines.push(fill(T.change.staged, { files: listWords(added) }));
   const edited = paths(now.working).filter((f) => !paths(before.working).includes(f));
   if (edited.length) lines.push(...edited.map((f) => fill(T.change.working, { files: f })));
   const removed = paths(before.staged).filter((f) => !paths(now.staged).includes(f));
+  const brought = now.fetched.filter((c) => !before.fetched.some((b) => b.hash === c.hash));
+  lines.push(...brought.reverse().map((c) => fill(T.change.fetched, { message: c.message })), ...elsewhere);
   if (removed.length && !fresh.length) lines.push(...removed.map((f) => fill(T.change.unstaged, { files: f })));
   return lines;
 }

@@ -1,0 +1,75 @@
+id: oefenen-clone
+title: Maak een kopie en kijk erin
+learningGoals: [clone]
+setup:
+  - remote: muziek
+  - teammate: { write: { path: jazz.md, text: "Nummer: So What\n" }, commit: Voeg eerste lijst toe }
+do:
+  what: "Maak een kopie van de remote. Het pad is `../server/muziek.git`. Ga naar de nieuwe map `muziek`. Bekijk met `ls` welk bestand in `muziek` staat. Beantwoord de vraag."
+  where: "In de terminal, onder aan je scherm. De huidige map is eerst `oefenmap`."
+  result: "In het vak repository van de afbeelding staat één commit. In de terminal staat de naam van een bestand."
+after: { working: [], staged: [], commits: [Voeg eerste lijst toe], remote: [Voeg eerste lijst toe] }
+check: { upToDate: true }
+ask:
+  text: "Welk bestand staat in `muziek`?"
+  options:
+    - { text: "`pop.md`", feedback: "Kijk in de terminal naar de tekst onder `ls`." }
+    - { text: "`jazz.md`", correct: true, feedback: "`jazz.md` komt van de remote. Het bestand staat nu ook op jouw computer." }
+    - { text: "`rock.md`", feedback: "Kijk in de terminal naar de tekst onder `ls`." }
+needs:
+  - { visited: muziek, text: "Maak eerst een kopie met `git clone`. Ga daarna met `cd muziek` naar de nieuwe map. Typ `ls`. Klik dan nog een keer op je antwoord." }
+diagnose:
+  - when: { isRepository: false }
+    text: "In het vak repository van de afbeelding staat: `nog niet aanwezig`. Maak eerst een kopie met `git clone` en het pad `../server/muziek.git`."
+success: "`jazz.md` staat in de map `muziek`. Het bestand komt van de remote."
+help:
+  question: "Je team heeft al een repository. Welk commando maakt daarvan een kopie?"
+  look: "Lees in de opdracht het pad van de remote. Kijk na het commando welke naam vlak voor `{teken}` staat."
+  hint: "Je hebt drie commando's nodig. Maak een kopie met `git clone`. Ga naar de map met `cd`. Kijk met `ls`."
+  choice:
+    text: "De kopie is gemaakt. Wat typ je om naar de kopie te gaan?"
+    options:
+      - { text: "`cd muziek`", correct: true, feedback: "Typ daarna `ls`." }
+      - { text: "`git muziek`", feedback: "`muziek` is geen Git-commando. Het is een map." }
+  smallerStep: "Typ eerst alleen `git clone ../server/muziek.git`. Kijk of er een commit in het vak repository van de afbeelding staat."
+demo:
+  - command: git clone ../server/muziek.git
+    explain: "In het vak repository van de afbeelding staat nu de commit van de remote."
+  - command: cd muziek
+    explain: "De huidige map is nu `muziek`."
+  - command: ls
+    explain: "In de terminal staat de naam `jazz.md`."
+followUp:
+  title: Maak een kopie van de remote met planten
+  setup:
+    - remote: planten
+    - teammate: { write: { path: cactus.md, text: "Water: weinig\n" }, commit: Voeg eerste plant toe }
+  steps:
+    - question:
+        text: "Je gebruikt straks `git clone`. In welke map komt de kopie?"
+        options:
+          - { text: "In een nieuwe map in de huidige map", correct: true, feedback: "De nieuwe map krijgt de naam van de remote." }
+          - { text: "In de map `server`", feedback: "In `server` staat de remote zelf." }
+      do:
+        what: "Maak een kopie van de remote. Het pad is `../server/planten.git`."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+        result: "In het vak repository van de afbeelding staat één commit."
+      check: { upToDate: true }
+      hint: "Typ `git clone`, dan een spatie en dan het pad."
+    - question:
+        text: "Wat doe je om de bestanden in de kopie te zien?"
+        options:
+          - { text: "Ik typ `git init`.", feedback: "De kopie is al een repository." }
+          - { text: "Ik ga met `cd` naar de kopie en typ `ls`.", correct: true, feedback: "`ls` toont wat er in de huidige map staat." }
+      do:
+        what: "Ga naar de map `planten`. Bekijk met `ls` welk bestand erin staat. Beantwoord de vraag."
+        where: "In de terminal, onder aan je scherm. De huidige map is eerst `oefenmap`."
+        result: "In de terminal staat de naam van een bestand."
+      ask:
+        text: "Welk bestand staat in `planten`?"
+        options:
+          - { text: "`cactus.md`", correct: true, feedback: "`cactus.md` komt van de remote." }
+          - { text: "`varen.md`", feedback: "Kijk in de terminal naar de tekst onder `ls`." }
+      needs:
+        - { visited: planten, text: "Ga eerst met `cd planten` naar de map `planten`. Typ daarna `ls`. Klik dan nog een keer op je antwoord." }
+      hint: "Typ `cd planten`. Typ daarna `ls`."

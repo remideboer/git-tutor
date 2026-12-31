@@ -5,5 +5,5 @@ Change: the fixed fill colour is removed, so the icon follows the theme.
 
 | Icon | Author |
 |---|---|
-| open-folder, archive-register, choice | Delapouite, https://delapouite.com |
+| open-folder, archive-register, choice, share, shaking-hands | Delapouite, https://delapouite.com |
 | magnifying-glass, spyglass | Lorc, https://lorcblog.blogspot.com |

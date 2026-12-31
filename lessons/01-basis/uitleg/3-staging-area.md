@@ -2,11 +2,12 @@ Een **commit** is een bewaarde versie van je werk. Je maakt er een in de volgend
 
 In de **staging area** zet je eerst klaar wat er in die commit komt. Klaarzetten doe je met `git add` en een bestandsnaam. `add` is Engels voor: toevoegen.
 
-Waarom zijn er twee stappen? Eerst zet je klaar wat bij elkaar hoort. Daarna bewaart Git alleen wat klaarstaat.
+Git bewaart alleen wat klaarstaat.
 
-`plan.md` is nieuw voor Git. Zet dit bestand nu klaar.
-
-Je hoeft de naam niet helemaal te typen. Typ `git add pl` en druk op de toets Tab. De terminal maakt van `pl` de naam `plan.md`. Druk daarna op Enter.
+Je hoeft de naam `plan.md` niet helemaal te typen:
+1. Typ `git add pl`.
+2. Druk op de toets Tab. De terminal maakt van `pl` de naam `plan.md`.
+3. Druk op Enter.
 
 ## Meer weten
 

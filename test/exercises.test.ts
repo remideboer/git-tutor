@@ -4,7 +4,7 @@ import { describe, test } from "node:test";
 import { toTree } from "../src/core/git.ts";
 import { renderScreen } from "../src/core/render.ts";
 import { T } from "../src/core/text.ts";
-import { history, problems, section, Student, terminal } from "./helpers.ts";
+import { history, problems, remote, section, Student, terminal } from "./helpers.ts";
 
 /** The correct solution is the demonstration from the lesson itself. */
 const CASES: Record<string, { incorrect: string[]; alternative: string[] }> = {
@@ -66,16 +66,38 @@ const HISTORY: typeof CASES = {
     alternative: ["write tijden.md: Zaterdag: 10 uur\\nZondag: 12 uur\\nMaandag: gesloten\\n", "git stage tijden.md", 'git commit -m "Tijd"'],
   },
 };
-Object.assign(CASES, TERMINAL, HISTORY);
+const REMOTE: typeof CASES = {
+  "uitleg-clone": { incorrect: ["git clone ../server/ries.git"], alternative: ["git clone ../server/reis.git reis"] },
+  "uitleg-origin": { incorrect: ["git status", "right answer"], alternative: ["cd reis", "git status -sb", "right answer"] },
+  "uitleg-push": { incorrect: ["git status"], alternative: ["git push origin HEAD"] },
+  "uitleg-fetch": { incorrect: ["git pull"], alternative: ["git fetch origin"] },
+  "uitleg-behind": { incorrect: ["wrong answer"], alternative: ["git status -sb", "right answer"] },
+  "uitleg-pull": { incorrect: ["git fetch", "right answer"], alternative: ["git merge", "right answer"] },
+  "oefenen-clone": { incorrect: ["git init", "right answer"], alternative: ["git clone ../server/muziek.git", "cd muziek", "right answer"] },
+  "oefenen-push": { incorrect: ["wrong note", "git status", "right note"], alternative: ["git status", "right note", "git push --all"] },
+  "oefenen-delen": { incorrect: ["edit boodschappen.md: Kaas", 'git commit -am "Kaas"'], alternative: ["edit boodschappen.md: Kaas", 'git commit -am "Kaas"', "git push origin HEAD"] },
+  "oefenen-fetch": { incorrect: ["git status", "right answer"], alternative: ["git remote update", "git status -sb", "right answer"] },
+  "oefenen-pull": { incorrect: ["git fetch", "right answer"], alternative: ["git fetch", "git merge", "right answer"] },
+  "oefenen-eerst-pull": { incorrect: ["edit taken.md: Drinken: Lisa", 'git commit -am "Drinken"', "git push"], alternative: ["git fetch", "git merge", "edit taken.md: Drinken: Lisa", 'git commit -am "Drinken"', "git push"] },
+  "challenge-festival": {
+    incorrect: ["git clone ../server/festival.git", "cd festival", "edit programma.md: Zondag: jazz", 'git commit -am "Zondag"', "git push"],
+    alternative: ["git clone ../server/festival.git", "cd festival", "git fetch", "git merge", "edit programma.md: Zondag: jazz", 'git commit -am "Zondag"', "git push"],
+  },
+  "challenge-krant": {
+    incorrect: ["git clone ../server/krant.git", "cd krant", "git pull", "write artikelen.md: Pagina 3: puzzel", 'git commit -am "Puzzel"', "git push"],
+    alternative: ["git clone ../server/krant.git", "cd krant", "git pull", "edit artikelen.md: Pagina 3: puzzel", 'git commit -am "Puzzel"', "git push origin HEAD"],
+  },
+};
+Object.assign(CASES, TERMINAL, HISTORY, REMOTE);
 
-const tasks = [section, terminal, history].flatMap((s) => [...s.explanation, ...s.practice, ...s.challenges]);
+const tasks = [section, terminal, history, remote].flatMap((s) => [...s.explanation, ...s.practice, ...s.challenges]);
 const finished = (s: Student) => s.engine.run.mode === "done" || s.engine.run.mode === "questions";
 
 test("lesson content has no problems", () => assert.deepEqual(problems, []));
 test("every exercise has test cases", () => assert.deepEqual(tasks.map((t) => t.id).sort(), Object.keys(CASES).sort()));
 
 for (const task of tasks) {
-  const sectionId = task.id in TERMINAL ? "terminal" : task.id in HISTORY ? "geschiedenis" : "basis";
+  const sectionId = task.id in TERMINAL ? "terminal" : task.id in HISTORY ? "geschiedenis" : task.id in REMOTE ? "remote" : "basis";
   const student = (tracked = true) => new Student({ sectionId, tracked }).start();
   describe(task.id, { concurrency: true }, () => {
     test("correct solution", async () => {
@@ -98,6 +120,8 @@ for (const task of tasks) {
       else if (task.after) {
         assert.deepEqual(s.engine.state!.staged.map((f) => f.path), task.after.staged);
         assert.deepEqual(s.engine.state!.working.map((f) => f.path), task.after.working);
+        assert.deepEqual(s.engine.now.fetched ?? [], task.after.fetched ?? []);
+        assert.equal(s.engine.now.remote?.length, task.after.remote?.length);
       }
     });
 
@@ -184,6 +208,15 @@ for (const task of tasks) {
           continue;
         }
         const all = JSON.stringify(step.check);
+        if (sectionId === "remote") {
+          const { remote: name } = s.sandbox, file = target.find((f) => all.includes(`"${f}"`));
+          if (/upToDate/.test(all)) await s.type(engine.state!.repository ? "git pull" : `git clone ../server/${name}.git`);
+          else if (/"fetched"/.test(all)) await s.type("git fetch");
+          else if (/"pushed"/.test(all)) await s.type("git push");
+          else if (step.do.openFile) await s.edit(step.do.openFile, `${/"text":"([^"]+)"/.exec(all)?.[1] ?? "Nieuwe regel"}\n`);
+          else { await s.type(`git add ${file}`); await s.type('git commit -m "Klaar"'); }
+          continue;
+        }
         const last = i === task.followUp.steps.length - 1 || !/fileStaged|filePending|isRepository/.test(all);
         if (/isRepository/.test(all)) await s.type("git init");
         else if (step.do.openFile && "workingFileContains" in step.check!) await s.replace(step.do.openFile, `${step.check.workingFileContains.text}\n`);

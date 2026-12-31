@@ -1,8 +1,6 @@
 De map `oefenmap` is een repository met twee commits. In `reis.md` staat een wijziging die nog niet in een commit zit.
 
-In een eigen project heb je geen afbeelding van de drie vakken. `status` betekent: hoe iets nu is. Met `git status` zie je waar je wijzigingen staan.
-
-`git status` verandert niets. Je kunt het dus altijd gebruiken.
+`status` betekent: hoe iets nu is. Met `git status` zie je waar je wijzigingen staan. `git status` verandert niets.
 
 ## Zo lees je de tekst in de terminal
 

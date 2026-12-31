@@ -1,0 +1,81 @@
+id: oefenen-fetch
+title: Kijk of er iets nieuws is
+learningGoals: [fetch]
+setup:
+  - remote: tuin
+  - teammate: { write: { path: bloemen.md, text: "Roos: rood\n" }, commit: Voeg bloemen toe }
+  - clone: true
+  - teammate: { write: { path: groente.md, text: "Sla: bij de schuur\n" }, commit: Voeg groente toe }
+  - teammate: { write: { path: fruit.md, text: "Appel: bij het hek\n" }, commit: Voeg fruit toe }
+  - teammate: { write: { path: bloemen.md, text: "Roos: rood\nTulp: geel\n" }, commit: Voeg tulp toe }
+do:
+  what: "Haal de nieuwe commits op. Je bestanden moeten nog hetzelfde blijven. Bekijk daarna in de terminal hoeveel nieuwe commits er zijn. Beantwoord de vraag."
+  where: "In de terminal, onder aan je scherm. De huidige map is `tuin`. Je gebruikt twee commando's."
+  result: "In het vak repository van de afbeelding staan open cirkels. In de terminal staat een regel met `behind`."
+after: { working: [], staged: [], fetched: [Voeg tulp toe, Voeg fruit toe, Voeg groente toe], commits: [Voeg bloemen toe], remote: [Voeg tulp toe, Voeg fruit toe, Voeg groente toe, Voeg bloemen toe] }
+check: { all: [{ fetched: true }, { upToDate: false }] }
+ask:
+  text: "Hoeveel commits staan nog niet in je bestanden?"
+  options:
+    - { text: "1", feedback: "Lees in de terminal het getal achter `by`." }
+    - { text: "3", correct: true, feedback: "In de terminal staat `by 3 commits`." }
+    - { text: "4", feedback: "Op de remote staan 4 commits. Eén daarvan had je al." }
+needs:
+  - { git: ["status"], fresh: true, text: "Typ eerst `git fetch` in de terminal. Typ daarna `git status`. Klik dan nog een keer op je antwoord." }
+diagnose:
+  - when: { upToDate: true }
+    text: "De nieuwe commits staan al in je bestanden. Dat gebeurt met `git pull`. Klik boven in dit scherm op Herstel oefenmap. Haal de commits dan alleen op."
+  - when: { fetched: false }
+    text: "In het vak repository van de afbeelding staan nog geen open cirkels. De nieuwe commits zijn dus nog niet opgehaald."
+success: "Je ziet `behind` en `by 3 commits`. Er zijn dus 3 nieuwe commits. Je bestanden zijn nog hetzelfde."
+help:
+  question: "Welk commando haalt commits op, zonder je bestanden te veranderen?"
+  look: "Kijk in het vak repository van de afbeelding of er open cirkels staan. Zoek daarna in de terminal het woord `behind`."
+  hint: "Je hebt twee commando's nodig: eerst ophalen, dan kijken. `git status` haalt zelf niets op."
+  choice:
+    text: "Welke volgorde is goed?"
+    options:
+      - { text: "Eerst `git status`, dan `git fetch`", feedback: "`git status` haalt niets op. Je ziet de nieuwe commits dan nog niet." }
+      - { text: "Eerst `git fetch`, dan `git status`", correct: true, feedback: "Zoek na `git status` het getal achter `by`." }
+  smallerStep: "Typ eerst alleen `git fetch`. Kijk of er open cirkels in het vak repository van de afbeelding staan."
+demo:
+  - command: git fetch
+    explain: "In het vak repository van de afbeelding staan nu drie open cirkels. De commits zijn opgehaald."
+  - command: git status
+    explain: "In de terminal staat `behind 'origin/main' by 3 commits`. Er zijn dus 3 nieuwe commits."
+followUp:
+  title: Kijk of er een nieuw lied is
+  setup:
+    - remote: koor
+    - teammate: { write: { path: lied1.md, text: "Lied: Het dorp\n" }, commit: Voeg lied toe }
+    - clone: true
+    - teammate: { write: { path: lied2.md, text: "Lied: Pastorale\n" }, commit: Voeg tweede lied toe }
+  steps:
+    - question:
+        text: "Je wilt eerst kijken of er nieuwe commits zijn. Je bestanden moeten hetzelfde blijven. Wat typ je?"
+        options:
+          - { text: "`git fetch`", correct: true, feedback: "`git fetch` haalt alleen de commits op." }
+          - { text: "`git pull`", feedback: "`git pull` verandert ook je bestanden." }
+      do:
+        what: "Haal de nieuwe commits op. Je bestanden moeten hetzelfde blijven."
+        where: "In de terminal, onder aan je scherm. De huidige map is `koor`."
+        result: "In het vak repository van de afbeelding staat een open cirkel."
+      check: { fetched: true }
+      hint: "Gebruik `git fetch`."
+    - question:
+        text: "Hoe zie je in de terminal hoeveel nieuwe commits er zijn?"
+        options:
+          - { text: "Met `git clone`", feedback: "`git clone` maakt een nieuwe kopie." }
+          - { text: "Met `git status`", correct: true, feedback: "Het aantal staat achter `by`." }
+      do:
+        what: "Typ `git status`. Beantwoord de vraag."
+        where: "In de terminal, onder aan je scherm. De huidige map is `koor`."
+        result: "In de terminal staat een regel over de remote. Daarin staat `origin`."
+      ask:
+        text: "Welk woord staat er vóór `'origin/main'`?"
+        options:
+          - { text: "`behind`", correct: true, feedback: "`behind` betekent: op de remote staan nieuwe commits. Die staan nog niet in je bestanden." }
+          - { text: "`ahead of`", feedback: "Dat staat er als jij commits hebt die nog niet op de remote staan." }
+      needs:
+        - { git: ["status"], text: "Typ eerst `git status` in de terminal en druk op Enter. Klik daarna nog een keer op je antwoord." }
+      hint: "Zoek de regel die begint met `Your branch is`."

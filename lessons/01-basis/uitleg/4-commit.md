@@ -1,8 +1,8 @@
-Een **commit** is een bewaarde versie van je werk. Git bewaart alles wat je hebt klaargezet. Later kun je deze versie weer bekijken.
+Een **commit** is een bewaarde versie van je werk. Git bewaart alles wat je hebt klaargezet.
 
-Bij elke commit hoort een kort **bericht**. Daarin staat wat je hebt veranderd. Zo vind je later snel terug wat je deed.
+Bij elke commit hoort een kort **bericht**. Daarin staat wat je hebt veranderd.
 
-In de vorige stap heb je `plan.md` klaargezet. Nu maak je de commit met `git commit -m` en je bericht. `-m` komt van *message*: bericht.
+Je maakt de commit met `git commit -m` en je bericht. `-m` komt van *message*: bericht.
 
 ## Meer weten
 
@@ -12,7 +12,9 @@ In de vorige stap heb je `plan.md` klaargezet. Nu maak je de commit met `git com
 
 **Zie je `{wacht}`?**
 
-Dan mist er een aanhalingsteken. Je commando is dus nog niet compleet. Druk op Ctrl+C. Typ het commando daarna opnieuw.
+Dan mist er een aanhalingsteken.
+Druk op Ctrl+C.
+Typ het commando opnieuw.
 
 **Je naam en e-mailadres**
 

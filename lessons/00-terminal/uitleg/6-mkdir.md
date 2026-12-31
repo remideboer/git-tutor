@@ -1,5 +1,3 @@
-Je kunt nu naar andere mappen gaan. Nu maak je zelf een map.
-
 `mkdir` komt van *make directory*: maak een map. Achter `mkdir` typ je de naam van de nieuwe map.
 
 De nieuwe map komt in de huidige map. Met `mkdir` ga je niet naar de nieuwe map. Daarvoor gebruik je `cd`.

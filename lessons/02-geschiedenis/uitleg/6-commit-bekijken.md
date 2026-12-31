@@ -1,5 +1,3 @@
-Je kunt nu elke commit aanwijzen met de hash. Daarmee kun je ook in een commit kijken.
-
 `show` is Engels voor: laten zien. Met `git show` en een hash zie je wat er in die commit is veranderd.
 
 ## Zo lees je de tekst in de terminal
@@ -7,7 +5,9 @@ Je kunt nu elke commit aanwijzen met de hash. Daarmee kun je ook in een commit k
 - Bovenaan staan de gegevens van de commit. Die ken je van `git log`.
 - Onder de gegevens staan de regels met `-` en `+`. Die ken je van `git diff`.
 
-Zie je onderaan `:`? Dan staat er nog meer tekst onder. Druk op de pijl omlaag om verder te lezen. Druk daarna op `q` om te stoppen.
+Zie je onderaan `:`? Dan staat er nog meer tekst onder.
+Druk op de pijl omlaag om verder te lezen.
+Druk op `q` om te stoppen.
 
 ## Meer weten
 

@@ -1,0 +1,79 @@
+id: uitleg-pull
+title: Zet de nieuwe commit in je bestanden
+learningGoals: [pull]
+newConcept: "`git pull`"
+setup:
+  - remote: reis
+  - teammate: { write: { path: reis.md, text: "# Reis\n\nLand: Peru\n" }, commit: Voeg reis toe }
+  - teammate: { write: { path: vervoer.md, text: "Heen: vliegtuig\n" }, commit: Voeg vervoer toe }
+  - teammate: { write: { path: hotel.md, text: "Hotel: Zon\n" }, commit: Voeg hotel toe }
+  - clone: true
+  - teammate: { write: { path: reis.md, text: "# Reis\n\nLand: Peru\nBezoek: museum\n" }, commit: Verander reis }
+  - fetch: true
+do:
+  what: "Typ `git pull` en druk op Enter. Open daarna `reis.md` met de knop hieronder. Beantwoord de vraag."
+  where: "`git pull` typ je in de terminal, onder aan je scherm. De huidige map is `reis`. Het bestand `reis.md` opent in de editor."
+  result: "In het vak repository van de afbeelding heeft `Verander reis` een dichte cirkel. In `reis.md` staat een nieuwe regel."
+  openFile: reis.md
+example:
+  - text: |
+      Updating 1a2b3c4..5d6e7f8
+      Fast-forward
+       reis.md | 1 +
+       1 file changed, 1 insertion(+)
+after: { working: [], staged: [], commits: [Verander reis, Voeg hotel toe, Voeg vervoer toe, Voeg reis toe], remote: [Verander reis, Voeg hotel toe, Voeg vervoer toe, Voeg reis toe] }
+check: { upToDate: true }
+ask:
+  text: "Welke regel is er bij gekomen in `reis.md`?"
+  options:
+    - { text: "`Land: Peru`", feedback: "Deze regel stond er al voor `git pull`." }
+    - { text: "`Bezoek: strand`", feedback: "Open `reis.md` en lees de onderste regel." }
+    - { text: "`Bezoek: museum`", correct: true, feedback: "Deze regel is van je teamgenoot. De regel staat nu ook in jouw bestand." }
+needs:
+  - { commands: 1, text: "Typ eerst `git pull` in de terminal en druk op Enter. Open daarna `reis.md`. Klik dan nog een keer op je antwoord." }
+diagnose:
+  - when: { upToDate: false }
+    text: "In het vak repository van de afbeelding heeft `Verander reis` nog een open cirkel. Typ `git pull` in de terminal."
+success: "`Bezoek: museum` staat nu in `reis.md` op jouw computer. In het vak repository van de afbeelding heeft `Verander reis` een dichte cirkel."
+gitSays:
+  - line: "Updating 1a2b3c4..5d6e7f8"
+    meaning: "*Updating* betekent: bijwerken. `1a2b3c4` en `5d6e7f8` zijn korte hashes. De laatste hash hoort bij `Verander reis`."
+  - line: "Fast-forward"
+    meaning: "Git zette de nieuwe commit achter jouw commits. Er was geen probleem."
+  - line: "reis.md | 1 +"
+    meaning: "In `reis.md` is 1 regel anders. Het plusteken `+` betekent: die regel is erbij gekomen."
+  - line: "1 file changed, 1 insertion(+)"
+    meaning: "`1 file changed` betekent: er is één bestand veranderd. `1 insertion(+)` betekent: er is één regel bij gekomen."
+help:
+  question: "Heeft `Verander reis` in de afbeelding een open of een dichte cirkel?"
+  look: "Kijk in het vak repository van de afbeelding naar de bovenste cirkel. Lees daarna de onderste regel in `reis.md`."
+  hint: "`git fetch` haalt alleen op. Je hebt nu een commando nodig dat ook je bestanden bijwerkt."
+  choice:
+    text: "Welk commando zet opgehaalde commits in je bestanden?"
+    options:
+      - { text: "`git pull`", correct: true, feedback: "Typ `git pull` in de terminal." }
+      - { text: "`git status`", feedback: "`git status` laat alleen iets zien." }
+      - { text: "`git push`", feedback: "`git push` zet jouw commits op de remote." }
+  smallerStep: "Typ eerst alleen `git pull`. Kijk of `Verander reis` in de afbeelding een dichte cirkel heeft."
+demo:
+  - command: git pull
+    explain: "`Verander reis` heeft in de afbeelding nu een dichte cirkel. In `reis.md` staat de nieuwe regel `Bezoek: museum`."
+followUp:
+  title: Zet de nieuwe afspraak in je bestand
+  setup:
+    - remote: club
+    - teammate: { write: { path: afspraak.md, text: "Dag: vrijdag\n" }, commit: Voeg afspraak toe }
+    - clone: true
+    - teammate: { write: { path: afspraak.md, text: "Dag: vrijdag\nTijd: 20 uur\n" }, commit: Verander afspraak }
+  steps:
+    - question:
+        text: "Je wilt de wijziging van je teamgenoot in jouw bestand. Wat gebruik je?"
+        options:
+          - { text: "`git fetch`", feedback: "Na `git fetch` is je bestand nog hetzelfde." }
+          - { text: "`git pull`", correct: true, feedback: "`git pull` haalt de commit op en zet de wijziging in je bestand." }
+      do:
+        what: "Haal de commit op en zet de wijziging in je bestand."
+        where: "In de terminal, onder aan je scherm. De huidige map is `club`."
+        result: "In het vak repository van de afbeelding staat `Verander afspraak` met een dichte cirkel."
+      check: { upToDate: true }
+      hint: "Gebruik `git pull`."
