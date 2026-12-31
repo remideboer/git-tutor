@@ -77,6 +77,7 @@ export class Engine {
     if (!section) throw new Error(`Section ${input.sectionId} has no content.`);
     this.section = section;
     this.sandbox = input.sandbox;
+    this.sandbox.withBranches = section.picture === "branches";
     this.store = input.store;
     this.model = input.model;
     this.progress = loadProgress(input.store);
@@ -190,7 +191,7 @@ export class Engine {
       const [verb, ...options] = command.split(" ");
       return list.some((l) => { const [v, ...given] = l.split(" "); return v === verb && options.every((o) => (o.startsWith("!") ? !given.includes(o.slice(1)) : given.includes(o))); });
     };
-    const missing = needs.find((n) => n.git
+    const missing = needs.find((n) => n.branch !== undefined ? this.state?.branches?.current !== n.branch : n.git
       ? !(run.mode === "followUp" && run.failures >= LAST_BLOCK) && !n.git.some((c) => ran(c, n.fresh ? fresh : looked))
       : here !== undefined && (
         (n.folder !== undefined && !sameFolder(here, n.folder)) ||

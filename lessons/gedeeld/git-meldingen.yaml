@@ -28,6 +28,35 @@ errors:
     verb: pull
     meaning: "Zie je `Aborting` of `aborting`? Dat betekent: Git is gestopt. Je bestanden zijn nog hetzelfde."
     firstStep: "Klik boven in dit scherm op Herstel oefenmap. Begin met `git pull`. Verander daarna pas je bestand."
+  - id: wisselen-met-wijziging
+    message: "would be overwritten by checkout"
+    meaning: "Je ziet `would be overwritten` en `Aborting`. Dat betekent: Git is gestopt. In een bestand staat een wijziging zonder commit."
+    firstStep: "Je wijziging is er nog. Maak eerst een commit. Typ daarna `git switch` opnieuw."
+  - id: branch-bestaat-al
+    message: "branch named"
+    meaning: "Je ziet `already exists`. Dat betekent: er is al een branch met deze naam."
+    firstStep: "Wil je naar die branch? Laat dan `-c` weg."
+  - id: branch-met-spatie
+    verb: switch
+    minArguments: 3
+    message: "invalid reference"
+    meaning: "Je ziet `invalid reference`. Achter `-c` staan twee namen met een spatie ertussen. De tweede naam bestaat niet."
+    firstStep: "Wil je één naam? Gebruik dan geen spatie, maar een streepje, zoals `nieuw-logo`."
+  - id: branch-onbekend
+    verb: switch
+    message: "invalid reference"
+    meaning: "Je ziet `invalid reference`. Dat betekent: er is geen branch met deze naam."
+    firstStep: "Typ `git branch` en vergelijk de namen letter voor letter. Wil je een nieuwe branch? Zet dan `-c` voor de naam."
+  - id: branch-zonder-naam
+    verb: switch
+    noArguments: true
+    meaning: "Je ziet `missing branch`. Dat betekent: er staat geen naam achter `git switch`."
+    firstStep: "Typ achter `git switch` de naam van de branch."
+  - id: branch-nieuw-zonder-naam
+    verb: switch
+    message: "requires a value"
+    meaning: "Je ziet `requires a value`. Dat betekent: achter `-c` staat nog geen naam."
+    firstStep: "Typ achter `-c` een spatie en de naam van de nieuwe branch."
   - id: geen-repository
     message: "not a git repository"
     meaning: "Je ziet `not a git repository`. Dat betekent: de huidige map is nog geen repository."

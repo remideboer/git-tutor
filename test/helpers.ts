@@ -16,6 +16,7 @@ export const { course, problems } = loadCourse(lessons);
 export const section = course.sections.find((s) => s.id === "basis")!.section!;
 export const history = course.sections.find((s) => s.id === "geschiedenis")!.section!;
 export const remote = course.sections.find((s) => s.id === "remote")!.section!;
+export const branches = course.sections.find((s) => s.id === "branches")!.section!;
 export const terminal = course.sections.find((s) => s.id === "terminal")!.section!;
 
 /** Keeps progress as text, like VS Code does between sessions. */
@@ -134,6 +135,7 @@ export class Student {
       if (need.visited) await go(need.visited);
       if (need.folder) await go(need.folder);
       for (let i = 0; i < (need.commands ?? 0); i++) await this.type("ls");
+      if (need.branch) await this.type(`git switch ${need.branch}`);
       if (need.git) await this.type(`git ${need.git[0]!.replace(/ !\S+/, "")}`);
     }
   }

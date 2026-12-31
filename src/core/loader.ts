@@ -87,8 +87,8 @@ function validateInstruction(s: Source, at: Path): void {
 function validateNeeds(s: Source, at: Path): void {
   if (s.get(at) === undefined) return;
   for (const i of s.list(at)) {
-    const need = s.get([...at, i]) ?? {}, kinds = ["folder", "visited", "commands", "git"].filter((k) => k in need);
-    if (kinds.length !== 1) s.fail([...at, i], "needs exactly one of: folder, visited, commands, git");
+    const need = s.get([...at, i]) ?? {}, kinds = ["folder", "visited", "commands", "git", "branch"].filter((k) => k in need);
+    if (kinds.length !== 1) s.fail([...at, i], "needs exactly one of: folder, visited, commands, git, branch");
     if (kinds[0] !== "folder") s.text(...at, i, "text");
     if (kinds[0] === "git") s.list([...at, i, "git"]);
   }
@@ -104,16 +104,17 @@ function validateNote(s: Source, at: Path, followUp = false): void {
 
 /** A hidden name must belong to a file in the practice folder, or the picture would still show it. */
 function validateHide(s: Source, at: Path): void {
-  const files = (s.get([...at, "setup"]) ?? []).map((step: any) => step?.write?.path);
+  const files = (s.get([...at, "setup"]) ?? []).map((step: any) => step?.write?.path ?? step?.branch);
+  files.push("main");
   (s.get([...at, "hide"]) ?? []).forEach((file: string, i: number) => {
-    if (!files.includes(file)) s.fail([...at, "hide", i], `"${file}" is not a file in setup`);
+    if (!files.includes(file)) s.fail([...at, "hide", i], `"${file}" is not a file or branch in setup`);
   });
 }
 
 function validateSetup(s: Source, at: Path): void {
   for (const i of s.list(at)) {
     const key = Object.keys(s.get([...at, i]) ?? {})[0] ?? "";
-    if (!["init", "write", "folder", "stage", "commit", "remote", "teammate", "clone", "fetch", "terminal"].includes(key)) s.fail([...at, i], `unknown setup step "${key}"`);
+    if (!["init", "write", "folder", "stage", "commit", "remote", "teammate", "clone", "fetch", "terminal", "branch", "switch"].includes(key)) s.fail([...at, i], `unknown setup step "${key}"`);
   }
 }
 

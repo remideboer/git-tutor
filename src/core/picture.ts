@@ -14,6 +14,14 @@ const shorten = (text: string, max: number) => (text.length > max ? `${text.slic
 export function describePicture(p: Picture): string[] {
   if (p.tree) return describeTree(p);
   const names = (list: string[] | undefined) => (list?.length ? listWords(list) : T.picture.empty);
+  if (p.branches) {
+    const name = (branch: string) => (p.hidden?.includes(branch) ? T.picture.altHiddenBranch : branch);
+    return [
+      fill(T.picture.altWorking, { files: names(p.working) }), fill(T.picture.altStaged, { files: names(p.staged) }),
+      ...Object.entries(p.branches).map(([branch, commits]) => fill(T.picture.altBranch, { name: name(branch), commits: commits.join("; ") })),
+      ...(p.branch ? [fill(T.picture.altCurrent, { name: name(p.branch) })] : []),
+    ].map((line) => line.replaceAll("\u200b", ""));
+  }
   const remote = p.remote ? [fill(T.picture.altRemote, { commits: p.remote.length ? p.remote.join("; ") : T.picture.emptyRepository })] : [];
   if (p.repository === false) return p.remote ? [T.picture.altNoClone, ...remote] : [fill(T.picture.altFiles, { files: names(p.working) }), T.picture.altNone];
   return [
@@ -33,7 +41,7 @@ const frame = (narrow: boolean, width: number, height: number, lines: string[], 
 const NARROW = 360;
 
 /** Files are always rectangles, commits always circles on a line. The boxes keep their order in every section: next to each other, or below each other. */
-export const renderPicture = (p: Picture): string => shapes((narrow) => (p.tree ? renderTree(p, narrow) : renderZones(p, narrow)));
+export const renderPicture = (p: Picture): string => shapes((narrow) => (p.tree ? renderTree(p, narrow) : p.branches ? renderBranches(p, narrow) : renderZones(p, narrow)));
 
 function renderZones(p: Picture, narrow: boolean): string {
   const gap = narrow ? 10 : 14, missing = p.repository === false;
@@ -77,6 +85,60 @@ function renderZones(p: Picture, narrow: boolean): string {
     (missing ? note(1, T.picture.none) + note(2, T.picture.none)
       : (staged.length ? files(1, staged) : note(1, T.picture.empty)) +
         (history.length ? commits(history) : note(2, T.picture.emptyRepository))) + farBox);
+}
+
+/** One row for every commit, newest first. A commit comes after all commits that build on it, with those of the first branch last. */
+export function branchRows(branches: Record<string, string[]>): { message: string; lane: number; names: string[] }[] {
+  const all = Object.entries(branches), lanes = new Map<string, number>();
+  let count = 0;
+  for (const [, commits] of all) {
+    const own = commits.filter((c) => !lanes.has(c));
+    for (const c of own) lanes.set(c, count);
+    if (own.length) count++;
+  }
+  const rows: string[] = [], waits = (c: string) => all.some(([, list]) => { const at = list.indexOf(c); return at > 0 && !rows.includes(list[at - 1]!); });
+  while (rows.length < lanes.size) {
+    const next = [...all.slice(1), ...all.slice(0, 1)].map(([, list]) => list.find((c) => !rows.includes(c))).find((c) => c !== undefined && !waits(c));
+    if (next === undefined) break;
+    rows.push(next);
+  }
+  return rows.map((message) => ({ message, lane: lanes.get(message)!, names: all.filter(([, list]) => list[0] === message).map(([name]) => name) }));
+}
+
+/** The repository has its own row, with a line of commits for every branch. The name of a branch stands at its newest commit. */
+function renderBranches(p: Picture, narrow: boolean): string {
+  const gap = narrow ? 10 : 14, full = narrow ? NARROW : 530, half = narrow ? full : (full - gap) / 2, step = 32;
+  const lists = [p.working ?? [], p.staged ?? []], size = (n: number) => 48 + Math.max(1, Math.min(n, MAX_ROWS + 1)) * step;
+  const high = narrow ? lists.map((l) => size(l.length)) : lists.map(() => size(Math.max(...lists.map((l) => l.length))));
+  const box = (kind: string, name: string, x: number, y: number, width: number, height: number) =>
+    `<rect class="zone ${kind}" x="${x}" y="${y + 1}" width="${width}" height="${height - 2}" rx="6"/><text class="zone-name ${kind}" x="${x + 12}" y="${y + 24}">${name}</text>`;
+  const files = lists.map((list, i) => {
+    const x = 1 + (narrow || !i ? 0 : half + gap), y = narrow && i ? high[0]! + gap : 0, kind = ZONES[i]!;
+    const items = list.slice(0, MAX_ROWS).map((name, row) => `<rect class="file ${kind}" x="${x + 12}" y="${y + 38 + row * step}" width="${half - 24}" height="26" rx="3"/><text x="${x + 22}" y="${y + 56 + row * step}">${escapeHtml(shorten(name, narrow ? 40 : 30))}</text>`).join("");
+    const rest = list.length > MAX_ROWS ? `<text class="quiet" x="${x + 12}" y="${y + 56 + MAX_ROWS * step}">${fill(T.picture.more, { n: list.length - MAX_ROWS })}</text>` : "";
+    return box(kind, T.picture[kind as "working"], x, y, half, high[i]!) + (items || `<text class="quiet" x="${x + 12}" y="${y + 56}">${T.picture.empty}</text>`) + rest;
+  }).join("");
+  const top = narrow ? high[0]! + high[1]! + 2 * gap : high[0]! + gap, rows = branchRows(p.branches!), lane = 24;
+  const left = 23, text = left + Math.max(0, ...rows.map((r) => r.lane)) * lane + 18, side = narrow ? text : Math.max(text + 160, 250);
+  // In the narrow shape the names stand below the message, otherwise behind it. More names stand below each other.
+  let line = 0;
+  const places = rows.map((row) => { const at = line; line += narrow ? 1 + row.names.length : Math.max(1, row.names.length); return at; });
+  const y = (i: number) => top + 51 + places[i]! * step, x = (i: number) => left + rows[i]!.lane * lane;
+  const lines = Object.values(p.branches!).flatMap((commits) => commits.slice(1).map((older, n) => {
+    const from = rows.findIndex((r) => r.message === commits[n]), to = rows.findIndex((r) => r.message === older);
+    return x(from) === x(to) ? `M${x(from)} ${y(from)}V${y(to)}` : `M${x(from)} ${y(from)}V${y(to) - 26}L${x(to)} ${y(to)}`;
+  }));
+  const dots = rows.map((row, i) => {
+    const names = row.names.map((name, n) => {
+      const label = p.hidden?.includes(name) ? T.picture.hidden : shorten(name, 16), current = name === p.branch, width = label.length * 8 + 22, at = y(i) + (n + (narrow ? 1 : 0)) * step;
+      return `<rect class="branch-name${current ? " here" : ""}" x="${side}" y="${at - 13}" width="${width}" height="26" rx="13"/><text${current ? ' class="here"' : ""} x="${side + width / 2}" y="${at + 5}" text-anchor="middle">${escapeHtml(label)}</text>` +
+        (current ? `<path class="arrow" d="M${side + width + 30} ${at}H${side + width + 7}M${side + width + 14} ${at - 7}L${side + width + 7} ${at}L${side + width + 14} ${at + 7}"/><text class="here" x="${side + width + 37}" y="${at + 5}">${T.picture.current}</text>` : "");
+    }).join("");
+    return `<circle class="commit repository" cx="${x(i)}" cy="${y(i)}" r="8"/><text x="${text}" y="${y(i) + 5}">${escapeHtml(shorten(row.message.replaceAll("\u200b", ""), narrow ? 36 : 24))}</text>${names}`;
+  }).join("");
+  const height = 48 + Math.max(1, line) * step;
+  return frame(narrow, full + 2, top + height + 1, describePicture(p), files + box("repository", T.picture.repository, 1, top, full, height) +
+    `<path class="line repository" d="${[...new Set(lines)].join("")}"/>${dots || `<text class="quiet" x="13" y="${top + 56}">${T.picture.emptyRepository}</text>`}`);
 }
 
 /** Where the two versions are, in words. */
@@ -160,7 +222,11 @@ export function describeChange(before: RepoState, now: RepoState): string[] {
   const elsewhere = arrived.map((c) => fill(own.has(c.hash) ? T.change.pushed : T.change.teammate, { message: c.message }));
   if (now.repository && !before.repository) return [...lines, remote ? fill(T.change.cloned, { name: remote.name }) : T.change.repository, ...elsewhere];
   if (!now.repository || !before.repository) return lines;
-  const known = new Set(before.commits.map((c) => c.hash));
+  const earlier = before.branches?.list ?? [], has = now.branches?.list ?? [], missing = (a: typeof has, b: typeof has) => a.filter((x) => !b.some((o) => o.name === x.name));
+  lines.push(...missing(has, earlier).map((b) => fill(T.change.branchNew, { name: b.name })), ...missing(earlier, has).map((b) => fill(T.change.branchGone, { name: b.name })));
+  if (now.branches?.current && now.branches.current !== before.branches?.current) lines.push(fill(T.change.branch, { name: now.branches.current }));
+  // After switching, the commits of the other branch are not new.
+  const known = new Set([...before.commits, ...earlier.flatMap((b) => b.commits)].map((c) => c.hash));
   const fresh = now.commits.filter((c) => !known.has(c.hash));
   for (const c of fresh.reverse()) lines.push(fill(remote?.commits.some((r) => r.hash === c.hash) && !elsewhere.length ? T.change.pulled : T.change.commit, { message: c.message, files: listWords(c.files) }));
   const added = paths(now.staged).filter((f) => !paths(before.staged).includes(f));

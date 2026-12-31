@@ -4,7 +4,7 @@ import { describe, test } from "node:test";
 import { toTree } from "../src/core/git.ts";
 import { renderScreen } from "../src/core/render.ts";
 import { T } from "../src/core/text.ts";
-import { history, problems, remote, section, Student, terminal } from "./helpers.ts";
+import { branches, history, problems, remote, section, Student, terminal } from "./helpers.ts";
 
 /** The correct solution is the demonstration from the lesson itself. */
 const CASES: Record<string, { incorrect: string[]; alternative: string[] }> = {
@@ -88,16 +88,37 @@ const REMOTE: typeof CASES = {
     alternative: ["git clone ../server/krant.git", "cd krant", "git pull", "edit artikelen.md: Pagina 3: puzzel", 'git commit -am "Puzzel"', "git push origin HEAD"],
   },
 };
-Object.assign(CASES, TERMINAL, HISTORY, REMOTE);
+const BRANCHES: typeof CASES = {
+  "uitleg-branch": { incorrect: ["wrong answer"], alternative: ["git branch -v", "right answer"] },
+  "uitleg-switch": { incorrect: ["git switch dier"], alternative: ["git checkout dieren"] },
+  "uitleg-terug-naar-main": { incorrect: ["wrong answer"], alternative: ["git checkout main", "right answer"] },
+  "uitleg-branch-maken": { incorrect: ["git switch weer"], alternative: ["git branch weer", "git switch weer"] },
+  "uitleg-commit-op-branch": { incorrect: ["git switch main", "edit regels.md: x", 'git commit -am "Regen"'], alternative: ["edit regels.md: x", 'git commit -am "Regen"'] },
+  "oefenen-branches-bekijken": { incorrect: ["wrong answer"], alternative: ["git status", "right answer"] },
+  "oefenen-wisselen": { incorrect: ["git switch zomer", "wrong answer"], alternative: ["git checkout actie", "right answer"] },
+  "oefenen-branch-maken": { incorrect: ["git branch kleuren"], alternative: ["git checkout -b kleuren"] },
+  "oefenen-apart": { incorrect: ["edit recept.md: Extra: aardbei", 'git commit -am "Fruit"', "git switch -c fruit"], alternative: ["edit recept.md: Extra: aardbei", "git switch -c fruit", 'git commit -am "Fruit"'] },
+  "oefenen-vanaf-main": { incorrect: ["git switch -c route"], alternative: ["git switch -c route main"] },
+  "oefenen-eerst-bewaren": { incorrect: ["git switch main"], alternative: ['git commit -am "Yoga"', "git checkout main"] },
+  "challenge-bakker": {
+    incorrect: ["git switch -c koffie", "edit prijzen.md: Koffie: 2 euro", 'git commit -am "Koffie"', "git switch main"],
+    alternative: ["git switch -c koffie main", "edit prijzen.md: Koffie: 2 euro", 'git commit -am "Koffie"', "git checkout main"],
+  },
+  "challenge-schoolfeest": {
+    incorrect: ["git switch main"],
+    alternative: ['git commit -am "Band"', "git switch -c snacks main", "edit feest.md: Snack: friet", 'git commit -am "Snack"'],
+  },
+};
+Object.assign(CASES, TERMINAL, HISTORY, REMOTE, BRANCHES);
 
-const tasks = [section, terminal, history, remote].flatMap((s) => [...s.explanation, ...s.practice, ...s.challenges]);
+const tasks = [section, terminal, history, remote, branches].flatMap((s) => [...s.explanation, ...s.practice, ...s.challenges]);
 const finished = (s: Student) => s.engine.run.mode === "done" || s.engine.run.mode === "questions";
 
 test("lesson content has no problems", () => assert.deepEqual(problems, []));
 test("every exercise has test cases", () => assert.deepEqual(tasks.map((t) => t.id).sort(), Object.keys(CASES).sort()));
 
 for (const task of tasks) {
-  const sectionId = task.id in TERMINAL ? "terminal" : task.id in HISTORY ? "geschiedenis" : task.id in REMOTE ? "remote" : "basis";
+  const sectionId = task.id in TERMINAL ? "terminal" : task.id in HISTORY ? "geschiedenis" : task.id in REMOTE ? "remote" : task.id in BRANCHES ? "branches" : "basis";
   const student = (tracked = true) => new Student({ sectionId, tracked }).start();
   describe(task.id, { concurrency: true }, () => {
     test("correct solution", async () => {
@@ -122,6 +143,10 @@ for (const task of tasks) {
         assert.deepEqual(s.engine.state!.working.map((f) => f.path), task.after.working);
         assert.deepEqual(s.engine.now.fetched ?? [], task.after.fetched ?? []);
         assert.equal(s.engine.now.remote?.length, task.after.remote?.length);
+        assert.equal(s.engine.now.branch, task.after.branch);
+        // The student makes up some messages, so those only have to be in the same place.
+        const free = (list: Record<string, string[]> = {}) => Object.entries(list).map(([name, commits]) => [name, commits.length, commits.slice(1)]).sort();
+        assert.deepEqual(free(s.engine.now.branches), free(task.after.branches));
       }
     });
 
@@ -215,6 +240,13 @@ for (const task of tasks) {
           else if (/"pushed"/.test(all)) await s.type("git push");
           else if (step.do.openFile) await s.edit(step.do.openFile, `${/"text":"([^"]+)"/.exec(all)?.[1] ?? "Nieuwe regel"}\n`);
           else { await s.type(`git add ${file}`); await s.type('git commit -m "Klaar"'); }
+          continue;
+        }
+        if (sectionId === "branches") {
+          const to = /"branch":"([^"]+)"/.exec(all)?.[1];
+          if (step.do.openFile) await s.edit(step.do.openFile, `${/"text":"([^"]+)"/.exec(all)![1]}\n`);
+          else if (/branchFileContains|headCommitFiles/.test(all)) { await s.type(`git add ${target.find((f) => all.includes(`"${f}"`))}`); await s.type('git commit -m "Klaar"'); }
+          else await s.type(engine.state!.branches!.list.some((b) => b.name === to) ? `git switch ${to}` : `git switch -c ${to}`);
           continue;
         }
         const last = i === task.followUp.steps.length - 1 || !/fileStaged|filePending|isRepository/.test(all);

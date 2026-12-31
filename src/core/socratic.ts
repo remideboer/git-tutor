@@ -47,6 +47,9 @@ export function buildPrompt(input: {
   const help = [task.help.question, task.help.look, task.help.hint, task.help.choice.text].slice(0, helpShown);
   // Only numbers: a message of a commit can hold personal data.
   const remote = state.remote ? ` Commits op de remote: ${state.remote.commits.length}. Opgehaald, maar nog niet in de bestanden: ${state.fetched.length}.` : "";
+  // The name of a branch can hold personal data too. Only names from the lesson are sent.
+  const branchName = (n: string | undefined) => (n && (n === "main" || (lesson + JSON.stringify([task.check, task.do])).includes(n)) ? n : "[andere branch]");
+  const branches = state.branches ? ` Branches: ${state.branches.list.map((b) => `${branchName(b.name)} met ${b.commits.length} commits`).join(", ")}. Huidige branch: ${branchName(state.branches.current)}.` : "";
   return [
     `Je helpt een eerstejaarsstudent met ${terminal ? "de terminal" : "Git"}. De student zit vast en moet zelf de volgende stap vinden.`,
     "Regels:",
@@ -63,7 +66,7 @@ export function buildPrompt(input: {
     `Leerdoel: ${goals}`,
     terminal ? `Mappen in de oefenmap: ${state.folders.map(name).join(", ") || "geen"}. Bestanden: ${Object.keys(state.workingFiles).map(name).join(", ") || "geen"}.`
     : state.repository
-      ? `Toestand: working directory: ${names(state.working)}. Staging area: ${names(state.staged)}. Aantal commits: ${state.commits.length}.${remote}`
+      ? `Toestand: working directory: ${names(state.working)}. Staging area: ${names(state.staged)}. Aantal commits: ${state.commits.length}.${remote}${branches}`
       : state.remote ? "Toestand: er is nog geen kopie van de remote." : "Toestand: de map is nog geen repository.",
     `Laatste pogingen: ${commands.slice(-5).map((c) => summariseCommand(c, files.filter((f) => name(f) === f))).join("; ") || "geen commando's"}`,
     `Gebruikte hulp: ${help.join(" | ") || "geen"}`,

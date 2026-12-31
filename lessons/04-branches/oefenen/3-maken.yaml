@@ -1,0 +1,53 @@
+id: oefenen-branch-maken
+title: Maak een branch voor je idee
+learningGoals: [maken]
+setup:
+  - init: true
+  - write: { path: poster.md, text: "Titel: Open dag\n" }
+  - stage: poster.md
+  - commit: Voeg poster toe
+do:
+  what: "Je wilt andere kleuren proberen. Maak een nieuwe branch met de naam `kleuren`. Maak `kleuren` ook de huidige branch."
+  where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+  result: "In het vak repository van de afbeelding staan twee namen. De pijl wijst naar `kleuren`."
+after: { working: [], staged: [], branch: kleuren, branches: { main: [Voeg poster toe], kleuren: [Voeg poster toe] } }
+check: { branch: kleuren }
+diagnose:
+  - when: { branchExists: kleuren }
+    text: "De branch `kleuren` bestaat al. In het vak repository van de afbeelding wijst de pijl nog niet naar `kleuren`. Ga nog naar die branch."
+  - when: { not: { branchExists: kleuren } }
+    text: "In het vak repository van de afbeelding staat de naam `kleuren` nog niet. Controleer ook de spelling."
+success: "De branch `kleuren` bestaat nu en is de huidige branch. `main` en `kleuren` staan bij dezelfde commit."
+help:
+  question: "Bestaat de branch `kleuren` al?"
+  look: "Lees de namen in het vak repository van de afbeelding."
+  hint: "Je gebruikt `git switch`. Voor een nieuwe branch heb je een extra letter nodig, met een streepje ervoor."
+  choice:
+    text: "Wat zet je tussen `git switch` en de naam van een nieuwe branch?"
+    options:
+      - { text: "`-m`", feedback: "`-m` gebruik je bij `git commit`, voor het bericht." }
+      - { text: "`-c`", correct: true, feedback: "`-c` komt van *create*: maken." }
+      - { text: "Niets", feedback: "Dan zoekt Git een branch die al bestaat." }
+  smallerStep: "Typ eerst alleen `git switch -c` en een spatie. Typ daarna de naam uit de opdracht."
+demo:
+  - command: git switch -c kleuren
+    explain: "`kleuren` staat nu in het vak repository van de afbeelding. De pijl wijst naar `kleuren`."
+followUp:
+  title: Maak een branch voor een nieuw spel
+  setup:
+    - init: true
+    - write: { path: sportdag.md, text: "Spel: voetbal\n" }
+    - stage: sportdag.md
+    - commit: Voeg sportdag toe
+  steps:
+    - question:
+        text: "Bij welke commit begint een nieuwe branch?"
+        options:
+          - { text: "Bij de nieuwste commit van de huidige branch", correct: true, feedback: "Hier is dat `Voeg sportdag toe`." }
+          - { text: "Een nieuwe branch begint zonder commits.", feedback: "De commits van de huidige branch horen ook bij de nieuwe branch." }
+      do:
+        what: "Maak een nieuwe branch met de naam `hockey`. Maak `hockey` ook de huidige branch."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+        result: "In het vak repository van de afbeelding wijst de pijl naar `hockey`."
+      check: { branch: hockey }
+      hint: "Gebruik `git switch -c` met de naam."

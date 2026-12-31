@@ -1,0 +1,27 @@
+id: branches
+title: Branches
+goal: "Je kunt een branch maken en naar een andere branch wisselen. Zo houd je nieuw werk apart."
+duration: "45 minuten"
+intro: "Je wilt iets nieuws proberen. Je andere versie moet hetzelfde blijven. Daarvoor gebruik je een **branch**: een reeks commits met een eigen naam."
+picture: branches
+learningGoals:
+  - id: bekijken
+    name: Branches bekijken
+    text: "Je ziet met `git branch` welke branches er zijn en wat de huidige branch is."
+    exercise: oefenen-branches-bekijken
+  - id: wisselen
+    name: Wisselen
+    text: "Je gaat met `git switch` naar een andere branch en je weet wat er met je bestanden gebeurt."
+    exercise: oefenen-wisselen
+  - id: maken
+    name: Branch maken
+    text: "Je maakt met `git switch -c` een nieuwe branch, vanaf de juiste commit."
+    exercise: oefenen-vanaf-main
+  - id: apart
+    name: Apart werken
+    text: "Je maakt een commit op een eigen branch en legt uit waarom `main` hetzelfde blijft."
+    exercise: oefenen-apart
+explanation: [1-branch, 2-switch, 3-terug, 4-maken, 5-commit]
+practice: [1-bekijken, 2-wisselen, 3-maken, 4-apart, 5-vanaf-main, 6-eerst-bewaren]
+challenges: [bakker, schoolfeest]
+nextStep: "Je hebt alle leerdoelen van Branches gehaald. Het volgende onderdeel gaat over mergen: twee branches samenvoegen."

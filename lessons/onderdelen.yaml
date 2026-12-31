@@ -5,7 +5,7 @@ sections:
   - { id: basis, title: Basis, folder: 01-basis }
   - { id: geschiedenis, title: Geschiedenis bekijken, folder: 02-geschiedenis }
   - { id: remote, title: Werken met een remote, folder: 03-remote }
-  - { id: branches, title: Branches }
+  - { id: branches, title: Branches, folder: 04-branches }
   - { id: mergen, title: Mergen }
   - { id: conflicten, title: Merge conflicten oplossen }
   - { id: herstellen, title: Wijzigingen herstellen }

@@ -43,3 +43,15 @@ badges:
     icon: shaking-hands
     author: Delapouite
     tasks: [oefenen-eerst-pull]
+  - id: eigen-branch
+    title: Eigen branch
+    description: "Deze badge krijg je voor je eerste eigen branch."
+    icon: divergence
+    author: Lorc
+    tasks: [uitleg-branch-maken]
+  - id: eerst-bewaren
+    title: Eerst bewaren
+    description: "Deze badge krijg je als je eerst een commit maakt en daarna pas wisselt."
+    icon: strongbox
+    author: Delapouite
+    tasks: [oefenen-eerst-bewaren]

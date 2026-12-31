@@ -1,0 +1,75 @@
+id: uitleg-terug-naar-main
+title: Ga terug naar main
+learningGoals: [wisselen]
+setup:
+  - init: true
+  - write: { path: regels.md, text: "# Regels\n\nIedereen krijgt 5 kaarten.\n" }
+  - stage: regels.md
+  - commit: Voeg regels toe
+  - write: { path: kaarten.md, text: "Kaart: draak\n" }
+  - stage: kaarten.md
+  - commit: Voeg kaarten toe
+  - branch: dieren
+  - write: { path: dieren.md, text: "Dier: wolf\n" }
+  - stage: dieren.md
+  - commit: Voeg dieren toe
+do:
+  what: "Klik op Open de Explorer en zoek `dieren.md`. Typ `git switch main` en druk op Enter. Kijk weer in de Explorer. Beantwoord de vraag."
+  where: "`git switch main` typ je in de terminal, onder aan je scherm. De Explorer is de lijst met bestanden. De knop hieronder opent de Explorer."
+  result: "In de Explorer staan alleen nog `kaarten.md`, `regels.md` en de map `.git`."
+  openExplorer: true
+example:
+  - text: "Switched to branch 'main'\n"
+after: { working: [], staged: [], branch: main, branches: { main: [Voeg kaarten toe, Voeg regels toe], dieren: [Voeg dieren toe, Voeg kaarten toe, Voeg regels toe] } }
+check: { branch: main }
+ask:
+  text: "`dieren.md` staat niet meer in de Explorer. Waar is `dieren.md` bewaard?"
+  options:
+    - { text: "Nergens. Het bestand is voorgoed weg.", feedback: "Kijk in het vak repository van de afbeelding. De commit `Voeg dieren toe` is er nog." }
+    - { text: "In de commit `Voeg dieren toe`", correct: true, feedback: "Die commit hoort bij de branch `dieren`. Na `git switch dieren` staat `dieren.md` weer in `oefenmap`." }
+    - { text: "In het vak staging area", feedback: "In het vak staging area van de afbeelding staat: `geen wijzigingen`." }
+needs:
+  - { branch: main, text: "Typ eerst `git switch main` in de terminal en druk op Enter. Klik daarna nog een keer op je antwoord." }
+diagnose:
+  - when: { not: { branch: main } }
+    text: "In het vak repository van de afbeelding wijst de pijl nog niet naar `main`. Typ `git switch main` in de terminal."
+success: "De huidige branch is weer `main`. In `oefenmap` staan nu alleen de bestanden van `main`. `dieren.md` is bewaard in de commit `Voeg dieren toe`."
+gitSays:
+  - line: "Switched to branch 'main'"
+    meaning: "`'main'` is de naam van de huidige branch."
+help:
+  question: "Welke commit hoort wel bij `dieren`, maar niet bij `main`?"
+  look: "Kijk in het vak repository van de afbeelding. Bij welke commit staat de naam `dieren`?"
+  hint: "Een commit blijft bestaan als je naar een andere branch gaat."
+  choice:
+    text: "Hoe krijg je `dieren.md` later terug in `oefenmap`?"
+    options:
+      - { text: "Ik maak het bestand opnieuw.", feedback: "Dat hoeft niet. Het bestand zit in een commit." }
+      - { text: "Ik typ `git switch dieren`.", correct: true, feedback: "Git zet dan de bestanden van `dieren` weer in `oefenmap`." }
+  smallerStep: "Typ alleen `git switch main`. Kijk daarna in de Explorer."
+demo:
+  - command: git switch main
+    explain: "`dieren.md` staat niet meer in `oefenmap`. De commit `Voeg dieren toe` staat nog in het vak repository van de afbeelding. Daarin is `dieren.md` bewaard."
+followUp:
+  title: Ga terug naar main in je reisgids
+  setup:
+    - init: true
+    - write: { path: stad.md, text: "Stad: Rome\n" }
+    - stage: stad.md
+    - commit: Voeg stad toe
+    - branch: eten
+    - write: { path: eten.md, text: "Eten: pizza\n" }
+    - stage: eten.md
+    - commit: Voeg eten toe
+  steps:
+    - question:
+        text: "Je gaat straks naar `main`. Welk bestand staat dan niet meer in de Explorer?"
+        options:
+          - { text: "`stad.md`", feedback: "De commit `Voeg stad toe` hoort ook bij `main`." }
+          - { text: "`eten.md`", correct: true, feedback: "De commit `Voeg eten toe` hoort alleen bij de branch `eten`." }
+      do:
+        what: "Maak `main` de huidige branch."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+        result: "In het vak repository van de afbeelding wijst de pijl naar `main`."
+      check: { branch: main }
+      hint: "Gebruik `git switch main`."

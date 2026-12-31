@@ -25,7 +25,13 @@ export type Check =
   | { pushed: boolean }
   | { fetched: boolean }
   | { upToDate: boolean }
-  | { remoteFileContains: { path: string; text: string } };
+  | { remoteFileContains: { path: string; text: string } }
+  /** The next four are for the section about branches. `branch` is the current branch. */
+  | { branch: string }
+  | { branchExists: string }
+  /** All commits of a branch, also those from before the task. */
+  | { commitsOn: { branch: string; is?: number; min?: number } }
+  | { branchFileContains: { branch: string; path: string; text: string } };
 
 export type SetupStep =
   | { init: true }
@@ -41,6 +47,9 @@ export type SetupStep =
   | { clone: true }
   /** Fetches in the clone, without changing the files. */
   | { fetch: true }
+  /** Makes a branch at the current commit and switches to it. */
+  | { branch: string }
+  | { switch: string }
   /** Opens the terminal in another folder, seen from the practice folder. */
   | { terminal: string };
 
@@ -56,13 +65,17 @@ export interface Picture {
   remote?: string[];
   /** Commits that are in the repository after `git fetch`, but not in the files yet. */
   fetched?: string[];
+  /** The commits of every branch, newest first. Only the section about branches shows them. */
+  branches?: Record<string, string[]>;
+  /** The current branch. */
+  branch?: string;
   /** The short hash of every commit in the picture. Only the section about history shows them. */
   hashes?: string[];
   /** A drawing of folders instead of the three Git boxes. A folder ends with a slash. */
   tree?: string[];
   /** The folder the terminal is in, seen from the practice folder; "." is the practice folder itself. */
   here?: string;
-  /** Files that the student has to look up. Their names are not in the picture yet. */
+  /** Files or branches that the student has to look up. Their names are not in the picture yet. */
   hidden?: string[];
 }
 
@@ -94,6 +107,8 @@ export interface Need {
   commands?: number;
   /** One of these Git commands was run in this step. Other options may be present, so other solutions stay right. "diff !--staged" means: without that option. */
   git?: string[];
+  /** This is the current branch. */
+  branch?: string;
   /** With `git`: the command was run after the last change in the folder. */
   fresh?: boolean;
   /** Says what to do first. Only a need with `folder` has a standard text. */
@@ -146,7 +161,7 @@ export interface Task {
   needs?: Need[];
   /** The first part of a task with two parts. `do` and `ask` or `check` are the second part. */
   note?: Note;
-  /** Files whose names the picture shows only after the task, because the student has to look them up. */
+  /** Files or branches whose names the picture shows only after the task, because the student has to look them up. */
   hide?: string[];
   diagnose: { when: Check; text: string }[];
   success: string;
@@ -181,8 +196,8 @@ export interface Section {
   duration: string;
   /** Explains the subject on the first screen. */
   intro: string;
-  /** "folders" draws a folder tree instead of the three Git boxes. "history" adds the hash to every commit. "remote" adds a box for the remote. */
-  picture?: "folders" | "history" | "remote";
+  /** "folders" draws a folder tree instead of the three Git boxes. "history" adds the hash to every commit. "remote" adds a box for the remote. "branches" draws every branch with its commits. */
+  picture?: "folders" | "history" | "remote" | "branches";
   startCheck?: StartCheck;
   learningGoals: LearningGoal[];
   explanation: Task[];
@@ -201,6 +216,8 @@ export interface GitErrorRule {
   unknownVerb?: boolean;
   message?: string;
   noArguments?: boolean;
+  /** Only for a command with at least this many words after the verb. */
+  minArguments?: number;
   state?: Check;
   meaning: string;
   firstStep: string;

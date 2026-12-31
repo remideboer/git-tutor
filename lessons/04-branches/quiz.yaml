@@ -1,0 +1,70 @@
+# Elke vraag heeft minstens twee varianten. Na een gemist antwoord komt de volgende variant.
+questions:
+  - id: quiz-huidige-branch
+    learningGoal: bekijken
+    variants:
+      - text: "Je typt `git branch` en ziet dit. Je maakt nu een commit. Op welke branch komt die commit?"
+        output: "  footer\n* menu\n  main\n"
+        options:
+          - { text: "Op `footer`", feedback: "`footer` staat bovenaan, maar er staat geen `*` voor." }
+          - { text: "Op `menu`", correct: true, feedback: "Voor `menu` staat een `*`. Een commit komt altijd op de huidige branch." }
+          - { text: "Op `main`", feedback: "Voor `main` staat geen `*`." }
+      - text: "Je typt `git branch` en ziet dit. Wat betekent het sterretje `*`?"
+        output: "* login\n  main\n"
+        options:
+          - { text: "`login` is de huidige branch.", correct: true, feedback: "Het sterretje `*` staat altijd voor de huidige branch." }
+          - { text: "`login` heeft een wijziging zonder commit.", feedback: "Wijzigingen zie je met `git status`." }
+          - { text: "`login` is de belangrijkste branch.", feedback: "Git maakt geen verschil in belang. Het sterretje `*` staat voor de huidige branch." }
+  - id: quiz-wisselen
+    learningGoal: wisselen
+    variants:
+      - text: "Op de branch `foto` maakte je een commit met `foto.md`. Na `git switch main` staat `foto.md` niet meer in de map. Wat is er gebeurd?"
+        options:
+          - { text: "Git heeft `foto.md` voorgoed verwijderd.", feedback: "`foto.md` is bewaard in een commit op de branch `foto`." }
+          - { text: "In de map staan nu de bestanden van `main`.", correct: true, feedback: "Na `git switch foto` staat `foto.md` weer in de map." }
+          - { text: "De commit is mislukt.", feedback: "De commit staat op de branch `foto`." }
+      - text: "Je wilt verder werken op de branch `foto`. Die branch bestaat al. Welk commando gebruik je?"
+        options:
+          - { text: "`git switch foto`", correct: true, feedback: "Git zet dan ook de bestanden van `foto` in de map." }
+          - { text: "`git switch -c foto`", feedback: "`-c` maakt een nieuwe branch. `foto` bestaat al." }
+          - { text: "`cd foto`", feedback: "Met `cd` ga je naar een map. `foto` is een branch." }
+  - id: quiz-maken
+    learningGoal: maken
+    variants:
+      - text: "De huidige branch is `login`. Je typt `git switch -c kleuren`. Waar begint de branch `kleuren`?"
+        options:
+          - { text: "Bij de nieuwste commit van `login`", correct: true, feedback: "Een nieuwe branch begint bij de huidige branch." }
+          - { text: "Altijd bij `main`", feedback: "Dat is alleen zo als `main` de huidige branch is." }
+          - { text: "Zonder commits", feedback: "De commits van `login` horen ook bij `kleuren`." }
+      - text: "De huidige branch is `login`. Je wilt een branch `kleuren` die begint bij `main`. Wat typ je?"
+        options:
+          - { text: "Alleen `git switch -c kleuren`", feedback: "Dan begint `kleuren` bij `login`." }
+          - { text: "Eerst `git switch main`, dan `git switch -c kleuren`", correct: true, feedback: "`main` is dan de huidige branch. Daar begint `kleuren`." }
+          - { text: "Eerst `git switch -c kleuren`, dan `git switch main`", feedback: "`kleuren` begint dan al bij `login`. Daarna wisselen verandert dat niet." }
+  - id: quiz-apart
+    learningGoal: apart
+    variants:
+      - text: "Waarom maak je een eigen branch voor een nieuw idee?"
+        options:
+          - { text: "Dan heb je geen commits meer nodig.", feedback: "Ook op een branch bewaar je je werk met commits." }
+          - { text: "Dan blijft `main` hetzelfde tot het idee goed is.", correct: true, feedback: "Gaat het idee niet door? Dan hoef je op `main` niets te veranderen." }
+          - { text: "Dan werkt de computer sneller.", feedback: "Een branch verandert niets aan de snelheid." }
+      - text: "Je maakt drie commits op de branch `test`. Wat gebeurt er met `main`?"
+        options:
+          - { text: "`main` krijgt ook drie commits.", feedback: "Commits komen alleen op de huidige branch." }
+          - { text: "`main` blijft hetzelfde.", correct: true, feedback: "De drie commits horen alleen bij `test`." }
+          - { text: "`main` wordt verwijderd.", feedback: "Een commit verwijdert geen branch." }
+  - id: quiz-eerst-bewaren
+    learningGoal: wisselen
+    variants:
+      - text: "Je typt `git switch main` en ziet dit. Wat is er gebeurd?"
+        output: "error: Your local changes to the following files would be overwritten by checkout:\n        plan.md\nPlease commit your changes or stash them before you switch branches.\nAborting\n"
+        options:
+          - { text: "Je wijziging in `plan.md` is weg.", feedback: "`Aborting` betekent: Git is gestopt. Je wijziging is er nog." }
+          - { text: "Git is gestopt, want van `plan.md` is nog geen commit gemaakt.", correct: true, feedback: "Maak eerst een commit. Typ daarna `git switch main` opnieuw." }
+          - { text: "De branch `main` bestaat niet.", feedback: "Dan staat er `invalid reference`." }
+      - text: "Je hebt `plan.md` veranderd. Je wilt naar een andere branch. Wat doe je eerst?"
+        options:
+          - { text: "Ik maak een commit met `plan.md`.", correct: true, feedback: "Zo is je wijziging bewaard op de huidige branch." }
+          - { text: "Ik verwijder `plan.md`.", feedback: "Dan ben je je wijziging kwijt." }
+          - { text: "Ik typ `git init`.", feedback: "De repository is er al." }

@@ -5,7 +5,7 @@ import { describeCompare, describePicture, escapeHtml as e, renderCompare, rende
 import { allKnown, goalFacts, goalStatus, isKnown, levelOf } from "./progress.ts";
 import { MAX_TURNS } from "./socratic.ts";
 import { fill, listWords, T } from "./text.ts";
-import type { Badge, Compare, Instruction, Note, Picture, Place, Question, Shell, Task } from "./types.ts";
+import type { Badge, Compare, Instruction, Note, Picture, Place, Question, Section, Shell, Task } from "./types.ts";
 
 // One new line in a lesson text is one new line on the screen, in the same paragraph.
 const markdown = new MarkdownIt({ html: false, linkify: false, breaks: true });
@@ -23,20 +23,20 @@ const colour = (html: string) => html
   .replace(/<code>(?=(?:git|cd|mkdir) |(?:pwd|ls|cd|mkdir|clear)<\/code>)/g, '<code class="command">')
   .replace(new RegExp(`<strong>(${TERM})</strong>`, "gi"), (_, word: string) => term(word, "strong"));
 /** Gives every term in a short text the colour of its box. Leaves tags and code alone. */
-const colourTerms = (html: string) => html.split(/(<code[^>]*>.*?<\/code>|<[^>]+>)/s)
+export const colourTerms = (html: string) => html.split(/(<code[^>]*>.*?<\/code>|<[^>]+>)/s)
   .map((part, i) => (i % 2 ? part : part.replace(new RegExp(`\\b(${TERM})\\b`, "gi"), (word) => term(word, "span")))).join("");
-const inline = (text: string) => colour(markdown.renderInline(text));
+export const inline = (text: string) => colour(markdown.renderInline(text));
 
 const button = (label: string, action: object, kind: "primary" | "secondary" = "secondary", id = "") =>
   `<button type="button" class="${kind}"${id ? ` id="${id}"` : ""} data-action="${e(JSON.stringify(action))}">${e(label)}</button>`;
 const ICONS: Record<string, string> = { good: "✓", later: "↻", terminal: "&gt;_" };
-const box = (kind: string, title: string, body: string) =>
+export const box = (kind: string, title: string, body: string) =>
   `<section class="box ${kind}"><h3>${ICONS[kind] ? `<span class="icon" aria-hidden="true">${ICONS[kind]}</span> ` : ""}${e(title)}</h3>${body}</section>`;
-const p = (text: string, kind = "") => `<p${kind ? ` class="${kind}"` : ""}>${inline(text)}</p>`;
+export const p = (text: string, kind = "") => `<p${kind ? ` class="${kind}"` : ""}>${inline(text)}</p>`;
 
 const figure = (title: string, svg: string, lines: string[]) => `<figure><figcaption>${inline(title)}</figcaption>${svg}` +
   `<details><summary>${e(T.pictureAsText)}</summary>${lines.map((l) => `<p>${e(l)}</p>`).join("")}</details></figure>`;
-const picture = (title: string, value: Picture) => figure(title, renderPicture(value), describePicture(value));
+export const picture = (title: string, value: Picture) => figure(title, renderPicture(value), describePicture(value));
 const comparison = (value: Compare) => figure(fill(T.compareTitle, { file: value.file }), renderCompare(value), describeCompare(value));
 
 /** The icon says nothing new: the name of the badge and "Gekregen" are always there as text. */
@@ -65,6 +65,7 @@ function fillRepository(text: string, { state, run }: Engine): string {
   return fill(text, {
     message: latest?.message ?? "", files: latest?.files.join(" en ") ?? "", commits: state?.commits.length ?? 0,
     made: listWords((state?.folders ?? []).filter((f) => !run.before?.tree?.includes(`${f}/`)).map((f) => `\`${f.split("/").at(-1)}\``)),
+    branch: state?.branches?.current ? `\`${state.branches.current}\`` : "",
     pending: state?.working.map((f) => f.path).join(" en ") ?? "",
   });
 }
@@ -119,7 +120,7 @@ function example({ shell }: Engine, task: Task): string {
 }
 
 /** The literal output of Git with its meaning, so the terminal holds no surprises. */
-function gitSays({ shell, section }: Engine, task: Task): string {
+export function gitSays({ shell, section }: Engine, task: Task): string {
   const said = task.gitSays?.filter((l) => !l.shell || l.shell.includes(shell));
   if (!said?.length) return "";
   const terminal = section.picture === "folders";
@@ -188,12 +189,12 @@ function taskPictures(engine: Engine, notYet = ""): string {
   const now = picture(T.pictureNow, veiled(current));
   const note = current.tree
     ? (current.here?.startsWith("..") ? `<p class="notice">${inline(T.outside)}</p>` : "") + p(steps(T.treeNote), "quiet") + (hidden.length ? p(T.treeHidden, "quiet") : "") + (current.here ? "" : p(T.treePrompt, "quiet"))
-    : p(steps(T.pictureNote + (current.hashes ? ` ${T.hashNote}` : "") + (current.remote ? ` ${T.remoteNote}` : "") + ((current.fetched?.length || task.after?.fetched?.length) ? ` ${T.fetchedNote}` : "")), "quiet");
+    : p(steps(T.pictureNote + (current.hashes ? ` ${T.hashNote}` : "") + (current.remote ? ` ${T.remoteNote}` : "") + (current.branches ? ` ${T.branchNote}` : "") + ((current.fetched?.length || task.after?.fetched?.length) ? ` ${T.fetchedNote}` : "")), "quiet") + (current.branches && hidden.length ? p(T.branchHidden, "quiet") : "");
   const finished = run.mode === "done" || run.mode === "questions" || run.mode === "demo";
   const halfway = task.halfway && (run.mode === "do" || run.mode === "done")
     ? picture(fill(finished ? T.pictureHalfwayPast : T.pictureHalfway, { moment: task.halfway.title }), veiled(task.halfway)) : "";
   // A step that only shows something needs no second, identical picture.
-  const content = (v?: Picture) => JSON.stringify(v?.tree ? [v.tree, v.here] : [v?.repository !== false, v?.working ?? [], v?.staged ?? [], v?.commits ?? [], v?.fetched ?? [], v?.remote ?? []]);
+  const content = (v?: Picture) => JSON.stringify(v?.tree ? [v.tree, v.here] : [v?.repository !== false, v?.working ?? [], v?.staged ?? [], v?.commits ?? [], v?.fetched ?? [], v?.remote ?? [], v?.branch ?? "", Object.entries(v?.branches ?? {}).sort()]);
   const same = task.after && !halfway && content(task.after) === content(run.before);
   if (same && (run.mode === "do" || run.mode === "done")) return now + p(current.tree ? T.pictureSame : current.hashes ? T.pictureSameGit : T.pictureSameLook) + note + notYet;
   // The questions of a challenge are about the picture above them, so no other picture stands in between.
@@ -312,17 +313,23 @@ function startFeedback(engine: Engine): string {
   return box(f.correct ? "good" : "later", f.correct ? T.right : T.notRight, repeated(engine, true) + p(f.text) + (f.correct ? "" : p(T.startLater)));
 }
 
+/** The picture on the first screen of a section, with its title and text. */
+const GOALS: Record<NonNullable<Section["picture"]> | "basic", { heading: string; text: string; example: Picture }> = {
+  basic: { heading: T.goalPicture, text: T.goalPictureText, example: { repository: true, working: ["plan.md"], staged: ["plan.md"], commits: ["Voeg plan toe"] } },
+  folders: { heading: T.goalTree, text: T.goalTreeText, example: { tree: ["foto/", "foto/strand.md", "plan.md"], here: "." } },
+  history: { heading: T.goalHistory, text: T.goalHistoryText, example: { repository: true, working: ["plan.md"], staged: ["lijst.md"], commits: ["Voeg lijst toe", "Voeg plan toe"], hashes: ["b7d91e4", "4f0a2c8"] } },
+  remote: { heading: T.goalRemote, text: T.goalRemoteText, example: { repository: true, working: [], staged: [], commits: ["Voeg lijst toe", "Voeg plan toe"], remote: ["Voeg plan toe"] } },
+  branches: { heading: T.goalBranches, text: T.goalBranchesText, example: { repository: true, working: [], staged: [], branch: "idee", branches: { main: ["Voeg lijst toe", "Voeg plan toe"], idee: ["Probeer idee", "Voeg lijst toe", "Voeg plan toe"] } } },
+};
+
 function goalScreen(engine: Engine): string {
   const { section } = engine;
   const total = section.explanation.length + section.practice.length + 2;
-  const folders = section.picture === "folders";
-  const history = section.picture === "history";
-  const remote = section.picture === "remote";
-  const example: Picture = remote ? { repository: true, working: [], staged: [], commits: ["Voeg lijst toe", "Voeg plan toe"], remote: ["Voeg plan toe"] } : history ? { repository: true, working: ["plan.md"], staged: ["lijst.md"], commits: ["Voeg lijst toe", "Voeg plan toe"], hashes: ["b7d91e4", "4f0a2c8"] } : folders ? { tree: ["foto/", "foto/strand.md", "plan.md"], here: "." } : { repository: true, working: ["plan.md"], staged: ["plan.md"], commits: ["Voeg plan toe"] };
+  const { heading, text, example } = GOALS[section.picture ?? "basic"];
   return `<h1 id="title" tabindex="-1">${e(section.title)}</h1>${p(section.intro)}<h2>${T.goalHeading}</h2>${p(section.goal)}` +
     `<ul>${section.learningGoals.map((g) => `<li>${inline(g.text)}</li>`).join("")}</ul>` +
     p(T.goalNewWords) + p(fill(T.goalSteps, { total, duration: section.duration })) + p(T.goalPause) +
-    `<h2>${remote ? T.goalRemote : folders ? T.goalTree : history ? T.goalHistory : T.goalPicture}</h2>${renderPicture(example)}<p>${colourTerms(inline(remote ? T.goalRemoteText : folders ? T.goalTreeText : history ? T.goalHistoryText : T.goalPictureText))}</p>` +
+    `<h2>${heading}</h2>${renderPicture(example)}<p>${colourTerms(inline(text))}</p>` +
     `<h2>${T.goalLevels}</h2><ul>${LEVELS.map((k) => `<li>${levelPart(engine, k)}</li>`).join("")}</ul>`;
 }
 

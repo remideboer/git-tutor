@@ -158,6 +158,29 @@ The remote is a bare repository on the computer of the student: `server/<name>.g
 `after` can also hold `remote` and `fetched`, both lists of commit messages, newest first.
 A pull that needs a merge stops with a message in every version of Git (`pull.ff=only`), because merging comes in a later section.
 
+## Branches
+
+`picture: branches` in `onderdeel.yaml` shows every branch in the repository box: one row for each commit, one lane for each branch, and an arrow at the current branch. Colour is extra: the names are always there.
+The first branch of a practice repository is always `main`, also when the student has another default in Git.
+
+| Setup step | Meaning |
+|---|---|
+| `branch: dieren` | makes the branch at the newest commit of the current branch and switches to it |
+| `switch: main` | switches to a branch that exists |
+
+`after` also holds `branch` (the current branch) and `branches` (for each name the commit messages, newest first, `main` first).
+`hide` also takes names of branches. `{branch}` in a challenge question is the current branch.
+
+| Check | True when |
+|---|---|
+| `branch: dieren` | this is the current branch |
+| `branchExists: dieren` | the branch exists |
+| `commitsOn: { branch, is }` or `{ branch, min }` | the number of commits that belong to the branch |
+| `branchFileContains: { branch, path, text }` | the file in the newest commit of the branch contains the text |
+
+`needs` also takes `{ branch: actie, text }`: the answer only counts when this is the current branch.
+The model only gets names of branches that are in the lesson. A name that the student made up becomes `[andere branch]`.
+
 ## Checks
 
 | Check | True when |

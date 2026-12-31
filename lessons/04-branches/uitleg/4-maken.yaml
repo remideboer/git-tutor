@@ -1,0 +1,69 @@
+id: uitleg-branch-maken
+title: Maak een nieuwe branch
+learningGoals: [maken]
+newConcept: "`git switch -c`"
+setup:
+  - init: true
+  - write: { path: regels.md, text: "# Regels\n\nIedereen krijgt 5 kaarten.\n" }
+  - stage: regels.md
+  - commit: Voeg regels toe
+  - write: { path: kaarten.md, text: "Kaart: draak\n" }
+  - stage: kaarten.md
+  - commit: Voeg kaarten toe
+  - branch: dieren
+  - write: { path: dieren.md, text: "Dier: wolf\n" }
+  - stage: dieren.md
+  - commit: Voeg dieren toe
+  - switch: main
+do:
+  what: "Typ `git switch -c weer` en druk op Enter."
+  where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+  result: "In het vak repository van de afbeelding staat de naam `weer`. De pijl wijst naar `weer`."
+example:
+  - text: "Switched to a new branch 'weer'\n"
+after: { working: [], staged: [], branch: weer, branches: { main: [Voeg kaarten toe, Voeg regels toe], dieren: [Voeg dieren toe, Voeg kaarten toe, Voeg regels toe], weer: [Voeg kaarten toe, Voeg regels toe] } }
+check: { all: [{ branch: weer }, { commitsOn: { branch: weer, is: 2 } }] }
+diagnose:
+  - when: { all: [{ branch: weer }, { commitsOn: { branch: weer, min: 3 } }] }
+    text: "`weer` heeft meer commits dan `main`. Klik boven in dit scherm op Herstel oefenmap. Typ dan `git switch -c weer`."
+  - when: { branchExists: weer }
+    text: "De branch `weer` bestaat al. In het vak repository van de afbeelding wijst de pijl nog niet naar `weer`. Typ `git switch weer`."
+  - when: { not: { branchExists: weer } }
+    text: "In het vak repository van de afbeelding staat de naam `weer` nog niet. Typ `git switch -c weer` in de terminal."
+success: "De branch `weer` bestaat nu. In de afbeelding staan `main` en `weer` bij dezelfde commit: `Voeg kaarten toe`. De huidige branch is `weer`."
+gitSays:
+  - line: "Switched to a new branch 'weer'"
+    meaning: "*A new branch* betekent: een nieuwe branch. `'weer'` is de naam."
+help:
+  question: "Staat de naam `weer` al in het vak repository van de afbeelding?"
+  look: "Kijk in de opdracht naar de drie delen na `git`: `switch`, `-c` en `weer`. Tussen de delen staat een spatie."
+  hint: "`git switch` gaat naar een branch die al bestaat. Voor een nieuwe branch zet je `-c` voor de naam."
+  choice:
+    text: "Welk commando maakt de branch `weer` en gaat er meteen naartoe?"
+    options:
+      - { text: "`git switch weer`", feedback: "Dit werkt pas als `weer` al bestaat." }
+      - { text: "`git switch -c weer`", correct: true, feedback: "Typ `git switch -c weer` in de terminal." }
+      - { text: "`mkdir weer`", feedback: "`mkdir` maakt een map. Je wilt een branch." }
+  smallerStep: "Typ eerst alleen `git switch -c` en een spatie. Typ daarachter `weer`. Druk daarna op Enter."
+demo:
+  - command: git switch -c weer
+    explain: "In het vak repository van de afbeelding staan `main` en `weer` nu bij dezelfde commit. De pijl wijst naar `weer`."
+followUp:
+  title: Maak een branch voor een nieuw recept
+  setup:
+    - init: true
+    - write: { path: soep.md, text: "Soep: tomaat\n" }
+    - stage: soep.md
+    - commit: Voeg soep toe
+  steps:
+    - question:
+        text: "Waarom maak je een branch voordat je iets nieuws probeert?"
+        options:
+          - { text: "Zodat `main` hetzelfde blijft", correct: true, feedback: "Nieuwe commits komen dan op je eigen branch." }
+          - { text: "Omdat je op `main` geen commits kunt maken", feedback: "Dat kan wel. Maar dan verandert `main` meteen." }
+      do:
+        what: "Maak een nieuwe branch met de naam `salade`. Maak `salade` ook de huidige branch."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+        result: "In het vak repository van de afbeelding wijst de pijl naar `salade`."
+      check: { branch: salade }
+      hint: "Typ `git switch -c`, dan een spatie en dan `salade`."

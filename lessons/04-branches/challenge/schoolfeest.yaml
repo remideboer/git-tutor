@@ -1,0 +1,133 @@
+id: challenge-schoolfeest
+title: Houd twee ideeën voor een schoolfeest apart
+learningGoals: [bekijken, wisselen, maken, apart]
+setup:
+  - init: true
+  - write: { path: feest.md, text: "Zaal: aula\n" }
+  - stage: feest.md
+  - commit: Voeg feest toe
+  - branch: muziek
+  - write: { path: muziek.md, text: "DJ: Sam\n" }
+  - stage: muziek.md
+  - commit: Voeg muziek toe
+  - write: { path: muziek.md, text: "DJ: Sam\nBand: Rood\n" }
+do:
+  what: "Op de branch `muziek` staat een wijziging in `muziek.md`. Er is nog geen commit van die wijziging. Bewaar de wijziging op `muziek`. Maak daarna een branch met de naam `snacks`. `snacks` begint bij de nieuwste commit van `main`. Op `snacks` komt onderaan in `feest.md` de regel `Snack: friet`. `main` blijft hetzelfde."
+  where: "De commando's typ je in de terminal, onder aan je scherm. De huidige map is `oefenmap`. `feest.md` open je in de Explorer. Bedenk zelf welke stappen je doet."
+  result: "In het vak repository van de afbeelding staat bij `muziek` een nieuwe commit. Bij `snacks` staat ook een nieuwe commit. De pijl wijst naar `snacks`."
+  openExplorer: true
+check:
+  all:
+    - branch: snacks
+    - commitsOn: { branch: main, is: 1 }
+    - branchFileContains: { branch: muziek, path: muziek.md, text: "Band: Rood" }
+    - branchFileContains: { branch: snacks, path: feest.md, text: "Snack: friet" }
+    - branchFileContains: { branch: snacks, path: feest.md, text: "Zaal: aula" }
+    - not: { branchFileContains: { branch: snacks, path: muziek.md, text: "DJ" } }
+diagnose:
+  - when: { commitsOn: { branch: main, min: 2 } }
+    text: "Je commit staat op `main`. `main` moet hetzelfde blijven. Klik boven in dit scherm op Herstel oefenmap en begin opnieuw."
+  - when: { branchFileContains: { branch: snacks, path: muziek.md, text: "DJ" } }
+    text: "De commit `Voeg muziek toe` hoort nu ook bij `snacks`. Klik boven in dit scherm op Herstel oefenmap. Let op waar je nieuwe branch begint."
+  - when: { filePending: muziek.md }
+    text: "De wijziging in `muziek.md` staat nog niet in een commit. Bewaar die wijziging eerst op `muziek`."
+  - when: { not: { branchFileContains: { branch: muziek, path: muziek.md, text: "Band: Rood" } } }
+    text: "De regel `Band: Rood` staat niet in een commit op `muziek`. Klik boven in dit scherm op Herstel oefenmap en begin opnieuw."
+  - when: { not: { branchExists: snacks } }
+    text: "In het vak repository van de afbeelding staat de naam `snacks` nog niet."
+  - when: { fileStaged: feest.md }
+    text: "`feest.md` staat in het vak staging area van de afbeelding. Er is nog geen nieuwe commit."
+  - when: { filePending: feest.md }
+    text: "`feest.md` staat in het vak working directory van de afbeelding. De wijziging staat nog niet klaar."
+  - when: { not: { branchFileContains: { branch: snacks, path: feest.md, text: "Snack: friet" } } }
+    text: "In een commit op `snacks` staat de regel `Snack: friet` nog niet."
+  - when: { not: { branchFileContains: { branch: snacks, path: feest.md, text: "Zaal: aula" } } }
+    text: "Op `snacks` staat de regel `Zaal: aula` niet meer in `feest.md`. Die regel moet blijven. Klik boven in dit scherm op Herstel oefenmap en begin opnieuw."
+  - when: { not: { branch: snacks } }
+    text: "De pijl in de afbeelding wijst nog niet naar `snacks`."
+success: "`Band: Rood` staat op `muziek`. `Snack: friet` staat op `snacks`. `main` is hetzelfde gebleven. De twee ideeën staan dus apart."
+questions:
+  - text: "De huidige branch is nu {branch}. Waarom staat `muziek.md` niet in de Explorer?"
+    options:
+      - { text: "De commits met `muziek.md` horen niet bij `snacks`.", correct: true, feedback: "In de Explorer zie je de bestanden van de huidige branch." }
+      - { text: "`muziek.md` is verwijderd.", feedback: "Kijk in de afbeelding. De commits bij `muziek` zijn er nog." }
+  - text: "Waarom maakte je eerst een commit op `muziek`, voordat je naar `main` ging?"
+    options:
+      - { text: "Een commit maakt een nieuwe branch.", feedback: "Een nieuwe branch maak je met `git switch -c`." }
+      - { text: "Zo is de regel `Band: Rood` bewaard op `muziek`.", correct: true, feedback: "Zonder commit stopt Git met `git switch main`." }
+  - text: "Je nieuwste commit heeft het bericht: {message}. Bij welke branch hoort die commit?"
+    options:
+      - { text: "Bij alle branches", feedback: "Kijk in de afbeelding. Alleen één naam staat bij deze commit." }
+      - { text: "Bij `main`", feedback: "`main` staat nog bij `Voeg feest toe`." }
+      - { text: "Alleen bij `snacks`", correct: true, feedback: "De commit komt op de branch die op dat moment de huidige branch is." }
+help:
+  question: "In welk vak van de afbeelding staat `muziek.md` nu? Is die wijziging al bewaard?"
+  look: "Kijk in het vak repository van de afbeelding. Bij welke commit staat `main`? Bij welke commit staat `muziek`?"
+  hint: "Maak eerst een commit op `muziek`. Ga dan naar `main`. Maak daar de branch `snacks`. Maak daarna een commit op `snacks`."
+  choice:
+    text: "Wat doe je eerst?"
+    options:
+      - { text: "Ik maak een commit met `muziek.md`.", correct: true, feedback: "Daarna kun je naar `main` gaan." }
+      - { text: "Ik maak de branch `snacks`.", feedback: "Dan begint `snacks` bij `muziek`. Hij moet bij `main` beginnen." }
+  smallerStep: "Zet eerst alleen `muziek.md` klaar en maak een commit. Kijk of de commit in de afbeelding bij `muziek` staat."
+demo:
+  - command: git add muziek.md
+    explain: "`muziek.md` staat in het vak staging area van de afbeelding."
+  - command: git commit -m "Voeg band toe"
+    explain: "`Voeg band toe` staat bij `muziek`. De wijziging is nu bewaard."
+  - command: git switch main
+    explain: "De huidige branch is nu `main`. Een nieuwe branch begint nu bij `Voeg feest toe`."
+  - command: git switch -c snacks
+    explain: "`snacks` staat bij dezelfde commit als `main`. De huidige branch is `snacks`."
+  - write: { path: feest.md, text: "Zaal: aula\nSnack: friet\n" }
+    explain: "`Snack: friet` staat onderaan in `feest.md`."
+  - command: git add feest.md
+    explain: "`feest.md` staat in het vak staging area van de afbeelding."
+  - command: git commit -m "Voeg friet toe"
+    explain: "`Voeg friet toe` staat bij `snacks`. `main` is hetzelfde gebleven."
+followUp:
+  title: Houd twee ideeën voor een kamp apart
+  setup:
+    - init: true
+    - write: { path: kamp.md, text: "Plek: bos\n" }
+    - stage: kamp.md
+    - commit: Voeg kamp toe
+    - branch: tocht
+    - write: { path: tocht.md, text: "Afstand: 5 km\n" }
+    - stage: tocht.md
+    - commit: Voeg tocht toe
+    - write: { path: tocht.md, text: "Afstand: 5 km\nPauze: meer\n" }
+  steps:
+    - question:
+        text: "In het vak working directory staat `tocht.md`. Wat betekent dat?"
+        options:
+          - { text: "De wijziging is al bewaard op `tocht`.", feedback: "Dan staat er in het vak working directory: `geen wijzigingen`." }
+          - { text: "Er is nog geen commit van de wijziging.", correct: true, feedback: "Maak eerst een commit. Ga daarna naar een andere branch." }
+      do:
+        what: "Zet `tocht.md` klaar. Maak een commit met een duidelijk bericht."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+        result: "In het vak repository van de afbeelding staat jouw commit bij `tocht`."
+      check: { branchFileContains: { branch: tocht, path: tocht.md, text: "Pauze: meer" } }
+      hint: "Gebruik eerst `git add tocht.md`. Gebruik daarna `git commit -m` met je bericht."
+    - question:
+        text: "De volgende branch moet bij `main` beginnen. Wat doe je daarvoor?"
+        options:
+          - { text: "Ik maak `main` de huidige branch.", correct: true, feedback: "Een nieuwe branch begint bij de huidige branch." }
+          - { text: "Ik verwijder de branch `tocht`.", feedback: "Dat hoeft niet. `tocht` kan blijven bestaan." }
+      do:
+        what: "Maak `main` de huidige branch."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+        result: "In het vak repository van de afbeelding wijst de pijl naar `main`."
+      check: { branch: main }
+      hint: "Gebruik `git switch main`."
+    - question:
+        text: "Wat doet `-c` in `git switch -c vuur`?"
+        options:
+          - { text: "`-c` maakt een nieuwe branch.", correct: true, feedback: "`-c` komt van *create*: maken." }
+          - { text: "`-c` maakt een commit.", feedback: "Een commit maak je met `git commit`." }
+      do:
+        what: "Maak een nieuwe branch met de naam `vuur`. Maak `vuur` ook de huidige branch."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+        result: "In het vak repository van de afbeelding staan `main` en `vuur` bij dezelfde commit."
+      check: { all: [{ branch: vuur }, { commitsOn: { branch: vuur, is: 1 } }] }
+      hint: "Gebruik `git switch -c` met de naam."

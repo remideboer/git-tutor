@@ -105,6 +105,8 @@ summary { padding: .25rem 0; cursor: pointer; }
 .picture .branch { fill: none; stroke: var(--vscode-descriptionForeground); }
 .picture .arrow { fill: none; stroke: var(--accent); stroke-width: 2.5; }
 .picture text.here { font-weight: 700; }
+.picture .branch-name { fill: var(--vscode-editor-background); stroke: var(--vscode-foreground); stroke-width: 1.2; }
+.picture .branch-name.here { fill: color-mix(in srgb, var(--accent) 22%, transparent); stroke: var(--accent); stroke-width: 2.5; }
 .good.term { --zone: var(--good); }
 .colours li { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1rem; }
 .colours label { min-width: 13rem; }
@@ -153,7 +155,7 @@ html[data-look="game"] body { --edge: var(--vscode-foreground); }
 [data-look^="game"] .hud { display: flex; flex-wrap: wrap; gap: .4rem 1.5rem; margin: .75rem 0 0; }
 .hud .blocks { letter-spacing: .15em; }
 [data-look="game"] .picture { font-family: var(--vscode-editor-font-family); font-size: 12.5px; shape-rendering: crispEdges; }
-[data-look="game"] .picture rect { rx: 0; }
+[data-look="game"] .picture rect:not(.branch-name) { rx: 0; }
 [data-look="game"] .picture :is(.zone, .file, .folder) { stroke-width: 3; }
 [data-look="game"] .picture .commit { shape-rendering: auto; stroke: var(--vscode-foreground); stroke-width: 2; }
 [data-look="game"] .picture .line { stroke-width: 4; }
@@ -200,6 +202,6 @@ html[data-look="game-2"] body.vscode-dark:not(.vscode-high-contrast) {
 [data-look="game-2"] body:not(.vscode-high-contrast, .vscode-high-contrast-light) button:focus-visible { outline: 2px solid currentColor; outline-offset: -6px; }
 [data-look="game-2"] .phases li { padding: .1rem .8rem; }
 [data-look="game-2"] .phases [aria-current] { text-decoration: none; }
-[data-look="game-2"] .picture rect { rx: 0; }
+[data-look="game-2"] .picture rect:not(.branch-name) { rx: 0; }
 [data-look="game-2"] .picture :is(.zone, .file, .folder) { stroke-width: 2.5; }
 [data-look="game-2"] .picture .line { stroke-width: 3; }

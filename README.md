@@ -3,7 +3,7 @@
 VS Code extension that teaches first-year HBO-ICT students Git and GitLab by doing.
 Student-facing text is Dutch (level 2F). Code and technical documentation are English.
 
-Status: the preparation (De terminal), section 1 (Basis) and section 2 (Geschiedenis bekijken) are complete and ready
+Status: the preparation (De terminal) and sections 1 to 4 (Basis, Geschiedenis bekijken, Werken met een remote, Branches) are complete and ready
 for a test with students. Badge icons: https://game-icons.net, CC BY 3.0, see `lessons/gedeeld/iconen/LICENSE.md`.
 Approved design (Dutch): https://claude.ai/artifact/TkAcmY8iuUWW2kH31TtccR
 
@@ -13,6 +13,7 @@ Approved design (Dutch): https://claude.ai/artifact/TkAcmY8iuUWW2kH31TtccR
 |---|---|
 | `npm install` | Installs the development packages |
 | `npm run lint:content` | Checks lesson structure, help steps and simple language rules |
+| `npm run review` | Writes `review.html`: every screen, help step, question and message on one page, for a review of the content |
 | `npm test` | Tests every exercise with real Git, plus help, dialogue and progress |
 | `npm run package` | Runs all checks and builds the `.vsix` file |
 

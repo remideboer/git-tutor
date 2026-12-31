@@ -44,6 +44,8 @@ export class Sandbox {
   startFolder = ".";
   /** The name of the remote of this step, which is also the name of the clone. */
   remote: string | undefined;
+  /** The section is about branches, so all of them are read. */
+  withBranches = false;
   /** Where a demonstration of terminal commands is, seen from the practice folder. */
   demoFolder = ".";
 
@@ -116,7 +118,12 @@ export class Sandbox {
     await this.assertOwned();
     for (const step of steps) {
       if ("terminal" in step) continue;
-      if ("init" in step) await this.git(["init", "-q"]);
+      if ("init" in step) {
+        await this.git(["init", "-q"]);
+        // Older versions of Git always start with "master". The lessons about branches name the first branch.
+        await this.git(["symbolic-ref", "HEAD", "refs/heads/main"]);
+      } else if ("branch" in step) await this.git(["checkout", "-q", "-b", step.branch]);
+      else if ("switch" in step) await this.git(["checkout", "-q", step.switch]);
       else if ("remote" in step) await this.git(["init", "-q", "--bare", `../${SERVER_FOLDER}/${step.remote}.git`]);
       else if ("clone" in step) await this.git(["clone", "-q", `../${SERVER_FOLDER}/${this.remote}.git`]);
       else if ("fetch" in step) await this.git(["fetch", "-q"]);
@@ -159,7 +166,7 @@ export class Sandbox {
   }
 
   read(): Promise<RepoState> {
-    return readState(this.env, this.remote ? { name: this.remote, dir: this.remoteDir } : undefined);
+    return readState(this.env, this.remote ? { name: this.remote, dir: this.remoteDir } : undefined, this.withBranches);
   }
 
   private async write(relative: string, text: string): Promise<void> {

@@ -21,7 +21,11 @@ export interface RepoState {
   /** Commits that `git fetch` brought in, but that are not in the files yet. */
   fetched: Commit[];
   remote?: { name: string; commits: Commit[]; files: Record<string, string> };
+  /** Read only in the section about branches. `current` is undefined when no branch is current. */
+  branches?: { current: string | undefined; list: Branch[] };
 }
+
+export interface Branch { name: string; commits: Commit[]; files: Record<string, string> }
 
 export interface GitEnvironment { practiceDir: string; templateDir: string }
 
@@ -112,16 +116,19 @@ function parseLog({ code, stdout }: GitResult): Commit[] {
 }
 
 /** The files of the newest commit. `git` runs a command in one repository. */
-async function filesOf(git: (args: string[]) => Promise<GitResult>): Promise<Record<string, string>> {
-  const tree = await git(["ls-tree", "-r", "-z", "--name-only", "HEAD"]);
+async function filesOf(git: (args: string[]) => Promise<GitResult>, at = "HEAD"): Promise<Record<string, string>> {
+  const tree = await git(["ls-tree", "-r", "-z", "--name-only", at]);
   if (tree.code !== 0) return {};
   return Object.fromEntries(await Promise.all(tree.stdout.split("\0").filter(Boolean)
-    .map(async (file) => [file, (await git(["show", `HEAD:${file}`])).stdout] as const)));
+    .map(async (file) => [file, (await git(["show", `${at}:${file}`])).stdout] as const)));
 }
 
 /** With a remote, the repository of the student is a folder in the practice folder with the same name. */
-export async function readState(env: GitEnvironment, remote?: { name: string; dir: string }): Promise<RepoState> {
-  if (!remote) return readRepository(env, env.practiceDir);
+export async function readState(env: GitEnvironment, remote?: { name: string; dir: string }, withBranches = false): Promise<RepoState> {
+  if (!remote) {
+    const state = await readRepository(env, env.practiceDir);
+    return withBranches && state.repository ? { ...state, branches: await readBranches(env) } : state;
+  }
   const bare = (args: string[]) => runGit(env, [`--git-dir=${remote.dir}`, ...args]);
   const [state, log, files] = await Promise.all([readRepository(env, path.join(env.practiceDir, remote.name), true), bare(LOG), filesOf(bare)]);
   return { ...state, remote: { name: remote.name, commits: parseLog(log), files } };
@@ -153,6 +160,32 @@ async function readRepository(env: GitEnvironment, root: string, tracking = fals
   return state;
 }
 
+async function readBranches(env: GitEnvironment): Promise<RepoState["branches"]> {
+  const git = (args: string[]) => runGit(env, args);
+  const [head, refs] = await Promise.all([git(["symbolic-ref", "--short", "-q", "HEAD"]), git(["for-each-ref", "--format=%(refname:short)", "refs/heads"])]);
+  const names = refs.stdout.split("\n").filter(Boolean);
+  const list = await Promise.all(names.map(async (name) => {
+    const [log, files] = await Promise.all([git([...LOG, `refs/heads/${name}`, "--"]), filesOf(git, `refs/heads/${name}`)]);
+    return { name, commits: parseLog(log), files };
+  }));
+  return { current: head.stdout.trim() || undefined, list: list.sort((a, b) => Number(isMain(b.name)) - Number(isMain(a.name))) };
+}
+
+/** The first branch of a repository. Its name depends on the version and the settings of Git. */
+export const isMain = (name: string) => name === "main" || name === "master";
+
+/** Every commit needs its own text in the picture. A second commit with the same message gets an invisible sign. */
+function branchPicture({ current, list }: NonNullable<RepoState["branches"]>): Pick<Picture, "branches" | "branch"> {
+  const texts = new Map<string, string>();
+  for (const { hash, message } of list.flatMap((b) => b.commits)) {
+    if (texts.has(hash)) continue;
+    let text = message;
+    while ([...texts.values()].includes(text)) text += "\u200b";
+    texts.set(hash, text);
+  }
+  return { branches: Object.fromEntries(list.map((b) => [b.name, b.commits.map((c) => texts.get(c.hash)!)])), ...(current ? { branch: current } : {}) };
+}
+
 export function toPicture(state: RepoState): Picture {
   return {
     repository: state.repository,
@@ -160,6 +193,7 @@ export function toPicture(state: RepoState): Picture {
     staged: state.staged.map((f) => f.path),
     commits: state.commits.map((c) => c.message),
     ...(state.remote ? { fetched: state.fetched.map((c) => c.message), remote: state.remote.commits.map((c) => c.message) } : {}),
+    ...(state.branches ? branchPicture(state.branches) : {}),
   };
 }
 

@@ -2,7 +2,7 @@
   "name": "git-tutor",
   "displayName": "Leren werken met Git en GitLab",
   "description": "Leer Git en GitLab door te doen, in een veilige oefenmap.",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "publisher": "git-tutor",
   "icon": "media/icon.png",
   "private": true,
@@ -162,6 +162,7 @@
     "check": "tsc --noEmit",
     "test": "node --experimental-strip-types --test --test-force-exit test/*.test.ts",
     "lint:content": "node --experimental-strip-types scripts/check-content.ts",
+    "review": "node --experimental-strip-types scripts/review.ts",
     "build": "node esbuild.mjs",
     "package": "npm run check && npm run lint:content && npm test && npm run build && vsce package --no-dependencies --allow-missing-repository --skip-license"
   },

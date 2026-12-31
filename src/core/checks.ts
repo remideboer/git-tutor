@@ -5,9 +5,12 @@ export const CHECK_NAMES = [
   "all", "any", "not", "isRepository", "newCommits", "headCommitFiles", "fileCommitted", "fileStaged",
   "filePending", "fileInWorkingDirectory", "nothingStaged", "fileInHead", "headFileContains", "workingFileContains", "folderExists",
   "hasRemote", "pushed", "fetched", "upToDate", "remoteFileContains",
+  "branch", "branchExists", "commitsOn", "branchFileContains",
 ] as const;
 
 const includes = (text: string | undefined, part: string) => (text ?? "").toLowerCase().includes(part.toLowerCase());
+
+const within = ({ is, min }: { is?: number; min?: number }, count: number) => (is === undefined || count === is) && (min === undefined || count >= min);
 
 /** Looks only at the state of the repository. How the student got there does not matter. */
 export function evaluate(check: Check, state: RepoState, baseCommits: number): boolean {
@@ -16,11 +19,7 @@ export function evaluate(check: Check, state: RepoState, baseCommits: number): b
   if ("any" in check) return check.any.some((c) => evaluate(c, state, baseCommits));
   if ("not" in check) return !evaluate(check.not, state, baseCommits);
   if ("isRepository" in check) return state.repository === check.isRepository;
-  if ("newCommits" in check) {
-    const count = state.commits.length - baseCommits;
-    const { is, min } = check.newCommits;
-    return (is === undefined || count === is) && (min === undefined || count >= min);
-  }
+  if ("newCommits" in check) return within(check.newCommits, state.commits.length - baseCommits);
   if ("headCommitFiles" in check) {
     return JSON.stringify(state.commits[0]?.files ?? []) === JSON.stringify([...check.headCommitFiles].sort());
   }
@@ -45,5 +44,10 @@ export function evaluate(check: Check, state: RepoState, baseCommits: number): b
   if ("fetched" in check) return holds([...fetched, ...commits], remote?.commits[0]) === check.fetched;
   if ("upToDate" in check) return holds(commits, remote?.commits[0]) === check.upToDate;
   if ("remoteFileContains" in check) return includes(remote?.files[check.remoteFileContains.path], check.remoteFileContains.text);
+  const on = (name: string) => state.branches?.list.find((b) => b.name === name);
+  if ("branch" in check) return state.branches?.current === check.branch;
+  if ("branchExists" in check) return !!on(check.branchExists);
+  if ("commitsOn" in check) return !!on(check.commitsOn.branch) && within(check.commitsOn, on(check.commitsOn.branch)!.commits.length);
+  if ("branchFileContains" in check) return includes(on(check.branchFileContains.branch)?.files[check.branchFileContains.path], check.branchFileContains.text);
   return false;
 }
