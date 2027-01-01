@@ -97,7 +97,10 @@ summary { padding: .25rem 0; cursor: pointer; }
 .picture .quiet { fill: var(--vscode-foreground); }
 .picture .zone { fill: color-mix(in srgb, var(--zone) var(--tint), transparent); stroke: var(--zone); stroke-width: 1.5; }
 .picture .zone.off { fill: none; stroke: var(--vscode-descriptionForeground); stroke-dasharray: 5 4; }
-.picture .zone-name { font-weight: 600; }
+.picture :is(.zone-name, .value) { font-weight: 600; }
+.picture .cell { fill: none; stroke: var(--zone); stroke-width: 1; }
+.picture .small { font-size: 12px; }
+.picture .held { font-size: 1.2em; }
 .picture .zone-name { fill: var(--zone, var(--vscode-foreground)); }
 .picture .file { fill: var(--vscode-editor-background); stroke: var(--zone); stroke-width: 1.5; }
 .picture .commit { fill: var(--zone); stroke: var(--zone); }

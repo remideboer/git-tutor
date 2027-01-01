@@ -1,7 +1,7 @@
 id: mergen
 title: Mergen
 goal: "Je kunt een branch samenvoegen met een andere branch. Zo komt je werk op `main`."
-duration: "45 minuten"
+duration: "70 minuten"
 intro: "Je werk op een branch is klaar. Nu wil je het op `main` hebben. Daarvoor voeg je de branches samen. In Git heet dat **mergen**."
 picture: merge
 learningGoals:
@@ -21,7 +21,11 @@ learningGoals:
     name: Opruimen
     text: "Je verwijdert een branch die klaar is met `git branch -d`."
     exercise: oefenen-opruimen
-explanation: [1-merge, 2-merge-commit, 3-verwijderen]
-practice: [1-samenvoegen, 2-richting, 3-merge-commit, 4-zelfde-bestand, 5-opruimen, 6-bijwerken]
+  - id: squash
+    name: Squash merge
+    text: "Je zet het werk van een branch als één commit op `main`. Je legt uit wanneer je dat wel doet en wanneer niet."
+    exercise: oefenen-squash
+explanation: [1-merge, 2-merge-commit, 3-verwijderen, 4-squash, 5-squash-commit, 6-squash-opruimen, 7-wel-of-niet]
+practice: [1-samenvoegen, 2-richting, 3-merge-commit, 4-zelfde-bestand, 5-opruimen, 6-bijwerken, 7-squash, 8-wel-of-niet]
 challenges: [ijsbaan, park]
 nextStep: "Je hebt alle leerdoelen van Mergen gehaald. Het volgende onderdeel gaat over merge conflicten: twee branches veranderen dezelfde regel."

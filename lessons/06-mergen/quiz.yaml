@@ -13,6 +13,17 @@ questions:
           - { text: "Alleen `git merge main`", feedback: "Dan krijgt `login` de commits van `main`." }
           - { text: "Eerst `git switch main`, dan `git merge login`", correct: true, feedback: "`main` is dan de huidige branch en krijgt de commits." }
           - { text: "Alleen `git switch main`", feedback: "Dan ga je naar `main`. De commits van `login` horen er nog niet bij." }
+      - text: "Je wilt `kaart` op `main` zetten. Je typt `git merge main` en ziet dit. Wat is er aan de hand?"
+        output: "Already up to date.\n"
+        options:
+          - { text: "`main` heeft nu alle commits van `kaart`.", feedback: "Je voegde `main` samen met de huidige branch. `main` zelf is niet veranderd." }
+          - { text: "De huidige branch had alle commits van `main` al.", correct: true, feedback: "Ga eerst naar `main`. Typ daarna `git merge kaart`." }
+          - { text: "De commits van `kaart` zijn weg.", feedback: "`Already up to date` betekent: er valt niets samen te voegen. Er is niets veranderd." }
+      - text: "Je wilt op je branch `kaart` ook het nieuwste werk van `main`. De huidige branch is `kaart`. Wat typ je?"
+        options:
+          - { text: "`git merge main`", correct: true, feedback: "`kaart` krijgt dan de commits van `main`. `main` blijft hetzelfde." }
+          - { text: "`git merge kaart`", feedback: "`kaart` is zelf de huidige branch. Zet de naam van de andere branch erachter." }
+          - { text: "`git switch main`", feedback: "Dan wordt `main` de huidige branch. `kaart` blijft hetzelfde." }
   - id: quiz-merge-commit
     learningGoal: merge-commit
     variants:
@@ -54,17 +65,34 @@ questions:
           - { text: "De branch `foto` is verwijderd.", feedback: "Dan staat er `Deleted branch foto`." }
           - { text: "Git is gestopt, want `foto` heeft commits die nog niet zijn samengevoegd.", correct: true, feedback: "Zo raak je geen werk kwijt. Voeg `foto` eerst samen." }
           - { text: "De branch `foto` bestaat niet.", feedback: "Dan staat er `not found`." }
-  - id: quiz-al-samengevoegd
-    learningGoal: richting
+  - id: quiz-squash
+    learningGoal: squash
     variants:
-      - text: "Je wilt `kaart` op `main` zetten. Je typt `git merge main` en ziet dit. Wat is er aan de hand?"
-        output: "Already up to date.\n"
+      - text: "Op de branch `contact` staan vijf commits. Vier daarvan herstellen een typefout. Jij werkte alleen op `contact`. De taak is klaar. Hoe zet jij het werk op `main`?"
         options:
-          - { text: "`main` heeft nu alle commits van `kaart`.", feedback: "Je voegde `main` samen met de huidige branch. `main` zelf is niet veranderd." }
-          - { text: "De huidige branch had alle commits van `main` al.", correct: true, feedback: "Ga eerst naar `main`. Typ daarna `git merge kaart`." }
-          - { text: "De commits van `kaart` zijn weg.", feedback: "`Already up to date` betekent: er valt niets samen te voegen. Er is niets veranderd." }
-      - text: "Je wilt op je branch `kaart` ook het nieuwste werk van `main`. De huidige branch is `kaart`. Wat typ je?"
+          - text: "Met een squash merge"
+            fit: more
+            feedback: "`main` krijgt één commit voor de hele taak."
+            reasons:
+              - { text: "De herstelde typefouten zijn op `main` niet nodig.", correct: true, feedback: "Eén commit is hier genoeg om de taak te begrijpen." }
+              - { text: "De commits van `contact` blijven dan los op `main` staan.", feedback: "Na een squash merge staat er één nieuwe commit op `main`." }
+          - text: "Met een gewone merge"
+            fit: less
+            feedback: "Dan komen ook de vier herstelde typefouten op `main`."
+            reasons:
+              - { text: "Iemand anders werkt nog op `contact`.", feedback: "In de vraag staat: Jij werkte alleen op `contact`." }
+              - { text: "Ik kan dan elke stap terugvinden.", correct: true, feedback: "Alle commits blijven zichtbaar op `main`. Dat is een voordeel." }
+      - text: "Op de branch `agenda` staan drie commits. Elke commit voegt iets anders toe. Een teamgenoot werkt nog verder op `agenda`. Hoe zet jij het werk op `main`?"
         options:
-          - { text: "`git merge main`", correct: true, feedback: "`kaart` krijgt dan de commits van `main`. `main` blijft hetzelfde." }
-          - { text: "`git merge kaart`", feedback: "`kaart` is zelf de huidige branch. Zet de naam van de andere branch erachter." }
-          - { text: "`git switch main`", feedback: "Dan wordt `main` de huidige branch. `kaart` blijft hetzelfde." }
+          - text: "Met een squash merge"
+            fit: less
+            feedback: "Je teamgenoot werkt verder op de oude commits. Later opnieuw samenvoegen kan dan een merge conflict geven."
+            reasons:
+              - { text: "`main` krijgt dan maar één commit.", correct: true, feedback: "Dat is korter om te lezen. Dat is een voordeel." }
+              - { text: "De drie commits herstellen alleen typefouten.", feedback: "In de vraag staat: Elke commit voegt iets anders toe." }
+          - text: "Met een gewone merge"
+            fit: more
+            feedback: "De drie commits horen dan ook bij `main`. Je teamgenoot kan verder werken."
+            reasons:
+              - { text: "De branch `agenda` is daarna niet meer nodig.", feedback: "In de vraag staat: Een teamgenoot werkt nog verder op `agenda`." }
+              - { text: "Je kunt elke wijziging later los terugvinden.", correct: true, feedback: "Elke commit heeft een eigen bericht op `main`." }

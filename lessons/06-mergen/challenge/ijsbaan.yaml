@@ -1,6 +1,6 @@
 id: challenge-ijsbaan
 title: Maak het bord van een ijsbaan af
-learningGoals: [richting, merge-commit, zelfde-bestand, opruimen]
+learningGoals: [richting, merge-commit, zelfde-bestand, opruimen, squash]
 setup:
   - init: true
   - write: { path: ijsbaan.md, text: "Naam: IJsbaan\nPlaats: plein\nSoort: buiten\nMuziek: ja\nPrijs: 5 euro\n" }
@@ -12,15 +12,24 @@ setup:
   - commit: "feat: verander naam"
   - switch: main
   - branch: tarief
-  - write: { path: ijsbaan.md, text: "Naam: IJsbaan\nPlaats: plein\nSoort: buiten\nMuziek: ja\nPrijs: 4 euro\n" }
+  - write: { path: ijsbaan.md, text: "Naam: IJsbaan\nPlaats: plein\nSoort: buiten\nMuziek: ja\nPrijs: 4 eruo\n" }
   - stage: ijsbaan.md
   - commit: "feat: verander prijs"
+  - write: { path: ijsbaan.md, text: "Naam: IJsbaan\nPlaats: plein\nSoort: buiten\nMuziek: ja\nPrijs: 4 euro\n" }
+  - stage: ijsbaan.md
+  - commit: "fix: herstel typefout"
+  - switch: main
+  - write: { path: tijden.md, text: "Open: 10 uur\n" }
+  - stage: tijden.md
+  - commit: "feat: voeg tijden toe"
+  - switch: tarief
 do:
-  what: "De branches `naam` en `tarief` zijn klaar. Zorg dat `main` de commits van allebei krijgt. Verwijder daarna `naam` en `tarief`. Er blijft dan één branch over: `main`."
+  what: "De branches `naam` en `tarief` zijn klaar. Zet het werk van allebei op `main`. Gebruik voor `naam` een gewone merge. Zet het werk van `tarief` als één commit op `main`, met een squash merge. Verwijder daarna `naam` en `tarief`. Er blijft dan één branch over: `main`."
   where: "De commando's typ je in de terminal, onder aan je scherm. De huidige map is `oefenmap`. De huidige branch is eerst `tarief`. Bedenk zelf welke stappen je doet."
   result: "In het vak repository van de afbeelding staat alleen nog de naam `main`. In `ijsbaan.md` staan de nieuwe naam en de nieuwe prijs."
 check:
   all:
+    - commitsOn: { branch: main, is: 5 }
     - branchFileContains: { branch: main, path: ijsbaan.md, text: "Naam: IJspret" }
     - branchFileContains: { branch: main, path: ijsbaan.md, text: "Prijs: 4 euro" }
     - not: { branchExists: naam }
@@ -30,33 +39,51 @@ diagnose:
     text: "De branch `naam` is weg, maar de nieuwe naam staat niet op `main`. Klik boven in dit scherm op Herstel oefenmap en begin opnieuw."
   - when: { all: [{ not: { branchExists: tarief } }, { not: { branchFileContains: { branch: main, path: ijsbaan.md, text: "Prijs: 4 euro" } } }] }
     text: "De branch `tarief` is weg, maar de nieuwe prijs staat niet op `main`. Klik boven in dit scherm op Herstel oefenmap en begin opnieuw."
+  - when: { all: [{ branch: main }, { fileStaged: ijsbaan.md }] }
+    text: "`ijsbaan.md` staat klaar in de staging area. Er is nog geen commit van gemaakt."
+  - when: { all: [{ not: { commitsOn: { branch: main, is: 5 } } }, { branchFileContains: { branch: main, path: ijsbaan.md, text: "Naam: IJspret" } }, { branchFileContains: { branch: main, path: ijsbaan.md, text: "Prijs: 4 euro" } }] }
+    text: "Het werk staat op `main`. Het aantal commits klopt nog niet. Gebruik alleen voor `tarief` een squash merge. Klik boven in dit scherm op Herstel oefenmap en begin opnieuw."
   - when: { any: [{ not: { branchFileContains: { branch: main, path: ijsbaan.md, text: "Naam: IJspret" } } }, { not: { branchFileContains: { branch: main, path: ijsbaan.md, text: "Prijs: 4 euro" } } }] }
-    text: "`main` heeft nog niet de commits van allebei de branches. Bekijk in de afbeelding ook naar welke branch de pijl wijst."
+    text: "Het werk van allebei de branches staat nog niet op `main`. Bekijk in de afbeelding ook naar welke branch de pijl wijst."
   - when: { any: [{ branchExists: naam }, { branchExists: tarief }] }
-    text: "`main` heeft nu alle commits. In de afbeelding staan nog namen van branches die klaar zijn."
-success: "In `ijsbaan.md` staan de nieuwe naam en de nieuwe prijs. Alleen `main` is nog over. Alle commits horen bij `main`."
+    text: "Al het werk staat op `main`. In de afbeelding staan nog namen van branches die klaar zijn."
+success: "In `ijsbaan.md` staan de nieuwe naam en de nieuwe prijs. Alleen `main` is nog over, met al het werk."
 questions:
-  - text: "Je nieuwste commit heeft het bericht: {message}. Op hoeveel commits bouwt die commit verder?"
+  - text: "Je hebt {commits} commits in je repository. Eén daarvan is een merge-commit. Waarom maakte Git die commit?"
     options:
-      - { text: "Op één commit", feedback: "Kijk in de afbeelding. Van deze commit gaan twee lijnen naar beneden." }
-      - { text: "Op twee commits", correct: true, feedback: "Het is een merge-commit. Hij voegt twee branches samen." }
+      - { text: "`main` en `naam` hadden allebei een eigen commit.", correct: true, feedback: "`main` had `feat: voeg tijden toe`. `naam` had `feat: verander naam`." }
+      - { text: "Git maakt bij elke branch een merge-commit.", feedback: "Voor `tarief` is er geen merge-commit. Daar gebruikte je een squash merge." }
   - text: "Beide branches veranderden `ijsbaan.md`. Waarom kon Git dat zelf samenvoegen?"
     options:
       - { text: "Op elke branch was een andere regel veranderd.", correct: true, feedback: "De naam staat op de bovenste regel. De prijs staat op de onderste regel." }
       - { text: "Git gebruikt altijd het nieuwste bestand.", feedback: "Dan zou één van de wijzigingen weg zijn. Beide staan in `ijsbaan.md`." }
       - { text: "`ijsbaan.md` is een klein bestand.", feedback: "De grootte maakt niet uit. Het gaat om de regels die zijn veranderd." }
-  - text: "Waarom ben je geen werk kwijt nu `naam` en `tarief` zijn verwijderd?"
+  - text: "Je verwijderde `tarief` met `-D`. Waarom ben je geen werk kwijt?"
     options:
-      - { text: "Git bewaart verwijderde branches in een prullenbak.", feedback: "Git heeft geen prullenbak voor branches. Kijk in de afbeelding bij welke branch de commits horen." }
-      - { text: "De commits horen ook bij `main`.", correct: true, feedback: "Je verwijderde alleen de namen." }
+      - { text: "Git bewaart verwijderde branches in een prullenbak.", feedback: "Git heeft geen prullenbak voor branches. Kijk in `ijsbaan.md` naar de prijs." }
+      - { text: "De nieuwe prijs staat in een commit op `main`.", correct: true, feedback: "De wijzigingen van beide commits van `tarief` staan in die ene commit." }
+  - text: "Een nieuwe branch `schaatsen` heeft twee commits. Die voegen twee verschillende dingen toe. Een vriend werkt er nog op verder. Hoe zet jij het werk op `main`?"
+    options:
+      - text: "Met een gewone merge"
+        fit: more
+        feedback: "De twee commits horen dan ook bij `main`. Je vriend kan verder werken."
+        reasons:
+          - { text: "De branch wordt nog gebruikt.", correct: true, feedback: "Later opnieuw samenvoegen gaat dan makkelijker." }
+          - { text: "Eén van de commits herstelt een typefout.", feedback: "In de vraag staat dat de commits twee verschillende dingen toevoegen." }
+      - text: "Met een squash merge"
+        fit: less
+        feedback: "Je vriend werkt verder op de oude commits. Dat kan later een merge conflict geven."
+        reasons:
+          - { text: "Niemand gebruikt `schaatsen` daarna nog.", feedback: "In de vraag staat: Een vriend werkt er nog op verder." }
+          - { text: "`main` krijgt er dan maar één commit bij.", correct: true, feedback: "Dat is korter om te lezen. Dat is een voordeel." }
 help:
   question: "Welke branch moet de commits krijgen? Is dat nu de huidige branch?"
   look: "Kijk in het vak repository van de afbeelding. Naar welke naam wijst de pijl? Welke commits horen nog niet bij `main`?"
-  hint: "De volgorde is: naar `main` gaan, twee keer samenvoegen, daarna de branches verwijderen."
+  hint: "Ga eerst naar `main`. Voeg `naam` samen en daarna `tarief` met `--squash`. Maak dan de commit. Verwijder als laatste de branches."
   choice:
     text: "De huidige branch is `tarief`. Wat doe je eerst?"
     options:
-      - { text: "Ik verwijder `tarief`.", feedback: "De commit van `tarief` hoort nog niet bij `main`. Voeg eerst samen." }
+      - { text: "Ik verwijder `tarief`.", feedback: "Het werk van `tarief` staat nog niet op `main`. Voeg eerst samen." }
       - { text: "Ik ga naar `main`.", correct: true, feedback: "Voeg daarna `naam` en `tarief` samen met `main`." }
       - { text: "Ik voeg `naam` samen.", feedback: "Dan krijgt `tarief` de commits. `main` moet ze krijgen." }
   smallerStep: "Ga eerst naar `main` en voeg alleen `naam` samen. Kijk in de afbeelding wat er is veranderd."
@@ -64,13 +91,15 @@ demo:
   - command: git switch main
     explain: "De huidige branch is nu `main`. `main` krijgt straks de commits erbij."
   - command: 'git merge naam -m "feat: voeg naam samen"'
-    explain: "`main` staat nu bij `feat: verander naam`. `main` had geen eigen nieuwe commit. Daarom is er geen merge-commit. In de terminal staat `Fast-forward`. Git gebruikt het bericht achter `-m` dan niet."
-  - command: 'git merge tarief -m "feat: voeg tarief samen"'
-    explain: "Nu is er wel een merge-commit: `feat: voeg tarief samen`. In `ijsbaan.md` staan de nieuwe naam en de nieuwe prijs."
+    explain: "Er is een merge-commit: `feat: voeg naam samen`. `main` en `naam` hadden allebei een eigen commit."
+  - command: git merge --squash tarief
+    explain: "`ijsbaan.md` staat in het vak staging area van de afbeelding. Er is nog geen commit voor `tarief`."
+  - command: 'git commit -m "feat: verander tarief"'
+    explain: "Het werk van `tarief` staat nu in één commit op `main`. In `ijsbaan.md` staan de nieuwe naam en de nieuwe prijs."
   - command: git branch -d naam
     explain: "De naam `naam` is weg. De commit `feat: verander naam` hoort nog bij `main`."
-  - command: git branch -d tarief
-    explain: "Alleen `main` is nog over. Alle commits staan nog in het vak repository van de afbeelding."
+  - command: git branch -D tarief
+    explain: "Na een squash merge is de hoofdletter `-D` nodig. De nieuwe prijs staat op `main`. Alleen `main` is nog over."
 followUp:
   title: Maak de pagina van een bibliotheek af
   setup:

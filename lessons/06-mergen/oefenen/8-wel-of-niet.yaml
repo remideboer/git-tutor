@@ -1,0 +1,98 @@
+id: oefenen-squash-kiezen
+title: Bepaal hoe je museumzalen samenvoegt
+learningGoals: [squash]
+setup:
+  - init: true
+  - write: { path: museum.md, text: "Museum: Haven\n" }
+  - stage: museum.md
+  - commit: "feat: voeg museum toe"
+  - branch: zalen
+  - write: { path: schepen.md, text: "Zaal 1: schepen\n" }
+  - stage: schepen.md
+  - commit: "feat: voeg zaal met schepen toe"
+  - write: { path: kaarten.md, text: "Zaal 2: kaarten\n" }
+  - stage: kaarten.md
+  - commit: "feat: voeg zaal met kaarten toe"
+  - write: { path: groepen.md, text: "Groepen: bel eerst\n" }
+  - stage: groepen.md
+  - commit: "docs: leg bezoek van groepen uit"
+  - switch: main
+do:
+  what: "De drie commits van `zalen` zijn klaar voor `main`. Noor werkt morgen verder op `zalen`. Lees in de afbeelding de drie berichten van `zalen`. Beantwoord de vraag."
+  where: "De afbeelding staat in dit scherm. De vraag staat onder deze opdracht."
+  result: "Na je keuze staan hier redenen. Kies ook een reden."
+after: { working: [], staged: [], branch: main, branches: { main: ["feat: voeg museum toe"], zalen: ["docs: leg bezoek van groepen uit", "feat: voeg zaal met kaarten toe", "feat: voeg zaal met schepen toe", "feat: voeg museum toe"] } }
+ask:
+  text: "Hoe zet jij het werk van `zalen` op `main`?"
+  options:
+    - text: "Met een squash merge"
+      fit: less
+      feedback: "De drie wijzigingen zitten dan in één commit. Noor werkt verder op de oude commits. Dat kan later een merge conflict geven."
+      reasons:
+        - { text: "`main` krijgt dan maar één commit voor alle zalen.", correct: true, feedback: "Dat is korter om te lezen. Dat is een voordeel." }
+        - { text: "De branch `zalen` is daarna niet meer nodig.", feedback: "In de opdracht staat: Noor werkt morgen verder op `zalen`." }
+    - text: "Met een gewone merge"
+      fit: more
+      feedback: "Alle drie de commits staan dan op `main`. Noor kan verder werken op `zalen`."
+      reasons:
+        - { text: "Elke commit is een eigen wijziging.", correct: true, feedback: "Je kunt later elke zaal terugvinden met `git log`." }
+        - { text: "De commits herstellen alleen typefouten.", feedback: "Lees de berichten in de afbeelding. Geen bericht begint met `fix`." }
+        - { text: "Noor werkt nog verder op `zalen`.", correct: true, feedback: "De commits van `zalen` horen dan ook bij `main`. Later opnieuw samenvoegen gaat makkelijker." }
+diagnose: []
+success: "Je hebt een keuze gemaakt en een reden gegeven. De reden past bij de situatie van `zalen`."
+help:
+  question: "Gaan de drie commits over één ding of over drie dingen?"
+  look: "Lees in de opdracht de zin over Noor. Is de branch `zalen` morgen nog nodig?"
+  hint: "Na een squash merge staan de losse commits niet op `main`. Is dat hier een probleem?"
+  choice:
+    text: "Wat is er waar over de branch `zalen`?"
+    options:
+      - { text: "De branch wordt morgen nog gebruikt.", correct: true, feedback: "Welke manier past bij een branch die nog gebruikt wordt?" }
+      - { text: "De branch kan vandaag weg.", feedback: "In de opdracht staat: Noor werkt morgen verder op `zalen`." }
+  smallerStep: "Lees eerst alleen de twee berichten die met `feat` beginnen. Bedenk of je die zalen los wilt terugvinden."
+demo:
+  - explain: "De drie berichten gaan over drie verschillende wijzigingen: schepen, kaarten en groepen."
+  - explain: "Noor werkt morgen verder op `zalen`. De branch blijft dus bestaan."
+  - explain: "Met een gewone merge horen de commits van `zalen` ook bij `main`. Daarom past een gewone merge hier goed."
+followUp:
+  title: Bepaal hoe je een logo samenvoegt
+  setup:
+    - init: true
+    - write: { path: club.md, text: "Club: Delta\n" }
+    - stage: club.md
+    - commit: "feat: voeg club toe"
+    - branch: logo
+    - write: { path: logo.md, text: "Kleur: gron\n" }
+    - stage: logo.md
+    - commit: "feat: voeg logo toe"
+    - write: { path: logo.md, text: "Kleur: groen\n" }
+    - stage: logo.md
+    - commit: "fix: herstel typefout"
+  steps:
+    - question:
+        text: "Iemand anders werkt nog op een branch. Waarom is een squash merge dan lastig?"
+        options:
+          - { text: "De oude commits van die branch horen niet bij `main`.", correct: true, feedback: "Later opnieuw samenvoegen kan dan een merge conflict geven." }
+          - { text: "Git verwijdert die branch meteen.", feedback: "`--squash` verwijdert geen branch." }
+      do:
+        what: "De huidige branch is `logo`. Jij werkte alleen op `logo`. De taak is klaar. Bekijk in de terminal de berichten van de commits. Beantwoord daarna de vraag."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+        result: "In de terminal staan drie berichten. Het bericht `feat: voeg club toe` hoort ook bij `main`."
+      ask:
+        text: "Hoe zet jij het werk van `logo` op `main`?"
+        options:
+          - text: "Met een squash merge"
+            fit: more
+            feedback: "`main` krijgt één commit voor het logo."
+            reasons:
+              - { text: "De commit `fix: herstel typefout` is op `main` niet nodig.", correct: true, feedback: "Die commit herstelt alleen de commit ervoor." }
+              - { text: "Een team van tien mensen werkt nog op `logo`.", feedback: "In de opdracht staat: Jij werkte alleen op `logo`." }
+          - text: "Met een gewone merge"
+            fit: less
+            feedback: "Dan staat ook de herstelde typefout op `main`. Dat is meer om te lezen."
+            reasons:
+              - { text: "De taak is nog niet klaar.", feedback: "In de opdracht staat: De taak is klaar." }
+              - { text: "Alle commits blijven dan zichtbaar op `main`.", correct: true, feedback: "Je kunt dan elke stap terugvinden. Dat is een voordeel." }
+      needs:
+        - { ran: ["log"], text: "Typ eerst `git log` in de terminal. Klik daarna nog een keer op je antwoord." }
+      hint: "Typ `git log`. Lees daarna in de opdracht wie er op `logo` werkte."

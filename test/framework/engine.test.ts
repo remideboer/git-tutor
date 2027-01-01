@@ -4,6 +4,7 @@ import { test } from "node:test";
 import { goalStatus, levelOf, sectionStatus, tasksUntilOpen } from "../../src/core/progress.ts";
 import { announcement, renderScreen } from "../../src/core/render.ts";
 import { T } from "../../src/core/text.ts";
+import { config } from "../../src/subject/config.ts";
 import { finishTask, MemoryStore } from "../helpers.ts";
 import { course, les, Student } from "./fixture.ts";
 
@@ -232,4 +233,13 @@ test("a message that the task asks for is explained, but it is not a failed atte
     assert.match(renderScreen(engine), /Dit hoort zo\./);
     assert.equal(engine.needsSmallerStep, !expected);
   }
+});
+
+test("a code block with the id of a box draws that box in the explanation, and other code stays code", async () => {
+  const [zone] = config.zones, first = { ...les.explanation[0]!, text: `Uitleg.\n\n\`\`\`${zone!.id} Zo <b>staat het er\na.md\n\`\`\`\n\n\`\`\`js\nlet a;\n\`\`\`` };
+  const s = await new Student({ course: { ...course, sections: [course.sections[0]!, { ...course.sections[1]!, section: { ...les, explanation: [first, ...les.explanation.slice(1)] } }] } }).start();
+  await s.goTo(first.id);
+  const html = renderScreen(s.engine);
+  assert.match(html, /<figcaption>Zo &lt;b&gt;staat het er<\/figcaption><svg/);
+  assert.ok(html.includes(">a.md<") && html.includes("let a;"));
 });

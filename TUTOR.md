@@ -20,7 +20,7 @@ Each operation gets its own section. A section builds only on earlier sections.
 | 3. Werken met een remote | clone, push, fetch, pull | ready |
 | 4. Duidelijke berichten bij commits | Conventional Commits: form, `feat`, `fix`, `docs`, one type per commit | ready |
 | 5. Branches | making branches and switching | ready |
-| 6. Mergen | fast-forward, merge commit, changes in the same file, deleting a branch | ready |
+| 6. Mergen | fast-forward, merge commit, changes in the same file, deleting a branch, squash merge and when to use it | ready |
 | 7. Merge conflicten oplossen | how a conflict starts, reading, solving, stopping a merge | ready |
 | 8. Wijzigingen herstellen | restore, revert, reset (soft, mixed, hard) and when to choose which | ready |
 | 9. GitLab | access token, issue, merge request, review | ready; tested with an imitated GitLab, not yet with the real server |

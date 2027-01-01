@@ -24,6 +24,12 @@ export class MemoryStore implements ProgressStore {
   async save(progress: Progress): Promise<void> { this.text = JSON.stringify(progress); }
 }
 
+/** How a program starts without a shell. */
+const launched = (program: string, { env }: Sandbox): [string, string[]] => {
+  const [file = program, ...first] = subject.launch?.(program, env) ?? [];
+  return [file, first];
+};
+
 export const temporaryFolder = () => fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "tutor-")));
 
 /** A student who types commands in a terminal and edits files. */
@@ -75,7 +81,8 @@ export class Student {
     }
     if (program === "ls" || program === "pwd") return;
     // Not a call that waits for the program: a program can ask this process for a secret.
-    const result = await run(program!, args, { cwd, env: { ...process.env, ...subject.variables(this.sandbox.env), ...subject.log?.variables(this.sandbox.traceFile) } });
+    const [file, first] = launched(program!, this.sandbox);
+    const result = await run(file, [...first, ...args], { cwd, env: { ...process.env, ...subject.variables(this.sandbox.env), ...subject.log?.variables(this.sandbox.traceFile) } });
     const exit = result.code, output = exit ? result.stdout + result.stderr : "";
     if (!this.reader) {
       const command = toCommand(text, exit, output);
@@ -136,8 +143,9 @@ export class Student {
       for (let i = 0; i < (need.commands ?? 0); i++) await this.type("ls");
       if (need.state) await reachState(this, need.state);
       if (need.ran) {
-        const command = need.ran[0]!.replace(/ !\S+/, "");
-        await this.type(config.programs.includes(command.split(" ")[0]!) ? command : `${config.programs[0]} ${command}`);
+        const command = need.ran[0]!.replace(/ !\S+/, ""), full = config.programs.includes(command.split(" ")[0]!) ? command : `${config.programs[0]} ${command}`;
+        // The instruction can name more, such as the file that the program needs.
+        await this.type(this.engine.instruction?.what.match(/`[^`]+`/g)?.map((c) => c.slice(1, -1)).find((c) => c.startsWith(`${full} `)) ?? full);
       }
     }
   }
@@ -180,9 +188,10 @@ export class Student {
 /** What a program of the subject prints in the folder of the terminal, as the student sees it: output and messages in one text. */
 export function realOutput(s: Student, command: string): string {
   const [program, ...args] = splitCommand(subject.fill?.(command, s.engine.state) ?? command);
+  const [start, first] = launched(program!, s.sandbox);
   const file = path.join(s.sandbox.root, "output.txt"), out = fs.openSync(file, "w");
   try {
-    execFileSync(program!, args, { cwd: path.join(s.sandbox.env.practiceDir, s.folder), stdio: ["ignore", out, out], env: { ...process.env, ...subject.variables(s.sandbox.env) } });
+    execFileSync(start, [...first, ...args], { cwd: path.join(s.sandbox.env.practiceDir, s.folder), stdio: ["ignore", out, out], env: { ...process.env, ...subject.variables(s.sandbox.env) } });
   } catch (error) {
     // A lesson may also show a command that fails, but not a program that is missing.
     if ((error as { status?: number | null }).status == null) throw error;

@@ -1,6 +1,6 @@
 id: challenge-park
 title: Zet het werk voor een park op main
-learningGoals: [richting, merge-commit, zelfde-bestand, opruimen]
+learningGoals: [richting, merge-commit, zelfde-bestand, opruimen, squash]
 setup:
   - init: true
   - write: { path: park.md, text: "Park: Oost\nBankjes: 6\nBomen: 20\nVijver: ja\nHonden: nee\n" }
@@ -12,9 +12,12 @@ setup:
   - commit: "feat: begin met katten"
   - switch: main
   - branch: honden
-  - write: { path: honden.md, text: "Veld: groot\n" }
+  - write: { path: honden.md, text: "Veld: grot\n" }
   - stage: honden.md
   - commit: "feat: voeg veld toe"
+  - write: { path: honden.md, text: "Veld: groot\n" }
+  - stage: honden.md
+  - commit: "fix: herstel typefout"
   - switch: main
   - write: { path: park.md, text: "Park: Oosterpark\nBankjes: 6\nBomen: 20\nVijver: ja\nHonden: nee\n" }
   - stage: park.md
@@ -22,12 +25,13 @@ setup:
   - switch: honden
   - write: { path: park.md, text: "Park: Oost\nBankjes: 6\nBomen: 20\nVijver: ja\nHonden: ja\n" }
 do:
-  what: "Op `honden` staat een wijziging in `park.md`. Er is nog geen commit van die wijziging. Bewaar de wijziging op `honden`. Zorg daarna dat `main` alle commits van `honden` krijgt. Verwijder dan `honden`. De branch `katten` is nog niet klaar en blijft hetzelfde."
+  what: "Op `honden` staat een wijziging in `park.md`. Er is nog geen commit van die wijziging. Bewaar de wijziging op `honden`. Zet daarna al het werk van `honden` als één commit op `main`. Verwijder dan `honden`. De branch `katten` is nog niet klaar en blijft hetzelfde."
   where: "De commando's typ je in de terminal, onder aan je scherm. De huidige map is `oefenmap`. De huidige branch is eerst `honden`. Bedenk zelf welke stappen je doet."
   result: "In het vak repository van de afbeelding staan nog twee namen: `main` en `katten`. De pijl wijst naar `main`."
 check:
   all:
     - branch: main
+    - commitsOn: { branch: main, is: 3 }
     - branchFileContains: { branch: main, path: park.md, text: "Honden: ja" }
     - branchFileContains: { branch: main, path: park.md, text: "Park: Oosterpark" }
     - branchFileContains: { branch: main, path: honden.md, text: "Veld: groot" }
@@ -39,16 +43,20 @@ diagnose:
     text: "De commit van `katten` hoort nu ook bij `main`. `katten` is nog niet klaar. Klik boven in dit scherm op Herstel oefenmap en begin opnieuw."
   - when: { not: { commitsOn: { branch: katten, is: 2 } } }
     text: "De branch `katten` is veranderd of verwijderd. Die branch moet hetzelfde blijven. Klik boven in dit scherm op Herstel oefenmap en begin opnieuw."
+  - when: { all: [{ branch: main }, { fileStaged: park.md }] }
+    text: "`park.md` en `honden.md` staan klaar in de staging area. Er is nog geen commit van gemaakt."
   - when: { filePending: park.md }
     text: "De wijziging in `park.md` staat nog niet in een commit. Bewaar die wijziging eerst op `honden`."
   - when: { all: [{ not: { branchExists: honden } }, { not: { branchFileContains: { branch: main, path: park.md, text: "Honden: ja" } } }] }
     text: "De branch `honden` is weg, maar `Honden: ja` staat niet op `main`. Klik boven in dit scherm op Herstel oefenmap en begin opnieuw."
   - when: { branch: honden }
-    text: "In het vak repository van de afbeelding wijst de pijl nog naar `honden`. `main` moet de commits krijgen."
+    text: "In het vak repository van de afbeelding wijst de pijl nog naar `honden`. `main` moet het werk krijgen."
   - when: { not: { branchFileContains: { branch: main, path: park.md, text: "Honden: ja" } } }
-    text: "De regel `Honden: ja` staat nog niet in een commit op `main`. Voeg `honden` samen met `main`."
+    text: "De regel `Honden: ja` staat nog niet in een commit op `main`. Voeg `honden` samen met `main`, met een squash merge."
+  - when: { not: { commitsOn: { branch: main, is: 3 } } }
+    text: "`main` heeft meer dan één commit erbij gekregen. Klik boven in dit scherm op Herstel oefenmap en gebruik `--squash`."
   - when: { branchExists: honden }
-    text: "`main` heeft nu alle commits van `honden`. De naam `honden` staat nog in de afbeelding."
+    text: "Het werk van `honden` staat op `main`. De naam `honden` staat nog in de afbeelding."
   - when: { not: { branch: main } }
     text: "De pijl in de afbeelding wijst niet naar `main`. Ga naar `main`."
 success: "`main` heeft nu het werk van `honden` en de nieuwe naam van het park. `katten` is hetzelfde gebleven."
@@ -57,18 +65,32 @@ questions:
     options:
       - { text: "`katten` is niet samengevoegd met `main`.", correct: true, feedback: "De commit `feat: begin met katten` hoort alleen bij `katten`." }
       - { text: "`katten.md` is verwijderd.", feedback: "`katten.md` zit in de commit `feat: begin met katten`. Die staat nog in de afbeelding." }
-  - text: "Je nieuwste commit heeft het bericht: {message}. Waarom heeft Git die commit gemaakt?"
+  - text: "Je nieuwste commit heeft het bericht: {message}. Zonder `--squash` was dat een merge-commit geweest. Waarom?"
     options:
       - { text: "Omdat er een branch werd verwijderd", feedback: "Voor het verwijderen van een branch maakt Git geen commit." }
-      - { text: "Omdat `main` en `honden` allebei eigen commits hadden", correct: true, feedback: "`main` had `feat: verander naam van park`. Daarom was er een merge-commit nodig." }
+      - { text: "Omdat `main` en `honden` allebei eigen commits hadden", correct: true, feedback: "`main` had `feat: verander naam van park`. Een gewone merge voegt die commits samen met een merge-commit." }
   - text: "Je typt nu `git branch -d katten`. Wat doet Git dan?"
     options:
       - { text: "Git stopt, want `katten` is nog niet samengevoegd.", correct: true, feedback: "Je ziet dan `not fully merged`. Zo raak je geen werk kwijt." }
       - { text: "Git verwijdert `katten` en alle commits.", feedback: "`-d` verwijdert alleen een branch die is samengevoegd." }
+  - text: "Stel: `katten` is klaar. Er is één commit bij gekomen: `fix: herstel typefout`. Alleen jij werkte op `katten`. Hoe zet jij het werk op `main`?"
+    options:
+      - text: "Met een gewone merge"
+        fit: less
+        feedback: "Dan staat ook `fix: herstel typefout` op `main`. Dat is meer om te lezen."
+        reasons:
+          - { text: "Ik kan dan elke stap terugvinden.", correct: true, feedback: "Alle commits blijven zichtbaar op `main`. Dat is een voordeel." }
+          - { text: "Iemand anders werkt nog op `katten`.", feedback: "In de vraag staat: Alleen jij werkte op `katten`." }
+      - text: "Met een squash merge"
+        fit: more
+        feedback: "`main` krijgt één commit voor de katten."
+        reasons:
+          - { text: "De commits van `katten` horen bij één taak.", correct: true, feedback: "De typefout herstellen hoort bij dezelfde taak." }
+          - { text: "`katten` is nog niet klaar.", feedback: "In de vraag staat: `katten` is klaar." }
 help:
   question: "In welk vak van de afbeelding staat `park.md` nu? Is die wijziging al bewaard?"
   look: "Kijk in het vak repository van de afbeelding. Welke commits horen bij `honden`, maar niet bij `main`?"
-  hint: "De volgorde is: een commit maken, naar `main` gaan, samenvoegen, `honden` verwijderen."
+  hint: "Maak eerst een commit op `honden`. Ga naar `main` en voeg samen met `--squash`. Maak de commit. Verwijder daarna `honden`."
   choice:
     text: "Wat doe je eerst?"
     options:
@@ -83,10 +105,12 @@ demo:
     explain: "`feat: laat honden toe` staat bij `honden`. De wijziging is nu bewaard."
   - command: git switch main
     explain: "De huidige branch is nu `main`."
-  - command: 'git merge honden -m "feat: voeg honden samen"'
-    explain: "Er is een merge-commit, want `main` en `honden` hadden allebei eigen commits. In `park.md` staan nu beide wijzigingen."
-  - command: git branch -d honden
-    explain: "De naam `honden` is weg. De commits van `honden` horen bij `main`. `katten` is hetzelfde gebleven."
+  - command: git merge --squash honden
+    explain: "`park.md` en `honden.md` staan in het vak staging area van de afbeelding. Er is nog geen nieuwe commit."
+  - command: 'git commit -m "feat: voeg hondenveld toe"'
+    explain: "Het werk van `honden` staat nu in één commit op `main`. In `park.md` staan beide wijzigingen."
+  - command: git branch -D honden
+    explain: "Na een squash merge is de hoofdletter `-D` nodig. Het werk van `honden` staat op `main`. `katten` is hetzelfde gebleven."
 followUp:
   title: Zet het werk voor een krant op main
   setup:
@@ -117,10 +141,10 @@ followUp:
       check: { branchFileContains: { branch: weerbericht, path: weerbericht.md, text: "Wind: zacht" } }
       hint: "Gebruik eerst `git add weerbericht.md`. Gebruik daarna `git commit -m` met je bericht."
     - question:
-        text: "`main` moet de commits krijgen. Wat doe je nu eerst?"
+        text: "`main` moet het werk krijgen. Wat doe je nu eerst?"
         options:
           - { text: "Ik ga naar `main`.", correct: true, feedback: "`git merge` verandert de huidige branch." }
-          - { text: "Ik verwijder `weerbericht`.", feedback: "De commits horen nog niet bij `main`. Voeg eerst samen." }
+          - { text: "Ik verwijder `weerbericht`.", feedback: "Het werk staat nog niet op `main`. Voeg eerst samen." }
       do:
         what: "Maak `main` de huidige branch."
         where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
@@ -128,13 +152,13 @@ followUp:
       check: { branch: main }
       hint: "Gebruik `git switch main`."
     - question:
-        text: "Waarom komt er straks een merge-commit?"
+        text: "Op `weerbericht` staan twee commits voor één taak. Wat staat er na een squash merge op `main`?"
         options:
-          - { text: "`main` heeft een commit die `weerbericht` niet heeft.", correct: true, feedback: "Dat is `feat: voeg puzzel toe`. Beide branches hebben dus eigen commits." }
-          - { text: "`weerbericht` heeft twee commits.", feedback: "Het aantal maakt niet uit. Het gaat erom of `main` ook een eigen commit heeft." }
+          - { text: "Eén nieuwe commit voor de hele taak", correct: true, feedback: "In die commit staan de wijzigingen van beide commits." }
+          - { text: "De twee commits van `weerbericht`", feedback: "Dat is zo na een gewone merge." }
       do:
-        what: "Voeg `weerbericht` samen met `main`. Gebruik `-m` met een duidelijk bericht. Begin het bericht met een type."
+        what: "Zet het werk van `weerbericht` als één commit op `main`. Begin het bericht met een type."
         where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
-        result: "In het vak repository van de afbeelding staat jouw merge-commit bij `main`."
-      check: { merged: { branch: weerbericht, into: main } }
-      hint: "Typ `git merge weerbericht -m` en daarachter je bericht tussen dubbele aanhalingstekens."
+        result: "In het vak repository van de afbeelding staat `main` bij jouw nieuwe commit."
+      check: { all: [{ commitsOn: { branch: main, is: 3 } }, { branchFileContains: { branch: main, path: weerbericht.md, text: "Wind: zacht" } }] }
+      hint: "Typ eerst `git merge --squash weerbericht`. Typ daarna `git commit -m \"feat: voeg weerbericht toe\"`."

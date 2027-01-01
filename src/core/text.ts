@@ -193,7 +193,7 @@ export const T = {
     fileGone: "Er is een bestand weg: {file}.",
   },
   picture: {
-    empty: S.emptyBox, missing: "nog niet aanwezig", more: "en nog {n}",
+    empty: S.emptyBox, missing: "nog niet aanwezig", more: "en nog {n}", place: "plaats {n}",
     altBox: "In het vak {box} staat: {items}.", altMissing: "Het vak {box} is er nog niet.",
     hidden: "?", altHidden: "een bestand waarvan je de naam nog opzoekt", here: "huidige map",
     compareBefore: "eerst", compareAfter: "daarna",

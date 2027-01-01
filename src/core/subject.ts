@@ -15,8 +15,11 @@ export interface Zone {
   setting: string;
   /** Words in the lessons that get this colour. */
   terms: string[];
-  /** "chain": circles on a line, newest first. Otherwise rectangles. */
-  shape?: "list" | "chain";
+  /** "chain": circles on a line, newest first. "cells": memory as one row of cells below the other boxes. An item is `name: value (type)`, and the name
+   *  points to its cell. Otherwise rectangles. */
+  shape?: "list" | "chain" | "cells";
+  /** The largest number of rows in the picture. Default: 4. A program needs more than a list of files. */
+  rows?: number;
 }
 
 export interface SubjectConfig {
@@ -113,6 +116,8 @@ export interface Subject {
   baseline(state: State): number;
   /** Runs one demo command per program. `folder` is an absolute path in the practice folder. Never use a shell. */
   run: Record<string, (args: string[], folder: string, sandbox: Sandbox) => Promise<void>>;
+  /** The words that start a program without a shell, when its name in the terminal is a script of the tutor. Default: the name itself. */
+  launch?(program: string, env: SandboxEnvironment): string[];
   log?: { variables(file: string): Record<string, string>; reader(): LogReader };
   /** Is the tool installed and new enough? Leave out when the subject needs nothing. */
   tool?: { check(): Promise<"ready" | "missing" | "old">; website: string };

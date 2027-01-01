@@ -22,6 +22,13 @@ const TERM = Object.keys(TERMS).sort((a, b) => b.length - a.length).join("|") ||
 const COMMANDS = new RegExp(`<code>(?=(?:${[...config.programs, "cd", "mkdir"].join("|")}) |(?:pwd|ls|cd|mkdir|clear)</code>)`, "g");
 const term = (word: string, tag: string) => `<${tag} class="term ${TERMS[word.toLowerCase()]}">${word}</${tag}>`;
 
+/** A block in a lesson with the id of a box as its language draws that box, one item per line. The words after the id are the title. */
+const fence = markdown.renderer.rules.fence!;
+markdown.renderer.rules.fence = (tokens, i, options, env, self) => {
+  const { info, content } = tokens[i]!, [id = "", ...title] = info.trim().split(/\s+/);
+  return config.zones.some((z) => z.id === id) ? picture(title.join(" "), { boxes: { [id]: content.split("\n").filter((line) => line.trim()) } }) : fence(tokens, i, options, env, self);
+};
+
 /** Commands get their own look. A term in bold (its explanation) gets the colour of its box in the picture. */
 const colour = (html: string) => html
   .replace(COMMANDS, '<code class="command">')

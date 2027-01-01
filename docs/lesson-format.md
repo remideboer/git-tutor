@@ -76,6 +76,9 @@ A step that needs another start says in its text what was added, and stands in `
 
 - Boxes: `after: { boxes: { input: [lijst.md], output: [] } }`. The keys are the ids of the zones. `missing: [output]` marks a box that does not exist yet.
 - Folder tree: `after: { here: foto, tree: [foto/, foto/strand.md] }`. A folder ends with `/`. `here` is the current folder; `"."` is `oefenmap`.
+- A zone with `shape: cells` is memory as a row of cells. An item is `name: value (type)`, such as `score: 5 (int)`. The name points to its cell.
+- A picture in the text of an explanation: a code block with the id of a zone as its language, the title behind it, and one item per line:
+  ```` ```memory Het geheugen na deze regel ````. Explain the code first, and only then draw what the computer does with it.
 - A subject can add fields for its own drawing.
 - The student must be able to read every text in a picture. A long text in a box goes on below. Keep a name in a folder tree at 17 characters or less,
   and a line in `compare` at 26 or less. A test finds what is cut off. A drawing of your own needs room for the longest text.

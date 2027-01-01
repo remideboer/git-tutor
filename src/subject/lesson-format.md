@@ -67,13 +67,15 @@ Write `parents` for a merge commit, and for the last commit of the branch that w
 | Setup step | Meaning |
 |---|---|
 | `merge: { branch, message }` | merges a branch into the current branch; `message` is only used when Git makes a merge commit |
+| `merge: { branch, squash: true }` | a squash merge: the changes are in the staging area and the next step is `commit` |
+| `delete: ijs` | deletes a branch, also when it is not merged |
 
 | Check | True when |
 |---|---|
 | `merged: { branch, into }` | both branches exist and the newest commit of `branch` also belongs to `into` |
 | `merging: true` | a merge has stopped halfway, because of a conflict |
 
-After a branch is deleted, `merged` is false. Check the content then, with `branchFileContains`.
+After a branch is deleted, and after a squash merge, `merged` is false. Check the content then, with `branchFileContains`.
 
 ## Merge conflicts
 

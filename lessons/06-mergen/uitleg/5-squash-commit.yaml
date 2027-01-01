@@ -1,0 +1,87 @@
+id: uitleg-squash-commit
+title: Maak één commit voor de hele taak
+learningGoals: [squash]
+newConcept: "één commit per taak"
+setup:
+  - init: true
+  - write: { path: menu.md, text: "Soep: 4 euro\n" }
+  - stage: menu.md
+  - commit: "feat: voeg menu toe"
+  - branch: ijs
+  - write: { path: ijs.md, text: "IJs: vanile\n" }
+  - stage: ijs.md
+  - commit: "feat: begin met ijs"
+  - write: { path: ijs.md, text: "IJs: vanille\n" }
+  - stage: ijs.md
+  - commit: "fix: herstel typefout"
+  - write: { path: ijs.md, text: "IJs: vanille\nPrijs: 3 euro\n" }
+  - stage: ijs.md
+  - commit: "feat: voeg prijs van ijs toe"
+  - switch: main
+  - merge: { branch: ijs, squash: true }
+do:
+  what: "Typ `git commit -m \"feat: voeg ijs toe\"` en druk op Enter. Beantwoord de vraag."
+  where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`. De huidige branch is `main`."
+  result: "In het vak repository van de afbeelding staat `main` bij een nieuwe commit: `feat: voeg ijs toe`."
+example:
+  - text: "[main 5d20c8b] feat: voeg ijs toe\n 1 file changed, 2 insertions(+)\n create mode 100644 ijs.md\n"
+after: { working: [], staged: [], branch: main, branches: { main: ["feat: voeg ijs toe", "feat: voeg menu toe"], ijs: ["feat: voeg prijs van ijs toe", "fix: herstel typefout", "feat: begin met ijs", "feat: voeg menu toe"] } }
+check: { all: [{ commitsOn: { branch: main, is: 2 } }, { branchFileContains: { branch: main, path: ijs.md, text: "Prijs: 3 euro" } }] }
+ask:
+  text: "Op `ijs` staan drie commits voor deze taak. Hoeveel commits kreeg `main` erbij?"
+  options:
+    - { text: "Drie", feedback: "Kijk in het vak repository van de afbeelding. Tel de commits boven `feat: voeg menu toe` die bij `main` horen." }
+    - { text: "Eén", correct: true, feedback: "In die ene commit staan de wijzigingen van alle drie." }
+    - { text: "Geen", feedback: "`main` staat nu bij `feat: voeg ijs toe`. Dat is een nieuwe commit." }
+needs:
+  - { state: { commitsOn: { branch: main, min: 2 } }, text: "Typ eerst `git commit -m \"feat: voeg ijs toe\"` in de terminal en druk op Enter. Klik daarna nog een keer op je antwoord." }
+diagnose:
+  - when: { not: { branchFileContains: { branch: main, path: ijs.md, text: "Prijs: 3 euro" } } }
+    text: "De wijzigingen staan nog niet in een commit op `main`. Typ `git commit -m \"feat: voeg ijs toe\"` in de terminal."
+  - when: { not: { commitsOn: { branch: main, is: 2 } } }
+    text: "`main` heeft meer dan één nieuwe commit. Klik boven in dit scherm op Herstel oefenmap en begin opnieuw."
+success: "Het werk van `ijs` staat nu in één commit op `main`."
+explainOutput:
+  - line: "[main 5d20c8b] feat: voeg ijs toe"
+    meaning: "De nieuwe commit staat op `main`. Achter `main` staat de hash. Bij jou is die hash anders."
+help:
+  question: "In welk vak van de afbeelding staat `ijs.md` nu?"
+  look: "Lees in de opdracht de delen na `git`: `commit`, `-m` en het bericht. Het bericht staat tussen dubbele aanhalingstekens."
+  hint: "De wijzigingen staan al klaar. `git add` is dus niet nodig."
+  choice:
+    text: "Welk commando maakt de commit?"
+    options:
+      - { text: "`git commit -m \"feat: voeg ijs toe\"`", correct: true, feedback: "Typ dit commando in de terminal." }
+      - { text: "`git merge ijs`", feedback: "Dan wil je de drie commits zelf op `main`. Jij wilt hier één commit." }
+  smallerStep: "Typ eerst alleen `git commit -m` en een spatie. Typ daarachter `\"feat: voeg ijs toe\"`. Druk daarna op Enter."
+demo:
+  - command: 'git commit -m "feat: voeg ijs toe"'
+    explain: "`main` heeft één nieuwe commit: `feat: voeg ijs toe`. In `ijs.md` op `main` staan nu beide regels."
+followUp:
+  title: Maak één commit voor een speurtocht
+  setup:
+    - init: true
+    - write: { path: bos.md, text: "Bos: Zuid\n" }
+    - stage: bos.md
+    - commit: "feat: voeg bos toe"
+    - branch: speurtocht
+    - write: { path: speurtocht.md, text: "Start: brug\n" }
+    - stage: speurtocht.md
+    - commit: "feat: begin met speurtocht"
+    - write: { path: speurtocht.md, text: "Start: brug\nEinde: toren\n" }
+    - stage: speurtocht.md
+    - commit: "feat: voeg einde toe"
+    - switch: main
+    - merge: { branch: speurtocht, squash: true }
+  steps:
+    - question:
+        text: "`speurtocht.md` staat klaar. Wat schrijf je in het bericht van de nieuwe commit?"
+        options:
+          - { text: "Wat de hele taak toevoegt", correct: true, feedback: "In deze commit staat al het werk van de branch." }
+          - { text: "Alleen wat de laatste commit van `speurtocht` deed", feedback: "In de nieuwe commit staan de wijzigingen van beide commits." }
+      do:
+        what: "Maak de commit op `main`. Begin het bericht met een type."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+        result: "In het vak repository van de afbeelding staat `main` bij jouw nieuwe commit."
+      check: { all: [{ commitsOn: { branch: main, is: 2 } }, { branchFileContains: { branch: main, path: speurtocht.md, text: "Einde" } }] }
+      hint: "Typ `git commit -m \"feat: voeg speurtocht toe\"`."

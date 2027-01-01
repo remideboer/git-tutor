@@ -60,3 +60,15 @@ test("only a picture with a merge commit has the note about two lines", async ()
   await s.goTo("uitleg-merge-commit");
   assert.ok(noted());
 });
+
+test("after a squash merge the changes are staged, and the message about -d names -D", async () => {
+  const s = await start();
+  await s.goTo("uitleg-squash");
+  await s.type("git merge --squash ijs");
+  assert.deepEqual(s.engine.state!.staged.map((f) => f.path), ["ijs.md"]);
+  assert.equal(s.engine.state!.commits.length, 1);
+  await s.type('git commit -m "feat: ijs"');
+  await s.act("git branch -d ijs");
+  assert.equal(s.engine.moment.error?.id, "branch-niet-samengevoegd");
+  assert.match(s.engine.moment.error!.firstStep, /`-D` alleen na een squash merge/);
+});

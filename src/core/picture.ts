@@ -44,23 +44,64 @@ const describeBoxes = (p: Picture): string[] => zonesOf(p).map((z) => {
 
 const ROW = 32, LINE = 17;
 
-/** One fixed colour per box, in every section, and always the name in the box. The boxes stand next to each other, or below each other in a narrow panel. */
+/** The full width of a picture with a row of cells. Every picture of that subject has this width, so the text has one size in all of them. */
+const WIDE = 640, HAS_CELLS = config.zones.some((z) => z.shape === "cells");
+const ITEM = /^([^:\s]+): (.*) \(([^()]+)\)$/s;
+
+/** Memory as a row of cells: the name of a variable points to its cell, and the cell holds one value. A narrow panel has fewer cells in a row. */
+function renderCells(z: Zone, items: string[], off: boolean, y: number, narrow: boolean): { height: number; body: string } {
+  const width = narrow ? NARROW : WIDE, perRow = narrow ? 3 : 6, cell = (width - 24) / perRow, max = narrow ? 14 : 13;
+  const shown = (off ? [] : items.slice(0, z.rows ?? 12)).map((item) => {
+    const [, name = "", value = item, type = ""] = ITEM.exec(item) ?? [];
+    return { name: name ? wrap(name, max) : [], value: wrap(value, max - 2), type };
+  });
+  let top = y + 34, body = "";
+  for (let start = 0; start < (off ? 0 : Math.max(shown.length, 1)); start += perRow) {
+    const row = Array.from({ length: perRow }, (_, i) => shown[start + i]);
+    const names = Math.max(1, ...row.map((v) => v?.name.length ?? 0)), values = Math.max(1, ...row.map((v) => v?.value.length ?? 0));
+    const edge = top + names * LINE + 18, height = 66 + (values - 1) * LINE;
+    row.forEach((v, i) => {
+      const x = 13 + i * cell, middle = x + cell / 2, text = (kind: string, at: number, line: string) => `<text class="${kind}" text-anchor="middle" x="${middle}" y="${at}">${escapeHtml(line)}</text>`;
+      body += `<rect class="${v ? "file" : "cell"} ${z.id}" x="${x}" y="${edge}" width="${cell}" height="${height}"/>` + text("small", edge + 15, fill(T.picture.place, { n: start + i }));
+      if (!v) return;
+      body += v.value.map((line, n) => text("value held", edge + 37 + n * LINE, line)).join("") + (v.type ? text("small", edge + height - 8, v.type) : "");
+      if (v.name.length) body += v.name.map((line, n) => text("value", edge - 20 - (v.name.length - 1 - n) * LINE, line)).join("") + `<path class="line ${z.id}" d="M${middle} ${edge - 14}V${edge - 3}M${middle - 5} ${edge - 8}L${middle} ${edge - 3}L${middle + 5} ${edge - 8}"/>`;
+    });
+    top = edge + height + 12;
+  }
+  const more = off ? 0 : items.length - shown.length;
+  if (off || more) { body += `<text class="quiet" x="13" y="${top + 18}">${off ? T.picture.missing : fill(T.picture.more, { n: more })}</text>`; top += 32; }
+  const height = top - y;
+  return { height, body: `<rect class="zone ${off ? "off" : z.id}" x="1" y="${y + 1}" width="${width}" height="${height - 2}" rx="6"/>` +
+    `<text class="zone-name${off ? "" : ` ${z.id}`}" x="13" y="${y + 24}">${escapeHtml(z.title)}</text>${body}` };
+}
+
+/** One fixed colour per box, in every section, and always the name in the box. A single box is as wide as one of two. The boxes stand next to each other, or below each other in a narrow panel. */
 function renderBoxes(p: Picture, narrow: boolean): string {
-  const gap = narrow ? 10 : 14, width = narrow ? NARROW : 200;
+  const lists = config.zones.filter((z) => z.shape !== "cells").length;
+  const gap = narrow ? 10 : 14, width = narrow ? NARROW : HAS_CELLS ? Math.floor((WIDE - gap * (Math.max(lists, 2) - 1)) / Math.max(lists, 2)) : 200;
+  const fits = (letters: number) => Math.floor((letters * width) / 200);
   const zones = zonesOf(p).map((z) => {
-    const items = p.boxes![z.id] ?? [], chain = z.shape === "chain", off = p.missing?.includes(z.id);
+    const items = p.boxes![z.id] ?? [], chain = z.shape === "chain", off = p.missing?.includes(z.id), rows = z.rows ?? MAX_ROWS;
     let end = 0;
-    const shown = (off ? [] : items.slice(0, MAX_ROWS)).map((item) => {
-      const lines = wrap(item, narrow ? 38 : chain ? 20 : 22), at = end, extra = (lines.length - 1) * LINE;
+    const shown = (off ? [] : items.slice(0, rows)).map((item) => {
+      const lines = wrap(item, narrow ? 38 : fits(chain ? 20 : 22)), at = end, extra = (lines.length - 1) * LINE;
       end += ROW + extra;
       return { lines, at, extra };
     });
-    const more = off ? 0 : Math.max(0, items.length - MAX_ROWS);
+    const more = off ? 0 : Math.max(0, items.length - rows);
     return { z, chain, off, shown, more, end, space: Math.max(ROW, end + (more ? ROW : 0)) };
   });
-  const highest = Math.max(...zones.map((z) => z.space));
-  let next = 0;
-  const body = zones.map(({ z, chain, off, shown, more, end, space }, i) => {
+  const beside = zones.filter(({ z }) => z.shape !== "cells"), highest = Math.max(0, ...beside.map((z) => z.space)), below = beside.length ? 48 + highest + gap : 0;
+  let next = 0, cells = below;
+  const body = zones.map((zone) => {
+    const { z, chain, off, shown, more, end, space } = zone, i = beside.indexOf(zone);
+    if (i < 0) {
+      const row = renderCells(z, p.boxes![z.id] ?? [], !!off, narrow ? next : cells, narrow);
+      next += row.height + gap;
+      cells += row.height + gap;
+      return row.body;
+    }
     const height = 48 + (narrow ? space : highest), x = 1 + (narrow ? 0 : i * (width + gap)), y = narrow ? next : 0, left = x + (chain ? 38 : 22);
     next += height + gap;
     const line = chain && shown.length > 1 ? `<path class="line ${z.id}" d="M${x + 22} ${y + 51}V${y + 51 + shown.at(-1)!.at}"/>` : "";
@@ -72,7 +113,7 @@ function renderBoxes(p: Picture, narrow: boolean): string {
         lines.map((text, n) => `<text x="${left}" y="${y + 56 + at + n * LINE}">${escapeHtml(text)}</text>`).join("")).join("") +
       (more ? `<text class="quiet" x="${x + 12}" y="${y + 56 + end}">${fill(T.picture.more, { n: more })}</text>` : "");
   }).join("");
-  return frame(narrow, narrow ? width + 2 : zones.length * (width + gap) - gap + 2, narrow ? next - gap : 48 + highest, describePicture(p), body);
+  return frame(narrow, narrow ? width + 2 : HAS_CELLS ? WIDE + 2 : Math.max(zones.length, 2) * (width + gap) - gap + 2, (narrow ? next : cells > below ? cells : 48 + highest + gap) - gap, describePicture(p), body);
 }
 
 /** Where the two versions are, in words, and the colour of each. */

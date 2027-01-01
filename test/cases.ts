@@ -116,13 +116,19 @@ export const cases: Cases = {
   "oefenen-zelfde-bestand": { incorrect: ["git switch prijs", "git merge main", "right answer"], alternative: ["git merge prijs", "right answer"] },
   "oefenen-opruimen": { incorrect: ["git branch -D level"], alternative: ["git branch --merged", "git branch -d geluid"] },
   "oefenen-bijwerken": { incorrect: ["git switch main", 'git merge chat -m "Chat"'], alternative: ["git merge main"] },
+  "uitleg-squash": { incorrect: ["git merge ijs", "right answer"], alternative: ["git merge ijs --squash", "right answer"] },
+  "uitleg-squash-commit": { incorrect: ["git merge ijs", "right answer"], alternative: ["git commit -a -m \"feat: ijs\"", "right answer"] },
+  "uitleg-squash-opruimen": { incorrect: ["git branch -d ijs", "right answer"], alternative: ["git branch --delete --force ijs", "right answer"] },
+  "uitleg-squash-kiezen": { incorrect: ["wrong answer"], alternative: ["wrong answer", "right answer"] },
+  "oefenen-squash": { incorrect: ["git merge tips", "git branch -d tips"], alternative: ["git merge tips --squash", 'git commit -am "feat: tips"', "git branch --delete --force tips"] },
+  "oefenen-squash-kiezen": { incorrect: ["wrong answer"], alternative: ["wrong answer", "right answer"] },
   "challenge-ijsbaan": {
-    incorrect: ['git merge naam -m "Naam"', "git switch main"],
-    alternative: ["git checkout main", "git merge tarief", "git branch -d tarief", "git merge naam", "git branch -d naam"],
+    incorrect: ["git switch main", "git merge naam", "git merge tarief", "git branch -d naam", "git branch -d tarief"],
+    alternative: ["git checkout main", "git merge --squash tarief", 'git commit -m "feat: prijs"', "git branch -D tarief", "git merge naam", "git branch -d naam"],
   },
   "challenge-park": {
     incorrect: ["git switch main", 'git commit -am "Honden"', "git switch main", 'git merge katten -m "Katten"'],
-    alternative: ['git commit -am "Honden"', "git checkout main", "git merge honden", "git branch -d honden"],
+    alternative: ['git commit -am "Honden"', "git checkout main", "git merge honden --squash", 'git commit -m "feat: honden"', "git branch --delete --force honden"],
   },
   "uitleg-conflict": { incorrect: ["git switch laat", "right answer"], alternative: ["git merge laat -m \"Voeg laat samen\"", "right answer"] },
   "uitleg-conflict-lezen": { incorrect: ["git merge --abort", "right answer"], alternative: ["git diff", "right answer"] },
@@ -211,9 +217,9 @@ export const cases: Cases = {
 
 export const exceptions = {
   /** The folder check in Basis is done in the Explorer, which the extension cannot see. Reading a file in the editor leaves no trace either. */
-  answerWithoutAction: ["uitleg-git-map", "uitleg-conflict-lezen", "uitleg-strategie-kiezen", "oefenen-strategie-kiezen"],
+  answerWithoutAction: ["uitleg-git-map", "uitleg-conflict-lezen", "uitleg-strategie-kiezen", "oefenen-strategie-kiezen", "uitleg-squash-kiezen", "oefenen-squash-kiezen"],
   /** The text of these steps says which commit or which change was added. */
-  freshStart: ["uitleg-feat", "uitleg-fix", "uitleg-docs", "uitleg-apart", "uitleg-push", "uitleg-fetch", "uitleg-merge-stoppen", "uitleg-restore-staged", "uitleg-revert", "uitleg-reset-soft", "uitleg-reset-mixed", "uitleg-reset-hard", "uitleg-gedeelde-commit", "uitleg-develop", "uitleg-uitbrengen", "uitleg-spoed", "uitleg-strategie-kiezen"],
+  freshStart: ["uitleg-squash", "uitleg-squash-kiezen", "uitleg-feat", "uitleg-fix", "uitleg-docs", "uitleg-apart", "uitleg-push", "uitleg-fetch", "uitleg-merge-stoppen", "uitleg-restore-staged", "uitleg-revert", "uitleg-reset-soft", "uitleg-reset-mixed", "uitleg-reset-hard", "uitleg-gedeelde-commit", "uitleg-develop", "uitleg-uitbrengen", "uitleg-spoed", "uitleg-strategie-kiezen"],
 };
 
 /** Hashes, the branch name, dates, sizes and paths differ per computer. */
@@ -224,7 +230,7 @@ export function sameOutput(line: string): string | undefined {
 }
 
 export async function reachState(s: Student, state: Check): Promise<void> {
-  if ("conflict" in state || s.engine.section.id === "herstellen") {
+  if ("conflict" in state || s.engine.section.id === "herstellen" || s.engine.task?.id.startsWith("uitleg-squash")) {
     // The task says how the student gets there. Its own solution does the same.
     const { task, run } = s.engine;
     if (run.mode === "followUp") return s.type(/git merge [^`]+/.exec(s.engine.followUpStep!.hint)![0]);
@@ -285,7 +291,7 @@ export async function solveFollowUp(s: Student, task: Task, index: number): Prom
     else await s.type(engine.state!.branches!.list.some((b) => b.name === to) ? `git switch ${to}` : `git switch -c ${to}`);
     return;
   }
-  if (["conflicten", "herstellen", "strategie"].includes(s.engine.section.id)) {
+  if (["conflicten", "herstellen", "strategie"].includes(s.engine.section.id) || task.id.includes("squash") || /--squash/.test(step.hint)) {
     // The hint names the commands. The check names the lines that stay in the file.
     const wanted = [...all.replace(/\{"not":(?:\{[^{}]*\{[^{}]*\}\}|\{"any":\[.*?\]\})\}/g, "").matchAll(/"text":"([^"]+)"/g)].map((m) => `${m[1]}\n`);
     if (step.do.openFile) await s.replace(step.do.openFile, wanted.join(""));

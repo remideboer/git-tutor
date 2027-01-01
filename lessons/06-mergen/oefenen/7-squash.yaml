@@ -1,0 +1,103 @@
+id: oefenen-squash
+title: Zet fietstips als één commit op main
+learningGoals: [squash]
+setup:
+  - init: true
+  - write: { path: fiets.md, text: "Fiets: blauw\n" }
+  - stage: fiets.md
+  - commit: "feat: voeg fiets toe"
+  - branch: tips
+  - write: { path: tips.md, text: "Tip: pomp je baden op\n" }
+  - stage: tips.md
+  - commit: "feat: begin met tips"
+  - write: { path: tips.md, text: "Tip: pomp je banden op\n" }
+  - stage: tips.md
+  - commit: "fix: herstel typefout"
+  - write: { path: tips.md, text: "Tip: pomp je banden op\nTip: smeer je ketting\n" }
+  - stage: tips.md
+  - commit: "feat: voeg tweede tip toe"
+  - switch: main
+  - write: { path: route.md, text: "Route: duinen\n" }
+  - stage: route.md
+  - commit: "feat: voeg route toe"
+do:
+  what: "De branch `tips` is klaar. Zet al het werk van `tips` als één commit op `main`. Begin het bericht met een type. Verwijder daarna de branch `tips`."
+  where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`. De huidige branch is `main`."
+  result: "In het vak repository van de afbeelding staan drie commits en één naam: `main`. Van elke commit gaat hoogstens één lijn naar beneden."
+after: { working: [], staged: [], branch: main, branches: { main: ["feat: voeg tips toe", "feat: voeg route toe", "feat: voeg fiets toe"] } }
+check:
+  all:
+    - branch: main
+    - commitsOn: { branch: main, is: 3 }
+    - branchFileContains: { branch: main, path: tips.md, text: "Tip: smeer je ketting" }
+    - not: { branchExists: tips }
+diagnose:
+  - when: { not: { branch: main } }
+    text: "In het vak repository van de afbeelding wijst de pijl niet naar `main`. Ga eerst naar `main`."
+  - when: { fileStaged: tips.md }
+    text: "`tips.md` staat klaar in de staging area. Er is nog geen commit van gemaakt."
+  - when: { all: [{ not: { branchExists: tips } }, { not: { branchFileContains: { branch: main, path: tips.md, text: "Tip: smeer je ketting" } } }] }
+    text: "De branch `tips` is weg, maar het werk staat niet op `main`. Klik boven in dit scherm op Herstel oefenmap en begin opnieuw."
+  - when: { not: { branchFileContains: { branch: main, path: tips.md, text: "Tip: smeer je ketting" } } }
+    text: "Het werk van `tips` staat nog niet op `main`. Met welk woord achter `git merge` zet je alle wijzigingen alleen klaar?"
+  - when: { not: { commitsOn: { branch: main, is: 3 } } }
+    text: "`main` heeft meer dan één commit erbij gekregen. Klik boven in dit scherm op Herstel oefenmap en gebruik `--squash`."
+  - when: { branchExists: tips }
+    text: "Het werk staat als één commit op `main`. De naam `tips` staat nog in de afbeelding. Welke letter gebruik je na een squash merge?"
+success: "Op `main` staat één commit met beide tips. De branch `tips` is verwijderd."
+help:
+  question: "Hoeveel commits van `tips` horen nog niet bij `main`? Hoeveel wil je er straks op `main`?"
+  look: "Kijk na elk commando in de afbeelding. Staat `tips.md` in de staging area of in een commit?"
+  hint: "Je gebruikt drie commando's. Je zet de wijzigingen klaar. Je maakt de commit. Je verwijdert de branch."
+  choice:
+    text: "Waarmee begin je?"
+    options:
+      - { text: "`git merge tips`", feedback: "Dan komen alle drie de commits van `tips` op `main`." }
+      - { text: "`git merge --squash tips`", correct: true, feedback: "Maak daarna een commit met `git commit -m`. Gebruik dan `git branch -D tips`." }
+      - { text: "`git branch -D tips`", feedback: "Het werk staat nog niet op `main`. Dan raak je werk kwijt." }
+  smallerStep: "Typ eerst alleen `git merge --squash tips`. Kijk in de afbeelding waar `tips.md` nu staat."
+demo:
+  - command: git merge --squash tips
+    explain: "`tips.md` staat nu in het vak staging area van de afbeelding. Er is nog geen nieuwe commit."
+  - command: 'git commit -m "feat: voeg tips toe"'
+    explain: "`main` heeft één nieuwe commit. In `tips.md` op `main` staan beide tips."
+  - command: git branch -D tips
+    explain: "Het werk staat op `main`. Daarom kon de branch `tips` weg."
+followUp:
+  title: Zet planten als één commit op main
+  setup:
+    - init: true
+    - write: { path: balkon.md, text: "Balkon: zon\n" }
+    - stage: balkon.md
+    - commit: "feat: voeg balkon toe"
+    - branch: planten
+    - write: { path: planten.md, text: "Plant: tijm\n" }
+    - stage: planten.md
+    - commit: "feat: begin met planten"
+    - write: { path: planten.md, text: "Plant: tijm\nPlant: munt\n" }
+    - stage: planten.md
+    - commit: "feat: voeg munt toe"
+    - switch: main
+  steps:
+    - question:
+        text: "Waarom gebruik je na `git merge --squash` ook nog `git commit`?"
+        options:
+          - { text: "De wijzigingen staan dan alleen klaar.", correct: true, feedback: "Ze staan in de staging area. Jij maakt de commit." }
+          - { text: "Anders wordt `planten` verwijderd.", feedback: "`--squash` verwijdert geen branch." }
+      do:
+        what: "Zet het werk van `planten` als één commit op `main`. Begin het bericht met een type."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+        result: "In het vak repository van de afbeelding staat `main` bij jouw nieuwe commit."
+      check: { all: [{ commitsOn: { branch: main, is: 2 } }, { branchFileContains: { branch: main, path: planten.md, text: "munt" } }] }
+      hint: "Typ eerst `git merge --squash planten`. Typ daarna `git commit -m \"feat: voeg planten toe\"`."
+    - question:
+        text: "Waarom stopt `git branch -d planten` nu?"
+        options:
+          - { text: "`planten` is de huidige branch.", feedback: "De huidige branch is `main`. Kijk naar de pijl in de afbeelding." }
+          - { text: "De commits van `planten` horen niet bij `main`.", correct: true, feedback: "Alleen de wijzigingen staan op `main`, in jouw nieuwe commit." }
+      do:
+        what: "Het werk staat op `main`. Verwijder de branch `planten`."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+        result: "In het vak repository van de afbeelding staat de naam `planten` niet meer."
+      check: { not: { branchExists: planten } }
+      hint: "Typ `git branch -D planten`."

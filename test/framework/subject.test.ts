@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { explainError, toCommand } from "../../src/core/explain.ts";
-import { describeChange, describePicture, renderCompare, renderPicture, wrap } from "../../src/core/picture.ts";
+import { MAX_ROWS, describeChange, describePicture, renderCompare, renderPicture, wrap } from "../../src/core/picture.ts";
 import type { Picture } from "../../src/core/types.ts";
 import { config } from "../../src/subject/config.ts";
 import { subject } from "../../src/subject/index.ts";
@@ -52,15 +52,17 @@ test("the subject draws its picture and explains it in words", () => {
 });
 
 test("boxes stand next to each other, or below each other in a narrow panel, and never show more than fits", () => {
-  const [first, second = first] = config.zones, long = "een-heel-lange-naam-van-een-bestand.md";
-  const value = { boxes: { [first!.id]: [long, "2", "3", "4", "5", "6"], [second!.id]: [] }, missing: [] };
+  const [first, second = first] = config.zones.filter((z) => z.shape !== "cells"), long = "een-heel-lange-naam-van-een-bestand.md";
+  const last = `regel${(first!.rows ?? MAX_ROWS) + 2}`, items = [long, ...Array.from({ length: (first!.rows ?? MAX_ROWS) + 1 }, (_, i) => `regel${i + 2}`)];
+  // With one box of this kind both ids are the same, so its items come last.
+  const value = { boxes: { [second!.id]: [], [first!.id]: items }, missing: [] };
   const [wide, narrow] = renderPicture(value).split(/(?=<svg class="picture narrow)/) as [string, string];
   const places = (svg: string, side: string) => new Set([...svg.matchAll(new RegExp(`class="zone [^>]* ${side}="(\\d+)"`, "g"))].map((m) => m[1])).size;
   const boxes = new Set([first!.id, second!.id]).size;
   assert.deepEqual([places(wide, "x"), places(wide, "y")], [boxes, 1]);
   assert.deepEqual([places(narrow, "x"), places(narrow, "y")], [1, boxes]);
   assert.ok(narrow.includes(long) && !wide.includes(`>${long}<`));
-  assert.ok(!wide.includes(">6<") && describePicture(value)[0]!.includes("6"), "the text names what does not fit in the box");
+  assert.ok(!wide.includes(`>${last}<`) && describePicture(value)[0]!.includes(last), "the text names what does not fit in the box");
   const missing = renderPicture({ boxes: {}, missing: [first!.id] });
   assert.equal(missing.match(/class="zone off"/g)?.length, 2, "a box that does not exist yet has no colour");
 });
@@ -104,4 +106,22 @@ test("a long text in a box goes on below, and the box grows with it", () => {
   const height = (html: string) => Number(/viewBox="0 0 \d+ (\d+)"/.exec(html)![1]);
   assert.ok(!boxes([long]).includes("…"));
   assert.ok(height(boxes([long, "b.md"])) > height(boxes(["a.md", "b.md"])));
+});
+
+test("in a row of cells each name points to its own cell with one value", { skip: !config.zones.some((z) => z.shape === "cells") }, () => {
+  const { id } = config.zones.find((z) => z.shape === "cells")!, draw = (items: string[]) => renderPicture({ boxes: { [id]: items } });
+  const [wide, narrow] = draw(["score: 5 (int)", 'naam: "Jan: (a)" (string)']).split(/(?=<svg class="picture narrow)/) as [string, string];
+  for (const svg of [wide, narrow]) {
+    for (const text of ["score", "5", "int", "naam", "&quot;Jan: (a)&quot;", "string"]) assert.ok(svg.includes(`>${text}<`), text);
+    assert.equal(svg.match(/class="file /g)?.length, 2);
+    assert.equal(svg.match(/class="line /g)?.length, 2);
+  }
+  assert.ok(!draw([]).includes('class="file') && draw([]).includes('class="cell'), "memory without variables shows empty cells");
+  const many = Array.from({ length: 7 }, (_, i) => `getal${i}: ${i} (int)`);
+  assert.ok(many.every((_, i) => draw(many).includes(`>getal${i}<`)), "more variables go on in a next row");
+});
+
+test("a single box is not larger than one of two boxes", { skip: config.zones.length < 2 }, () => {
+  const [one, two] = config.zones, width = (ids: string[]) => /viewBox="0 0 (\d+) /.exec(renderPicture({ boxes: Object.fromEntries(ids.map((id) => [id, ["a.md"]])) }))![1];
+  assert.equal(width([one!.id]), width([one!.id, two!.id]));
 });

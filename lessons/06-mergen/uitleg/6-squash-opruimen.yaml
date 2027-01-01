@@ -1,0 +1,92 @@
+id: uitleg-squash-opruimen
+title: Verwijder de branch na een squash merge
+learningGoals: [squash]
+newConcept: "`git branch -D`"
+setup:
+  - init: true
+  - write: { path: menu.md, text: "Soep: 4 euro\n" }
+  - stage: menu.md
+  - commit: "feat: voeg menu toe"
+  - branch: ijs
+  - write: { path: ijs.md, text: "IJs: vanile\n" }
+  - stage: ijs.md
+  - commit: "feat: begin met ijs"
+  - write: { path: ijs.md, text: "IJs: vanille\n" }
+  - stage: ijs.md
+  - commit: "fix: herstel typefout"
+  - write: { path: ijs.md, text: "IJs: vanille\nPrijs: 3 euro\n" }
+  - stage: ijs.md
+  - commit: "feat: voeg prijs van ijs toe"
+  - switch: main
+  - merge: { branch: ijs, squash: true }
+  - commit: "feat: voeg ijs toe"
+do:
+  what: "Open `ijs.md` met de knop hieronder. Controleer of er twee regels staan: `IJs: vanille` en `Prijs: 3 euro`. Typ daarna `git branch -D ijs` en druk op Enter. Beantwoord de vraag."
+  where: "`ijs.md` opent in de editor. Het commando typ je in de terminal, onder aan je scherm. De huidige map is `oefenmap`. De huidige branch is `main`."
+  result: "In het vak repository van de afbeelding staan nog twee commits. De naam `ijs` staat er niet meer."
+  openFile: ijs.md
+example:
+  - text: "Deleted branch ijs (was 7be2d15).\n"
+after: { working: [], staged: [], branch: main, branches: { main: ["feat: voeg ijs toe", "feat: voeg menu toe"] } }
+check: { all: [{ not: { branchExists: ijs } }, { branchFileContains: { branch: main, path: ijs.md, text: "Prijs: 3 euro" } }] }
+ask:
+  text: "Waarom kon je `ijs` veilig verwijderen met `-D`?"
+  options:
+    - { text: "De drie commits van `ijs` horen ook bij `main`.", feedback: "In de afbeelding staan die drie commits niet meer. Ze hoorden alleen bij `ijs`." }
+    - { text: "`-D` is altijd veilig.", feedback: "`-D` verwijdert ook een branch met werk dat nergens anders staat." }
+    - { text: "Al het werk van `ijs` staat in één commit op `main`.", correct: true, feedback: "Je zag beide regels in `ijs.md` op `main`." }
+needs:
+  - { state: { not: { branchExists: ijs } }, text: "Typ eerst `git branch -D ijs` in de terminal en druk op Enter. Klik daarna nog een keer op je antwoord." }
+diagnose:
+  - when: { not: { branchFileContains: { branch: main, path: ijs.md, text: "Prijs: 3 euro" } } }
+    text: "Het werk van `ijs` staat niet meer op `main`. Klik boven in dit scherm op Herstel oefenmap en begin opnieuw."
+  - when: { branchExists: ijs }
+    text: "In het vak repository van de afbeelding staat de naam `ijs` nog. Typ `git branch -D ijs`, met een hoofdletter `D`."
+success: "De branch `ijs` is weg. De commit `feat: voeg ijs toe` staat op `main`, met al het werk."
+explainOutput:
+  - line: "Deleted branch ijs (was 7be2d15)."
+    meaning: "*Deleted* betekent: verwijderd. Tussen de haakjes staat de hash van de nieuwste commit van `ijs`."
+help:
+  question: "In welke commit op `main` staat het werk van `ijs`?"
+  look: "Kijk in de opdracht naar de letter na het streepje. Is het een kleine letter of een hoofdletter?"
+  hint: "Na een squash merge stopt `git branch -d`. Met de hoofdletter `-D` gaat het wel."
+  choice:
+    text: "Welk commando verwijdert `ijs` na een squash merge?"
+    options:
+      - { text: "`git branch -D ijs`", correct: true, feedback: "Typ `git branch -D ijs` in de terminal." }
+      - { text: "`git branch -d ijs`", feedback: "Dan zie je `not fully merged`. De branch blijft bestaan." }
+      - { text: "`git branch ijs`", feedback: "Zo maak je een branch. `ijs` bestaat al." }
+  smallerStep: "Typ eerst alleen `git branch -D` en een spatie. Typ daarachter `ijs`. Druk daarna op Enter."
+demo:
+  - explain: "In `ijs.md` staan `IJs: vanille` en `Prijs: 3 euro`. Het werk staat dus op `main`."
+  - command: git branch -D ijs
+    explain: "De naam `ijs` en de drie commits staan niet meer in de afbeelding. `feat: voeg ijs toe` staat er nog."
+followUp:
+  title: Verwijder de branch met een quiz
+  setup:
+    - init: true
+    - write: { path: avond.md, text: "Avond: spelletjes\n" }
+    - stage: avond.md
+    - commit: "feat: voeg avond toe"
+    - branch: vragen
+    - write: { path: vragen.md, text: "Vraag 1: wie?\n" }
+    - stage: vragen.md
+    - commit: "feat: begin met vragen"
+    - write: { path: vragen.md, text: "Vraag 1: wie?\nVraag 2: waar?\n" }
+    - stage: vragen.md
+    - commit: "feat: voeg vraag toe"
+    - switch: main
+    - merge: { branch: vragen, squash: true }
+    - commit: "feat: voeg vragen toe"
+  steps:
+    - question:
+        text: "`vragen` is met `--squash` op `main` gezet. Wat controleer je voordat je `-D` gebruikt?"
+        options:
+          - { text: "Of al het werk op `main` staat", correct: true, feedback: "Bij `-D` controleert Git dat niet." }
+          - { text: "Of `vragen` de huidige branch is", feedback: "De huidige branch kun je niet verwijderen." }
+      do:
+        what: "Open `vragen.md` met de knop hieronder. Controleer of er twee vragen staan. Verwijder daarna de branch `vragen`."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+        result: "In het vak repository van de afbeelding staat de naam `vragen` niet meer."
+      check: { not: { branchExists: vragen } }
+      hint: "Typ `git branch -D vragen`."

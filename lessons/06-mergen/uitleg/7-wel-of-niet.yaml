@@ -1,0 +1,112 @@
+id: uitleg-squash-kiezen
+title: Bepaal of een squash merge past
+learningGoals: [squash]
+newConcept: "kiezen tussen een squash merge en een gewone merge"
+setup:
+  - init: true
+  - write: { path: menu.md, text: "Soep: 4 euro\n" }
+  - stage: menu.md
+  - commit: "feat: voeg menu toe"
+  - branch: ijs
+  - write: { path: ijs.md, text: "IJs: vanile\n" }
+  - stage: ijs.md
+  - commit: "feat: begin met ijs"
+  - write: { path: ijs.md, text: "IJs: vanille\n" }
+  - stage: ijs.md
+  - commit: "fix: herstel typefout"
+  - write: { path: ijs.md, text: "IJs: vanille\nPrijs: 3 euro\n" }
+  - stage: ijs.md
+  - commit: "feat: voeg prijs van ijs toe"
+  - switch: main
+  - merge: { branch: ijs, squash: true }
+  - commit: "feat: voeg ijs toe"
+  - branch: sap
+  - write: { path: sap.md, text: "Sap: apel\n" }
+  - stage: sap.md
+  - commit: "feat: voeg sap toe"
+  - write: { path: sap.md, text: "Sap: appel\n" }
+  - stage: sap.md
+  - commit: "fix: herstel typefout"
+  - write: { path: sap.md, text: "Sap: appel\nPrijs: 2 euro\n" }
+  - stage: sap.md
+  - commit: "fix: voeg vergeten prijs toe"
+  - switch: main
+  - delete: ijs
+do:
+  what: "Jij werkte alleen op `sap`. Je gebruikt `sap` straks niet meer. Lees in de afbeelding de drie berichten van `sap`. Beantwoord de vraag."
+  where: "De afbeelding staat in dit scherm. De vraag staat onder deze opdracht."
+  result: "Na je keuze staan hier redenen. Kies ook een reden."
+after: { working: [], staged: [], branch: main, branches: { main: ["feat: voeg ijs toe", "feat: voeg menu toe"], sap: ["fix: voeg vergeten prijs toe", "fix: herstel typefout", "feat: voeg sap toe", "feat: voeg ijs toe", "feat: voeg menu toe"] } }
+ask:
+  text: "Hoe zet jij het werk van `sap` op `main`?"
+  options:
+    - text: "Met een squash merge"
+      fit: more
+      feedback: "`main` krijgt één commit voor het sap. Dat is genoeg om de taak te begrijpen."
+      reasons:
+        - { text: "Op `sap` staan drie verschillende taken.", feedback: "Lees de drie berichten in de afbeelding. Ze gaan alle drie over het sap." }
+        - { text: "Twee commits herstellen alleen iets van de eerste commit.", correct: true, feedback: "Die twee commits zijn op `main` niet nodig." }
+    - text: "Met een gewone merge"
+      fit: less
+      feedback: "Dan staan ook `fix: herstel typefout` en `fix: voeg vergeten prijs toe` op `main`. Dat is meer om te lezen."
+      reasons:
+        - { text: "Ik wil op `main` elke stap kunnen terugvinden.", correct: true, feedback: "Met een gewone merge blijven alle commits zichtbaar. Dat is een voordeel." }
+        - { text: "Iemand anders werkt nog op `sap`.", feedback: "In de opdracht staat: Jij werkte alleen op `sap`." }
+diagnose: []
+success: "Je hebt een keuze gemaakt en een reden gegeven. De reden past bij de commits van `sap`."
+help:
+  question: "Over hoeveel taken gaan de drie commits van `sap`?"
+  look: "Kijk in de afbeelding naar de berichten die met `fix` beginnen. Wat is daar hersteld?"
+  hint: "Bedenk wie de commits op `main` later leest. Welke berichten heeft die persoon nodig?"
+  choice:
+    text: "Wat is er waar over de drie commits van `sap`?"
+    options:
+      - { text: "Ze horen bij één kleine taak.", correct: true, feedback: "Lees nu in de uitleg bij welke manier dat past." }
+      - { text: "Het zijn drie losse taken.", feedback: "Twee berichten beginnen met `fix`. Ze herstellen iets van het sap." }
+  smallerStep: "Lees eerst alleen het bericht `fix: herstel typefout`. Bedenk of je dat later op `main` wilt terugvinden."
+demo:
+  - explain: "Op `sap` staan drie commits. Ze gaan alle drie over het sap."
+  - explain: "Twee berichten beginnen met `fix`. Ze herstellen iets van de eerste commit."
+  - explain: "Niemand gebruikt `sap` straks nog. Daarom past een squash merge hier goed."
+followUp:
+  title: Bepaal hoe je een taalgids samenvoegt
+  setup:
+    - init: true
+    - write: { path: gids.md, text: "Gids: Spaans\n" }
+    - stage: gids.md
+    - commit: "feat: voeg gids toe"
+    - branch: woorden
+    - write: { path: eten.md, text: "pan: brood\n" }
+    - stage: eten.md
+    - commit: "feat: voeg woorden over eten toe"
+    - write: { path: reizen.md, text: "tren: trein\n" }
+    - stage: reizen.md
+    - commit: "feat: voeg woorden over reizen toe"
+  steps:
+    - question:
+        text: "Wat staat er na een squash merge op `main`?"
+        options:
+          - { text: "Eén nieuwe commit met al het werk", correct: true, feedback: "De losse commits van de branch staan dan niet op `main`." }
+          - { text: "Alle commits van de branch", feedback: "Dat is zo na een gewone merge." }
+      do:
+        what: "De huidige branch is `woorden`. Morgen werkt Ali verder op `woorden`. Bekijk in de terminal de berichten van de commits. Beantwoord daarna de vraag."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+        result: "In de terminal staan drie berichten. Het bericht `feat: voeg gids toe` hoort ook bij `main`."
+      ask:
+        text: "Hoe zet jij het werk van `woorden` op `main`?"
+        options:
+          - text: "Met een gewone merge"
+            fit: more
+            feedback: "De twee commits staan dan ook op `main`. Ali kan verder werken op `woorden`."
+            reasons:
+              - { text: "Ali werkt nog verder op `woorden`.", correct: true, feedback: "De commits van `woorden` horen dan ook bij `main`. Later opnieuw samenvoegen gaat makkelijker." }
+              - { text: "Op `woorden` staan alleen herstelde typefouten.", feedback: "Beide berichten beginnen met `feat`. Ze voegen iets nieuws toe." }
+          - text: "Met een squash merge"
+            fit: less
+            feedback: "Ali werkt verder op de oude commits. Later opnieuw samenvoegen kan dan een merge conflict geven."
+            reasons:
+              - { text: "`main` krijgt dan maar één commit voor de woorden.", correct: true, feedback: "Dat is korter om te lezen. Dat is een voordeel." }
+              - { text: "Niemand gebruikt `woorden` morgen nog.", feedback: "In de opdracht staat: Morgen werkt Ali verder op `woorden`." }
+      needs:
+        - { ran: ["log"], text: "Typ eerst `git log` in de terminal. Klik daarna nog een keer op je antwoord." }
+      hint: "Typ `git log`. Lees daarna in de opdracht wie morgen op `woorden` werkt."

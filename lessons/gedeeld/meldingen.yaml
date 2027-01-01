@@ -172,7 +172,7 @@ errors:
     verb: branch
     message: "not fully merged"
     meaning: "Je ziet `not fully merged`. Dat betekent: deze branch heeft commits die nog niet zijn samengevoegd. Git heeft de branch niet verwijderd."
-    firstStep: "Controleer de naam. Is dit de goede branch? Voeg hem dan eerst samen. Gebruik `-D` niet, want dan kun je werk kwijtraken."
+    firstStep: "Controleer de naam. Is dit de goede branch? Voeg hem dan eerst samen. Gebruik `-D` alleen na een squash merge, als het werk op `main` staat."
   - id: huidige-branch-verwijderen
     verb: branch
     message: "annot delete"

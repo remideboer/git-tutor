@@ -102,8 +102,9 @@ export type SubjectStep =
    * `{ branch }` also goes to that branch when GitLab has it already. Then the other steps of the setup are not needed.
    */
   | { project: "website" | "clone" | { branch: string } }
-  /** Merges a branch into the current branch. The message is only used when Git makes a commit. With `conflict` the merge must stop halfway. */
-  | { merge: { branch: string; message?: string; conflict?: true } };
+  /** Merges a branch into the current branch. The message is only used when Git makes a commit. With `conflict` the merge must stop halfway. With `squash` the changes are only staged. */
+  | { merge: { branch: string; message?: string; conflict?: true; squash?: true } }
+  | { delete: string };
 
 export interface SubjectPicture {
   repository?: boolean;

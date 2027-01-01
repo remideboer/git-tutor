@@ -99,11 +99,12 @@ export const subject: Subject = {
     },
     branch: (name: string, box) => git(box, ["checkout", "-q", "-b", name]),
     switch: (name: string, box) => git(box, ["checkout", "-q", name]),
-    async merge(value: { branch: string; message?: string; conflict?: true }, box) {
-      await git(box, ["merge", ...(value.message ? ["-m", value.message] : ["--no-edit"]), value.branch]);
+    async merge(value: { branch: string; message?: string; conflict?: true; squash?: true }, box) {
+      await git(box, ["merge", ...(value.squash ? ["--squash"] : value.message ? ["-m", value.message] : ["--no-edit"]), value.branch]);
       const halfway = await fs.access(path.join(box.workFolder, ".git", "MERGE_HEAD")).then(() => true, () => false);
       if (halfway !== !!value.conflict) throw new Error(`Merging ${value.branch} should ${value.conflict ? "" : "not "}give a conflict`);
     },
+    delete: (name: string, box) => git(box, ["branch", "-D", name]),
     stage: (file: string, box) => git(box, ["add", "--", file]),
     commit: (message: string, box) => git(box, ["commit", "-q", "-m", message]),
     remote: (name: string, box) => git(box, ["init", "-q", "--bare", `../${SERVER_FOLDER}/${name}.git`]),

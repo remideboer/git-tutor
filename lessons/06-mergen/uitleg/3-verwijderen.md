@@ -12,4 +12,4 @@ De commits van `thee` horen nu ook bij `main`. De branch `thee` heb je niet meer
 
 Met `-d` niet. Is een branch nog niet samengevoegd? Dan stopt Git met de tekst `not fully merged`.
 
-Met de hoofdletter `-D` verwijdert Git de branch toch. Dan kun je commits kwijtraken. Gebruik `-D` daarom niet in deze lessen.
+Met de hoofdletter `-D` verwijdert Git de branch toch. Dan kun je commits kwijtraken. Gebruik `-D` daarom nu nog niet. Verderop in dit onderdeel staat wanneer `-D` wel nodig is.

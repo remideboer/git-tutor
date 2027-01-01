@@ -1,0 +1,89 @@
+id: uitleg-squash
+title: Zet het werk van een branch klaar als één wijziging
+learningGoals: [squash]
+newConcept: "`git merge --squash`"
+setup:
+  - init: true
+  - write: { path: menu.md, text: "Soep: 4 euro\n" }
+  - stage: menu.md
+  - commit: "feat: voeg menu toe"
+  - branch: ijs
+  - write: { path: ijs.md, text: "IJs: vanile\n" }
+  - stage: ijs.md
+  - commit: "feat: begin met ijs"
+  - write: { path: ijs.md, text: "IJs: vanille\n" }
+  - stage: ijs.md
+  - commit: "fix: herstel typefout"
+  - write: { path: ijs.md, text: "IJs: vanille\nPrijs: 3 euro\n" }
+  - stage: ijs.md
+  - commit: "feat: voeg prijs van ijs toe"
+  - switch: main
+do:
+  what: "Typ `git merge --squash ijs` en druk op Enter. Beantwoord de vraag."
+  where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`. De huidige branch is `main`."
+  result: "`ijs.md` staat in het vak staging area van de afbeelding. In het vak repository staat `main` nog bij dezelfde commit."
+example:
+  - text: "Updating 41c09ae..7be2d15\nFast-forward\nSquash commit -- not updating HEAD\n ijs.md | 2 ++\n 1 file changed, 2 insertions(+)\n create mode 100644 ijs.md\n"
+after: { working: [], staged: [ijs.md], branch: main, branches: { main: ["feat: voeg menu toe"], ijs: ["feat: voeg prijs van ijs toe", "fix: herstel typefout", "feat: begin met ijs", "feat: voeg menu toe"] } }
+check: { all: [{ branch: main }, { commitsOn: { branch: main, is: 1 } }, { fileStaged: ijs.md }] }
+ask:
+  text: "Heeft `main` nu een nieuwe commit?"
+  options:
+    - { text: "Ja, want `git merge` maakt altijd een commit.", feedback: "Kijk in het vak repository van de afbeelding. `main` staat nog bij `feat: voeg menu toe`." }
+    - { text: "Nee, `ijs.md` staat alleen klaar in de staging area.", correct: true, feedback: "Met `--squash` maak je de commit zelf. Zo bedenk je ook zelf het bericht." }
+needs:
+  - { state: { fileStaged: ijs.md }, text: "Typ eerst `git merge --squash ijs` in de terminal en druk op Enter. Klik daarna nog een keer op je antwoord." }
+diagnose:
+  - when: { not: { branch: main } }
+    text: "In het vak repository van de afbeelding wijst de pijl niet naar `main`. Typ eerst `git switch main`."
+  - when: { not: { commitsOn: { branch: main, is: 1 } } }
+    text: "`main` heeft al een nieuwe commit. Klik boven in dit scherm op Herstel oefenmap. Typ daarna alleen `git merge --squash ijs`."
+  - when: { not: { fileStaged: ijs.md } }
+    text: "In het vak staging area van de afbeelding staat `ijs.md` nog niet. Typ `git merge --squash ijs` in de terminal."
+success: "De wijzigingen van de drie commits staan samen klaar. `ijs` is hetzelfde gebleven."
+explainOutput:
+  - line: "Squash commit -- not updating HEAD"
+    meaning: "`HEAD` is hier de nieuwste commit van `main`. *Not updating* betekent: die verandert nog niet."
+  - line: " ijs.md | 2 ++"
+    meaning: "In `ijs.md` staan 2 nieuwe regels."
+help:
+  question: "Hoeveel commits horen wel bij `ijs`, maar niet bij `main`?"
+  look: "Lees in de opdracht de drie delen na `git`: `merge`, `--squash` en `ijs`. Tussen de delen staat een spatie."
+  hint: "`git merge` ken je al. Met `--squash` erachter zet Git de wijzigingen alleen klaar."
+  choice:
+    text: "Welk commando zet de wijzigingen van `ijs` klaar, zonder commit?"
+    options:
+      - { text: "`git merge ijs`", feedback: "Dan komen de drie commits van `ijs` ook bij `main`." }
+      - { text: "`git merge --squash ijs`", correct: true, feedback: "Typ `git merge --squash ijs` in de terminal." }
+      - { text: "`git add ijs`", feedback: "`git add` gebruik je voor een bestand. `ijs` is een branch." }
+  smallerStep: "Typ eerst alleen `git merge --squash` en een spatie. Typ daarachter `ijs`. Druk daarna op Enter."
+demo:
+  - command: git merge --squash ijs
+    explain: "`ijs.md` staat nu in het vak staging area van de afbeelding. Er is nog geen nieuwe commit."
+followUp:
+  title: Zet het werk van een branch met foto's klaar
+  setup:
+    - init: true
+    - write: { path: album.md, text: "Album: zomer\n" }
+    - stage: album.md
+    - commit: "feat: voeg album toe"
+    - branch: strand
+    - write: { path: strand.md, text: "Foto: zee\n" }
+    - stage: strand.md
+    - commit: "feat: begin met strand"
+    - write: { path: strand.md, text: "Foto: zee\nFoto: schelp\n" }
+    - stage: strand.md
+    - commit: "feat: voeg schelp toe"
+    - switch: main
+  steps:
+    - question:
+        text: "Je typt straks `git merge --squash strand`. Wat doet Git dan?"
+        options:
+          - { text: "Git zet de wijzigingen van `strand` klaar.", correct: true, feedback: "De commit maak je daarna zelf met `git commit`." }
+          - { text: "Git zet de twee commits van `strand` op `main`.", feedback: "Dat doet `git merge strand`, zonder `--squash`." }
+      do:
+        what: "De huidige branch is `main`. Zet alle wijzigingen van `strand` klaar. Maak nog geen commit."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+        result: "In het vak staging area van de afbeelding staat `strand.md`."
+      check: { all: [{ commitsOn: { branch: main, is: 1 } }, { fileStaged: strand.md }] }
+      hint: "Typ `git merge --squash strand`."
