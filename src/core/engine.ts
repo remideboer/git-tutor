@@ -19,6 +19,8 @@ export type Action =
   | { type: "goto"; phase: "practice" | "quiz" | "challenge" | "result"; index?: number }
   | { type: "answer"; option: number }
   | { type: "choice"; option: number }
+  /** Back from the reasons to the options. */
+  | { type: "reconsider" }
   | { type: "say"; text: string }
   | { type: "note"; text: string }
   /** A new secret was saved, or refused with a reason. */
@@ -56,6 +58,9 @@ const namesIn = (text: string) => [...new Set(text.toLowerCase().replace(/\.md\b
 const LAST_BLOCK = 3;
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+
+/** The reasons of each option as a question, once, because the screen compares questions. */
+const reasonQuestions = new WeakMap<Option, Question>();
 
 /** Drives one section. All rules about help, attempts and progress are here; the screens only show the result. */
 export class Engine {
@@ -234,6 +239,14 @@ export class Engine {
     return item.variants[(this.own.quiz[item.id]?.misses ?? 0) % item.variants.length]!;
   }
 
+  /** A choice without right or wrong has a second part: after the option come its reasons. */
+  asked(question: Question): Question {
+    const option = this.run.chosen === undefined ? undefined : question.options[this.run.chosen];
+    if (!option?.reasons) return question;
+    if (!reasonQuestions.has(option)) reasonQuestions.set(option, { text: T.whichReason, options: option.reasons, of: { question, option } });
+    return reasonQuestions.get(option)!;
+  }
+
   /** Two failed attempts: show the smaller step and point to the next help step. */
   get needsSmallerStep(): boolean { return this.run.failures >= 2; }
 
@@ -396,6 +409,7 @@ export class Engine {
         if (option) this.moment.feedback = this.feedback("choice", this.task!.help.choice, action.option);
         return;
       }
+      case "reconsider": delete run.chosen; return;
       case "answer": return this.answer(action.option);
       case "restore": return this.restore();
       case "again": return this.goTo(run.place, true);
@@ -483,6 +497,7 @@ export class Engine {
     await this.sandbox.build(steps);
     this.progress.folderOf = this.section.id;
     this.state = this.previousState = await this.sandbox.read();
+    delete this.run.chosen;
     delete this.run.notes;
     delete this.run.visited;
     delete this.run.ran;
@@ -575,9 +590,11 @@ export class Engine {
     const { run } = this;
     if (run.place.phase === "quiz") {
       const item = this.quizItem;
-      const question = item && this.quizVariant(item);
+      const question = item && this.asked(this.quizVariant(item));
       const option = question?.options[index];
       if (!item || !question || !option) return;
+      if (option.reasons) { run.chosen = index; return; }
+      delete run.chosen;
       const p = (this.own.quiz[item.id] ??= { correct: false, misses: 0 });
       this.moment.answered = { item, question };
       this.moment.feedback = { ...this.feedback("answer", question, index), returns: !option.correct };
@@ -595,12 +612,12 @@ export class Engine {
       return;
     }
     const step = this.followUpStep;
-    const question = run.mode === "questions" ? this.task?.questions[run.step] : run.mode === "do" ? this.task?.ask
+    const base = run.mode === "questions" ? this.task?.questions[run.step] : run.mode === "do" ? this.task?.ask
       : step?.ask && run.questionAnswered ? step.ask : step?.question;
-    const option = question?.options[index];
+    const question = base && this.asked(base), option = question?.options[index];
     if (!question || !option || (this.openNote && (run.mode === "do" || step?.note))) return;
     // The answer to the question before the action needs nothing. The answer after it needs the action.
-    const need = this.unmet(run.mode === "do" ? this.task?.needs : question === step?.ask ? step?.needs : undefined);
+    const need = this.unmet(run.mode === "do" ? this.task?.needs : base === step?.ask ? step?.needs : undefined);
     if (need) {
       this.countFailure();
       this.moment.need = need;
@@ -616,11 +633,13 @@ export class Engine {
         return;
       }
     }
+    if (option.reasons) { run.chosen = index; return; }
     this.moment.feedback = this.feedback("answer", question, index);
     if (!option.correct) {
       if (run.mode === "do") this.countFailure();
       return;
     }
+    delete run.chosen;
     if (run.mode === "questions") {
       if (++run.step >= this.task!.questions.length) this.complete();
     } else {
@@ -681,6 +700,7 @@ export class Engine {
   private toDemo(notice?: string): void {
     this.closeDialogue();
     this.useHelp(6);
+    delete this.run.chosen;
     Object.assign(this.run, { mode: "demo", step: 0, stuck: false, failures: 0, questionAnswered: false });
     this.moment.notice = notice;
   }

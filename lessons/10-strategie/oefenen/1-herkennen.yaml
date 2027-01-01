@@ -1,0 +1,83 @@
+id: oefenen-strategie-herkennen
+title: Herken de strategie van een webwinkel
+learningGoals: [herkennen]
+setup:
+  - init: true
+  - write: { path: winkel.md, text: "Winkel: Sok\n" }
+  - stage: winkel.md
+  - commit: "feat: voeg winkel toe"
+  - branch: develop
+  - write: { path: zoeken.md, text: "Zoeken: aan\n" }
+  - stage: zoeken.md
+  - commit: "feat: voeg zoeken toe"
+  - branch: kortingscode
+  - write: { path: korting.md, text: "Code: SOK10\n" }
+  - stage: korting.md
+  - commit: "feat: voeg korting toe"
+  - switch: main
+hide: [main, develop, kortingscode]
+do:
+  what: "Bekijk in de terminal welke branches er zijn. Beantwoord de vraag."
+  where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+  result: "In de terminal staan drie namen."
+after: { working: [], staged: [], branch: main, branches: { main: ["feat: voeg winkel toe"], develop: ["feat: voeg zoeken toe", "feat: voeg winkel toe"], kortingscode: ["feat: voeg korting toe", "feat: voeg zoeken toe", "feat: voeg winkel toe"] } }
+ask:
+  text: "Welke strategie gebruikt de webwinkel?"
+  options:
+    - { text: "Alles op `main`", feedback: "In de terminal staan drie namen. Er is dus meer dan alleen `main`." }
+    - { text: "Eén branch per taak", feedback: "Dat lijkt er op, want `kortingscode` is een taak. Kijk ook welke naam geen taak is." }
+    - { text: "Werken met `develop`", correct: true, feedback: "In de terminal staat de naam `develop`. `kortingscode` is een branch voor een taak." }
+needs:
+  - { ran: ["branch"], text: "Bekijk eerst de branches in de terminal. Klik daarna nog een keer op je antwoord." }
+diagnose: []
+success: "De webwinkel heeft `main`, `develop` en een branch voor een taak. Het team werkt dus met `develop`."
+help:
+  question: "Met welk commando zie je de namen van alle branches?"
+  look: "Kijk in de terminal naar de namen. Welke naam is geen taak?"
+  hint: "Bij elke strategie horen andere namen. Eén strategie heeft twee vaste branches."
+  choice:
+    text: "Welke twee vaste branches horen bij elkaar?"
+    options:
+      - { text: "`main` en `kortingscode`", feedback: "`kortingscode` is een taak. Die branch verdwijnt als de taak klaar is." }
+      - { text: "`main` en `develop`", correct: true, feedback: "Zoek nu de strategie met deze twee branches." }
+  smallerStep: "Typ alleen `git branch` en druk op Enter. Zoek daarna de naam `develop`."
+demo:
+  - command: "git branch"
+    explain: "Er staan drie namen: `develop`, `kortingscode` en `main`. Aan de naam `develop` zie je de strategie."
+followUp:
+  title: "Herken de strategie van een sportschool"
+  setup:
+    - init: true
+    - write: { path: lessen.md, text: "Les: spinning\n" }
+    - stage: lessen.md
+    - commit: "feat: voeg lessen toe"
+    - branch: inloggen
+    - write: { path: inlog.md, text: "Inloggen: pasje\n" }
+    - stage: inlog.md
+    - commit: "feat: voeg inloggen toe"
+    - switch: main
+    - branch: sauna
+    - write: { path: sauna.md, text: "Sauna: 18 uur\n" }
+    - stage: sauna.md
+    - commit: "feat: voeg sauna toe"
+    - switch: main
+  hide: [main, inloggen, sauna]
+  steps:
+    - question:
+        text: "Waaraan zie je welke strategie een team gebruikt?"
+        options:
+          - { text: "Aan de namen van de branches", correct: true, feedback: "De naam `develop` of een naam van een taak is een teken." }
+          - { text: "Aan het aantal bestanden", feedback: "Het aantal bestanden hangt af van het project." }
+      do:
+        what: "Bekijk welke branches de sportschool heeft. Beantwoord de vraag."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+        result: "In de terminal staan drie namen."
+      ask:
+        text: "Welke strategie gebruikt de sportschool?"
+        options:
+          - { text: "Eén branch per taak", correct: true, feedback: "`inloggen` en `sauna` zijn twee taken. De naam `develop` staat er niet." }
+          - { text: "Werken met `develop`", feedback: "De naam `develop` staat niet in de terminal." }
+          - { text: "Alles op `main`", feedback: "In de terminal staan ook `inloggen` en `sauna`." }
+      needs:
+        - { ran: ["branch"], text: "Bekijk eerst de branches in de terminal. Klik daarna nog een keer op je antwoord." }
+      hint: "Typ `git branch`. Is `develop` een van de namen?"

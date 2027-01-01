@@ -115,3 +115,15 @@ badges:
     icon: conversation
     author: Lorc
     tasks: [oefenen-review]
+  - id: met-spoed
+    title: Met spoed hersteld
+    description: "Deze badge krijg je als je een verkeerde tijd herstelt op `main` en op `develop`."
+    icon: first-aid-kit
+    author: Delapouite
+    tasks: [oefenen-spoed]
+  - id: goede-reden
+    title: Goede reden
+    description: "Deze badge krijg je als je een strategie kiest met een reden die past."
+    icon: crossroad
+    author: Delapouite
+    tasks: [oefenen-strategie-kiezen]

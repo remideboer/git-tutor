@@ -1,0 +1,85 @@
+# Elke vraag heeft minstens twee varianten. Na een gemist antwoord komt de volgende variant.
+# Bij een keuze zonder goed of fout heeft elke optie `reasons`. Het antwoord telt mee als de reden past.
+questions:
+  - id: quiz-strategie-herkennen
+    learningGoal: herkennen
+    variants:
+      - text: "Je typt `git branch` en ziet dit. Welke strategie gebruikt het team?"
+        output: "  develop\n  filter\n* main\n"
+        options:
+          - { text: "Alles op `main`", feedback: "In de terminal staan ook `develop` en `filter`." }
+          - { text: "Werken met `develop`", correct: true, feedback: "De naam `develop` is het teken. `filter` is een branch voor een taak." }
+          - { text: "Eén branch per taak", feedback: "`filter` is een taak. `develop` is geen taak, maar een vaste branch." }
+      - text: "Je typt `git branch` en ziet dit. Welke strategie gebruikt het team?"
+        output: "  betalen\n  donker-thema\n* main\n"
+        options:
+          - { text: "Eén branch per taak", correct: true, feedback: "`betalen` en `donker-thema` zijn twee taken. De naam `develop` staat er niet." }
+          - { text: "Werken met `develop`", feedback: "De naam `develop` staat niet in de terminal." }
+          - { text: "Alles op `main`", feedback: "In de terminal staan ook `betalen` en `donker-thema`." }
+  - id: quiz-branch-per-taak
+    learningGoal: taak
+    variants:
+      - text: "Een team werkt met één branch per taak. Jouw taak is klaar. Wat doe je met de branch?"
+        options:
+          - { text: "Ik voeg de branch samen met `main` en verwijder de branch.", correct: true, feedback: "Het werk staat dan op `main`. De naam van de branch is niet meer nodig." }
+          - { text: "Ik gebruik de branch ook voor mijn volgende taak.", feedback: "Een nieuwe taak krijgt een nieuwe branch, vanaf `main`." }
+          - { text: "Ik verwijder de branch meteen.", feedback: "Dan staat je werk nog niet op `main`. Voeg eerst samen." }
+      - text: "Een team werkt met één branch per taak. Taak `menu` is nog niet klaar. Jij begint aan taak `kaart`. Waar begint `kaart`?"
+        options:
+          - { text: "Bij `menu`", feedback: "Dan hoort werk dat niet klaar is ook bij `kaart`." }
+          - { text: "Bij `main`", correct: true, feedback: "Op `main` staat alleen werk dat klaar is. De twee taken blijven apart." }
+  - id: quiz-develop
+    learningGoal: develop
+    variants:
+      - text: "Een team werkt met `develop`. Op `main` staat een verkeerde prijs. Op `develop` staat werk dat nog niet klaar is. Waar begint de branch voor het herstel?"
+        options:
+          - { text: "Bij `develop`", feedback: "Dan komt het werk dat niet klaar is mee naar de gebruikers." }
+          - { text: "Bij `main`", correct: true, feedback: "Op `main` staat de versie van de gebruikers. Zet het herstel daarna ook op `develop`." }
+      - text: "Een team werkt met `develop`. Een verkeerde prijs is hersteld op `main`. Waarom voeg je het herstel ook samen met `develop`?"
+        options:
+          - { text: "Op `develop` staat de verkeerde prijs nog.", correct: true, feedback: "Het team werkt daar verder aan de volgende versie." }
+          - { text: "Dan krijgen de gebruikers het herstel sneller.", feedback: "De gebruikers hebben de versie op `main`. Daar staat het herstel al." }
+          - { text: "Dan wordt `develop` verwijderd.", feedback: "Samenvoegen verwijdert geen branch. `develop` is een vaste branch." }
+  - id: quiz-strategie-kiezen
+    learningGoal: kiezen
+    variants:
+      - text: "Drie studenten maken een website voor een vereniging. Zij werken tegelijk aan verschillende taken. Elke week komt er iets nieuws online. Welke strategie kies jij?"
+        options:
+          - text: "Alles op `main`"
+            fit: less
+            feedback: "Met drie mensen tegelijk staat op `main` snel iets dat niet klaar is."
+            reasons:
+              - { text: "Er is maar één maker.", feedback: "In de vraag staat: Drie studenten maken een website." }
+              - { text: "Nieuw werk staat heel snel op `main`.", correct: true, feedback: "Elke week komt er iets nieuws online. Snel is hier een voordeel." }
+          - text: "Eén branch per taak"
+            fit: more
+            feedback: "Elke taak komt op `main` als die taak klaar is."
+            reasons:
+              - { text: "Taken die niet klaar zijn, staan dan niet online.", correct: true, feedback: "De taken staan apart tot ze klaar zijn." }
+              - { text: "Er komt één keer per jaar iets nieuws online.", feedback: "In de vraag staat: Elke week komt er iets nieuws online." }
+          - text: "Werken met `develop`"
+            fit: less
+            feedback: "Elke week twee keer samenvoegen is extra werk voor een klein team."
+            reasons:
+              - { text: "De website verandert bijna nooit.", feedback: "In de vraag staat: Elke week komt er iets nieuws online." }
+              - { text: "De studenten kunnen alles eerst samen controleren op `develop`.", correct: true, feedback: "Zo zien zij of de taken samen werken." }
+      - text: "Een bedrijf maakt een programma voor scholen. De scholen krijgen elk jaar in de zomer een nieuwe versie. Een probleem moet tussendoor snel opgelost worden. Welke strategie kies jij?"
+        options:
+          - text: "Werken met `develop`"
+            fit: more
+            feedback: "Op `main` staat de versie van dit jaar. Op `develop` staat de versie van volgend jaar."
+            reasons:
+              - { text: "Een probleem kan opgelost worden zonder het werk voor volgend jaar.", correct: true, feedback: "Het herstel begint bij `main`." }
+              - { text: "De scholen krijgen elke dag een nieuwe versie.", feedback: "In de vraag staat: elk jaar in de zomer een nieuwe versie." }
+          - text: "Eén branch per taak"
+            fit: less
+            feedback: "Werk voor volgend jaar komt dan al op `main`. De versie van de scholen staat niet op een vaste branch."
+            reasons:
+              - { text: "Elke taak staat apart tot die taak klaar is.", correct: true, feedback: "Dat is een voordeel. Je hebt daarna nog een afspraak nodig over de versie van dit jaar." }
+              - { text: "Problemen oplossen is hier niet nodig.", feedback: "In de vraag staat: Een probleem moet tussendoor snel opgelost worden." }
+          - text: "Alles op `main`"
+            fit: less
+            feedback: "Al het werk voor volgend jaar staat dan op `main`. Een probleem van dit jaar is dan lastig op te lossen."
+            reasons:
+              - { text: "Het bedrijf heeft geen gebruikers.", feedback: "In de vraag staat dat scholen het programma gebruiken." }
+              - { text: "Er zijn weinig afspraken nodig.", correct: true, feedback: "Alles staat op één branch. Dat is makkelijk te onthouden." }

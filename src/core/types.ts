@@ -14,9 +14,17 @@ export type State = BaseState & SubjectState;
 /** One command that the student ran. `messages` holds what identifies an error. */
 export interface Command { program: string; verb: string; args: string[]; exit: number; messages: string[] }
 
-export interface Option { text: string; correct?: boolean; feedback: string }
+export interface Option {
+  text: string; correct?: boolean; feedback: string;
+  /** A choice without right or wrong: how well it fits the situation, and the reasons to choose from. One or more reasons are `correct`: they fit the situation. */
+  fit?: "more" | "less"; reasons?: Option[];
+}
 /** `output` is text from the terminal that belongs to the question. */
-export interface Question { text: string; output?: string; options: Option[] }
+export interface Question {
+  text: string; output?: string; options: Option[];
+  /** Only for the reasons of a choice: the question and the option that the student chose. */
+  of?: { question: Question; option: Option };
+}
 
 /** One object holds exactly one key. */
 export type Check =
@@ -270,6 +278,8 @@ export interface Run {
   questionAnswered: boolean;
   /** The question after a follow-up action is answered. */
   confirmed?: boolean;
+  /** The option that the student chose in a question with reasons. The reason is still open. */
+  chosen?: number;
   /** The saved notes of this step: texts from the lesson, not what the student typed. */
   notes?: string[];
   /** Folders that were the current folder in this step. */

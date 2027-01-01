@@ -181,13 +181,39 @@ export const cases: Cases = {
     incorrect: ["git restore dieren.md", "git reset --hard {hash2}"],
     alternative: ["git reset --mixed HEAD~1", "git revert --no-edit HEAD", "git push", "git restore dieren.md"],
   },
+  "uitleg-strategie": { incorrect: ["wrong answer"], alternative: ["git branch -v", "right answer"] },
+  "uitleg-per-taak": { incorrect: ["git switch cursus"], alternative: ["git checkout -b cursus"] },
+  "uitleg-develop": { incorrect: ["git switch develop"], alternative: ["git branch develop", "git switch develop"] },
+  "uitleg-uitbrengen": { incorrect: ["git switch develop", "git merge main"], alternative: ['git merge --no-ff develop -m "feat: nieuwe versie"'] },
+  "uitleg-spoed": { incorrect: ["git switch main", 'git merge develop -m "feat: alles"'], alternative: ["git merge main"] },
+  "uitleg-strategie-kiezen": { incorrect: ["wrong answer"], alternative: ["wrong answer", "right answer"] },
+  "oefenen-strategie-herkennen": { incorrect: ["wrong answer"], alternative: ["git branch -v", "right answer"] },
+  "oefenen-nieuwe-taak": { incorrect: ["git switch -c pauze", "edit schema.md: Pauze: 10 uur", 'git commit -am "feat: pauze"'], alternative: ["git switch -c pauze main", "edit schema.md: Pauze: 10 uur", 'git commit -am "feat: pauze"'] },
+  "oefenen-taak-klaar": { incorrect: ["git merge quiz"], alternative: ["git checkout main", 'git merge --no-ff quiz -m "feat: quiz"', "git branch -d quiz"] },
+  "oefenen-naar-develop": {
+    incorrect: ["git switch -c fiets", "edit tarief.md: Fiets: 2 euro", 'git commit -am "feat: fiets"'],
+    alternative: ["git switch -c fiets develop", "edit tarief.md: Fiets: 2 euro", 'git commit -am "feat: fiets"', "git switch develop", "git merge --no-ff fiets"],
+  },
+  "oefenen-spoed": {
+    incorrect: ["git switch -c spoed", "write tijden.md: Open: 9 uur\\n", 'git commit -am "fix: tijd"', "git switch main", "git merge spoed"],
+    alternative: ["git switch -c spoed main", "write tijden.md: Open: 9 uur\\n", 'git commit -am "fix: tijd"', "git switch develop", "git merge spoed", "git switch main", "git merge spoed"],
+  },
+  "oefenen-strategie-kiezen": { incorrect: ["wrong answer"], alternative: ["wrong answer", "right answer"] },
+  "challenge-reisbureau": {
+    incorrect: ["git switch main", "git switch -c prijs", "write reizen.md: Reis: Rome\\nPrijs: 190 euro\\n", 'git commit -am "fix: prijs"', "git switch main", "git merge prijs"],
+    alternative: ["git switch -c prijs main", "write reizen.md: Reis: Rome\\nPrijs: 190 euro\\n", 'git commit -am "fix: prijs"', "git switch main", "git merge prijs", "git switch develop", "git merge main"],
+  },
+  "challenge-muziekschool": {
+    incorrect: ["git switch main", "git merge huur"],
+    alternative: ["git checkout develop", "git merge --no-ff drumles", "git branch -d drumles", "git checkout main", "git merge --no-ff develop"],
+  },
 };
 
 export const exceptions = {
   /** The folder check in Basis is done in the Explorer, which the extension cannot see. Reading a file in the editor leaves no trace either. */
-  answerWithoutAction: ["uitleg-git-map", "uitleg-conflict-lezen"],
+  answerWithoutAction: ["uitleg-git-map", "uitleg-conflict-lezen", "uitleg-strategie-kiezen", "oefenen-strategie-kiezen"],
   /** The text of these steps says which commit or which change was added. */
-  freshStart: ["uitleg-feat", "uitleg-fix", "uitleg-docs", "uitleg-apart", "uitleg-push", "uitleg-fetch", "uitleg-merge-stoppen", "uitleg-restore-staged", "uitleg-revert", "uitleg-reset-soft", "uitleg-reset-mixed", "uitleg-reset-hard", "uitleg-gedeelde-commit"],
+  freshStart: ["uitleg-feat", "uitleg-fix", "uitleg-docs", "uitleg-apart", "uitleg-push", "uitleg-fetch", "uitleg-merge-stoppen", "uitleg-restore-staged", "uitleg-revert", "uitleg-reset-soft", "uitleg-reset-mixed", "uitleg-reset-hard", "uitleg-gedeelde-commit", "uitleg-develop", "uitleg-uitbrengen", "uitleg-spoed", "uitleg-strategie-kiezen"],
 };
 
 /** Hashes, the branch name, dates, sizes and paths differ per computer. */
@@ -223,7 +249,7 @@ export function checkAfter(s: Student, task: Task): void {
   const free = (list: Record<string, string[]> = {}) => Object.entries(list).map(([name, commits]) => [name, commits.length, commits.slice(1)]).sort();
   assert.deepEqual(free(s.engine.now.branches), free(after.branches));
   assert.deepEqual([s.engine.now.conflicts ?? [], !!s.engine.now.merging], [after.conflicts ?? [], !!after.merging]);
-  if (["mergen", "conflicten"].includes(s.engine.section.id)) assert.deepEqual(shape(s.engine.now), shape(after), "picture shows the right circles and lines");
+  if (["mergen", "conflicten", "strategie"].includes(s.engine.section.id)) assert.deepEqual(shape(s.engine.now), shape(after), "picture shows the right circles and lines");
 }
 
 /** The picture without the messages: which row is in which lane, which names are there and how many commits it builds on. */
@@ -259,7 +285,7 @@ export async function solveFollowUp(s: Student, task: Task, index: number): Prom
     else await s.type(engine.state!.branches!.list.some((b) => b.name === to) ? `git switch ${to}` : `git switch -c ${to}`);
     return;
   }
-  if (["conflicten", "herstellen"].includes(s.engine.section.id)) {
+  if (["conflicten", "herstellen", "strategie"].includes(s.engine.section.id)) {
     // The hint names the commands. The check names the lines that stay in the file.
     const wanted = [...all.replace(/\{"not":(?:\{[^{}]*\{[^{}]*\}\}|\{"any":\[.*?\]\})\}/g, "").matchAll(/"text":"([^"]+)"/g)].map((m) => `${m[1]}\n`);
     if (step.do.openFile) await s.replace(step.do.openFile, wanted.join(""));

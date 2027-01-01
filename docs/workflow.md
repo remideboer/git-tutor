@@ -8,6 +8,9 @@
 6. **Every norm from the feedback** goes into the texts of all sections, and into `docs/` (see "Feedback becomes a rule" in `CLAUDE.md`).
 7. **The other sections**, one at a time, with section 1 as the model.
 
+A new section can also come between two others: add one line in `lessons/onderdelen.yaml`. Saved progress stays, because it follows the ids.
+The numbers, the names of the folders and the codes of the review page do shift, so check the texts that name a number.
+
 Ask a question when a choice changes the didactics or the architecture. Make small choices yourself and report them briefly.
 Before a section with a review by somebody else: ask who reviews, a fellow student, the teacher or a prepared review.
 

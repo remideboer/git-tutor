@@ -63,6 +63,12 @@ Every learning goal needs a quiz question, a practice task and a place in every 
 | `questions` | Challenge only: 3 questions about why. May use values such as `{files}` that the subject offers (`placeholders`) |
 
 A question has a `text`, optionally an `output` (terminal text that belongs to it), and `options` with `text`, `feedback` and once `correct: true`.
+
+A choice without right or wrong, such as a strategy, is a question in two parts. It can stand in `ask`, `questions` and the quiz.
+Each option has `fit: more` or `fit: less`, its `feedback`, and `reasons`: at least two, each with `text` and `feedback`, and `correct: true` when the
+reason fits the situation. The student picks an option and then a reason. The answer counts when the reason fits, also with `fit: less`. Only then the
+screen shows how well the option fits. At least one option has `fit: more`. Let a reason that does not fit contradict a fact that the student can read.
+
 Text after `## Meer weten` in a Markdown file can be opened by the student. In `uitleg/`, each `setup` equals the end state of the previous step.
 A step that needs another start says in its text what was added, and stands in `freshStart` in `test/cases.ts`. A test checks this for every section.
 
@@ -71,6 +77,8 @@ A step that needs another start says in its text what was added, and stands in `
 - Boxes: `after: { boxes: { input: [lijst.md], output: [] } }`. The keys are the ids of the zones. `missing: [output]` marks a box that does not exist yet.
 - Folder tree: `after: { here: foto, tree: [foto/, foto/strand.md] }`. A folder ends with `/`. `here` is the current folder; `"."` is `oefenmap`.
 - A subject can add fields for its own drawing.
+- The student must be able to read every text in a picture. A long text in a box goes on below. Keep a name in a folder tree at 17 characters or less,
+  and a line in `compare` at 26 or less. A test finds what is cut off. A drawing of your own needs room for the longest text.
 
 ## A section on a website
 

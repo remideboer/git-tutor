@@ -11,4 +11,5 @@ sections:
   - { id: conflicten, title: Merge conflicten oplossen, folder: 07-conflicten }
   - { id: herstellen, title: Wijzigingen herstellen, folder: 08-herstellen }
   - { id: gitlab, title: GitLab, folder: 09-gitlab }
+  - { id: strategie, title: Branchingstrategieën, folder: 10-strategie }
   - { id: eindopdracht, title: Eindopdracht }

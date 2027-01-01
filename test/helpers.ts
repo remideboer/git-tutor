@@ -9,7 +9,7 @@ import type { ProgressStore } from "../src/core/progress.ts";
 import { Sandbox, splitCommand } from "../src/core/sandbox.ts";
 import type { TutorModel } from "../src/core/socratic.ts";
 import { toCommand } from "../src/core/explain.ts";
-import type { Course, Need, Progress } from "../src/core/types.ts";
+import type { Course, Need, Progress, Question } from "../src/core/types.ts";
 import { config } from "../src/subject/config.ts";
 import { subject } from "../src/subject/index.ts";
 import { reachState } from "./cases.ts";
@@ -152,14 +152,23 @@ export class Student {
     const question = engine.run.place.phase === "quiz" ? engine.quizVariant(engine.quizItem!)
       : engine.run.mode === "questions" ? engine.task!.questions[engine.run.step]!
       : engine.run.mode === "do" ? engine.task!.ask! : this.followUpQuestion;
-    return engine.dispatch({ type: "answer", option: question.options.findIndex((o) => o.correct) });
+    return this.answer(question, true);
   }
 
   answerWrong(): Promise<void> {
     const { engine } = this;
     const question = engine.run.place.phase === "quiz" ? engine.quizVariant(engine.quizItem!)
       : engine.run.mode === "do" ? engine.task!.ask! : this.followUpQuestion;
-    return engine.dispatch({ type: "answer", option: question.options.findIndex((o) => !o.correct) });
+    return this.answer(question, false);
+  }
+
+  /** A choice has two parts: the option that fits best, and then a reason. */
+  private async answer(question: Question, right: boolean): Promise<void> {
+    const { engine } = this, pick = (q: Question) => engine.dispatch({ type: "answer", option: q.options.findIndex((o) => !!o.correct === right) });
+    if (!question.options[0]!.reasons) return pick(question);
+    if (engine.asked(question) === question) await engine.dispatch({ type: "answer", option: question.options.findIndex((o) => o.fit === "more") });
+    const reasons = engine.asked(question);
+    if (reasons !== question) await pick(reasons);
   }
 
   async getStuck(): Promise<void> {

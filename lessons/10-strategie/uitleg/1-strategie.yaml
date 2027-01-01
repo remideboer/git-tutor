@@ -1,0 +1,72 @@
+id: uitleg-strategie
+title: Bekijk de afspraak van een klimhal
+learningGoals: [herkennen]
+newConcept: "een branchingstrategie"
+setup:
+  - init: true
+  - write: { path: routes.md, text: "Route: blauw\n" }
+  - stage: routes.md
+  - commit: "feat: voeg routes toe"
+  - write: { path: prijzen.md, text: "Entree: 12 euro\n" }
+  - stage: prijzen.md
+  - commit: "feat: voeg prijzen toe"
+do:
+  what: "Typ `git branch` en druk op Enter. Beantwoord de vraag."
+  where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+  result: "In de terminal staat de naam van elke branch."
+example:
+  - text: "* main\n"
+after: { working: [], staged: [], branch: main, branches: { main: ["feat: voeg prijzen toe", "feat: voeg routes toe"] } }
+ask:
+  text: "Welke afspraak past bij wat er in de terminal staat?"
+  options:
+    - { text: "Elke commit komt meteen op `main`.", correct: true, feedback: "In de terminal staat maar één naam: `main`. Er is geen andere branch voor nieuw werk." }
+    - { text: "Nieuw werk staat eerst op een andere branch.", feedback: "Dan staat er bij nieuw werk een tweede naam in de terminal. Er staat nu alleen `main`." }
+needs:
+  - { ran: ["branch", "status"], text: "Typ eerst `git branch` in de terminal en druk op Enter. Klik daarna nog een keer op je antwoord." }
+diagnose: []
+success: "Er is één branch: `main`. De strategie van de klimhal heet in deze les: alles op `main`."
+explainOutput:
+  - line: "* main"
+    meaning: "Er staat één naam. Er is dus één branch. Het sterretje `*` staat voor de huidige branch."
+help:
+  question: "Met welk commando zie je alle branches?"
+  look: "Kijk in de terminal onder `git branch`. Hoeveel namen staan er?"
+  hint: "Er is één branch. Op welke branch kan een nieuwe commit dan komen?"
+  choice:
+    text: "Wat betekent het als er maar één naam staat?"
+    options:
+      - { text: "Er is maar één branch.", correct: true, feedback: "Elke commit komt dan op die branch." }
+      - { text: "Er is maar één commit.", feedback: "Commits zie je met `git log`. `git branch` laat branches zien." }
+  smallerStep: "Typ alleen `git branch` en druk op Enter. Tel daarna de namen in de terminal."
+demo:
+  - command: "git branch"
+    explain: "In de terminal staat één naam: `main`. Nieuw werk komt dus op `main`."
+followUp:
+  title: "Bekijk de afspraak van een bieb"
+  setup:
+    - init: true
+    - write: { path: boeken.md, text: "Boek: Dracula\n" }
+    - stage: boeken.md
+    - commit: "feat: voeg boeken toe"
+    - write: { path: plank.md, text: "Plank: 3\n" }
+    - stage: plank.md
+    - commit: "feat: voeg plank toe"
+  steps:
+    - question:
+        text: "Waarom heeft een team afspraken over branches nodig?"
+        options:
+          - { text: "Dan weet iedereen waar nieuw werk moet komen.", correct: true, feedback: "Zo komt werk dat niet klaar is niet op de verkeerde branch." }
+          - { text: "Git werkt alleen met een afspraak.", feedback: "Git werkt ook zonder afspraak. De afspraak is voor de mensen in het team." }
+      do:
+        what: "Bekijk welke branches de bieb heeft. Beantwoord de vraag."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+        result: "In de terminal staat de naam van elke branch."
+      ask:
+        text: "Waar komt nieuw werk in dit project?"
+        options:
+          - { text: "Op een branch `develop`", feedback: "De naam `develop` staat niet in de terminal." }
+          - { text: "Meteen op `main`", correct: true, feedback: "In de terminal staat alleen `main`." }
+      needs:
+        - { ran: ["branch", "status"], text: "Bekijk eerst de branches in de terminal. Klik daarna nog een keer op je antwoord." }
+      hint: "Typ `git branch`. Tel de namen."

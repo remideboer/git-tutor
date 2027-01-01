@@ -1,0 +1,89 @@
+id: uitleg-spoed
+title: Zet een herstel ook op develop
+learningGoals: [develop]
+newConcept: "een herstel op twee branches"
+setup:
+  - init: true
+  - write: { path: routes.md, text: "Route: blauw\n" }
+  - stage: routes.md
+  - commit: "feat: voeg routes toe"
+  - write: { path: prijzen.md, text: "Entree: 12 euro\n" }
+  - stage: prijzen.md
+  - commit: "feat: voeg prijzen toe"
+  - write: { path: cursus.md, text: "Cursus: beginners\n" }
+  - stage: cursus.md
+  - commit: "feat: voeg cursus toe"
+  - write: { path: wedstrijd.md, text: "Wedstrijd: mei\n" }
+  - stage: wedstrijd.md
+  - commit: "feat: voeg wedstrijd toe"
+  - branch: develop
+  - write: { path: kamp.md, text: "Kamp: week\n" }
+  - stage: kamp.md
+  - commit: "feat: voeg kamp toe"
+  - switch: main
+  - write: { path: prijzen.md, text: "Entree: 14 euro\n" }
+  - stage: prijzen.md
+  - commit: "fix: herstel entree"
+  - switch: develop
+do:
+  what: "Typ `git merge main -m \"fix: neem entree over\"` en druk op Enter."
+  where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`. De huidige branch is `develop`."
+  result: "In het vak repository van de afbeelding staat bij `develop` een nieuwe commit: `fix: neem entree over`."
+example:
+  - text: "Merge made by the 'ort' strategy.\n prijzen.md | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)\n"
+after: { working: [], staged: [], branch: develop, branches: { main: ["fix: herstel entree", "feat: voeg wedstrijd toe", "feat: voeg cursus toe", "feat: voeg prijzen toe", "feat: voeg routes toe"], develop: ["fix: neem entree over", "fix: herstel entree", "feat: voeg kamp toe", "feat: voeg wedstrijd toe", "feat: voeg cursus toe", "feat: voeg prijzen toe", "feat: voeg routes toe"] }, parents: {"fix: neem entree over": ["feat: voeg kamp toe", "fix: herstel entree"], "fix: herstel entree": ["feat: voeg wedstrijd toe"]} }
+check: { all: [{ branch: develop }, { merged: { branch: main, into: develop } }, { commitsOn: { branch: main, is: 5 } }] }
+diagnose:
+  - when: { commitsOn: { branch: main, min: 6 } }
+    text: "Op `main` staat nu ook `feat: voeg kamp toe`. Dat werk is nog niet klaar. Klik boven in dit scherm op Herstel oefenmap en begin opnieuw."
+  - when: { not: { merged: { branch: main, into: develop } } }
+    text: "De commit `fix: herstel entree` hoort nog niet bij `develop`. Typ `git merge main -m \"fix: neem entree over\"` in de terminal."
+  - when: { not: { branch: develop } }
+    text: "In het vak repository van de afbeelding wijst de pijl niet naar `develop`. Typ `git switch develop`."
+success: "De commit `fix: herstel entree` hoort nu bij `main` en bij `develop`. `kamp.md` staat nog alleen op `develop`."
+explainOutput:
+  - line: "Merge made by the 'ort' strategy."
+    meaning: "Er is een merge-commit gemaakt op `develop`. Bij jou kan er `recursive` staan."
+  - line: " prijzen.md | 2 +-"
+    meaning: "In `prijzen.md` is een regel veranderd. De `+` staat voor de nieuwe regel, de `-` voor de oude regel."
+help:
+  question: "Op welke branch staat de goede prijs? Welke branch mist de goede prijs nog?"
+  look: "Kijk in het vak repository van de afbeelding. Bij welke branch staat `fix: herstel entree`?"
+  hint: "De huidige branch is `develop`. Die branch krijgt de commits. De commits komen van `main`."
+  choice:
+    text: "Welk commando zet de commit van `main` ook op `develop`?"
+    options:
+      - { text: "`git merge main -m \"fix: neem entree over\"`", correct: true, feedback: "Typ dit commando in de terminal." }
+      - { text: "`git merge develop -m \"fix: neem entree over\"`", feedback: "`develop` is al de huidige branch. De commit komt van `main`." }
+  smallerStep: "Typ eerst alleen `git branch`. Controleer of het sterretje `*` voor `develop` staat."
+demo:
+  - command: "git merge main -m \"fix: neem entree over\""
+    explain: "Bij `develop` staat nu `fix: neem entree over`. In `prijzen.md` op `develop` staat nu ook 14 euro."
+followUp:
+  title: "Zet het herstel van een menu ook op develop"
+  setup:
+    - init: true
+    - write: { path: menu.md, text: "Pizza: 7 euro\n" }
+    - stage: menu.md
+    - commit: "feat: voeg menu toe"
+    - branch: develop
+    - write: { path: dessert.md, text: "IJs: 3 euro\n" }
+    - stage: dessert.md
+    - commit: "feat: voeg dessert toe"
+    - switch: main
+    - write: { path: menu.md, text: "Pizza: 9 euro\n" }
+    - stage: menu.md
+    - commit: "fix: herstel pizza"
+    - switch: develop
+  steps:
+    - question:
+        text: "Op `main` is een verkeerde prijs hersteld. Waarom zet je dat herstel ook op `develop`?"
+        options:
+          - { text: "Anders staat op `develop` nog de verkeerde prijs.", correct: true, feedback: "Het team werkt op `develop` verder aan de volgende versie." }
+          - { text: "Anders verdwijnt de commit van `main`.", feedback: "De commit blijft op `main` staan. Het gaat om de regel op `develop`." }
+      do:
+        what: "Voeg `main` samen met `develop`. Gebruik `-m` met een eigen bericht. Begin het bericht met een type."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`. De huidige branch is `develop`."
+        result: "In het vak repository van de afbeelding staat jouw merge-commit bij `develop`."
+      check: { all: [{ branch: develop }, { merged: { branch: main, into: develop } }] }
+      hint: "Typ `git merge main -m \"fix: neem pizza over\"`."

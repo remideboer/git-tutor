@@ -1,0 +1,92 @@
+id: oefenen-strategie-kiezen
+title: Kies een strategie voor een ziekenhuis
+learningGoals: [kiezen]
+setup:
+  - init: true
+  - write: { path: klant.md, text: "# App voor een ziekenhuis\n\n- Het team heeft 12 mensen.\n- Het ziekenhuis krijgt 2 keer per jaar een nieuwe versie.\n- Het ziekenhuis test elke versie eerst 3 weken.\n- Een probleem in de app moet dezelfde dag opgelost zijn.\n" }
+  - stage: klant.md
+  - commit: "docs: beschrijf klant"
+do:
+  what: "Open `klant.md` met de knop hieronder. Lees de vier regels. Beantwoord de vraag."
+  where: "`klant.md` opent in de editor. De vraag staat onder deze opdracht."
+  result: "Na je keuze staan hier redenen. Kies ook een reden."
+  openFile: klant.md
+after: { working: [], staged: [], branch: main, branches: { main: ["docs: beschrijf klant"] } }
+ask:
+  text: "Welke strategie kies jij voor de app van het ziekenhuis?"
+  options:
+    - text: "Alles op `main`"
+      fit: less
+      feedback: "Het team heeft 12 mensen. Werk dat niet klaar is, staat dan op `main`. Een probleem snel oplossen is dan lastig."
+      reasons:
+        - { text: "Het ziekenhuis krijgt elke dag een nieuwe versie.", feedback: "In `klant.md` staat: 2 keer per jaar een nieuwe versie." }
+        - { text: "Alle 12 mensen werken steeds met het nieuwste werk.", correct: true, feedback: "Iedereen ziet snel wat de anderen doen. Dat is een voordeel van deze strategie." }
+    - text: "Eén branch per taak"
+      fit: less
+      feedback: "Werk dat klaar is, komt meteen op `main`. De versie van het ziekenhuis staat dan niet op een vaste branch."
+      reasons:
+        - { text: "De taken van 12 mensen staan dan apart van elkaar.", correct: true, feedback: "Zo zit niemand in het werk van een ander." }
+        - { text: "Het team heeft maar één taak.", feedback: "In `klant.md` staat: Het team heeft 12 mensen. Zij hebben meer dan één taak." }
+    - text: "Werken met `develop`"
+      fit: more
+      feedback: "Op `main` staat de versie van het ziekenhuis. Het team werkt op `develop` aan de volgende versie."
+      reasons:
+        - { text: "Een probleem kan opgelost worden op `main`, terwijl de volgende versie nog niet klaar is.", correct: true, feedback: "De oplossing begint bij `main`. Het werk op `develop` hoeft dus niet klaar te zijn." }
+        - { text: "Het team is klein en wil weinig branches.", feedback: "In `klant.md` staat: Het team heeft 12 mensen." }
+diagnose: []
+success: "Je hebt een strategie gekozen en een reden gegeven. De reden past bij wat er in `klant.md` staat."
+help:
+  question: "Hoe vaak krijgt het ziekenhuis een nieuwe versie? Wat gebeurt er in de tijd daartussen?"
+  look: "Kijk in `klant.md` naar de regel over een probleem in de app. Hoe snel moet de oplossing er zijn?"
+  hint: "Het team werkt maanden aan de volgende versie. Intussen moet het team ook de versie van nu kunnen veranderen."
+  choice:
+    text: "Hoeveel versies heeft het team tegelijk nodig?"
+    options:
+      - { text: "Eén: alleen de nieuwste", feedback: "Het ziekenhuis gebruikt een versie. Het team werkt intussen al aan de volgende." }
+      - { text: "Twee: de versie van nu en de volgende versie", correct: true, feedback: "Welke strategie heeft voor elke versie een eigen branch?" }
+  smallerStep: "Lees eerst alleen de regel over 2 keer per jaar in `klant.md`. Bedenk waar het nieuwe werk tot die dag kan staan."
+demo:
+  - explain: "In `klant.md` staat: 2 keer per jaar een nieuwe versie. Nieuw werk staat dus maanden klaar."
+  - explain: "In `klant.md` staat ook: een probleem moet dezelfde dag opgelost zijn. Het team moet de versie van nu dus los kunnen veranderen."
+  - explain: "Met `main` en `develop` heeft elke versie een eigen branch. Daarom past werken met `develop` hier goed."
+followUp:
+  title: "Kies een strategie voor een nieuwssite"
+  setup:
+    - init: true
+    - write: { path: nieuws.md, text: "Nieuws: storm\n" }
+    - stage: nieuws.md
+    - commit: "feat: voeg nieuws toe"
+  steps:
+    - question:
+        text: "Een ander team kiest een andere strategie dan jij. Wat weet je dan?"
+        options:
+          - { text: "Dat team maakt een verkeerde keuze.", feedback: "Een ander team heeft een andere situatie. Vraag naar de reden." }
+          - { text: "Dat team kan een goede reden hebben.", correct: true, feedback: "De situatie van een team bepaalt wat past." }
+      do:
+        what: "Een nieuwssite heeft 5 makers. Zij werken tegelijk aan verschillende taken. De site krijgt elke dag iets nieuws. Bekijk welke branches er nu zijn. Beantwoord daarna de vraag."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+        result: "In de terminal staat de naam van elke branch."
+      ask:
+        text: "Welke strategie kies jij voor de nieuwssite?"
+        options:
+          - text: "Werken met `develop`"
+            fit: less
+            feedback: "Elke dag `develop` samenvoegen met `main` is extra werk."
+            reasons:
+              - { text: "De site krijgt maar 2 keer per jaar iets nieuws.", feedback: "In de opdracht staat: De site krijgt elke dag iets nieuws." }
+              - { text: "Het team kan de taken eerst samen controleren.", correct: true, feedback: "Op `develop` staan de taken bij elkaar, voordat ze op `main` komen." }
+          - text: "Eén branch per taak"
+            fit: more
+            feedback: "Elke taak kan naar `main` op de dag dat die taak klaar is."
+            reasons:
+              - { text: "Een taak die klaar is, hoeft niet te wachten op andere taken.", correct: true, feedback: "De site krijgt elke dag iets nieuws. Elke taak heeft een eigen branch." }
+              - { text: "Er is maar één maker.", feedback: "In de opdracht staat: Een nieuwssite heeft 5 makers." }
+          - text: "Alles op `main`"
+            fit: less
+            feedback: "Met 5 makers staat op `main` snel iets dat niet klaar is."
+            reasons:
+              - { text: "Nieuw werk staat heel snel op `main`.", correct: true, feedback: "De site krijgt elke dag iets nieuws. Snel is hier dus een voordeel." }
+              - { text: "De makers werken nooit tegelijk.", feedback: "In de opdracht staat: Zij werken tegelijk aan verschillende taken." }
+      needs:
+        - { ran: ["branch", "status"], text: "Bekijk eerst de branches in de terminal. Klik daarna nog een keer op je antwoord." }
+      hint: "Typ `git branch`. Lees daarna in de opdracht hoe vaak de site iets nieuws krijgt."

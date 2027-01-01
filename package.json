@@ -2,7 +2,7 @@
   "name": "git-tutor",
   "displayName": "Leren werken met Git en GitLab",
   "description": "Leer Git en GitLab door te doen, in een veilige oefenmap.",
-  "version": "0.13.0",
+  "version": "0.14.0",
   "publisher": "git-tutor",
   "icon": "media/icon.png",
   "private": true,

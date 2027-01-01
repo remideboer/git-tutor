@@ -1,0 +1,62 @@
+id: uitleg-develop
+title: Maak de branch develop
+learningGoals: [develop]
+newConcept: "de branch `develop`"
+setup:
+  - init: true
+  - write: { path: routes.md, text: "Route: blauw\n" }
+  - stage: routes.md
+  - commit: "feat: voeg routes toe"
+  - write: { path: prijzen.md, text: "Entree: 12 euro\n" }
+  - stage: prijzen.md
+  - commit: "feat: voeg prijzen toe"
+  - write: { path: cursus.md, text: "Cursus: beginners\n" }
+  - stage: cursus.md
+  - commit: "feat: voeg cursus toe"
+do:
+  what: "Typ `git switch -c develop` en druk op Enter."
+  where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`. De huidige branch is `main`."
+  result: "In het vak repository van de afbeelding wijst de pijl naar `develop`."
+example:
+  - text: "Switched to a new branch 'develop'\n"
+after: { working: [], staged: [], branch: develop, branches: { main: ["feat: voeg cursus toe", "feat: voeg prijzen toe", "feat: voeg routes toe"], develop: ["feat: voeg cursus toe", "feat: voeg prijzen toe", "feat: voeg routes toe"] } }
+check: { branch: develop }
+diagnose:
+  - when: { not: { branch: develop } }
+    text: "In het vak repository van de afbeelding wijst de pijl nog niet naar `develop`. Typ `git switch -c develop` in de terminal."
+success: "De klimhal heeft nu twee vaste branches: `main` en `develop`. Nieuw werk komt vanaf nu op `develop`."
+explainOutput:
+  - line: "Switched to a new branch 'develop'"
+    meaning: "`develop` is een nieuwe branch. `develop` is nu ook de huidige branch."
+help:
+  question: "Hoe heet de branch voor de volgende versie?"
+  look: "Lees in de opdracht de naam achter `-c`."
+  hint: "Je maakt `develop` op dezelfde manier als een branch voor een taak."
+  choice:
+    text: "Welk commando maakt de branch `develop`?"
+    options:
+      - { text: "`git switch -c develop`", correct: true, feedback: "Typ `git switch -c develop` in de terminal." }
+      - { text: "`git merge develop`", feedback: "`git merge` voegt samen. De branch `develop` bestaat nog niet." }
+  smallerStep: "Typ eerst alleen `git switch -c` en een spatie. Typ daarachter `develop`. Druk daarna op Enter."
+demo:
+  - command: "git switch -c develop"
+    explain: "`develop` staat bij dezelfde commit als `main`. De pijl wijst naar `develop`."
+followUp:
+  title: "Maak develop voor een theater"
+  setup:
+    - init: true
+    - write: { path: show.md, text: "Show: dans\n" }
+    - stage: show.md
+    - commit: "feat: voeg show toe"
+  steps:
+    - question:
+        text: "Welke versie staat op `main` als een team met `develop` werkt?"
+        options:
+          - { text: "De versie die de gebruikers nu hebben", correct: true, feedback: "De volgende versie staat op `develop`." }
+          - { text: "De versie die nog niet klaar is", feedback: "Werk voor de volgende versie staat op `develop`." }
+      do:
+        what: "Maak een branch met de naam `develop`. Maak `develop` ook de huidige branch."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+        result: "In het vak repository van de afbeelding wijst de pijl naar `develop`."
+      check: { branch: develop }
+      hint: "Typ `git switch -c develop`."

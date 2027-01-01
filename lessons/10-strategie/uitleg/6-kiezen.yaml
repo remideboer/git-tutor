@@ -1,0 +1,93 @@
+id: uitleg-strategie-kiezen
+title: Kies een strategie voor een sportdag
+learningGoals: [kiezen]
+newConcept: "kiezen met een reden"
+setup:
+  - init: true
+  - write: { path: team.md, text: "# Team van de sportdag\n\n- We zijn met 4 studenten.\n- We werken tegelijk aan verschillende taken.\n- Elke week bekijkt de docent wat er op main staat.\n" }
+  - stage: team.md
+  - commit: "docs: beschrijf team"
+do:
+  what: "Open `team.md` met de knop hieronder. Lees de drie regels over het team. Beantwoord de vraag."
+  where: "`team.md` opent in de editor. De vraag staat onder deze opdracht."
+  result: "Na je keuze staan hier redenen. Kies ook een reden."
+  openFile: team.md
+after: { working: [], staged: [], branch: main, branches: { main: ["docs: beschrijf team"] } }
+ask:
+  text: "Welke strategie kies jij voor het team van de sportdag?"
+  options:
+    - text: "Alles op `main`"
+      fit: less
+      feedback: "Het team werkt tegelijk aan verschillende taken. Dan staat op `main` snel iets dat niet klaar is."
+      reasons:
+        - { text: "Nieuw werk staat meteen op `main`, zodat iedereen het snel heeft.", correct: true, feedback: "Dat klopt. Maar met vier mensen op één branch is `main` vaker niet helemaal klaar." }
+        - { text: "We werken allemaal aan dezelfde taak.", feedback: "In `team.md` staat: We werken tegelijk aan verschillende taken." }
+    - text: "Eén branch per taak"
+      fit: more
+      feedback: "Elke taak heeft een eigen branch. De docent ziet op `main` alleen werk dat klaar is."
+      reasons:
+        - { text: "We brengen maar één keer per jaar een versie uit.", feedback: "In `team.md` staat: Elke week bekijkt de docent wat er op main staat." }
+        - { text: "Taken die nog niet klaar zijn, staan dan niet op `main`.", correct: true, feedback: "De docent bekijkt elke week `main`. Daar staat dan alleen werk dat klaar is." }
+    - text: "Werken met `develop`"
+      fit: less
+      feedback: "`develop` is een extra branch. Dat geeft elke week extra werk, want dan moet je ook `develop` samenvoegen met `main`."
+      reasons:
+        - { text: "We kunnen de taken eerst samen controleren op `develop`.", correct: true, feedback: "Zo controleer je of de taken samen werken, voordat de docent ze ziet." }
+        - { text: "Ik werk alleen, dus ik heb twee branches nodig.", feedback: "In `team.md` staat: We zijn met 4 studenten." }
+diagnose: []
+success: "Je hebt een strategie gekozen en een reden gegeven. De reden past bij wat er in `team.md` staat."
+help:
+  question: "Wat staat er in `team.md` over de taken? En over `main`?"
+  look: "Kijk in `team.md` naar de regel over de docent. Wat moet er elke week klaar zijn?"
+  hint: "Bedenk eerst wat het team nodig heeft. Zoek daarna een strategie die dat geeft."
+  choice:
+    text: "Wat heeft dit team het meest nodig?"
+    options:
+      - { text: "Op `main` staat elke week werk dat klaar is.", correct: true, feedback: "Welke strategie houdt werk dat niet klaar is weg van `main`?" }
+      - { text: "Er zijn zo veel mogelijk branches.", feedback: "Het aantal branches is geen doel. Lees de regel over de docent in `team.md`." }
+  smallerStep: "Lees eerst alleen de regel over de taken in `team.md`. Bedenk waar werk kan staan dat nog niet klaar is."
+demo:
+  - explain: "In `team.md` staat: We werken tegelijk aan verschillende taken. Sommige taken zijn dus nog niet klaar."
+  - explain: "In `team.md` staat ook: Elke week bekijkt de docent wat er op main staat. Werk dat niet klaar is, hoort daar dus niet."
+  - explain: "Met één branch per taak staat dat werk op een eigen branch. Daarom past die strategie hier goed."
+followUp:
+  title: "Kies een strategie voor een dagboek-app"
+  setup:
+    - init: true
+    - write: { path: dagboek.md, text: "Dag 1\n" }
+    - stage: dagboek.md
+    - commit: "feat: voeg dagboek toe"
+  steps:
+    - question:
+        text: "Wanneer telt jouw keuze mee in deze les?"
+        options:
+          - { text: "Als mijn reden past bij de situatie", correct: true, feedback: "Een andere student kan een andere strategie kiezen, met een andere reden." }
+          - { text: "Alleen als ik dezelfde strategie kies als de docent", feedback: "Er zijn meer keuzes mogelijk. Het gaat om een reden die past." }
+      do:
+        what: "Sam maakt alleen een dagboek-app. Alleen Sam gebruikt de app. Bekijk welke branches er nu zijn. Beantwoord daarna de vraag."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+        result: "In de terminal staat de naam van elke branch."
+      ask:
+        text: "Welke strategie kies jij voor Sam?"
+        options:
+          - text: "Alles op `main`"
+            fit: more
+            feedback: "Het is weinig werk. Sam heeft geen last van werk dat nog niet klaar is."
+            reasons:
+              - { text: "Sam werkt alleen en is de enige gebruiker.", correct: true, feedback: "Niemand anders heeft last van werk dat nog niet klaar is." }
+              - { text: "Sam werkt met een groot team.", feedback: "In de opdracht staat: Sam maakt alleen een dagboek-app." }
+          - text: "Eén branch per taak"
+            fit: less
+            feedback: "Het mag. Voor één persoon met één taak is het wel extra werk."
+            reasons:
+              - { text: "Een idee dat mislukt, staat dan niet op `main`.", correct: true, feedback: "Ook als je alleen werkt, kan dat handig zijn." }
+              - { text: "Andere gebruikers zien dan geen problemen.", feedback: "In de opdracht staat: Alleen Sam gebruikt de app." }
+          - text: "Werken met `develop`"
+            fit: less
+            feedback: "Het mag. Sam heeft alleen geen vaste versies voor andere gebruikers."
+            reasons:
+              - { text: "Sam houdt op `main` een versie die altijd werkt.", correct: true, feedback: "Op `develop` kan Sam dan dingen proberen." }
+              - { text: "Veel klanten wachten op een vaste versie.", feedback: "In de opdracht staat: Alleen Sam gebruikt de app." }
+      needs:
+        - { ran: ["branch", "status"], text: "Bekijk eerst de branches in de terminal. Klik daarna nog een keer op je antwoord." }
+      hint: "Typ `git branch`. Lees daarna in de opdracht wie de app gebruikt."

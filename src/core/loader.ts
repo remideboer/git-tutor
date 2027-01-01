@@ -60,12 +60,24 @@ class Source {
   }
 }
 
-function validateQuestion(s: Source, at: Path): void {
+/** With `choice`, every option may hold reasons instead of being right or not. */
+function validateQuestion(s: Source, at: Path, choice = false): void {
   s.text(...at, "text");
   const options = s.list([...at, "options"], 2);
   for (const i of options) {
     s.text(...at, "options", i, "text");
     s.text(...at, "options", i, "feedback");
+  }
+  if (choice && options.some((i) => s.get([...at, "options", i, "reasons"]))) {
+    for (const i of options) {
+      const own: Path = [...at, "options", i];
+      if (!["more", "less"].includes(s.get([...own, "fit"]))) s.fail([...own, "fit"], 'use "more" or "less"');
+      const reasons = s.list([...own, "reasons"], 2), fitting = reasons.filter((r) => s.get([...own, "reasons", r, "correct"]) === true).length;
+      for (const r of reasons) for (const key of ["text", "feedback"]) s.text(...own, "reasons", r, key);
+      if (!fitting || fitting === reasons.length) s.fail([...own, "reasons"], "needs a reason that fits the situation and one that does not");
+    }
+    if (!options.some((i) => s.get([...at, "options", i, "fit"]) === "more")) s.fail([...at, "options"], 'needs an option with "fit: more"');
+    return;
   }
   const correct = options.filter((i) => s.get([...at, "options", i, "correct"]) === true).length;
   if (options.length && correct !== 1) s.fail([...at, "options"], `needs exactly 1 correct option, found ${correct}`);
@@ -138,7 +150,7 @@ function loadTask(root: string, file: string, problems: string[], challenge = fa
   if (s.get(["event"])) { validateCheck(s, ["event", "when"]); validateSetup(s, ["event", "steps"]); }
   validateInstruction(s, ["do"]);
   const ask = s.get(["ask"]);
-  if (ask) validateQuestion(s, ["ask"]);
+  if (ask) validateQuestion(s, ["ask"], true);
   if (!ask || s.get(["check"])) validateCheck(s, ["check"]);
   if (s.get(["compare"])) {
     s.text("compare", "file");
@@ -173,7 +185,7 @@ function loadTask(root: string, file: string, problems: string[], challenge = fa
     validateInstruction(s, [...at, "do"]);
     validateNeeds(s, [...at, "needs"]);
     validateNote(s, [...at, "note"], true);
-    if (s.get([...at, "ask"])) validateQuestion(s, [...at, "ask"]);
+    if (s.get([...at, "ask"])) validateQuestion(s, [...at, "ask"], true);
     else if (!s.get([...at, "note"])) validateCheck(s, [...at, "check"]);
     s.text(...at, "hint");
   }
@@ -181,7 +193,7 @@ function loadTask(root: string, file: string, problems: string[], challenge = fa
     validateCheck(s, ["diagnose", i, "when"]);
     s.text("diagnose", i, "text");
   });
-  if (challenge) for (const i of s.list(["questions"])) validateQuestion(s, ["questions", i]);
+  if (challenge) for (const i of s.list(["questions"])) validateQuestion(s, ["questions", i], true);
   const markdown = file.replace(/\.yaml$/, ".md");
   const text = fs.existsSync(markdown) ? readText(markdown) : undefined;
   return { diagnose: [], questions: [], ...(ask ? { check: { all: [] } } : {}), ...s.data, ...(text ? { text } : {}) };
@@ -227,7 +239,7 @@ function loadSection(root: string, folder: string, problems: string[]): Section 
   if (items.length > 5) quiz.fail(["questions"], "use 3 to 5 questions");
   for (const i of items) {
     quiz.text("questions", i, "id");
-    for (const v of quiz.list(["questions", i, "variants"], 2)) validateQuestion(quiz, ["questions", i, "variants", v]);
+    for (const v of quiz.list(["questions", i, "variants"], 2)) validateQuestion(quiz, ["questions", i, "variants", v], true);
   }
   section.quiz = (quiz.data.questions ?? []) as QuizItem[];
 

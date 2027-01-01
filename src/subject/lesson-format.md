@@ -90,6 +90,10 @@ After a branch is deleted, `merged` is false. Check the content then, with `bran
 `after` can hold `conflicts: [a.md]` (also list the file in `working`) and `merging: true`.
 A file can be added with the signs `<<<<<<<`, `=======` and `>>>>>>>` still in it. Always check that these are gone.
 
+## Strategies
+
+`picture: strategy` in `onderdeel.yaml` is the picture with branches, with another introduction. Use the checks of "Branches" and "Merging".
+
 ## Undoing
 
 `picture: undo` in `onderdeel.yaml` shows the normal boxes with the hash of each commit, also on the remote. Only the introduction is different from `history`.

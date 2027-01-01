@@ -67,7 +67,7 @@ window.addEventListener("message", ({ data }: MessageEvent<{ html: string; annou
     // Same screen: keep what the student opened, typed and focused.
     app.querySelectorAll("details").forEach((d, i) => { d.open = open[i] ?? false; });
     fields().forEach((field, i) => { if (field && drafts[i]) field.value = drafts[i]; });
-    if (active) document.getElementById(active)?.focus({ preventScroll: true });
+    if (active) (document.getElementById(active) ?? app.querySelector<HTMLElement>("[data-continue]"))?.focus({ preventScroll: true });
   } else if (document.hasFocus()) {
     // New screen: start at the title. Focus stays in the terminal when the student works there.
     document.getElementById("title")?.focus({ preventScroll: true });

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { explainError, toCommand } from "../../src/core/explain.ts";
-import { describeChange, describePicture, renderPicture } from "../../src/core/picture.ts";
+import { describeChange, describePicture, renderCompare, renderPicture, wrap } from "../../src/core/picture.ts";
 import type { Picture } from "../../src/core/types.ts";
 import { config } from "../../src/subject/config.ts";
 import { subject } from "../../src/subject/index.ts";
@@ -84,4 +84,24 @@ test("an error rule can ask for a number of words, for a name with a space in it
   const rule = { id: "spatie", minArguments: 2, meaning: "x", firstStep: "y" }, command = (args: string[]) => ({ program: "x", verb: "maak", args, exit: 1, messages: [] });
   assert.equal(explainError([rule], command(["mooi", "weer"]), EMPTY_STATE)?.id, "spatie");
   assert.equal(explainError([rule], command(["weer"]), EMPTY_STATE), undefined);
+});
+
+test("no text in a picture of a lesson is cut off", () => {
+  // The pictures of a website show texts that the website makes itself. Those can be longer.
+  const tasks = course.sections.flatMap(({ section: s }) => (s && !s.service ? [...s.explanation, ...s.practice, ...s.challenges] : []));
+  const drawn = tasks.flatMap((t) => [t.after, t.halfway].filter((p) => !!p).map((p) => [t.id, renderPicture(p!)]).concat(t.compare ? [[t.id, renderCompare(t.compare)]] : []));
+  assert.ok(drawn.length);
+  assert.deepEqual(drawn.filter(([, picture]) => picture!.includes("…")).map(([id]) => id), []);
+});
+
+test("a long text in a box goes on below, and the box grows with it", () => {
+  assert.deepEqual(wrap("kort.md", 22), ["kort.md"]);
+  assert.deepEqual(wrap("een bericht van meer dan een regel", 20), ["een bericht van meer", "dan een regel"]);
+  assert.deepEqual(wrap("map/verslag-van-de-week.md", 20), ["map/verslag-van-de-", "week.md"]);
+  assert.deepEqual(wrap("x".repeat(45), 20), ["x".repeat(20), "x".repeat(20), "x".repeat(5)]);
+  const [zone] = config.zones, long = "een-heel-lange-naam-voor-een-bestand-met-nog-meer-tekst.md";
+  const boxes = (items: string[]) => renderPicture({ boxes: { [zone!.id]: items } });
+  const height = (html: string) => Number(/viewBox="0 0 \d+ (\d+)"/.exec(html)![1]);
+  assert.ok(!boxes([long]).includes("…"));
+  assert.ok(height(boxes([long, "b.md"])) > height(boxes(["a.md", "b.md"])));
 });

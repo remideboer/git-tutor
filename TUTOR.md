@@ -24,7 +24,8 @@ Each operation gets its own section. A section builds only on earlier sections.
 | 7. Merge conflicten oplossen | how a conflict starts, reading, solving, stopping a merge | ready |
 | 8. Wijzigingen herstellen | restore, revert, reset (soft, mixed, hard) and when to choose which | ready |
 | 9. GitLab | access token, issue, merge request, review | ready; tested with an imitated GitLab, not yet with the real server |
-| 10. Final assignment | the complete workflow | to do |
+| 10. Branchingstrategieën | everything on `main`, one branch per task, working with `develop`, choosing with a reason | ready |
+| 11. Final assignment | the complete workflow | to do |
 
 ## Practice environment
 
@@ -50,7 +51,7 @@ Each operation gets its own section. A section builds only on earlier sections.
 - The first branch of a practice repository is always `main`.
 - Words to avoid are in `avoidWords` of `src/subject/config.ts`.
 
-## GitLab (sections 9 and 10)
+## GitLab (sections 9 and 11)
 
 - Our own GitLab server. Students have an account there. The URL is a setting. Each student has an own practice project.
 - Students make the merge request themselves in the web interface. The extension only reads through the API whether the result is right.
@@ -70,7 +71,18 @@ Each operation gets its own section. A section builds only on earlier sections.
 - Only section 4 requires a type. Later sections accept every message; the screen then shows the form once more (`change.untyped`).
 - In YAML a message with `: ` needs quotation marks: `commit: "feat: voeg plan toe"`.
 
+## Branching strategies
+
+- Three strategies, with fixed names: "Alles op `main`" (on the internet: trunk-based development, in its simplest form), "Eén branch per taak" (GitHub Flow)
+  and "Werken met `develop`" (the basis of Git Flow). The English names are only under "Meer weten".
+- No strategy is always the best. A choice counts when the reason fits the team, also when another strategy fits better.
+- A reason that does not fit contradicts a fact in the text about the team. The feedback repeats that fact.
+- A repair on `main` also goes to `develop`, because the mistake is still there. Do not write that the mistake comes back: Git keeps the repair when it merges.
+- The exercises are local. On GitLab a team merges with a merge request, see section 9.
+
 ## Decisions and status
+
+- 0.14.0: section 10 about branching strategies is new. The final assignment is now section 11.
 
 - 0.13.0: section 4 about commit messages is new, so Branches to GitLab are now sections 5 to 9. Saved progress uses ids and stays the same.
 

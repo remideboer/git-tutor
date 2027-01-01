@@ -23,7 +23,7 @@ const sameFiles = (a: string[], b: string[]) => JSON.stringify([...a].sort()) ==
 const made = (s: { commits: Commit[] }, baseline: number) => s.commits.slice(0, Math.max(0, s.commits.length - baseline));
 const within = ({ is, min }: { is?: number; min?: number }, count: number) => (is === undefined || count === is) && (min === undefined || count >= min);
 /** The kinds of picture that show branches. */
-const BRANCHES = ["branches", "merge", "conflict"];
+const BRANCHES = ["branches", "merge", "conflict", "strategy"];
 /** The kinds of picture that show the hash of every commit. */
 const HASHES = ["history", "undo"];
 const conflicts = (state: State) => state.working.filter((f) => f.status === "conflict").map((f) => f.path);
@@ -40,6 +40,7 @@ const INTRO: Record<string, { title: string; text: string; picture: Picture }> =
   undo: { title: G.goalUndo, text: G.goalUndoText, picture: { repository: true, working: ["plan.md"], staged: ["lijst.md"], commits: ["feat: voeg lijst toe", "feat: voeg plan toe"], hashes: ["b7d91e4", "4f0a2c8"] } },
   remote: { title: G.goalRemote, text: G.goalRemoteText, picture: { repository: true, working: [], staged: [], commits: ["Voeg lijst toe", "Voeg plan toe"], remote: ["Voeg plan toe"] } },
   merge: { title: G.goalMerge, text: G.goalMergeText, picture: { repository: true, working: [], staged: [], branch: "main", branches: { main: ["feat: voeg idee samen", "feat: probeer idee", "feat: voeg lijst toe", "feat: voeg plan toe"], idee: ["feat: probeer idee", "feat: voeg plan toe"] }, parents: { "feat: voeg idee samen": ["feat: voeg lijst toe", "feat: probeer idee"], "feat: probeer idee": ["feat: voeg plan toe"] } } },
+  strategy: { title: G.goalStrategy, text: G.goalStrategyText, picture: { repository: true, working: [], staged: [], branch: "idee", branches: { main: ["feat: voeg plan toe"], develop: ["feat: voeg lijst toe", "feat: voeg plan toe"], idee: ["feat: probeer idee", "feat: voeg lijst toe", "feat: voeg plan toe"] } } },
   conflict: { title: G.goalConflict, text: G.goalConflictText, picture: { repository: true, working: ["plan.md"], conflicts: ["plan.md"], merging: true, staged: [], branch: "main", branches: { main: ["feat: begin om 9 uur", "feat: voeg plan toe"], idee: ["feat: begin om 10 uur", "feat: voeg plan toe"] } } },
   gitlab: { title: G.goalGitLab, text: G.goalGitLabText, picture: { repository: true, working: [], staged: [], commits: ["feat: voeg plan toe", "Initial commit"], branch: "plan", gitlab: { token: ["read_api", "write_repository"], branches: [{ name: "plan", message: "feat: voeg plan toe" }, { name: "main", message: "Initial commit" }], issues: [{ title: "Maak een plan", number: 1 }], requests: [{ branch: "plan", number: 1 }] } } },
   branches: { title: G.goalBranches, text: G.goalBranchesText, picture: { repository: true, working: [], staged: [], branch: "idee", branches: { main: ["feat: voeg lijst toe", "feat: voeg plan toe"], idee: ["feat: probeer idee", "feat: voeg lijst toe", "feat: voeg plan toe"] } } },

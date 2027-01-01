@@ -71,14 +71,19 @@ function instruction(d: Instruction, engine?: Engine): string {
     `${d.page && !/terminal/i.test(d.where) ? "" : button(T.openTerminal, { type: "terminal" })}</p>${d.form ? formOf(d.form) : ""}${engine ? reviewOf(engine, d) : ""}`;
 }
 
-function question(q: Question, engine: Engine, action: "answer" | "choice", locked = false): string {
+function question(given: Question, engine: Engine, action: "answer" | "choice", locked = false): string {
+  const q = action === "answer" && !locked ? engine.asked(given) : given;
   // After a right answer the next question is on the screen already. A sign there would give its answer away.
   const f = engine.moment.feedback?.kind === action && engine.moment.feedback.question === q ? engine.moment.feedback : undefined;
   const options = q.options.map((option, i) => {
     const mark = f?.option === i ? (f.correct ? "✓ " : "↻ ") : "";
-    return `<li><button type="button" class="option" id="${action}-${i}"${locked ? " disabled" : ""} data-action="${e(JSON.stringify({ type: action, option: i }))}">${mark}${inline(option.text)}</button></li>`;
+    return `<li><button type="button" class="option" id="${q.of ? "reason" : action}-${i}"${locked ? " disabled" : ""} data-action="${e(JSON.stringify({ type: action, option: i }))}">${mark}${inline(option.text)}</button></li>`;
   }).join("");
-  return `<p class="question">${inline(fillOwn(q.text, engine))}</p>${q.output ? `<pre><code>${e(q.output.trimEnd())}</code></pre>` : ""}<ol class="options">${options}</ol>`;
+  // The screen stays, but the options are replaced. A student without a mouse goes on at this text.
+  const mark = action === "answer" ? ' tabindex="-1" data-continue' : "";
+  const choice = q.of ? `<p class="question">${inline(fillOwn(q.of.question.text, engine))}</p><p><strong>${T.yourChoice}</strong> ${inline(q.of.option.text)}</p>` +
+    (locked ? "" : `<p class="row">${button(T.reconsider, { type: "reconsider" }, "secondary", "reconsider")}</p>`) : "";
+  return `${choice}<p class="question"${mark}>${inline(fillOwn(q.text, engine))}</p>${q.output ? `<pre><code>${e(q.output.trimEnd())}</code></pre>` : ""}<ol class="options">${options}</ol>`;
 }
 
 /** Lets a question refer to the student's own work. */
@@ -92,18 +97,21 @@ function fillOwn(text: string, { state, run }: Engine): string {
 function feedback(engine: Engine, kind: "answer" | "choice" = "answer"): string {
   const f = engine.moment.feedback;
   if (f?.kind !== kind) return "";
-  const title = f.correct ? T.right : T.notRight;
-  const extra = f.correct ? "" : p(f.returns ? T.returnsLater : T.tryAnother);
+  const { of } = f.question;
+  const extra = f.correct ? (of ? p(`**${T.fit[of.option.fit!]}** ${of.option.feedback}`) : "") : p(f.returns ? T.returnsLater : of ? T.tryReason : T.tryAnother);
   // After a good answer the lesson continues, so the question itself can be gone from the screen.
   const gone = f.correct && kind === "answer" && !engine.moment.answered;
-  return box(f.correct ? "good" : "later", title, repeated(engine, gone) + p(f.text) + extra);
+  return box(f.correct ? "good" : "later", verdict(f), repeated(engine, gone) + p(f.text) + extra);
 }
+
+const verdict = (f: { correct: boolean; question: Question }) => f.question.of ? (f.correct ? T.reasonFits : T.reasonNot) : f.correct ? T.right : T.notRight;
 
 /** Repeats the answer above the feedback, because words like "deze regel" must have their meaning close by. */
 function repeated(engine: Engine, withQuestion: boolean): string {
   const { question: q, option } = engine.moment.feedback!;
-  return (withQuestion ? `<p><strong>${T.yourQuestion}</strong> ${inline(fillOwn(q.text, engine))}</p>` : "") +
-    `<p><strong>${T.yourAnswer}</strong> ${inline(q.options[option]!.text)}</p>`;
+  return (withQuestion ? `<p><strong>${T.yourQuestion}</strong> ${inline(fillOwn((q.of?.question ?? q).text, engine))}</p>` : "") +
+    (q.of && withQuestion ? `<p><strong>${T.yourChoice}</strong> ${inline(q.of.option.text)}</p>` : "") +
+    `<p><strong>${q.of ? T.yourReason : T.yourAnswer}</strong> ${inline(q.options[option]!.text)}</p>`;
 }
 
 function messages(engine: Engine): string {
@@ -467,7 +475,7 @@ export function announcement(engine: Engine): string {
   const f = moment.feedback;
   return fillOwnSigns(forShell(engine.shell, [
     moment.notice, ...moment.changes, moment.error && `${T.toolMessage}. ${moment.error.meaning}`, moment.notYet, moment.need, moment.noteWrong,
-    f && `${f.correct ? T.right : T.notRight} ${T.yourAnswer} ${f.question.options[f.option]!.text}${/[.?!]$/.test(f.question.options[f.option]!.text) ? "" : "."} ${f.text}`,
+    f && `${verdict(f)} ${f.question.of ? T.yourReason : T.yourAnswer} ${f.question.options[f.option]!.text}${/[.?!]$/.test(f.question.options[f.option]!.text) ? "" : "."} ${f.text}`,
     moment.item?.item.success, engine.startCheckDone && run.place.phase === "check" ? T.startDone : "",
     run.mode === "done" && task ? `${T.done}. ${task.success}` : "",
     moment.thinking ? T.dialogueBusy : run.dialogue?.at(-1)?.question,

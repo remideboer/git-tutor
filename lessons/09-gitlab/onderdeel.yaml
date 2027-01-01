@@ -25,4 +25,4 @@ learningGoals:
 explanation: [1-token, 2-token-maken, 3-project, 4-clone, 5-issue, 6-push-branch, 7-merge-request, 8-closes, 9-review, 10-samenvoegen]
 practice: [1-issue, 2-branch, 3-merge-request, 4-review, 5-samenvoegen, 6-token]
 challenges: [kantine, bibliotheek]
-nextStep: "Je hebt alle leerdoelen van GitLab gehaald. Het laatste onderdeel is de eindopdracht. Daarin gebruik je alles samen."
+nextStep: "Je hebt alle leerdoelen van GitLab gehaald. Het volgende onderdeel gaat over afspraken in een team: welke branches gebruik je, en waarom?"

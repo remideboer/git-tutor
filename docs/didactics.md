@@ -82,7 +82,7 @@ Step 6 is always followed by a similar exercise with other files or names. For e
 - A mistake is information: what happened, what does it tell you, what will you try now?
 - "nog niet", never "fout" or "onvoldoende".
 - Write only what is checked. Not: "Je ging eerst terug naar `oefenmap`", when another route is possible too.
-- A question about a choice of strategy: an answer counts when its reason fits the situation. Say so in the feedback.
+- A question about a choice of strategy: an answer counts when its reason fits the situation. Say so in the feedback. Use `reasons`, see `docs/lesson-format.md`.
 
 ## Progress, levels and badges
 

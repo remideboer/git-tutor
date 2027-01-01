@@ -1,0 +1,76 @@
+id: uitleg-uitbrengen
+title: Breng een nieuwe versie uit
+learningGoals: [develop]
+newConcept: "een versie uitbrengen"
+setup:
+  - init: true
+  - write: { path: routes.md, text: "Route: blauw\n" }
+  - stage: routes.md
+  - commit: "feat: voeg routes toe"
+  - write: { path: prijzen.md, text: "Entree: 12 euro\n" }
+  - stage: prijzen.md
+  - commit: "feat: voeg prijzen toe"
+  - write: { path: cursus.md, text: "Cursus: beginners\n" }
+  - stage: cursus.md
+  - commit: "feat: voeg cursus toe"
+  - branch: develop
+  - write: { path: wedstrijd.md, text: "Wedstrijd: mei\n" }
+  - stage: wedstrijd.md
+  - commit: "feat: voeg wedstrijd toe"
+  - switch: main
+do:
+  what: "Typ `git merge develop` en druk op Enter."
+  where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`. De huidige branch is `main`."
+  result: "In het vak repository van de afbeelding staan `main` en `develop` bij dezelfde commit."
+example:
+  - text: "Updating 872b933..cd44367\nFast-forward\n wedstrijd.md | 1 +\n 1 file changed, 1 insertion(+)\n create mode 100644 wedstrijd.md\n"
+after: { working: [], staged: [], branch: main, branches: { main: ["feat: voeg wedstrijd toe", "feat: voeg cursus toe", "feat: voeg prijzen toe", "feat: voeg routes toe"], develop: ["feat: voeg wedstrijd toe", "feat: voeg cursus toe", "feat: voeg prijzen toe", "feat: voeg routes toe"] } }
+check: { all: [{ branch: main }, { merged: { branch: develop, into: main } }] }
+diagnose:
+  - when: { not: { branch: main } }
+    text: "In het vak repository van de afbeelding wijst de pijl niet naar `main`. Typ eerst `git switch main`."
+  - when: { not: { merged: { branch: develop, into: main } } }
+    text: "De commit `feat: voeg wedstrijd toe` hoort nog niet bij `main`. Typ `git merge develop` in de terminal."
+success: "`main` heeft nu ook de commit `feat: voeg wedstrijd toe`. De nieuwe versie staat op `main`."
+explainOutput:
+  - line: "Fast-forward"
+    meaning: "`main` had zelf geen nieuwe commits. Git hoefde alleen de naam `main` te verplaatsen."
+  - line: " wedstrijd.md | 1 +"
+    meaning: "In `wedstrijd.md` is 1 regel erbij gekomen. Dat bestand hoort nu ook bij `main`."
+help:
+  question: "Welke branch moet het nieuwe werk krijgen? Is dat de huidige branch?"
+  look: "Kijk in het vak repository van de afbeelding. Bij welke branch hoort `feat: voeg wedstrijd toe`?"
+  hint: "De huidige branch krijgt de commits. Achter `git merge` staat de branch waar de commits vandaan komen."
+  choice:
+    text: "Welk commando zet het werk van `develop` op `main`?"
+    options:
+      - { text: "`git merge main`", feedback: "`main` is al de huidige branch. Zet `develop` erachter." }
+      - { text: "`git merge develop`", correct: true, feedback: "Typ `git merge develop` in de terminal." }
+  smallerStep: "Typ eerst alleen `git merge` en een spatie. Typ daarachter `develop`. Druk daarna op Enter."
+demo:
+  - command: "git merge develop"
+    explain: "`main` staat nu bij `feat: voeg wedstrijd toe`. De nieuwe versie staat op `main`."
+followUp:
+  title: "Breng een nieuwe versie van een puzzel uit"
+  setup:
+    - init: true
+    - write: { path: puzzel.md, text: "Stukken: 100\n" }
+    - stage: puzzel.md
+    - commit: "feat: voeg puzzel toe"
+    - branch: develop
+    - write: { path: timer.md, text: "Timer: aan\n" }
+    - stage: timer.md
+    - commit: "feat: voeg timer toe"
+    - switch: main
+  steps:
+    - question:
+        text: "Wanneer voeg je `develop` samen met `main`?"
+        options:
+          - { text: "Als de nieuwe versie klaar is", correct: true, feedback: "Op `main` staat de versie voor de gebruikers." }
+          - { text: "Na elke commit op `develop`", feedback: "Dan staat werk dat nog niet klaar is meteen op `main`." }
+      do:
+        what: "De nieuwe versie is klaar. Voeg `develop` samen met `main`."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+        result: "In het vak repository van de afbeelding staan `main` en `develop` bij dezelfde commit."
+      check: { merged: { branch: develop, into: main } }
+      hint: "Typ `git merge develop`."

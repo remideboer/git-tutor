@@ -10,6 +10,17 @@ export const escapeHtml = (text: string) =>
 export const MAX_ROWS = 4;
 export const shorten = (text: string, max: number) => (text.length > max ? `${text.slice(0, max - 1)}…` : text);
 
+/** Spreads a long text over lines, so a student can read all of it. It breaks after a space or a sign of a path or name, and only else in a word. */
+export function wrap(text: string, max: number): string[] {
+  const lines = [""];
+  for (const part of text.match(/[^\s/._-]*[\s/._-]?/g)!.filter(Boolean)) {
+    if (lines.at(-1) && (lines.at(-1)! + part).trimEnd().length > max) lines.push("");
+    lines[lines.length - 1] += part;
+    while (lines.at(-1)!.trimEnd().length > max) lines.push(...[lines.pop()!].flatMap((l) => [l.slice(0, max), l.slice(max)]));
+  }
+  return lines.map((l) => l.trimEnd());
+}
+
 /** The same information as the picture, for screen readers and for students who prefer text. */
 export const describePicture = (p: Picture): string[] =>
   p.tree ? describeTree(p) : p.boxes ? describeBoxes(p) : subject.picture.describe!(p);
@@ -31,26 +42,37 @@ const describeBoxes = (p: Picture): string[] => zonesOf(p).map((z) => {
   return p.missing?.includes(z.id) ? fill(T.picture.altMissing, { box: z.title }) : fill(T.picture.altBox, { box: z.title, items: items.length ? listWords(items) : T.picture.empty });
 });
 
+const ROW = 32, LINE = 17;
+
 /** One fixed colour per box, in every section, and always the name in the box. The boxes stand next to each other, or below each other in a narrow panel. */
 function renderBoxes(p: Picture, narrow: boolean): string {
-  const zones = zonesOf(p), gap = narrow ? 10 : 14, width = narrow ? NARROW : 200;
-  const rows = zones.map((z) => Math.max(1, Math.min(p.boxes![z.id]?.length ?? 0, MAX_ROWS + 1)));
-  const heights = rows.map((r) => 48 + (narrow ? r : Math.max(...rows)) * 32);
+  const gap = narrow ? 10 : 14, width = narrow ? NARROW : 200;
+  const zones = zonesOf(p).map((z) => {
+    const items = p.boxes![z.id] ?? [], chain = z.shape === "chain", off = p.missing?.includes(z.id);
+    let end = 0;
+    const shown = (off ? [] : items.slice(0, MAX_ROWS)).map((item) => {
+      const lines = wrap(item, narrow ? 38 : chain ? 20 : 22), at = end, extra = (lines.length - 1) * LINE;
+      end += ROW + extra;
+      return { lines, at, extra };
+    });
+    const more = off ? 0 : Math.max(0, items.length - MAX_ROWS);
+    return { z, chain, off, shown, more, end, space: Math.max(ROW, end + (more ? ROW : 0)) };
+  });
+  const highest = Math.max(...zones.map((z) => z.space));
   let next = 0;
-  const body = zones.map((z, i) => {
-    const x = 1 + (narrow ? 0 : i * (width + gap)), y = narrow ? next : 0, off = p.missing?.includes(z.id), items = p.boxes![z.id] ?? [], shown = items.slice(0, MAX_ROWS);
-    next += heights[i]! + gap;
-    const chain = z.shape === "chain", left = x + (chain ? 38 : 22);
-    const line = chain && shown.length > 1 ? `<path class="line ${z.id}" d="M${x + 22} ${y + 51}V${y + 51 + (shown.length - 1) * 32}"/>` : "";
-    return `<rect class="zone ${off ? "off" : z.id}" x="${x}" y="${y + 1}" width="${width}" height="${heights[i]! - 2}" rx="6"/>` +
+  const body = zones.map(({ z, chain, off, shown, more, end, space }, i) => {
+    const height = 48 + (narrow ? space : highest), x = 1 + (narrow ? 0 : i * (width + gap)), y = narrow ? next : 0, left = x + (chain ? 38 : 22);
+    next += height + gap;
+    const line = chain && shown.length > 1 ? `<path class="line ${z.id}" d="M${x + 22} ${y + 51}V${y + 51 + shown.at(-1)!.at}"/>` : "";
+    return `<rect class="zone ${off ? "off" : z.id}" x="${x}" y="${y + 1}" width="${width}" height="${height - 2}" rx="6"/>` +
       `<text class="zone-name${off ? "" : ` ${z.id}`}" x="${x + 12}" y="${y + 24}">${escapeHtml(z.title)}</text>${line}` +
-      (shown.length && !off ? "" : `<text class="quiet" x="${x + 12}" y="${y + 56}">${off ? T.picture.missing : T.picture.empty}</text>`) +
-      (off ? [] : shown).map((item, row) => (chain ? `<circle class="commit ${z.id}" cx="${x + 22}" cy="${y + 51 + row * 32}" r="8"/>`
-        : `<rect class="file ${z.id}" x="${x + 12}" y="${y + 38 + row * 32}" width="${width - 24}" height="26" rx="3"/>`) +
-        `<text x="${left}" y="${y + 56 + row * 32}">${escapeHtml(shorten(item, narrow ? 38 : chain ? 20 : 22))}</text>`).join("") +
-      (items.length > MAX_ROWS && !off ? `<text class="quiet" x="${x + 12}" y="${y + 56 + MAX_ROWS * 32}">${fill(T.picture.more, { n: items.length - MAX_ROWS })}</text>` : "");
+      (shown.length ? "" : `<text class="quiet" x="${x + 12}" y="${y + 56}">${off ? T.picture.missing : T.picture.empty}</text>`) +
+      shown.map(({ lines, at, extra }) => (chain ? `<circle class="commit ${z.id}" cx="${x + 22}" cy="${y + 51 + at}" r="8"/>`
+        : `<rect class="file ${z.id}" x="${x + 12}" y="${y + 38 + at}" width="${width - 24}" height="${26 + extra}" rx="3"/>`) +
+        lines.map((text, n) => `<text x="${left}" y="${y + 56 + at + n * LINE}">${escapeHtml(text)}</text>`).join("")).join("") +
+      (more ? `<text class="quiet" x="${x + 12}" y="${y + 56 + end}">${fill(T.picture.more, { n: more })}</text>` : "");
   }).join("");
-  return frame(narrow, narrow ? width + 2 : zones.length * (width + gap) - gap + 2, narrow ? next - gap : Math.max(...heights), describePicture(p), body);
+  return frame(narrow, narrow ? width + 2 : zones.length * (width + gap) - gap + 2, narrow ? next - gap : 48 + highest, describePicture(p), body);
 }
 
 /** Where the two versions are, in words, and the colour of each. */

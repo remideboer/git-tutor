@@ -1,0 +1,96 @@
+id: oefenen-nieuwe-taak
+title: Begin aan een nieuwe taak
+learningGoals: [taak]
+setup:
+  - init: true
+  - write: { path: zaal.md, text: "Zaal: aula\n" }
+  - stage: zaal.md
+  - commit: "feat: voeg zaal toe"
+  - write: { path: schema.md, text: "Start: 9 uur\n" }
+  - stage: schema.md
+  - commit: "feat: voeg schema toe"
+  - branch: muziek
+  - write: { path: muziek.md, text: "Muziek: piano\n" }
+  - stage: muziek.md
+  - commit: "feat: voeg muziek toe"
+do:
+  what: "Het team van een diploma-uitreiking werkt met één branch per taak. De taak `muziek` is nog niet klaar. Jouw nieuwe taak is de pauze. Maak een branch met de naam `pauze`. `pauze` moet bij `main` beginnen. Voeg onderaan in `schema.md` de regel `Pauze: 10 uur` toe en sla het bestand op. Maak op `pauze` een commit met `schema.md`."
+  where: "De commando's typ je in de terminal, onder aan je scherm. De huidige map is `oefenmap`. De huidige branch is `muziek`. `schema.md` opent in de editor."
+  result: "In het vak repository van de afbeelding staat jouw commit bij `pauze`. `main` en `muziek` zijn hetzelfde gebleven."
+  openFile: schema.md
+after: { working: [], staged: [], branch: pauze, branches: { main: ["feat: voeg schema toe", "feat: voeg zaal toe"], muziek: ["feat: voeg muziek toe", "feat: voeg schema toe", "feat: voeg zaal toe"], pauze: ["jouw bericht", "feat: voeg schema toe", "feat: voeg zaal toe"] } }
+check:
+  all:
+    - branchFileContains: { branch: pauze, path: schema.md, text: "Pauze: 10 uur" }
+    - commitsOn: { branch: main, is: 2 }
+    - commitsOn: { branch: muziek, is: 3 }
+    - not: { branchFileContains: { branch: pauze, path: muziek.md, text: "Muziek" } }
+diagnose:
+  - when: { branchFileContains: { branch: pauze, path: muziek.md, text: "Muziek" } }
+    text: "De commit `feat: voeg muziek toe` hoort nu ook bij `pauze`. Die taak is nog niet klaar. Klik boven in dit scherm op Herstel oefenmap. Let op waar `pauze` begint."
+  - when: { any: [{ commitsOn: { branch: main, min: 3 } }, { commitsOn: { branch: muziek, min: 4 } }] }
+    text: "Je commit staat op `main` of op `muziek`. Die twee branches moeten hetzelfde blijven. Klik boven in dit scherm op Herstel oefenmap en begin opnieuw."
+  - when: { not: { branchExists: pauze } }
+    text: "In het vak repository van de afbeelding staat de naam `pauze` nog niet. Maak eerst de branch."
+  - when: { fileStaged: schema.md }
+    text: "`schema.md` staat in het vak staging area van de afbeelding. Er is nog geen nieuwe commit."
+  - when: { filePending: schema.md }
+    text: "`schema.md` staat in het vak working directory van de afbeelding. Zet het bestand klaar met `git add`."
+  - when: { not: { branchFileContains: { branch: pauze, path: schema.md, text: "Pauze: 10 uur" } } }
+    text: "In een commit op `pauze` staat de regel `Pauze: 10 uur` nog niet."
+success: "Jouw taak staat op `pauze`. De taak `muziek` staat apart. Elke taak kan nu op een eigen moment naar `main`."
+help:
+  question: "Waar begint een nieuwe taak bij deze strategie? Is dat de huidige branch?"
+  look: "Kijk in het vak repository van de afbeelding naar welke naam de pijl wijst."
+  hint: "Een nieuwe branch begint bij de huidige branch. Maak dus eerst `main` de huidige branch."
+  choice:
+    text: "De huidige branch is `muziek`. Wat doe je eerst?"
+    options:
+      - { text: "Ik typ `git switch main`.", correct: true, feedback: "Maak daarna de branch `pauze`." }
+      - { text: "Ik typ `git switch -c pauze`.", feedback: "Dan begint `pauze` bij `muziek`. Die taak is nog niet klaar." }
+  smallerStep: "Maak eerst alleen `main` de huidige branch. Kijk of de pijl in de afbeelding naar `main` wijst."
+demo:
+  - command: "git switch main"
+    explain: "De huidige branch is `main`. Hier begint een nieuwe taak."
+  - command: "git switch -c pauze"
+    explain: "`pauze` staat bij dezelfde commit als `main`. De commit over muziek hoort er niet bij."
+  - write: { path: schema.md, text: "Start: 9 uur\nPauze: 10 uur\n" }
+    explain: "De regel `Pauze: 10 uur` staat onderaan in `schema.md`."
+  - command: "git add schema.md"
+    explain: "`schema.md` staat in het vak staging area van de afbeelding."
+  - command: "git commit -m \"feat: voeg pauze toe\""
+    explain: "`feat: voeg pauze toe` staat bij `pauze`. `main` en `muziek` zijn hetzelfde gebleven."
+followUp:
+  title: "Begin aan een nieuwe taak voor een camping"
+  setup:
+    - init: true
+    - write: { path: plekken.md, text: "Plek: 12\n" }
+    - stage: plekken.md
+    - commit: "feat: voeg plekken toe"
+    - branch: zwembad
+    - write: { path: water.md, text: "Water: warm\n" }
+    - stage: water.md
+    - commit: "feat: voeg zwembad toe"
+  steps:
+    - question:
+        text: "De taak `zwembad` is nog niet klaar. Waar begint jouw nieuwe taak?"
+        options:
+          - { text: "Bij `zwembad`", feedback: "Dan hoort werk dat niet klaar is ook bij jouw taak." }
+          - { text: "Bij `main`", correct: true, feedback: "Zo blijft elke taak apart." }
+      do:
+        what: "Maak `main` de huidige branch."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+        result: "In het vak repository van de afbeelding wijst de pijl naar `main`."
+      check: { branch: main }
+      hint: "Typ `git switch main`."
+    - question:
+        text: "Waarom noem je de branch `honden` en niet `mijn-branch`?"
+        options:
+          - { text: "Dan ziet het team aan de naam om welke taak het gaat.", correct: true, feedback: "Een duidelijke naam helpt het hele team." }
+          - { text: "Git accepteert alleen namen van dieren.", feedback: "Git accepteert ook `mijn-branch`. Die naam is alleen minder duidelijk." }
+      do:
+        what: "De nieuwe taak gaat over honden op de camping. Maak een branch met de naam `honden`. Maak `honden` ook de huidige branch."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+        result: "In het vak repository van de afbeelding wijst de pijl naar `honden`."
+      check: { all: [{ branch: honden }, { commitsOn: { branch: honden, is: 1 } }] }
+      hint: "Typ `git switch -c honden`."

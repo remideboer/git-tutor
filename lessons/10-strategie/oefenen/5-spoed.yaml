@@ -1,0 +1,113 @@
+id: oefenen-spoed
+title: Herstel een tijd met spoed
+learningGoals: [develop]
+setup:
+  - init: true
+  - write: { path: museum.md, text: "Museum: Zee\n" }
+  - stage: museum.md
+  - commit: "feat: voeg museum toe"
+  - write: { path: tijden.md, text: "Open: 19 uur\n" }
+  - stage: tijden.md
+  - commit: "feat: voeg tijden toe"
+  - branch: develop
+  - write: { path: actie.md, text: "Actie: gratis\n" }
+  - stage: actie.md
+  - commit: "feat: voeg actie toe"
+do:
+  what: "Een museum werkt met `develop`. De gebruikers zien op `main` een verkeerde tijd: `Open: 19 uur`. Maak een branch met de naam `spoed`. `spoed` moet bij `main` beginnen. Verander in `tijden.md` de regel in `Open: 9 uur` en sla het bestand op. Maak op `spoed` een commit met `tijden.md` en het bericht `fix: herstel tijd`. Voeg `spoed` samen met `main`. Voeg `spoed` ook samen met `develop`. Gebruik daar `-m` met een eigen bericht. Verwijder `spoed` nog niet."
+  where: "De commando's typ je in de terminal, onder aan je scherm. De huidige map is `oefenmap`. De huidige branch is `develop`. `tijden.md` opent in de editor."
+  result: "In het vak repository van de afbeelding hoort jouw commit bij `main` en bij `develop`. `feat: voeg actie toe` hoort nog alleen bij `develop`."
+  openFile: tijden.md
+after: { working: [], staged: [], branch: develop, branches: { main: ["fix: herstel tijd", "feat: voeg tijden toe", "feat: voeg museum toe"], develop: ["jouw bericht", "fix: herstel tijd", "feat: voeg actie toe", "feat: voeg tijden toe", "feat: voeg museum toe"], spoed: ["fix: herstel tijd", "feat: voeg tijden toe", "feat: voeg museum toe"] }, parents: {"jouw bericht": ["feat: voeg actie toe", "fix: herstel tijd"], "fix: herstel tijd": ["feat: voeg tijden toe"]} }
+check:
+  all:
+    - merged: { branch: spoed, into: main }
+    - merged: { branch: spoed, into: develop }
+    - branchFileContains: { branch: main, path: tijden.md, text: "Open: 9 uur" }
+    - branchFileContains: { branch: develop, path: tijden.md, text: "Open: 9 uur" }
+    - branchFileContains: { branch: develop, path: actie.md, text: "Actie" }
+    - not: { branchFileContains: { branch: main, path: actie.md, text: "Actie" } }
+diagnose:
+  - when: { any: [{ branchFileContains: { branch: main, path: actie.md, text: "Actie" } }, { branchFileContains: { branch: spoed, path: actie.md, text: "Actie" } }] }
+    text: "De commit `feat: voeg actie toe` hoort nu bij `main` of bij `spoed`. Dat werk is nog niet klaar. Klik boven in dit scherm op Herstel oefenmap. Let op waar `spoed` begint."
+  - when: { not: { branchExists: spoed } }
+    text: "In het vak repository van de afbeelding staat de naam `spoed` nog niet. Maak eerst die branch."
+  - when: { fileStaged: tijden.md }
+    text: "`tijden.md` staat in het vak staging area van de afbeelding. Er is nog geen nieuwe commit."
+  - when: { filePending: tijden.md }
+    text: "`tijden.md` staat in het vak working directory van de afbeelding. Zet het bestand klaar met `git add`."
+  - when: { not: { branchFileContains: { branch: spoed, path: tijden.md, text: "Open: 9 uur" } } }
+    text: "In een commit op `spoed` staat de regel `Open: 9 uur` nog niet."
+  - when: { not: { merged: { branch: spoed, into: main } } }
+    text: "Het herstel staat op `spoed`. Het hoort nog niet bij `main`. De gebruikers zien dus nog de verkeerde tijd."
+  - when: { not: { merged: { branch: spoed, into: develop } } }
+    text: "Het herstel staat op `main`. Op `develop` staat nog de verkeerde tijd. Voeg `spoed` ook samen met `develop`."
+success: "De gebruikers zien nu de goede tijd. Op `develop` staat de goede tijd ook. Het werk over de actie staat nog niet op `main`."
+help:
+  question: "Op welke branch staat de versie die de gebruikers zien?"
+  look: "Kijk in het vak repository van de afbeelding. Bij welke branch hoort `feat: voeg actie toe`? Dat werk mag niet mee."
+  hint: "Je herstel begint bij `main`. Daarna gaat het herstel naar twee branches."
+  choice:
+    text: "Waar begint de branch `spoed`?"
+    options:
+      - { text: "Bij `develop`", feedback: "Dan hoort `feat: voeg actie toe` ook bij `spoed`. Dat werk is nog niet klaar." }
+      - { text: "Bij `main`", correct: true, feedback: "Maak eerst `main` de huidige branch." }
+  smallerStep: "Maak eerst alleen `main` de huidige branch. Maak daarna `spoed`. Kijk of de pijl in de afbeelding naar `spoed` wijst."
+demo:
+  - command: "git switch main"
+    explain: "De huidige branch is `main`. Daar staat de versie van de gebruikers."
+  - command: "git switch -c spoed"
+    explain: "`spoed` begint bij `main`. `feat: voeg actie toe` hoort er niet bij."
+  - write: { path: tijden.md, text: "Open: 9 uur\n" }
+    explain: "De regel `Open: 19 uur` is vervangen door `Open: 9 uur`."
+  - command: "git add tijden.md"
+    explain: "`tijden.md` staat in het vak staging area van de afbeelding."
+  - command: "git commit -m \"fix: herstel tijd\""
+    explain: "`fix: herstel tijd` staat bij `spoed`."
+  - command: "git switch main"
+    explain: "`main` is de huidige branch. Deze branch krijgt eerst het herstel."
+  - command: "git merge spoed"
+    explain: "`main` staat nu ook bij `fix: herstel tijd`. De gebruikers zien de goede tijd."
+  - command: "git switch develop"
+    explain: "`develop` is de huidige branch. Hier staat nog de verkeerde tijd."
+  - command: "git merge spoed -m \"fix: neem tijd over\""
+    explain: "`develop` heeft nu ook de goede tijd. `develop` heeft ook nog het werk over de actie."
+followUp:
+  title: "Zet het herstel van een park op twee branches"
+  setup:
+    - init: true
+    - write: { path: kaartje.md, text: "Kaartje: 50 euro\n" }
+    - stage: kaartje.md
+    - commit: "feat: voeg kaartje toe"
+    - branch: develop
+    - write: { path: achtbaan.md, text: "Achtbaan: nieuw\n" }
+    - stage: achtbaan.md
+    - commit: "feat: voeg achtbaan toe"
+    - switch: main
+    - branch: herstel
+    - write: { path: kaartje.md, text: "Kaartje: 5 euro\n" }
+    - stage: kaartje.md
+    - commit: "fix: herstel kaartje"
+  steps:
+    - question:
+        text: "Op `herstel` staat de goede prijs. Welke branch krijgt het herstel het eerst?"
+        options:
+          - { text: "`main`, want daar staat de versie van de gebruikers.", correct: true, feedback: "Zo zien de gebruikers snel de goede prijs." }
+          - { text: "`develop`, want daar staat het nieuwste werk.", feedback: "De gebruikers zien `develop` nog niet. Zij zien dan nog de verkeerde prijs." }
+      do:
+        what: "Maak `main` de huidige branch. Voeg daarna `herstel` samen met `main`."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+        result: "In het vak repository van de afbeelding staan `main` en `herstel` bij dezelfde commit."
+      check: { merged: { branch: herstel, into: main } }
+      hint: "Typ eerst `git switch main`. Typ daarna `git merge herstel`."
+    - question:
+        text: "Waarom is het werk nu nog niet klaar?"
+        options:
+          - { text: "Op `develop` staat nog de verkeerde prijs.", correct: true, feedback: "Zet het herstel dus ook op `develop`." }
+          - { text: "Op `main` staat nog de verkeerde prijs.", feedback: "`main` heeft de commit `fix: herstel kaartje` al." }
+      do:
+        what: "Maak `develop` de huidige branch. Voeg daarna `herstel` samen met `develop`. Gebruik `-m` met een eigen bericht."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+        result: "In het vak repository van de afbeelding staat jouw merge-commit bij `develop`."
+      check: { all: [{ merged: { branch: herstel, into: develop } }, { not: { branchFileContains: { branch: main, path: achtbaan.md, text: "Achtbaan" } } }] }
+      hint: "Typ eerst `git switch develop`. Typ daarna `git merge herstel -m \"fix: neem kaartje over\"`."

@@ -1,0 +1,103 @@
+id: oefenen-taak-klaar
+title: Maak een taak af
+learningGoals: [taak]
+setup:
+  - init: true
+  - write: { path: spel.md, text: "Spel: zee\n" }
+  - stage: spel.md
+  - commit: "feat: voeg spel toe"
+  - write: { path: regels.md, text: "Spelers: 2\n" }
+  - stage: regels.md
+  - commit: "feat: voeg regels toe"
+  - branch: quiz
+  - write: { path: quiz.md, text: "Vraag: 10\n" }
+  - stage: quiz.md
+  - commit: "feat: voeg quiz toe"
+  - switch: main
+  - branch: foto
+  - write: { path: foto.md, text: "Foto: leeg\n" }
+  - stage: foto.md
+  - commit: "feat: voeg foto toe"
+do:
+  what: "Het team van een spel werkt met één branch per taak. De taak `quiz` is klaar. De taak `foto` is nog niet klaar. Zet het werk van `quiz` op `main`. Verwijder daarna de branch `quiz`. `foto` moet hetzelfde blijven."
+  where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`. De huidige branch is `foto`."
+  result: "In het vak repository van de afbeelding staat `main` bij `feat: voeg quiz toe`. De naam `quiz` staat er niet meer."
+after: { working: [], staged: [], branch: main, branches: { main: ["feat: voeg quiz toe", "feat: voeg regels toe", "feat: voeg spel toe"], foto: ["feat: voeg foto toe", "feat: voeg regels toe", "feat: voeg spel toe"] } }
+check:
+  all:
+    - branchFileContains: { branch: main, path: quiz.md, text: "Vraag" }
+    - not: { branchFileContains: { branch: main, path: foto.md, text: "Foto" } }
+    - not: { branchExists: quiz }
+    - commitsOn: { branch: foto, is: 3 }
+diagnose:
+  - when: { branchFileContains: { branch: main, path: foto.md, text: "Foto" } }
+    text: "De commit `feat: voeg foto toe` hoort nu ook bij `main`. De taak `foto` is nog niet klaar. Klik boven in dit scherm op Herstel oefenmap en begin opnieuw."
+  - when: { not: { commitsOn: { branch: foto, is: 3 } } }
+    text: "De branch `foto` is niet hetzelfde gebleven. Klik boven in dit scherm op Herstel oefenmap en begin opnieuw."
+  - when: { not: { branchFileContains: { branch: main, path: quiz.md, text: "Vraag" } } }
+    text: "De commit `feat: voeg quiz toe` hoort nog niet bij `main`. Kijk in de afbeelding ook naar welke branch de pijl wijst."
+  - when: { branchExists: quiz }
+    text: "Het werk van `quiz` staat op `main`. De branch `quiz` bestaat nog. Verwijder die branch."
+success: "Het werk van `quiz` staat op `main`. De branch `quiz` is weg. `foto` staat nog apart."
+help:
+  question: "Welke branch moet er een commit bij krijgen? Is dat de huidige branch?"
+  look: "Kijk in het vak repository van de afbeelding. Waar staat `feat: voeg quiz toe`?"
+  hint: "De volgorde is: naar `main` gaan, samenvoegen, de branch verwijderen."
+  choice:
+    text: "Waarom verwijder je `quiz` daarna?"
+    options:
+      - { text: "De taak is klaar. De commit staat op `main`.", correct: true, feedback: "Gebruik `git branch -d` met de naam." }
+      - { text: "Anders staat de commit niet op `main`.", feedback: "Na het samenvoegen staat de commit al op `main`." }
+  smallerStep: "Maak eerst alleen `main` de huidige branch. Kijk of de pijl in de afbeelding naar `main` wijst."
+demo:
+  - command: "git switch main"
+    explain: "De huidige branch is `main`. Deze branch krijgt straks de commit."
+  - command: "git merge quiz"
+    explain: "`main` staat nu bij `feat: voeg quiz toe`."
+  - command: "git branch -d quiz"
+    explain: "De naam `quiz` is weg. De commit hoort nog steeds bij `main`."
+followUp:
+  title: "Maak een taak van een weerapp af"
+  setup:
+    - init: true
+    - write: { path: weer.md, text: "Stad: Ede\n" }
+    - stage: weer.md
+    - commit: "feat: voeg weer toe"
+    - branch: wind
+    - write: { path: wind.md, text: "Wind: 4\n" }
+    - stage: wind.md
+    - commit: "feat: voeg wind toe"
+  steps:
+    - question:
+        text: "De taak `wind` is klaar. Waar moet het werk van `wind` nu komen?"
+        options:
+          - { text: "Op `main`", correct: true, feedback: "Op `main` staat al het werk dat klaar is." }
+          - { text: "Op een nieuwe branch", feedback: "Voor werk dat klaar is, maak je geen nieuwe branch." }
+      do:
+        what: "Maak `main` de huidige branch."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+        result: "In het vak repository van de afbeelding wijst de pijl naar `main`."
+      check: { branch: main }
+      hint: "Typ `git switch main`."
+    - question:
+        text: "Welke branch krijgt de commit na `git merge wind`?"
+        options:
+          - { text: "`wind`", feedback: "`wind` heeft de commit al." }
+          - { text: "`main`", correct: true, feedback: "`main` is de huidige branch." }
+      do:
+        what: "Voeg `wind` samen met `main`."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+        result: "In het vak repository van de afbeelding staan `main` en `wind` bij dezelfde commit."
+      check: { merged: { branch: wind, into: main } }
+      hint: "Typ `git merge wind`."
+    - question:
+        text: "Wat gebeurt er met de commit als je de branch `wind` verwijdert?"
+        options:
+          - { text: "De commit blijft op `main`.", correct: true, feedback: "Alleen de naam `wind` verdwijnt." }
+          - { text: "De commit verdwijnt.", feedback: "De commit hoort ook bij `main`. Hij blijft dus bestaan." }
+      do:
+        what: "Verwijder de branch `wind`."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+        result: "In het vak repository van de afbeelding staat de naam `wind` niet meer."
+      check: { all: [{ not: { branchExists: wind } }, { branchFileContains: { branch: main, path: wind.md, text: "Wind" } }] }
+      hint: "Typ `git branch -d wind`."

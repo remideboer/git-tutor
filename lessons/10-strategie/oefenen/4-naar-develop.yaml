@@ -1,0 +1,107 @@
+id: oefenen-naar-develop
+title: Maak een taak voor de volgende versie
+learningGoals: [develop]
+setup:
+  - init: true
+  - write: { path: halte.md, text: "Halte: station\n" }
+  - stage: halte.md
+  - commit: "feat: voeg halte toe"
+  - write: { path: tarief.md, text: "Rit: 3 euro\n" }
+  - stage: tarief.md
+  - commit: "feat: voeg tarief toe"
+  - branch: develop
+  - write: { path: nacht.md, text: "Nacht: bus 9\n" }
+  - stage: nacht.md
+  - commit: "feat: voeg nachtbus toe"
+  - switch: main
+do:
+  what: "Een busbedrijf werkt met `develop`. Jouw taak is voor de volgende versie. Maak een branch met de naam `fiets`. `fiets` moet bij `develop` beginnen. Voeg onderaan in `tarief.md` de regel `Fiets: 2 euro` toe en sla het bestand op. Maak op `fiets` een commit met `tarief.md`. Voeg `fiets` daarna samen met `develop`. Verwijder `fiets` nog niet. `main` moet hetzelfde blijven."
+  where: "De commando's typ je in de terminal, onder aan je scherm. De huidige map is `oefenmap`. De huidige branch is `main`. `tarief.md` opent in de editor."
+  result: "In het vak repository van de afbeelding staan `develop` en `fiets` bij jouw commit. `main` staat nog bij `feat: voeg tarief toe`."
+  openFile: tarief.md
+after: { working: [], staged: [], branch: develop, branches: { main: ["feat: voeg tarief toe", "feat: voeg halte toe"], develop: ["jouw bericht", "feat: voeg nachtbus toe", "feat: voeg tarief toe", "feat: voeg halte toe"], fiets: ["jouw bericht", "feat: voeg nachtbus toe", "feat: voeg tarief toe", "feat: voeg halte toe"] } }
+check:
+  all:
+    - branchFileContains: { branch: develop, path: tarief.md, text: "Fiets: 2 euro" }
+    - branchFileContains: { branch: develop, path: nacht.md, text: "Nacht" }
+    - merged: { branch: fiets, into: develop }
+    - commitsOn: { branch: main, is: 2 }
+diagnose:
+  - when: { commitsOn: { branch: main, min: 3 } }
+    text: "`main` heeft er een commit bij gekregen. De gebruikers mogen dit werk nog niet hebben. Klik boven in dit scherm op Herstel oefenmap en begin opnieuw."
+  - when: { not: { branchExists: fiets } }
+    text: "In het vak repository van de afbeelding staat de naam `fiets` nog niet. Maak eerst de branch voor je taak."
+  - when: { not: { branchFileContains: { branch: fiets, path: nacht.md, text: "Nacht" } } }
+    text: "`fiets` begint niet bij `develop`. Bij `develop` hoort ook `feat: voeg nachtbus toe`. Klik boven in dit scherm op Herstel oefenmap en begin opnieuw."
+  - when: { fileStaged: tarief.md }
+    text: "`tarief.md` staat in het vak staging area van de afbeelding. Er is nog geen nieuwe commit."
+  - when: { filePending: tarief.md }
+    text: "`tarief.md` staat in het vak working directory van de afbeelding. Zet het bestand klaar met `git add`."
+  - when: { not: { branchFileContains: { branch: fiets, path: tarief.md, text: "Fiets: 2 euro" } } }
+    text: "In een commit op `fiets` staat de regel `Fiets: 2 euro` nog niet."
+  - when: { not: { merged: { branch: fiets, into: develop } } }
+    text: "Jouw commit staat op `fiets`. Hij hoort nog niet bij `develop`. Maak eerst `develop` de huidige branch."
+success: "Jouw werk staat op `develop`. De gebruikers hebben nog de versie op `main`. Zij krijgen jouw werk bij de volgende versie."
+help:
+  question: "Voor welke versie is deze taak? Op welke branch staat het werk voor die versie?"
+  look: "Kijk in het vak repository van de afbeelding. Naar welke naam wijst de pijl?"
+  hint: "Je taak begint bij `develop`. Je taak gaat ook weer naar `develop`."
+  choice:
+    text: "De huidige branch is `main`. Wat doe je eerst?"
+    options:
+      - { text: "Ik typ `git switch -c fiets`.", feedback: "Dan begint `fiets` bij `main`. Het werk van `develop` hoort er dan niet bij." }
+      - { text: "Ik typ `git switch develop`.", correct: true, feedback: "Maak daarna de branch `fiets`." }
+  smallerStep: "Maak eerst alleen `develop` de huidige branch. Kijk of de pijl in de afbeelding naar `develop` wijst."
+demo:
+  - command: "git switch develop"
+    explain: "De huidige branch is `develop`. Hier begint een taak voor de volgende versie."
+  - command: "git switch -c fiets"
+    explain: "`fiets` staat bij dezelfde commit als `develop`."
+  - write: { path: tarief.md, text: "Rit: 3 euro\nFiets: 2 euro\n" }
+    explain: "De regel `Fiets: 2 euro` staat onderaan in `tarief.md`."
+  - command: "git add tarief.md"
+    explain: "`tarief.md` staat in het vak staging area van de afbeelding."
+  - command: "git commit -m \"feat: voeg fiets toe\""
+    explain: "`feat: voeg fiets toe` staat bij `fiets`."
+  - command: "git switch develop"
+    explain: "`develop` is weer de huidige branch. Deze branch krijgt straks de commit."
+  - command: "git merge fiets"
+    explain: "`develop` en `fiets` staan bij dezelfde commit. `main` is hetzelfde gebleven."
+followUp:
+  title: "Zet een taak van een taxi op develop"
+  setup:
+    - init: true
+    - write: { path: taxi.md, text: "Taxi: geel\n" }
+    - stage: taxi.md
+    - commit: "feat: voeg taxi toe"
+    - branch: develop
+    - write: { path: app.md, text: "App: aan\n" }
+    - stage: app.md
+    - commit: "feat: voeg app toe"
+    - branch: stoel
+    - write: { path: stoel.md, text: "Kinderstoel: ja\n" }
+    - stage: stoel.md
+    - commit: "feat: voeg stoel toe"
+  steps:
+    - question:
+        text: "De taak `stoel` is klaar. Voor welke branch is het werk?"
+        options:
+          - { text: "Voor `main`", feedback: "Op `main` staat de versie die de gebruikers nu hebben." }
+          - { text: "Voor `develop`", correct: true, feedback: "Op `develop` staat het werk voor de volgende versie." }
+      do:
+        what: "Maak `develop` de huidige branch."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+        result: "In het vak repository van de afbeelding wijst de pijl naar `develop`."
+      check: { branch: develop }
+      hint: "Typ `git switch develop`."
+    - question:
+        text: "Wanneer krijgen de gebruikers de kinderstoel in de app?"
+        options:
+          - { text: "Als het team een nieuwe versie uitbrengt", correct: true, feedback: "Dan voegt het team `develop` samen met `main`." }
+          - { text: "Meteen na `git merge stoel`", feedback: "Het werk staat dan alleen op `develop`." }
+      do:
+        what: "Voeg `stoel` samen met `develop`."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+        result: "In het vak repository van de afbeelding staan `develop` en `stoel` bij dezelfde commit."
+      check: { all: [{ merged: { branch: stoel, into: develop } }, { commitsOn: { branch: main, is: 1 } }] }
+      hint: "Typ `git merge stoel`."

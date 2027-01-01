@@ -1,0 +1,59 @@
+id: uitleg-per-taak
+title: Geef een taak een eigen branch
+learningGoals: [taak]
+newConcept: "één branch per taak"
+setup:
+  - init: true
+  - write: { path: routes.md, text: "Route: blauw\n" }
+  - stage: routes.md
+  - commit: "feat: voeg routes toe"
+  - write: { path: prijzen.md, text: "Entree: 12 euro\n" }
+  - stage: prijzen.md
+  - commit: "feat: voeg prijzen toe"
+do:
+  what: "Typ `git switch -c cursus` en druk op Enter."
+  where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`. De huidige branch is `main`."
+  result: "In het vak repository van de afbeelding wijst de pijl naar `cursus`."
+example:
+  - text: "Switched to a new branch 'cursus'\n"
+after: { working: [], staged: [], branch: cursus, branches: { main: ["feat: voeg prijzen toe", "feat: voeg routes toe"], cursus: ["feat: voeg prijzen toe", "feat: voeg routes toe"] } }
+check: { branch: cursus }
+diagnose:
+  - when: { not: { branch: cursus } }
+    text: "In het vak repository van de afbeelding wijst de pijl nog niet naar `cursus`. Typ `git switch -c cursus` in de terminal."
+success: "De branch `cursus` is er alleen voor deze ene taak. `cursus` begint bij de nieuwste commit van `main`."
+explainOutput:
+  - line: "Switched to a new branch 'cursus'"
+    meaning: "*New branch* betekent: nieuwe branch. `cursus` is nu de huidige branch."
+help:
+  question: "Voor welke taak is de nieuwe branch?"
+  look: "Kijk in het vak repository van de afbeelding. Bij welke commit staat `main`? Daar begint de nieuwe branch."
+  hint: "Je gebruikt `git switch` met `-c`. Achter `-c` staat de naam van de taak."
+  choice:
+    text: "Welk commando maakt een nieuwe branch voor de taak?"
+    options:
+      - { text: "`git switch cursus`", feedback: "Zonder `-c` zoekt Git een branch die al bestaat." }
+      - { text: "`git switch -c cursus`", correct: true, feedback: "Typ `git switch -c cursus` in de terminal." }
+  smallerStep: "Typ eerst alleen `git switch -c` en een spatie. Typ daarachter `cursus`. Druk daarna op Enter."
+demo:
+  - command: "git switch -c cursus"
+    explain: "`cursus` staat bij dezelfde commit als `main`. De pijl wijst naar `cursus`."
+followUp:
+  title: "Geef een taak van een bioscoop een eigen branch"
+  setup:
+    - init: true
+    - write: { path: films.md, text: "Film: Maan\n" }
+    - stage: films.md
+    - commit: "feat: voeg films toe"
+  steps:
+    - question:
+        text: "Waarom krijgt elke taak een eigen branch?"
+        options:
+          - { text: "Dan staat werk dat niet klaar is nog niet op `main`.", correct: true, feedback: "Je voegt pas samen als de taak klaar is." }
+          - { text: "Dan hoef je geen commits te maken.", feedback: "Ook op een eigen branch maak je commits." }
+      do:
+        what: "De nieuwe taak gaat over snacks. Maak een branch met de naam `snacks`. Maak `snacks` ook de huidige branch."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+        result: "In het vak repository van de afbeelding wijst de pijl naar `snacks`."
+      check: { branch: snacks }
+      hint: "Typ `git switch -c snacks`."

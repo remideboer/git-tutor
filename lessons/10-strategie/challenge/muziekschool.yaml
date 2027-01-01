@@ -1,0 +1,139 @@
+id: challenge-muziekschool
+title: Breng een versie uit voor een muziekschool
+learningGoals: [herkennen, taak, develop, kiezen]
+setup:
+  - init: true
+  - write: { path: school.md, text: "School: Noot\n" }
+  - stage: school.md
+  - commit: "feat: voeg school toe"
+  - branch: develop
+  - write: { path: rooster.md, text: "Dag: dinsdag\n" }
+  - stage: rooster.md
+  - commit: "feat: voeg rooster toe"
+  - branch: drumles
+  - write: { path: drumles.md, text: "Drumles: 20 uur\n" }
+  - stage: drumles.md
+  - commit: "feat: voeg drumles toe"
+  - switch: develop
+  - branch: huur
+  - write: { path: huur.md, text: "Gitaar huren: ?\n" }
+  - stage: huur.md
+  - commit: "feat: voeg huur toe"
+do:
+  what: "Een muziekschool wil een nieuwe versie uitbrengen. De taak `drumles` is klaar. De taak `huur` is nog niet klaar. Zet het werk van `drumles` op `develop`. Verwijder daarna de branch `drumles`. Breng dan de nieuwe versie uit: het werk van `develop` komt op `main`. `huur` moet hetzelfde blijven. Zorg dat `main` aan het einde de huidige branch is."
+  where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`. Bedenk zelf welke commando's je gebruikt."
+  result: "In het vak repository van de afbeelding staan `main` en `develop` bij `feat: voeg drumles toe`. De pijl wijst naar `main`."
+check:
+  all:
+    - branch: main
+    - branchFileContains: { branch: develop, path: drumles.md, text: "Drumles" }
+    - merged: { branch: develop, into: main }
+    - not: { branchExists: drumles }
+    - not: { branchFileContains: { branch: main, path: huur.md, text: "huren" } }
+    - commitsOn: { branch: huur, is: 3 }
+diagnose:
+  - when: { any: [{ branchFileContains: { branch: main, path: huur.md, text: "huren" } }, { branchFileContains: { branch: develop, path: huur.md, text: "huren" } }] }
+    text: "De commit `feat: voeg huur toe` hoort nu bij `main` of bij `develop`. De taak `huur` is nog niet klaar. Klik boven in dit scherm op Herstel oefenmap en begin opnieuw."
+  - when: { not: { commitsOn: { branch: huur, is: 3 } } }
+    text: "De branch `huur` is niet hetzelfde gebleven. Klik boven in dit scherm op Herstel oefenmap en begin opnieuw."
+  - when: { not: { branchFileContains: { branch: develop, path: drumles.md, text: "Drumles" } } }
+    text: "De commit `feat: voeg drumles toe` hoort nog niet bij `develop`. Kijk in de afbeelding ook naar welke branch de pijl wijst."
+  - when: { branchExists: drumles }
+    text: "Het werk van `drumles` staat op `develop`. De branch `drumles` bestaat nog."
+  - when: { not: { merged: { branch: develop, into: main } } }
+    text: "Het werk staat op `develop`. Het hoort nog niet bij `main`. De gebruikers hebben de nieuwe versie dus nog niet."
+  - when: { not: { branch: main } }
+    text: "De nieuwe versie staat op `main`. De pijl in de afbeelding wijst nog niet naar `main`."
+success: "De nieuwe versie staat op `main`. Daarin zit het werk van `drumles`. Het werk van `huur` staat nog apart."
+questions:
+  - text: "Waaraan zie je welke strategie de muziekschool gebruikt?"
+    options:
+    - { text: "Aan de branch `develop`", correct: true, feedback: "`main` en `develop` zijn de twee vaste branches van deze strategie." }
+    - { text: "Aan de branch `huur`", feedback: "Een branch voor een taak komt bij twee strategieën voor." }
+  - text: "Waarom mocht je `drumles` verwijderen en `huur` nog niet?"
+    options:
+    - { text: "`drumles` was de kortste naam.", feedback: "De lengte van een naam maakt niet uit. Kijk welke taak klaar is." }
+    - { text: "Het werk van `drumles` staat op `develop`. Het werk van `huur` nog niet.", correct: true, feedback: "De commit van `huur` hoort alleen bij `huur`." }
+  - text: "De taak `huur` is volgende maand klaar. Naar welke branch gaat dat werk eerst?"
+    options:
+    - { text: "Naar `main`", feedback: "`main` krijgt nieuw werk pas bij een nieuwe versie." }
+    - { text: "Naar `develop`", correct: true, feedback: "Op `develop` staat het werk voor de volgende versie." }
+  - text: "De muziekschool begint een tweede site. Eén docent maakt die site alleen. De site heeft nog geen gebruikers. Welke strategie kies jij?"
+    options:
+    - text: "Alles op `main`"
+      fit: more
+      feedback: "Het is weinig werk. Niemand heeft last van werk dat niet klaar is."
+      reasons:
+        - { text: "De docent werkt alleen en er zijn nog geen gebruikers.", correct: true, feedback: "Er zijn nu dus weinig afspraken nodig. Later kan de docent een andere strategie kiezen." }
+        - { text: "De site heeft al veel gebruikers.", feedback: "In de vraag staat: De site heeft nog geen gebruikers." }
+    - text: "Eén branch per taak"
+      fit: less
+      feedback: "Het mag. Voor één persoon is het wel iets meer werk."
+      reasons:
+        - { text: "Er werken 5 docenten tegelijk aan de site.", feedback: "In de vraag staat: Eén docent maakt die site alleen." }
+        - { text: "Een idee dat mislukt, staat dan niet op `main`.", correct: true, feedback: "De docent kan die branch dan gewoon verwijderen." }
+    - text: "Werken met `develop`"
+      fit: less
+      feedback: "Het mag. Er is alleen nog geen versie voor gebruikers om apart te houden."
+      reasons:
+        - { text: "De gebruikers willen vaste versies.", feedback: "In de vraag staat: De site heeft nog geen gebruikers." }
+        - { text: "De docent kent deze strategie al van de eerste site.", correct: true, feedback: "Een bekende manier van werken is een goede reden." }
+help:
+  question: "Welke taak is klaar? Op welke branch komt werk voor een nieuwe versie het eerst?"
+  look: "Kijk in het vak repository van de afbeelding. Bij welke branches hoort `feat: voeg rooster toe`?"
+  hint: "De volgorde is: taak naar `develop`, branch verwijderen, `develop` naar `main`."
+  choice:
+    text: "De huidige branch is `huur`. Wat doe je eerst?"
+    options:
+      - { text: "Ik typ `git merge drumles`.", feedback: "Dan krijgt `huur` de commit erbij. `huur` moet hetzelfde blijven." }
+      - { text: "Ik typ `git switch develop`.", correct: true, feedback: "`develop` is dan de huidige branch. Die krijgt straks het werk van `drumles`." }
+  smallerStep: "Zet eerst alleen het werk van `drumles` op `develop`. Kijk daarna in de afbeelding bij welke commit `develop` staat."
+demo:
+  - command: "git switch develop"
+    explain: "`develop` is de huidige branch. Deze branch krijgt straks de commit."
+  - command: "git merge drumles"
+    explain: "`develop` staat nu bij `feat: voeg drumles toe`."
+  - command: "git branch -d drumles"
+    explain: "De naam `drumles` is weg. De commit hoort nog bij `develop`."
+  - command: "git switch main"
+    explain: "`main` is de huidige branch. Op `main` staat nog de oude versie."
+  - command: "git merge develop"
+    explain: "`main` staat nu ook bij `feat: voeg drumles toe`. De nieuwe versie is uitgebracht."
+followUp:
+  title: "Breng een versie uit voor een tuincentrum"
+  setup:
+    - init: true
+    - write: { path: planten.md, text: "Plant: roos\n" }
+    - stage: planten.md
+    - commit: "feat: voeg planten toe"
+    - branch: develop
+    - write: { path: zaden.md, text: "Zaden: bonen\n" }
+    - stage: zaden.md
+    - commit: "feat: voeg zaden toe"
+    - branch: bezorgen
+    - write: { path: bezorgen.md, text: "Bezorgen: ja\n" }
+    - stage: bezorgen.md
+    - commit: "feat: voeg bezorgen toe"
+  steps:
+    - question:
+        text: "De taak `bezorgen` is klaar. Welke branch krijgt het werk het eerst?"
+        options:
+          - { text: "`develop`", correct: true, feedback: "Op `develop` staat het werk voor de volgende versie." }
+          - { text: "`main`", feedback: "`main` krijgt het werk pas bij een nieuwe versie." }
+      do:
+        what: "Maak `develop` de huidige branch. Voeg daarna `bezorgen` samen met `develop`."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+        result: "In het vak repository van de afbeelding staan `develop` en `bezorgen` bij dezelfde commit."
+      check: { merged: { branch: bezorgen, into: develop } }
+      hint: "Typ eerst `git switch develop`. Typ daarna `git merge bezorgen`."
+    - question:
+        text: "Wat betekent: een nieuwe versie uitbrengen?"
+        options:
+          - { text: "Je verwijdert `develop`.", feedback: "`develop` is een vaste branch. Die blijft bestaan." }
+          - { text: "Je voegt `develop` samen met `main`.", correct: true, feedback: "De gebruikers krijgen dan het werk van `develop`." }
+      do:
+        what: "Maak `main` de huidige branch. Voeg daarna `develop` samen met `main`."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+        result: "In het vak repository van de afbeelding staan `main` en `develop` bij dezelfde commit."
+      check: { all: [{ branch: main }, { merged: { branch: develop, into: main } }] }
+      hint: "Typ eerst `git switch main`. Typ daarna `git merge develop`."

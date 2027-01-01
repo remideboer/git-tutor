@@ -31,8 +31,8 @@ const entry = (code: string, title: string, body: string) => {
   contents.push(`<li><a href="#${code}"><b>${code}</b> ${e(title)}</a></li>`);
   return `<article id="${code}"><h3 class="code"><b>${code}</b> ${e(title)}</h3>${body}</article>`;
 };
-const answers = (q: Question, withText = true) => (withText ? `<p class="question">${inline(q.text)}</p>${q.output ? `<pre><code>${e(q.output.trimEnd())}</code></pre>` : ""}` : "") +
-  `<ul class="answers">${q.options.map((o) => `<li><span class="mark">${o.correct ? "✓ goed" : "↻ nog niet"}</span><div>${inline(o.text)}${p(o.feedback, "quiet")}</div></li>`).join("")}</ul>`;
+const answers = (q: Question, withText = true): string => (withText ? `<p class="question">${inline(q.text)}</p>${q.output ? `<pre><code>${e(q.output.trimEnd())}</code></pre>` : ""}` : "") +
+  `<ul class="answers">${q.options.map((o) => o.reasons ? `<li><span class="mark">${o.fit === "more" ? "past goed" : "kan ook"}</span><div>${inline(o.text)}${p(o.feedback, "quiet")}${answers({ text: "", options: o.reasons }, false)}</div></li>` : `<li><span class="mark">${o.correct ? "✓ goed" : "↻ nog niet"}</span><div>${inline(o.text)}${p(o.feedback, "quiet")}</div></li>`).join("")}</ul>`;
 const instruction = (d: Instruction) => `<dl class="task"><dt>${T.what}</dt><dd>${inline(steps(d.what))}</dd><dt>${T.where}</dt><dd>${inline(steps(d.where))}</dd><dt>${T.after}</dt><dd>${inline(steps(d.result))}</dd></dl>`;
 const list = (items: string[]) => `<ul>${items.map((i) => `<li>${inline(steps(i))}</li>`).join("")}</ul>`;
 

@@ -1,0 +1,159 @@
+id: challenge-reisbureau
+title: Herstel een prijs voor een reisbureau
+learningGoals: [herkennen, taak, develop, kiezen]
+setup:
+  - init: true
+  - write: { path: reizen.md, text: "Reis: Rome\nPrijs: 19 euro\n" }
+  - stage: reizen.md
+  - commit: "feat: voeg reizen toe"
+  - write: { path: contact.md, text: "Mail: reis@voorbeeld.nl\n" }
+  - stage: contact.md
+  - commit: "feat: voeg contact toe"
+  - branch: develop
+  - write: { path: korting.md, text: "Korting: 10\n" }
+  - stage: korting.md
+  - commit: "feat: voeg korting toe"
+  - branch: boeken
+  - write: { path: boeken.md, text: "Boeken: knop\n" }
+  - stage: boeken.md
+  - commit: "feat: voeg boeken toe"
+do:
+  what: "De gebruikers van een reisbureau zien een verkeerde prijs. In `reizen.md` op `main` staat `Prijs: 19 euro`. Dat moet `Prijs: 190 euro` zijn. Herstel de prijs op een eigen branch met de naam `prijs`. Zorg dat de goede prijs op `main` en op `develop` staat. Werk dat nog niet klaar is, mag niet op `main` komen. `boeken` moet hetzelfde blijven. Verwijder `prijs` nog niet."
+  where: "De commando's typ je in de terminal, onder aan je scherm. De huidige map is `oefenmap`. `reizen.md` open je in de Explorer. Bedenk zelf welke stappen je doet."
+  result: "In het vak repository van de afbeelding hoort jouw commit bij `main` en bij `develop`. `feat: voeg korting toe` hoort niet bij `main`."
+  openExplorer: true
+check:
+  all:
+    - merged: { branch: prijs, into: main }
+    - merged: { branch: prijs, into: develop }
+    - branchFileContains: { branch: main, path: reizen.md, text: "Prijs: 190 euro" }
+    - branchFileContains: { branch: develop, path: reizen.md, text: "Prijs: 190 euro" }
+    - branchFileContains: { branch: develop, path: korting.md, text: "Korting" }
+    - not: { branchFileContains: { branch: main, path: korting.md, text: "Korting" } }
+    - commitsOn: { branch: boeken, is: 4 }
+diagnose:
+  - when: { any: [{ branchFileContains: { branch: main, path: korting.md, text: "Korting" } }, { branchFileContains: { branch: prijs, path: korting.md, text: "Korting" } }] }
+    text: "De commit `feat: voeg korting toe` hoort nu bij `main` of bij `prijs`. Dat werk is nog niet klaar. Klik boven in dit scherm op Herstel oefenmap. Let op waar je nieuwe branch begint."
+  - when: { not: { commitsOn: { branch: boeken, is: 4 } } }
+    text: "De branch `boeken` is niet hetzelfde gebleven. Klik boven in dit scherm op Herstel oefenmap en begin opnieuw."
+  - when: { not: { branchExists: prijs } }
+    text: "In het vak repository van de afbeelding staat de naam `prijs` nog niet."
+  - when: { fileStaged: reizen.md }
+    text: "`reizen.md` staat in het vak staging area van de afbeelding. Er is nog geen nieuwe commit."
+  - when: { filePending: reizen.md }
+    text: "`reizen.md` staat in het vak working directory van de afbeelding. De wijziging staat nog niet klaar."
+  - when: { not: { branchFileContains: { branch: prijs, path: reizen.md, text: "Prijs: 190 euro" } } }
+    text: "In een commit op `prijs` staat de regel `Prijs: 190 euro` nog niet."
+  - when: { not: { merged: { branch: prijs, into: main } } }
+    text: "Het herstel hoort nog niet bij `main`. De gebruikers zien dus nog de verkeerde prijs."
+  - when: { not: { merged: { branch: prijs, into: develop } } }
+    text: "Het herstel hoort nog niet bij `develop`. Daar staat dus nog de verkeerde prijs."
+success: "De gebruikers zien nu de goede prijs. Op `develop` staat de goede prijs ook. Het werk over de korting staat nog niet op `main`."
+questions:
+  - text: "Waaraan zie je welke strategie het reisbureau gebruikt?"
+    options:
+    - { text: "Aan de branch `boeken`", feedback: "Een branch voor een taak komt bij twee strategieën voor." }
+    - { text: "Aan de branch `develop`", correct: true, feedback: "`main` en `develop` zijn de twee vaste branches van deze strategie." }
+  - text: "Waarom begon `prijs` bij `main` en niet bij `develop`?"
+    options:
+    - { text: "Anders komt het werk over de korting mee naar `main`.", correct: true, feedback: "Dat werk is nog niet klaar." }
+    - { text: "Een branch kan niet bij `develop` beginnen.", feedback: "Dat kan wel. Een taak voor de volgende versie begint juist daar." }
+  - text: "De branch `boeken` begint bij `develop`. Naar welke branch gaat dat werk als het klaar is?"
+    options:
+    - { text: "Eerst naar `develop`", correct: true, feedback: "Bij een nieuwe versie gaat het werk van `develop` naar `main`." }
+    - { text: "Meteen naar `main`", feedback: "Dan komt ook het werk over de korting op `main`." }
+  - text: "Het reisbureau verandert. Er werken nog 2 mensen aan de site. Elke dag komt er iets nieuws online. Welke strategie kies jij nu?"
+    options:
+    - text: "Alles op `main`"
+      fit: less
+      feedback: "Het kan bij een klein team. Spreek dan wel af dat een commit altijd werkt."
+      reasons:
+        - { text: "Met 2 mensen is het makkelijk om af te spreken wie wat doet.", correct: true, feedback: "Hoe kleiner het team, hoe minder afspraken er nodig zijn." }
+        - { text: "Er komt maar 1 keer per jaar iets nieuws online.", feedback: "In de vraag staat: Elke dag komt er iets nieuws online." }
+    - text: "Eén branch per taak"
+      fit: more
+      feedback: "Elke taak kan online op de dag dat die taak klaar is."
+      reasons:
+        - { text: "Het team heeft 40 mensen.", feedback: "In de vraag staat: Er werken nog 2 mensen aan de site." }
+        - { text: "Een taak die klaar is, kan dezelfde dag online.", correct: true, feedback: "De andere taak staat op een eigen branch. Die hoeft niet klaar te zijn." }
+    - text: "Werken met `develop`"
+      fit: less
+      feedback: "Elke dag `develop` samenvoegen met `main` is extra werk."
+      reasons:
+        - { text: "De twee mensen kennen deze afspraken al.", correct: true, feedback: "Een team hoeft dan niets nieuws te leren. Dat is een goede reden om iets te houden." }
+        - { text: "De site krijgt geen nieuwe versies meer.", feedback: "In de vraag staat: Elke dag komt er iets nieuws online." }
+help:
+  question: "Op welke branch staat de versie die de gebruikers zien?"
+  look: "Kijk in het vak repository van de afbeelding. Welke commits horen wel bij `develop` en niet bij `main`?"
+  hint: "Het herstel begint bij de versie van de gebruikers. Daarna gaat het naar twee branches."
+  choice:
+    text: "De huidige branch is `boeken`. Wat doe je eerst?"
+    options:
+      - { text: "Ik maak meteen de branch `prijs`.", feedback: "Dan begint `prijs` bij `boeken`. Werk dat niet klaar is, hoort er dan ook bij." }
+      - { text: "Ik ga naar `main`.", correct: true, feedback: "Maak daarna de branch `prijs`." }
+  smallerStep: "Maak eerst alleen `main` de huidige branch. Kijk of de pijl in de afbeelding naar `main` wijst."
+demo:
+  - command: "git switch main"
+    explain: "De huidige branch is `main`. Daar staat de versie van de gebruikers."
+  - command: "git switch -c prijs"
+    explain: "`prijs` begint bij `main`. Het werk over de korting hoort er niet bij."
+  - write: { path: reizen.md, text: "Reis: Rome\nPrijs: 190 euro\n" }
+    explain: "De regel `Prijs: 19 euro` is vervangen door `Prijs: 190 euro`."
+  - command: "git add reizen.md"
+    explain: "`reizen.md` staat in het vak staging area van de afbeelding."
+  - command: "git commit -m \"fix: herstel prijs\""
+    explain: "`fix: herstel prijs` staat bij `prijs`."
+  - command: "git switch main"
+    explain: "`main` is de huidige branch. Deze branch krijgt het herstel het eerst."
+  - command: "git merge prijs"
+    explain: "`main` staat nu bij `fix: herstel prijs`."
+  - command: "git switch develop"
+    explain: "`develop` is de huidige branch. Hier staat nog de verkeerde prijs."
+  - command: "git merge prijs -m \"fix: neem prijs over\""
+    explain: "De goede prijs staat nu op `main` en op `develop`."
+followUp:
+  title: "Herstel het adres van een kapper"
+  setup:
+    - init: true
+    - write: { path: adres.md, text: "Straat: Dorp 1\n" }
+    - stage: adres.md
+    - commit: "feat: voeg adres toe"
+    - branch: develop
+    - write: { path: afspraak.md, text: "Afspraak: online\n" }
+    - stage: afspraak.md
+    - commit: "feat: voeg afspraak toe"
+  steps:
+    - question:
+        text: "De gebruikers zien een verkeerd adres. Waar begint het herstel?"
+        options:
+          - { text: "Bij `develop`, want dat is de huidige branch.", feedback: "Dan gaat werk mee dat nog niet klaar is." }
+          - { text: "Bij `main`, want daar staat de versie van de gebruikers.", correct: true, feedback: "Maak dus eerst `main` de huidige branch." }
+      do:
+        what: "Maak `main` de huidige branch. Maak daarna een branch met de naam `straat`. Maak `straat` ook de huidige branch."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+        result: "In het vak repository van de afbeelding wijst de pijl naar `straat`. `straat` staat bij dezelfde commit als `main`."
+      check: { all: [{ branch: straat }, { commitsOn: { branch: straat, is: 1 } }] }
+      hint: "Typ eerst `git switch main`. Typ daarna `git switch -c straat`."
+    - question:
+        text: "Welk type past bij deze commit?"
+        options:
+          - { text: "`fix`, want je herstelt iets dat niet klopt.", correct: true, feedback: "Het adres was verkeerd." }
+          - { text: "`feat`, want je verandert iets.", feedback: "`feat` is voor iets nieuws. Je herstelt een verkeerd adres." }
+      do:
+        what: "Verander in `adres.md` de regel in `Straat: Dorp 11` en sla het bestand op. Maak op `straat` een commit met `adres.md`."
+        where: "De knop hieronder opent `adres.md` in de editor. De commando's typ je in de terminal, onder aan je scherm."
+        result: "In het vak repository van de afbeelding staat jouw commit bij `straat`."
+        openFile: adres.md
+      check: { branchFileContains: { branch: straat, path: adres.md, text: "Straat: Dorp 11" } }
+      hint: "Typ na het opslaan `git add adres.md`. Typ daarna `git commit -m \"fix: herstel straat\"`."
+    - question:
+        text: "Op welke branches moet het herstel komen?"
+        options:
+          - { text: "Alleen op `main`", feedback: "Dan staat op `develop` nog het verkeerde adres." }
+          - { text: "Op `main` en op `develop`", correct: true, feedback: "De gebruikers en het team hebben dan allebei het goede adres." }
+      do:
+        what: "Voeg `straat` samen met `main`. Voeg `straat` daarna samen met `develop`. Gebruik bij `develop` ook `-m` met een eigen bericht."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+        result: "In het vak repository van de afbeelding hoort jouw commit bij `main` en bij `develop`."
+      check: { all: [{ merged: { branch: straat, into: main } }, { merged: { branch: straat, into: develop } }, { not: { branchFileContains: { branch: main, path: afspraak.md, text: "Afspraak" } } }] }
+      hint: "Typ `git switch main`. Typ `git merge straat`. Typ `git switch develop`. Typ `git merge straat -m \"fix: neem straat over\"`."

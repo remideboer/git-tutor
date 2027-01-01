@@ -1,0 +1,27 @@
+id: strategie
+title: Branchingstrategieën
+goal: "Je kunt werken volgens de afspraken van een team over branches. Je kunt ook een strategie kiezen en uitleggen waarom die past."
+duration: "60 minuten"
+intro: "Je werkt samen aan een project. Dan heb je afspraken nodig over branches. In dit onderdeel leer je drie manieren kennen. Je leert ook welke manier bij welk team past."
+picture: strategy
+learningGoals:
+  - id: herkennen
+    name: Strategie herkennen
+    text: "Je ziet aan de namen van de branches welke strategie een team gebruikt."
+    exercise: oefenen-strategie-herkennen
+  - id: taak
+    name: Eén branch per taak
+    text: "Je geeft elke taak een eigen branch en je voegt samen als de taak klaar is."
+    exercise: oefenen-nieuwe-taak
+  - id: develop
+    name: Werken met develop
+    text: "Je weet welk werk naar `develop` gaat, welk werk naar `main` gaat en waarom."
+    exercise: oefenen-spoed
+  - id: kiezen
+    name: Strategie kiezen
+    text: "Je kiest een strategie die bij een team past en je geeft een reden."
+    exercise: oefenen-strategie-kiezen
+explanation: [1-strategie, 2-per-taak, 3-develop, 4-uitbrengen, 5-spoed, 6-kiezen]
+practice: [1-herkennen, 2-nieuwe-taak, 3-taak-klaar, 4-naar-develop, 5-spoed, 6-kiezen]
+challenges: [reisbureau, muziekschool]
+nextStep: "Je hebt alle leerdoelen van Branchingstrategieën gehaald. Het laatste onderdeel is de eindopdracht. Daarin gebruik je alles samen."
