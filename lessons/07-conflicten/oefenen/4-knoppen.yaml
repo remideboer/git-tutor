@@ -1,0 +1,108 @@
+id: oefenen-knoppen
+title: Gebruik de knoppen van VS Code
+learningGoals: [lezen, oplossen]
+newConcept: "de knoppen boven een conflict"
+setup:
+  - init: true
+  - write: { path: logo.md, text: "Naam: Vlieger\nKleur: rood\nVorm: rond\n" }
+  - stage: logo.md
+  - commit: "feat: voeg logo toe"
+  - branch: ontwerp
+  - write: { path: logo.md, text: "Naam: Vlieger\nKleur: oranje\nVorm: rond\n" }
+  - stage: logo.md
+  - commit: "feat: kies oranje"
+  - switch: main
+  - write: { path: logo.md, text: "Naam: Vlieger\nKleur: groen\nVorm: rond\n" }
+  - stage: logo.md
+  - commit: "feat: kies groen"
+  - merge: { branch: ontwerp, conflict: true }
+do:
+  what: "De merge met `ontwerp` is al begonnen. Open `logo.md` met de knop hieronder. Bewaar de kleur van de branch `ontwerp`. Gebruik daarvoor een knop boven het conflict en sla het bestand op. Maak de merge af."
+  where: "De commando's typ je in de terminal, onder aan je scherm. De huidige map is `oefenmap`. `logo.md` opent in de editor. De knoppen staan in `logo.md`, boven de regel met `<<<<<<<`. De huidige branch is `main`."
+  result: "In `logo.md` staat één kleur. In het vak repository van de afbeelding staat jouw merge-commit bij `main`."
+  openFile: logo.md
+after: { working: [], staged: [], branch: main, branches: { main: ["jouw bericht", "feat: kies oranje", "feat: kies groen", "feat: voeg logo toe"], ontwerp: ["feat: kies oranje", "feat: voeg logo toe"] }, parents: { jouw bericht: ["feat: kies groen", "feat: kies oranje"], "feat: kies oranje": ["feat: voeg logo toe"] } }
+check:
+  all:
+    - { not: { merging: true } }
+    - { branch: main }
+    - { merged: { branch: ontwerp, into: main } }
+    - { not: { any: [{ branchFileContains: { branch: main, path: logo.md, text: "<<<<<<<" } }, { branchFileContains: { branch: main, path: logo.md, text: "=======" } }, { branchFileContains: { branch: main, path: logo.md, text: ">>>>>>>" } }] } }
+    - { branchFileContains: { branch: main, path: logo.md, text: "Kleur: oranje" } }
+    - { not: { branchFileContains: { branch: main, path: logo.md, text: groen } } }
+diagnose:
+  - when: { any: [{ branchFileContains: { branch: main, path: logo.md, text: "<<<<<<<" } }, { branchFileContains: { branch: main, path: logo.md, text: "=======" } }, { branchFileContains: { branch: main, path: logo.md, text: ">>>>>>>" } }] }
+    text: "In de commit staan nog tekens van het conflict. Klik boven in dit scherm op Herstel oefenmap en begin opnieuw."
+  - when: { all: [{ conflict: logo.md }, { any: [{ workingFileContains: { path: logo.md, text: "<<<<<<<" } }, { workingFileContains: { path: logo.md, text: "=======" } }, { workingFileContains: { path: logo.md, text: ">>>>>>>" } }] }] }
+    text: "In `logo.md` staan nog tekens: `<<<<<<<`, `=======` of `>>>>>>>`. Verwijder die regels en sla het bestand op."
+  - when: { all: [{ merging: true }, { any: [{ workingFileContains: { path: logo.md, text: "<<<<<<<" } }, { workingFileContains: { path: logo.md, text: "=======" } }, { workingFileContains: { path: logo.md, text: ">>>>>>>" } }] }] }
+    text: "`logo.md` staat klaar, maar in het bestand staan nog tekens. Verwijder die regels en sla op. Typ daarna opnieuw `git add logo.md`."
+  - when: { conflict: logo.md }
+    text: "Achter `logo.md` staat in de afbeelding nog `(conflict)`. Zet het bestand klaar met `git add`."
+  - when: { merging: true }
+    text: "Het conflict is opgelost. De merge is nog niet klaar. Maak nu een commit."
+  - when: { not: { merged: { branch: ontwerp, into: main } } }
+    text: "De merge is gestopt. `ontwerp` is nog niet samengevoegd. Klik boven in dit scherm op Herstel oefenmap en begin opnieuw."
+  - when: { any: [{ branchFileContains: { branch: main, path: logo.md, text: groen } }, { not: { branchFileContains: { branch: main, path: logo.md, text: "Kleur: oranje" } } }] }
+    text: "In `logo.md` op `main` staat niet alleen de kleur van `ontwerp`. Klik boven in dit scherm op Herstel oefenmap en begin opnieuw."
+  - when: { not: { branch: main } }
+    text: "De pijl in de afbeelding wijst niet naar `main`. Ga naar `main`."
+success: "In `logo.md` staat nu `Kleur: oranje`. Die regel komt van `ontwerp`."
+help:
+  question: "Is `ontwerp` de huidige branch, of de branch die erbij komt?"
+  look: "Kijk in `logo.md` achter welke tekens de naam `ontwerp` staat. Welke kleur staat daarboven?"
+  hint: "*Current* gaat over de huidige branch. *Incoming* gaat over de branch achter `git merge`."
+  choice:
+    text: "De huidige branch is `main`. Welke knop bewaart de kleur van `ontwerp`?"
+    options:
+      - { text: "`Accept Current Change`", feedback: "Dan bewaar je de kleur van `main`." }
+      - { text: "`Accept Incoming Change`", correct: true, feedback: "Sla het bestand daarna op en maak de merge af." }
+      - { text: "`Accept Both Changes`", feedback: "Dan staan er twee kleuren in het bestand." }
+  smallerStep: "Klik eerst alleen op de knop en sla het bestand op. Lees dan of er één kleur staat."
+demo:
+  - write: { path: logo.md, text: "Naam: Vlieger\nKleur: oranje\nVorm: rond\n" }
+    explain: "Met `Accept Incoming Change` blijft `Kleur: oranje` staan. De regels met tekens zijn weg."
+  - command: git add logo.md
+    explain: "In de afbeelding staat geen `(conflict)` meer achter `logo.md`."
+  - command: 'git commit -m "feat: neem oranje"'
+    explain: "De merge-commit staat bij `main`."
+followUp:
+  title: Bewaar de versie van de huidige branch
+  setup:
+    - init: true
+    - write: { path: poster.md, text: "Poster: concert\nGrootte: A4\n" }
+    - stage: poster.md
+    - commit: "feat: voeg poster toe"
+    - branch: drukker
+    - write: { path: poster.md, text: "Poster: concert\nGrootte: A2\n" }
+    - stage: poster.md
+    - commit: "feat: kies A2"
+    - switch: main
+    - write: { path: poster.md, text: "Poster: concert\nGrootte: A3\n" }
+    - stage: poster.md
+    - commit: "feat: kies A3"
+    - merge: { branch: drukker, conflict: true }
+  steps:
+    - question:
+        text: "De huidige branch is `main`. Welke knop bewaart de regel van `main`?"
+        options:
+          - { text: "`Accept Current Change`", correct: true, feedback: "*Current* betekent: huidig." }
+          - { text: "`Accept Incoming Change`", feedback: "Die knop bewaart de regel van `drukker`." }
+      do:
+        what: "Open `poster.md` met de knop hieronder. Bewaar de grootte van `main` en sla het bestand op."
+        where: "`poster.md` opent in de editor. De knoppen staan boven de regel met `<<<<<<<`."
+        result: "In `poster.md` staan nog twee regels."
+        openFile: poster.md
+      check: { all: [{ workingFileContains: { path: poster.md, text: "Poster: concert" } }, { workingFileContains: { path: poster.md, text: "Grootte: A3" } }, { not: { workingFileContains: { path: poster.md, text: A2 } } }, { not: { any: [{ workingFileContains: { path: poster.md, text: "<<<<<<<" } }, { workingFileContains: { path: poster.md, text: "=======" } }, { workingFileContains: { path: poster.md, text: ">>>>>>>" } }] } }] }
+      hint: "Klik op `Accept Current Change`. Sla op met Ctrl+S (Mac: Cmd+S)."
+    - question:
+        text: "De tekens zijn weg. Is de merge nu klaar?"
+        options:
+          - { text: "Ja, VS Code heeft de commit gemaakt.", feedback: "De knop verandert alleen het bestand. Een commit maak je zelf." }
+          - { text: "Nee, er moet nog een commit komen.", correct: true, feedback: "Zet het bestand klaar en maak de merge-commit." }
+      do:
+        what: "Zet `poster.md` klaar en maak de merge-commit."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+        result: "In het vak repository van de afbeelding staat jouw merge-commit bij `main`."
+      check: { merged: { branch: drukker, into: main } }
+      hint: "Typ `git add poster.md` en daarna `git commit -m \"feat: neem A3\"`."

@@ -1,4 +1,4 @@
-// Section 4: making branches and switching between them.
+// Section 5: making branches and switching between them.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { describePicture, renderPicture } from "../src/core/picture.ts";

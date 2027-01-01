@@ -1,0 +1,86 @@
+id: uitleg-merge
+title: Voeg een branch samen met main
+learningGoals: [richting]
+newConcept: "`git merge`"
+setup:
+  - init: true
+  - write: { path: kaart.md, text: "Soep: 4 euro\n" }
+  - stage: kaart.md
+  - commit: "feat: voeg kaart toe"
+  - branch: thee
+  - write: { path: thee.md, text: "Thee: munt\n" }
+  - stage: thee.md
+  - commit: "feat: voeg thee toe"
+  - switch: main
+  - branch: cake
+  - write: { path: cake.md, text: "Cake: citroen\n" }
+  - stage: cake.md
+  - commit: "feat: voeg cake toe"
+  - switch: main
+do:
+  what: "Typ `git merge thee` en druk op Enter. Beantwoord de vraag."
+  where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`. De huidige branch is `main`."
+  result: "In het vak repository van de afbeelding staan `main` en `thee` bij dezelfde commit."
+example:
+  - text: "Updating 872b933..cd44367\nFast-forward\n thee.md | 1 +\n 1 file changed, 1 insertion(+)\n create mode 100644 thee.md\n"
+after: { working: [], staged: [], branch: main, branches: { main: ["feat: voeg thee toe", "feat: voeg kaart toe"], cake: ["feat: voeg cake toe", "feat: voeg kaart toe"], thee: ["feat: voeg thee toe", "feat: voeg kaart toe"] } }
+check: { all: [{ branch: main }, { merged: { branch: thee, into: main } }] }
+ask:
+  text: "Welke branch heeft er een commit bij gekregen?"
+  options:
+    - { text: "`thee`", feedback: "`thee` had de commit `feat: voeg thee toe` al. Kijk in de afbeelding welke naam nu bij een andere commit staat." }
+    - { text: "`main`", correct: true, feedback: "`main` was de huidige branch. De huidige branch krijgt de commits erbij." }
+    - { text: "`cake`", feedback: "`cake` staat nog bij `feat: voeg cake toe`. Die branch is hetzelfde gebleven." }
+needs:
+  - { state: { merged: { branch: thee, into: main } }, text: "Typ eerst `git merge thee` in de terminal en druk op Enter. Klik daarna nog een keer op je antwoord." }
+diagnose:
+  - when: { not: { branch: main } }
+    text: "In het vak repository van de afbeelding wijst de pijl niet naar `main`. Typ eerst `git switch main`."
+  - when: { not: { merged: { branch: thee, into: main } } }
+    text: "In het vak repository van de afbeelding staat `main` nog bij `feat: voeg kaart toe`. Typ `git merge thee` in de terminal."
+success: "De commit `feat: voeg thee toe` hoort nu bij `thee` en bij `main`. Daarom staat `thee.md` nu ook in `oefenmap`."
+explainOutput:
+  - line: "Fast-forward"
+    meaning: "`main` had zelf geen nieuwe commits. Daarom hoefde Git alleen de naam `main` te verplaatsen."
+  - line: " thee.md | 1 +"
+    meaning: "In `thee.md` is 1 regel erbij gekomen."
+  - line: " create mode 100644 thee.md"
+    meaning: "*Create* betekent: maken. `thee.md` is nieuw op `main`. Het getal mag je overslaan."
+help:
+  question: "Naar welke branch wijst de pijl in de afbeelding? Die branch krijgt de commits erbij."
+  look: "Kijk in het vak repository van de afbeelding. Bij welke commit staat `main`? Bij welke commit staat `thee`?"
+  hint: "Achter `git merge` zet je de naam van de andere branch. Dat is de branch waar de commits vandaan komen."
+  choice:
+    text: "Welk commando zet de commits van `thee` ook op `main`?"
+    options:
+      - { text: "`git merge main`", feedback: "`main` is al de huidige branch. Zet de naam van de andere branch erachter." }
+      - { text: "`git switch thee`", feedback: "Dan wordt `thee` de huidige branch. `main` blijft hetzelfde." }
+      - { text: "`git merge thee`", correct: true, feedback: "Typ `git merge thee` in de terminal." }
+  smallerStep: "Typ eerst alleen `git merge` en een spatie. Typ daarachter `thee`. Druk daarna op Enter."
+demo:
+  - command: git merge thee
+    explain: "De naam `main` staat nu bij `feat: voeg thee toe`. `main` heeft er dus een commit bij gekregen."
+followUp:
+  title: Voeg een branch met een schema samen
+  setup:
+    - init: true
+    - write: { path: sport.md, text: "Sport: judo\n" }
+    - stage: sport.md
+    - commit: "feat: voeg sport toe"
+    - branch: schema
+    - write: { path: schema.md, text: "Dag: maandag\n" }
+    - stage: schema.md
+    - commit: "feat: voeg schema toe"
+    - switch: main
+  steps:
+    - question:
+        text: "De huidige branch is `main`. Je typt straks `git merge schema`. Welke branch verandert dan?"
+        options:
+          - { text: "`main`", correct: true, feedback: "De huidige branch krijgt de commits erbij." }
+          - { text: "`schema`", feedback: "`schema` blijft hetzelfde. Daar komen de commits vandaan." }
+      do:
+        what: "Voeg `schema` samen met `main`."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+        result: "In het vak repository van de afbeelding staan `main` en `schema` bij dezelfde commit."
+      check: { merged: { branch: schema, into: main } }
+      hint: "Typ `git merge`, dan een spatie en dan `schema`."

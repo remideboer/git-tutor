@@ -1,0 +1,163 @@
+id: challenge-fietsen
+title: Werk je branch bij voor een fietsverhuur
+learningGoals: [ontstaan, lezen, oplossen, stoppen]
+setup:
+  - init: true
+  - write: { path: fietsen.md, text: "Verhuur: Wiel\nPrijs: 10 euro\n" }
+  - stage: fietsen.md
+  - commit: "feat: voeg verhuur toe"
+  - branch: actie
+  - write: { path: fietsen.md, text: "Verhuur: Wiel\nPrijs: 10 euro\nActie: maandag gratis\n" }
+  - stage: fietsen.md
+  - commit: "feat: voeg actie toe"
+  - switch: main
+  - write: { path: fietsen.md, text: "Verhuur: Wiel\nPrijs: 10 euro\nHelm: 2 euro\n" }
+  - stage: fietsen.md
+  - commit: "feat: voeg helm toe"
+  - merge: { branch: actie, conflict: true }
+do:
+  what: "Er is een merge begonnen op `main`. Maar `main` moet hetzelfde blijven. Jouw branch `actie` moet de commit van `main` krijgen. Zorg daarvoor en bewaar in `fietsen.md` beide nieuwe regels: `Helm: 2 euro` en `Actie: maandag gratis`."
+  where: "De commando's typ je in de terminal, onder aan je scherm. De huidige map is `oefenmap`. `fietsen.md` opent in de editor. De huidige branch is eerst `main`. Bedenk zelf welke stappen je doet."
+  result: "In het vak repository van de afbeelding staat jouw merge-commit bij `actie`. `main` staat nog bij `feat: voeg helm toe`."
+  openFile: fietsen.md
+check:
+  all:
+    - { not: { merging: true } }
+    - { branch: actie }
+    - { commitsOn: { branch: main, is: 2 } }
+    - { merged: { branch: main, into: actie } }
+    - { not: { any: [{ branchFileContains: { branch: actie, path: fietsen.md, text: "<<<<<<<" } }, { branchFileContains: { branch: actie, path: fietsen.md, text: "=======" } }, { branchFileContains: { branch: actie, path: fietsen.md, text: ">>>>>>>" } }] } }
+    - { branchFileContains: { branch: actie, path: fietsen.md, text: "Prijs: 10 euro" } }
+    - { branchFileContains: { branch: actie, path: fietsen.md, text: "Helm: 2 euro" } }
+    - { branchFileContains: { branch: actie, path: fietsen.md, text: "Actie: maandag gratis" } }
+diagnose:
+  - when: { not: { commitsOn: { branch: main, is: 2 } } }
+    text: "`main` heeft er een commit bij gekregen. `main` moest hetzelfde blijven. Klik boven in dit scherm op Herstel oefenmap en begin opnieuw."
+  - when: { any: [{ branchFileContains: { branch: actie, path: fietsen.md, text: "<<<<<<<" } }, { branchFileContains: { branch: actie, path: fietsen.md, text: "=======" } }, { branchFileContains: { branch: actie, path: fietsen.md, text: ">>>>>>>" } }] }
+    text: "In de commit staan nog tekens van het conflict. Klik boven in dit scherm op Herstel oefenmap en begin opnieuw."
+  - when: { all: [{ merging: true }, { branch: main }] }
+    text: "De huidige branch is `main` en daar is een merge bezig. Deze merge wil je niet afmaken."
+  - when: { all: [{ merging: true }, { any: [{ workingFileContains: { path: fietsen.md, text: "<<<<<<<" } }, { workingFileContains: { path: fietsen.md, text: "=======" } }, { workingFileContains: { path: fietsen.md, text: ">>>>>>>" } }] }] }
+    text: "In `fietsen.md` staan nog tekens: `<<<<<<<`, `=======` of `>>>>>>>`. Pas het bestand aan en sla het op."
+  - when: { conflict: fietsen.md }
+    text: "Achter `fietsen.md` staat in de afbeelding nog `(conflict)`. Welk commando zet een bestand klaar?"
+  - when: { merging: true }
+    text: "De merge is nog niet klaar. Er is nog geen merge-commit."
+  - when: { not: { branch: actie } }
+    text: "De pijl in de afbeelding wijst niet naar `actie`. `actie` moet de commit van `main` krijgen."
+  - when: { not: { merged: { branch: main, into: actie } } }
+    text: "De huidige branch is `actie`. De commit `feat: voeg helm toe` hoort nog niet bij `actie`."
+  - when: { not: { all: [{ branchFileContains: { branch: actie, path: fietsen.md, text: "Prijs: 10 euro" } }, { branchFileContains: { branch: actie, path: fietsen.md, text: "Helm: 2 euro" } }, { branchFileContains: { branch: actie, path: fietsen.md, text: "Actie: maandag gratis" } }] } }
+    text: "In `fietsen.md` op `actie` ontbreekt een regel. Klik boven in dit scherm op Herstel oefenmap en begin opnieuw."
+success: "`actie` heeft nu ook de commit van `main`. In `fietsen.md` staan beide nieuwe regels. `main` is hetzelfde gebleven."
+questions:
+  - text: "De huidige branch is nu {branch}. Welke regel stond bij jouw merge onder `<<<<<<< HEAD`?"
+    options:
+      - { text: "`Helm: 2 euro`", feedback: "Die regel kwam van `main`. Hij stond boven `>>>>>>> main`." }
+      - { text: "`Actie: maandag gratis`", correct: true, feedback: "`HEAD` is hier de huidige branch: `actie`." }
+  - text: "Waarom gaf deze merge een conflict?"
+    options:
+      - { text: "Op beide branches was op dezelfde plaats een nieuwe regel gezet.", correct: true, feedback: "Git kan niet bepalen welke regel eerst komt." }
+      - { text: "`main` en `actie` zijn even oud.", feedback: "De leeftijd van een branch maakt niet uit." }
+      - { text: "Op `main` was een merge gestopt.", feedback: "De gestopte merge heeft niets veranderd. Het gaat om de regels in `fietsen.md`." }
+  - text: "Wat deed `git merge --abort` met de commit `feat: voeg helm toe`?"
+    options:
+      - { text: "Niets", correct: true, feedback: "Alleen de merge stopte. De commits van beide branches bleven bestaan." }
+      - { text: "Die commit werd verwijderd.", feedback: "`feat: voeg helm toe` staat nog in de afbeelding." }
+help:
+  question: "Welke branch moet een commit krijgen? Is dat nu de huidige branch?"
+  look: "Kijk in het vak repository van de afbeelding. Naar welke branch wijst de pijl? Wat staat er rechtsboven?"
+  hint: "De volgorde is: stoppen, wisselen van branch, samenvoegen, het bestand aanpassen, klaarzetten, een commit maken."
+  choice:
+    text: "Wat doe je eerst?"
+    options:
+      - { text: "Ik ga naar `actie`.", feedback: "Git stopt dan. Je kunt niet wisselen tijdens een merge." }
+      - { text: "Ik stop de merge.", correct: true, feedback: "Ga daarna naar `actie`." }
+      - { text: "Ik los het conflict op `main` op.", feedback: "Dan krijgt `main` een nieuwe commit. `main` moest hetzelfde blijven." }
+  smallerStep: "Stop eerst de merge en ga naar `actie`. Kijk of de pijl in de afbeelding naar `actie` wijst."
+demo:
+  - command: git merge --abort
+    explain: "De merge op `main` is gestopt."
+  - command: git switch actie
+    explain: "De huidige branch is nu `actie`. Deze branch krijgt straks de commit erbij."
+  - command: git merge main
+    explain: "Er is weer een conflict. De merge is nu op `actie`."
+  - write: { path: fietsen.md, text: "Verhuur: Wiel\nPrijs: 10 euro\nHelm: 2 euro\nActie: maandag gratis\n" }
+    explain: "Beide nieuwe regels staan er nog. De tekens zijn weg."
+  - command: git add fietsen.md
+    explain: "Voor Git is het conflict nu opgelost."
+  - command: 'git commit -m "feat: werk actie bij"'
+    explain: "De merge-commit staat bij `actie`. `main` staat nog bij `feat: voeg helm toe`."
+followUp:
+  title: Werk je branch bij voor een moestuin
+  setup:
+    - init: true
+    - write: { path: moestuin.md, text: "Bed: 1\n" }
+    - stage: moestuin.md
+    - commit: "feat: voeg moestuin toe"
+    - branch: bonen
+    - write: { path: moestuin.md, text: "Bed: 1\nPlant: bonen\n" }
+    - stage: moestuin.md
+    - commit: "feat: voeg bonen toe"
+    - switch: main
+    - write: { path: moestuin.md, text: "Bed: 1\nPlant: wortels\n" }
+    - stage: moestuin.md
+    - commit: "feat: voeg wortels toe"
+    - merge: { branch: bonen, conflict: true }
+  steps:
+    - question:
+        text: "`main` moet hetzelfde blijven. Waarom stop je de merge?"
+        options:
+          - { text: "De merge-commit zou op `main` komen.", correct: true, feedback: "`git merge` verandert de huidige branch. Dat is nu `main`." }
+          - { text: "Een merge op `main` kan niet.", feedback: "Dat kan wel. Maar hier moet `bonen` de commit krijgen." }
+      do:
+        what: "Stop de merge."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+        result: "In het vak working directory van de afbeelding staat `geen wijzigingen`."
+      check: { all: [{ not: { merging: true } }, { commitsOn: { branch: main, is: 2 } }] }
+      hint: "Typ `git merge --abort` in de terminal."
+    - question:
+        text: "Welke branch moet de huidige branch zijn?"
+        options:
+          - { text: "`main`", feedback: "Dan verandert `main`. Die moet hetzelfde blijven." }
+          - { text: "`bonen`", correct: true, feedback: "`bonen` krijgt dan de commit van `main`." }
+      do:
+        what: "Maak `bonen` de huidige branch."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+        result: "In het vak repository van de afbeelding wijst de pijl naar `bonen`."
+      check: { branch: bonen }
+      hint: "Typ `git switch bonen` in de terminal."
+    - question:
+        text: "Je voegt nu `main` samen met `bonen`. Komt er weer een conflict?"
+        options:
+          - { text: "Ja, op dezelfde plaats is op beide branches een regel gezet.", correct: true, feedback: "De richting maakt voor het conflict niet uit." }
+          - { text: "Nee, het conflict is al gestopt.", feedback: "Je stopte alleen de merge. De verschillen tussen de branches zijn er nog." }
+      do:
+        what: "Voeg `main` samen met `bonen`."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+        result: "In het vak working directory van de afbeelding staat `moestuin.md (conflict)`."
+      check: { conflict: moestuin.md }
+      hint: "Typ `git merge main` in de terminal."
+    - question:
+        text: "De huidige branch is `bonen`. Welke regel staat onder `<<<<<<< HEAD`?"
+        options:
+          - { text: "`Plant: bonen`", correct: true, feedback: "Dat is de versie van de huidige branch." }
+          - { text: "`Plant: wortels`", feedback: "Die regel staat boven `>>>>>>> main`." }
+      do:
+        what: "Open `moestuin.md` met de knop hieronder. Bewaar beide planten. Verwijder de regels met tekens en sla het bestand op."
+        where: "`moestuin.md` opent in de editor."
+        result: "In `moestuin.md` staan drie regels."
+        openFile: moestuin.md
+      check: { all: [{ workingFileContains: { path: moestuin.md, text: "Bed: 1" } }, { workingFileContains: { path: moestuin.md, text: "Plant: bonen" } }, { workingFileContains: { path: moestuin.md, text: "Plant: wortels" } }, { not: { any: [{ workingFileContains: { path: moestuin.md, text: "<<<<<<<" } }, { workingFileContains: { path: moestuin.md, text: "=======" } }, { workingFileContains: { path: moestuin.md, text: ">>>>>>>" } }] } }] }
+      hint: "Verwijder alleen de regels met `<<<<<<<`, `=======` en `>>>>>>>`. Sla op met Ctrl+S (Mac: Cmd+S)."
+    - question:
+        text: "Wat komt er in de merge-commit?"
+        options:
+          - { text: "Jouw versie van `moestuin.md`", correct: true, feedback: "Dat is het bestand dat je klaarzet met `git add`." }
+          - { text: "Alleen de versie van `main`", feedback: "Jij hebt beide planten bewaard. Die versie komt in de commit." }
+      do:
+        what: "Zet `moestuin.md` klaar en maak de merge-commit."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+        result: "In het vak repository van de afbeelding staat jouw merge-commit bij `bonen`."
+      check: { merged: { branch: main, into: bonen } }
+      hint: "Typ `git add moestuin.md` en daarna `git commit -m \"feat: werk bonen bij\"`."

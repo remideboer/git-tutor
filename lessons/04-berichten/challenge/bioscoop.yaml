@@ -1,0 +1,111 @@
+id: challenge-bioscoop
+title: Maak goede commits voor een bioscoop
+learningGoals: [vorm, type, apart]
+setup:
+  - init: true
+  - write: { path: README.md, text: "# Website van bioscoop Ster\n" }
+  - stage: README.md
+  - commit: "docs: voeg titel toe"
+  - write: { path: zaal.md, text: "Zaal 1: 800 stoelen\nZaal 2: 60 stoelen\n" }
+  - stage: zaal.md
+  - commit: "feat: voeg zalen toe"
+  - write: { path: zaal.md, text: "Zaal 1: 80 stoelen\nZaal 2: 60 stoelen\n" }
+  - write: { path: film.md, text: "Film: Storm op zee\nTijd: 20 uur\n" }
+  - write: { path: README.md, text: "# Website van bioscoop Ster\n\nZet elke film in een eigen bestand.\n" }
+do:
+  what: "Je maakt met je team de website van een bioscoop. Drie bestanden zijn veranderd. `film.md` is een nieuwe pagina. In `zaal.md` klopte het aantal stoelen van zaal 1 niet. In `README.md` staat nieuwe uitleg voor je team. Zet elke wijziging in een eigen commit. Elk bericht heeft een type en een duidelijke beschrijving."
+  where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`. Bedenk zelf welke stappen je doet."
+  result: "In het vak repository van de afbeelding staan drie nieuwe commits. In het vak working directory staat: `geen wijzigingen`."
+check:
+  all:
+    - typedCommit: { type: feat, files: [film.md] }
+    - typedCommit: { type: fix, files: [zaal.md] }
+    - typedCommit: { type: docs, files: [README.md] }
+diagnose:
+  - when: { all: [{ newCommits: { is: 0 } }, { nothingStaged: true }] }
+    text: "In het vak working directory van de afbeelding staan drie bestanden. Bekijk eerst met `git diff` wat er is veranderd. Zet daarna één bestand klaar."
+  - when: { newCommits: { is: 0 } }
+    text: "In het vak staging area van de afbeelding staat een wijziging. Staat daar maar één bestand? Maak dan de commit."
+  - when: { messageForm: noColon }
+    text: "In je bericht staat nog geen `:` achter het type. Klik boven in dit scherm op Herstel oefenmap en probeer het opnieuw."
+  - when: { messageForm: noSpace }
+    text: "De vorm van je bericht klopt nog niet. Dit is de goede volgorde: type, `:`, spatie, beschrijving. Klik boven in dit scherm op Herstel oefenmap en probeer het opnieuw."
+  - when: { messageForm: otherType }
+    text: "Het woord vóór `:` is nog geen bekend type. Gebruik `feat`, `fix` of `docs`. Klik boven in dit scherm op Herstel oefenmap en probeer het opnieuw."
+  - when: { messageForm: noType }
+    text: "Je bericht begint nog niet met een type, zoals `feat: `. Klik boven in dit scherm op Herstel oefenmap en probeer het opnieuw."
+  - when: { any: [{ all: [{ not: { filePending: film.md } }, { not: { typedCommit: { type: feat, files: [film.md] } } }] }, { all: [{ not: { filePending: zaal.md } }, { not: { typedCommit: { type: fix, files: [zaal.md] } } }] }, { all: [{ not: { filePending: README.md } }, { not: { typedCommit: { type: docs, files: [README.md] } } }] }] }
+    text: "Bij een van je commits past het type nog niet. Of er zitten meer bestanden in die commit. Elk bestand krijgt een eigen commit. Klik boven in dit scherm op Herstel oefenmap en probeer het opnieuw."
+  - when: { not: { all: [{ typedCommit: { type: feat, files: [film.md] } }, { typedCommit: { type: fix, files: [zaal.md] } }, { typedCommit: { type: docs, files: [README.md] } }] } }
+    text: "Je commits zijn goed tot nu toe. Kijk in het vak working directory van de afbeelding. Welk bestand staat daar nog? Dat bestand heeft nog een commit nodig."
+success: "Er zijn drie nieuwe commits: met `feat`, met `fix` en met `docs`. De types stonden niet in de opdracht."
+questions:
+  - text: "Waarom maakte je drie commits en niet één?"
+    options:
+      - { text: "Git kan maar één bestand per commit bewaren.", feedback: "Een commit kan meer bestanden hebben. Het gaat om het soort wijziging." }
+      - { text: "Bij elke wijziging past een ander type.", correct: true, feedback: "Je team kan elke wijziging nu apart lezen." }
+      - { text: "Zo worden de bestanden kleiner.", feedback: "De bestanden blijven even groot." }
+  - text: "Je nieuwste commit heeft het bericht: {message}. Wat ziet je team aan het woord vóór `:`?"
+    options:
+      - { text: "Wat voor wijziging het is", correct: true, feedback: "Dat woord is het type." }
+      - { text: "Wie de commit maakte", feedback: "De naam van de maker staat achter `Author:` in `git log`." }
+      - { text: "In welk bestand de wijziging zit", feedback: "Dat zie je met `git show`." }
+  - text: "Waarom past `fix` bij `zaal.md`?"
+    options:
+      - { text: "De zaal is nieuw voor bezoekers.", feedback: "Zaal 1 stond al op de website." }
+      - { text: "Het aantal stoelen klopte niet en is hersteld.", correct: true, feedback: "`fix` is Engels voor: repareren." }
+help:
+  question: "Welke van de drie wijzigingen is nieuw voor bezoekers? Welke herstelt iets? Welke is uitleg?"
+  look: "Kijk in de afbeelding naar het vak working directory. Alle drie de bestanden hebben een eigen commit nodig."
+  hint: "Je herhaalt drie keer hetzelfde: één bestand klaarzetten en een commit maken. Alleen het bericht is steeds anders."
+  choice:
+    text: "Je begint met `film.md`. Welk bericht past?"
+    options:
+      - { text: "`fix: voeg film toe`", feedback: "`fix` is voor iets dat niet klopte. De film is nieuw." }
+      - { text: "`feat: voeg film toe`", correct: true, feedback: "De film is nieuw voor bezoekers. Bepaal zelf de types voor `zaal.md` en `README.md`." }
+  smallerStep: "Maak eerst alleen de commit voor `film.md`. Kijk daarna welke bestanden nog in het vak working directory van de afbeelding staan."
+demo:
+  - command: git add film.md
+    explain: "Alleen `film.md` staat in het vak staging area van de afbeelding."
+  - command: 'git commit -m "feat: voeg film toe"'
+    explain: "De film is nieuw voor bezoekers. Daar past `feat` bij."
+  - command: git add zaal.md
+    explain: "Nu staat `zaal.md` in het vak staging area van de afbeelding."
+  - command: 'git commit -m "fix: herstel aantal stoelen"'
+    explain: "Het aantal stoelen klopte niet. Daar past `fix` bij."
+  - command: git add README.md
+    explain: "`README.md` is het laatste bestand."
+  - command: 'git commit -m "docs: leg uit waar een film staat"'
+    explain: "In `README.md` staat uitleg voor het team. Daar past `docs` bij."
+followUp:
+  title: Maak goede commits voor een bowlingbaan
+  setup:
+    - init: true
+    - write: { path: baan.md, text: "Banen: 120\n" }
+    - stage: baan.md
+    - commit: "feat: voeg banen toe"
+    - write: { path: baan.md, text: "Banen: 12\n" }
+    - write: { path: schoenen.md, text: "Schoenen huren: 2 euro\n" }
+  steps:
+    - question:
+        text: "In `baan.md` klopte het aantal niet. `schoenen.md` is een nieuwe pagina. Welke types heb je nodig?"
+        options:
+          - { text: "Twee keer `feat`", feedback: "Alleen `schoenen.md` is nieuw. In `baan.md` is iets hersteld." }
+          - { text: "`fix` en `feat`", correct: true, feedback: "`fix` past bij `baan.md`. `feat` past bij `schoenen.md`." }
+      do:
+        what: "Maak een commit met alleen `baan.md` en het type dat past."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+        result: "In het vak repository van de afbeelding staat een nieuwe commit. `schoenen.md` staat nog in het vak working directory."
+      check: { typedCommit: { type: fix, files: [baan.md] } }
+      hint: "Gebruik eerst `git add baan.md`. Gebruik daarna `git commit -m` met een bericht dat begint met `fix: `. Ging het anders? Klik dan op Herstel oefenmap."
+    - question:
+        text: "Waarom zit `schoenen.md` nog niet in een commit?"
+        options:
+          - { text: "Ik heb `schoenen.md` nog niet klaargezet.", correct: true, feedback: "Alleen wat klaarstaat, komt in de commit." }
+          - { text: "Nieuwe bestanden komen altijd later.", feedback: "De volgorde bepaal je zelf met `git add`." }
+      do:
+        what: "Maak een commit met `schoenen.md` en het type dat past."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+        result: "In het vak working directory van de afbeelding staat: `geen wijzigingen`."
+      check: { typedCommit: { type: feat, files: [schoenen.md] } }
+      hint: "Gebruik eerst `git add schoenen.md`. Gebruik daarna `git commit -m` met een bericht dat begint met `feat: `. Ging het anders? Klik dan op Herstel oefenmap."

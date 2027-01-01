@@ -1,0 +1,70 @@
+id: uitleg-switch
+title: Ga naar een andere branch
+learningGoals: [wisselen]
+newConcept: "`git switch`"
+setup:
+  - init: true
+  - write: { path: regels.md, text: "# Regels\n\nIedereen krijgt 5 kaarten.\n" }
+  - stage: regels.md
+  - commit: "feat: voeg regels toe"
+  - write: { path: kaarten.md, text: "Kaart: draak\n" }
+  - stage: kaarten.md
+  - commit: "feat: voeg kaarten toe"
+  - branch: dieren
+  - write: { path: dieren.md, text: "Dier: wolf\n" }
+  - stage: dieren.md
+  - commit: "feat: voeg dieren toe"
+  - switch: main
+do:
+  what: "Typ `git switch dieren` en druk op Enter."
+  where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+  result: "In het vak repository van de afbeelding wijst de pijl naar `dieren`."
+example:
+  - text: "Switched to branch 'dieren'\n"
+after: { working: [], staged: [], branch: dieren, branches: { main: ["feat: voeg kaarten toe", "feat: voeg regels toe"], dieren: ["feat: voeg dieren toe", "feat: voeg kaarten toe", "feat: voeg regels toe"] } }
+check: { branch: dieren }
+diagnose:
+  - when: { not: { branch: dieren } }
+    text: "In het vak repository van de afbeelding wijst de pijl nog niet naar `dieren`. Typ `git switch dieren` in de terminal."
+success: "De huidige branch is nu `dieren`. Bij `dieren` hoort de commit `feat: voeg dieren toe`. Daarom staat `dieren.md` nu in `oefenmap`."
+explainOutput:
+  - line: "Switched to branch 'dieren'"
+    meaning: "*Switched to branch* betekent: gewisseld naar de branch. `'dieren'` is de naam van de huidige branch."
+help:
+  question: "Naar welke branch wijst de pijl in de afbeelding? Naar welke branch wil je?"
+  look: "Lees in de opdracht de naam achter `git switch`. Vergelijk die naam met de namen in het vak repository van de afbeelding."
+  hint: "De branch `dieren` bestaat al. Je hoeft hem alleen de huidige branch te maken."
+  choice:
+    text: "Welk commando maakt `dieren` de huidige branch?"
+    options:
+      - { text: "`cd dieren`", feedback: "Met `cd` ga je naar een map. `dieren` is een branch." }
+      - { text: "`git branch`", feedback: "`git branch` laat de branches zien. De huidige branch blijft hetzelfde." }
+      - { text: "`git switch dieren`", correct: true, feedback: "Typ `git switch dieren` in de terminal." }
+  smallerStep: "Typ eerst alleen `git switch` en een spatie. Typ daarachter `dieren`. Druk daarna op Enter."
+demo:
+  - command: git switch dieren
+    explain: "In het vak repository van de afbeelding wijst de pijl nu naar `dieren`. In `oefenmap` staat nu ook `dieren.md`."
+followUp:
+  title: Ga naar de branch met liedjes
+  setup:
+    - init: true
+    - write: { path: band.md, text: "Band: De Pinguïns\n" }
+    - stage: band.md
+    - commit: "feat: voeg band toe"
+    - branch: liedjes
+    - write: { path: liedjes.md, text: "Lied: IJs\n" }
+    - stage: liedjes.md
+    - commit: "feat: voeg liedjes toe"
+    - switch: main
+  steps:
+    - question:
+        text: "Wat gebeurt er met je bestanden na `git switch liedjes`?"
+        options:
+          - { text: "Git zet de bestanden van de branch `liedjes` in de map.", correct: true, feedback: "Bij elke branch horen eigen commits, met eigen bestanden." }
+          - { text: "De bestanden blijven altijd hetzelfde.", feedback: "Dat is alleen zo als bij de branches dezelfde bestanden horen." }
+      do:
+        what: "Maak `liedjes` de huidige branch."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+        result: "In het vak repository van de afbeelding wijst de pijl naar `liedjes`."
+      check: { branch: liedjes }
+      hint: "Typ `git switch`, dan een spatie en dan `liedjes`."

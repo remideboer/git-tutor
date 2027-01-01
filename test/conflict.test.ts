@@ -1,4 +1,4 @@
-// Section 6: how a merge conflict starts, and how to solve or stop it.
+// Section 7: how a merge conflict starts, and how to solve or stop it.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { describePicture, renderPicture } from "../src/core/picture.ts";

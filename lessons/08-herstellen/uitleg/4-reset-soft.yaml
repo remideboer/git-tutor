@@ -1,0 +1,74 @@
+id: uitleg-reset-soft
+title: Ga terug en houd de wijziging klaar
+learningGoals: [teruggaan]
+newConcept: "`git reset --soft`"
+setup:
+  - init: true
+  - write: { path: kamp.md, text: "Kamp: bos\nDag: vrijdag\nEten: pasta\n" }
+  - stage: kamp.md
+  - commit: "feat: voeg kamp toe"
+  - write: { path: kamp.md, text: "Kamp: bos\nDag: vrijdag\nEten: soep\n" }
+  - stage: kamp.md
+  - commit: "feat: kies soep"
+do:
+  what: "Typ `git reset --soft {hash:feat: voeg kamp toe}` en druk op Enter. De hash staat in het vak repository van de afbeelding, voor `feat: voeg kamp toe`. Beantwoord de vraag."
+  where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+  result: "In het vak staging area van de afbeelding staat `kamp.md`. In het vak repository staat alleen `feat: voeg kamp toe`."
+after: { working: [], staged: [kamp.md], commits: ["feat: voeg kamp toe"] }
+check:
+  all:
+    - { newCommits: { is: -1 } }
+    - { hasCommit: "feat: voeg kamp toe" }
+    - { fileStaged: kamp.md }
+    - { workingFileContains: { path: kamp.md, text: "Eten: soep" } }
+ask:
+  text: "Waar staat de wijziging met `soep` nu?"
+  options:
+    - { text: "In een commit", feedback: "De commit `feat: kies soep` hoort niet meer bij je branch." }
+    - { text: "In de staging area", correct: true, feedback: "Je kunt er meteen weer een commit van maken." }
+    - { text: "Nergens meer", feedback: "Met `--soft` blijft de wijziging bestaan. Bekijk de vakken in de afbeelding." }
+needs:
+  - { state: { all: [{ newCommits: { is: -1 } }, { hasCommit: "feat: voeg kamp toe" }] }, text: "Typ eerst `git reset --soft` met de hash van `feat: voeg kamp toe`. Klik daarna nog een keer op je antwoord." }
+diagnose:
+  - when: { hasCommit: "feat: kies soep" }
+    text: "`feat: kies soep` staat nog in het vak repository van de afbeelding. Ga terug met `git reset --soft` en de hash van `feat: voeg kamp toe`. Gebruik niet de hash van `feat: kies soep`."
+  - when: { not: { workingFileContains: { path: kamp.md, text: "Eten: soep" } } }
+    text: "In `kamp.md` staat niet meer `Eten: soep`. Met `--soft` blijft die regel staan. Klik boven in dit scherm op Herstel oefenmap en begin opnieuw."
+  - when: { not: { fileStaged: kamp.md } }
+    text: "`kamp.md` staat niet in het vak staging area van de afbeelding. In deze stap gebruik je `--soft`. Klik boven in dit scherm op Herstel oefenmap en begin opnieuw."
+success: "`feat: kies soep` hoort niet meer bij je branch. De wijziging staat klaar in de staging area."
+help:
+  question: "Naar welke commit wil je terug? Welke hash staat ervoor?"
+  look: "Zoek in het vak repository van de afbeelding de regel met `feat: voeg kamp toe`."
+  hint: "Achter `git reset` staat de commit waar je naar terug wilt. Het is niet de commit die weg moet."
+  choice:
+    text: "Welke hash typ je achter `git reset --soft`?"
+    options:
+      - { text: "`{hash:feat: voeg kamp toe}`", correct: true, feedback: "Naar deze commit ga je terug." }
+      - { text: "De hash van `feat: kies soep`", feedback: "Dan ga je terug naar de commit die er al is. Er verandert dan geen commit." }
+  smallerStep: "Typ eerst alleen `git reset --soft` en een spatie. Typ daarachter de 7 tekens van de hash. Druk daarna op Enter."
+demo:
+  - command: 'git reset --soft {hash:feat: voeg kamp toe}'
+    explain: "In het vak repository van de afbeelding staat alleen nog `feat: voeg kamp toe`. In het vak staging area staat `kamp.md`."
+followUp:
+  title: Ga terug in een lijst met boeken
+  setup:
+    - init: true
+    - write: { path: boek.md, text: "Boek: Matilda\n" }
+    - stage: boek.md
+    - commit: "feat: voeg boek toe"
+    - write: { path: boek.md, text: "Boek: Matilda\nGelezen: ja\n" }
+    - stage: boek.md
+    - commit: "feat: zet op gelezen"
+  steps:
+    - question:
+        text: "Je gaat terug met `--soft`. Waar komt de wijziging uit de laatste commit?"
+        options:
+          - { text: "In de staging area", correct: true, feedback: "De wijziging staat dan klaar voor een nieuwe commit." }
+          - { text: "In de prullenbak", feedback: "Met `--soft` blijft de wijziging in je bestand staan." }
+      do:
+        what: "Ga terug naar de commit `feat: voeg boek toe`. De wijziging moet klaar blijven staan."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+        result: "In het vak staging area van de afbeelding staat `boek.md`."
+      check: { all: [{ newCommits: { is: -1 } }, { fileStaged: boek.md }] }
+      hint: "Typ `git reset --soft {hash:feat: voeg boek toe}` in de terminal."

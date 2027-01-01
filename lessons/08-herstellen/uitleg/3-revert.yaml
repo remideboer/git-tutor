@@ -1,0 +1,84 @@
+id: uitleg-revert
+title: Draai een commit terug
+learningGoals: [omkeren]
+newConcept: "`git revert`"
+setup:
+  - init: true
+  - write: { path: kamp.md, text: "Kamp: bos\nDag: vrijdag\nEten: pasta\n" }
+  - stage: kamp.md
+  - commit: "feat: voeg kamp toe"
+  - write: { path: kamp.md, text: "Kamp: bos\nDag: maandag\nEten: pasta\n" }
+  - stage: kamp.md
+  - commit: "feat: kies maandag"
+do:
+  what: "Typ `git revert --no-edit {hash:feat: kies maandag}` en druk op Enter. De hash staat in het vak repository van de afbeelding, voor `feat: kies maandag`. Beantwoord de vraag."
+  where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+  result: "In het vak repository van de afbeelding staat een nieuwe commit: `Revert \"feat: kies maandag\"`."
+example:
+  - text: "[main 3c9d1f2] Revert \"feat: kies maandag\"\n Date: Thu Jan 7 10:15:00 2027 +0100\n 1 file changed, 1 insertion(+), 1 deletion(-)\n"
+after: { working: [], staged: [], commits: ["Revert \"feat: kies maandag\"", "feat: kies maandag", "feat: voeg kamp toe"] }
+check:
+  all:
+    - { hasCommit: "feat: kies maandag" }
+    - { headFileContains: { path: kamp.md, text: "Dag: vrijdag" } }
+    - { not: { filePending: kamp.md } }
+    - { newCommits: { min: 1 } }
+ask:
+  text: "Wat is er gebeurd met de commit `feat: kies maandag`?"
+  options:
+    - { text: "Die commit bestaat nog.", correct: true, feedback: "`feat: kies maandag` staat nog in het vak repository van de afbeelding. Erboven staat de nieuwe commit." }
+    - { text: "Die commit is verwijderd.", feedback: "`feat: kies maandag` staat nog in het vak repository van de afbeelding." }
+needs:
+  - { state: { all: [{ newCommits: { min: 1 } }, { headFileContains: { path: kamp.md, text: "Dag: vrijdag" } }] }, text: "Draai eerst de commit `feat: kies maandag` terug met `git revert`. Klik daarna nog een keer op je antwoord." }
+diagnose:
+  - when: { fileStaged: kamp.md }
+    text: "De omgekeerde wijziging staat klaar in het vak staging area. Er is nog geen nieuwe commit. Typ `git commit -m \"fix: draai maandag terug\"`."
+  - when: { not: { fileInHead: kamp.md } }
+    text: "Je hebt een andere commit teruggedraaid. Klik boven in dit scherm op Herstel oefenmap en begin opnieuw."
+  - when: { not: { hasCommit: "feat: kies maandag" } }
+    text: "`feat: kies maandag` staat niet meer in de afbeelding. In deze stap moet die commit blijven. Klik boven in dit scherm op Herstel oefenmap en begin opnieuw."
+  - when: { filePending: kamp.md }
+    text: "In het vak working directory van de afbeelding staat `kamp.md`. Klik boven in dit scherm op Herstel oefenmap en begin opnieuw."
+  - when: { not: { headFileContains: { path: kamp.md, text: "Dag: vrijdag" } } }
+    text: "In `kamp.md` staat nog `Dag: maandag`. Typ `git revert --no-edit` en daarachter een spatie en de hash van `feat: kies maandag`."
+success: "Er is een nieuwe commit. Daardoor staat in `kamp.md` weer `Dag: vrijdag`."
+explainOutput:
+  - line: "[main 3c9d1f2] Revert \"feat: kies maandag\""
+    meaning: "`3c9d1f2` is de hash van de nieuwe commit. Jouw hash is anders. `Revert \"feat: kies maandag\"` is het bericht van de nieuwe commit."
+  - line: "1 file changed, 1 insertion(+), 1 deletion(-)"
+    meaning: "In één bestand is een regel vervangen. `Dag: maandag` is weg en `Dag: vrijdag` staat er weer."
+help:
+  question: "Welke commit is verkeerd? Welke hash staat ervoor?"
+  look: "Zoek in het vak repository van de afbeelding de regel met `feat: kies maandag`."
+  hint: "De volgorde is: het commando, dan de optie, dan de hash van de verkeerde commit."
+  choice:
+    text: "Welke hash typ je achter `git revert --no-edit`?"
+    options:
+      - { text: "`{hash:feat: voeg kamp toe}`", feedback: "Deze hash hoort bij `feat: voeg kamp toe`. Die commit is goed." }
+      - { text: "`{hash:feat: kies maandag}`", correct: true, feedback: "Deze hash hoort bij de verkeerde commit." }
+  smallerStep: "Typ eerst alleen `git revert --no-edit` en een spatie. Typ daarachter de 7 tekens van de hash. Druk daarna op Enter."
+demo:
+  - command: 'git revert --no-edit {hash:feat: kies maandag}'
+    explain: "In het vak repository van de afbeelding staan nu 3 commits. De nieuwste commit draait `feat: kies maandag` terug."
+followUp:
+  title: Draai een commit over een hond terug
+  setup:
+    - init: true
+    - write: { path: hond.md, text: "Hond: Bo\nLeeftijd: 3\n" }
+    - stage: hond.md
+    - commit: "feat: voeg hond toe"
+    - write: { path: hond.md, text: "Hond: Bo\nLeeftijd: 300\n" }
+    - stage: hond.md
+    - commit: "feat: verander leeftijd"
+  steps:
+    - question:
+        text: "Wat doet `git revert` met de verkeerde commit?"
+        options:
+          - { text: "Git verwijdert de commit.", feedback: "De commit blijft bestaan." }
+          - { text: "Git maakt een nieuwe commit die het omgekeerde doet.", correct: true, feedback: "Daarna klopt het bestand weer." }
+      do:
+        what: "Draai de commit `feat: verander leeftijd` terug."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+        result: "In het vak repository van de afbeelding staan 3 commits."
+      check: { all: [{ headFileContains: { path: hond.md, text: "Leeftijd: 3\n" } }, { hasCommit: "feat: verander leeftijd" }, { newCommits: { min: 1 } }] }
+      hint: "Typ `git revert --no-edit {hash:feat: verander leeftijd}` in de terminal."

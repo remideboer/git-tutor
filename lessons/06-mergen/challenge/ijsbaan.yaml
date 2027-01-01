@@ -1,0 +1,123 @@
+id: challenge-ijsbaan
+title: Maak het bord van een ijsbaan af
+learningGoals: [richting, merge-commit, zelfde-bestand, opruimen]
+setup:
+  - init: true
+  - write: { path: ijsbaan.md, text: "Naam: IJsbaan\nPlaats: plein\nSoort: buiten\nMuziek: ja\nPrijs: 5 euro\n" }
+  - stage: ijsbaan.md
+  - commit: "feat: voeg ijsbaan toe"
+  - branch: naam
+  - write: { path: ijsbaan.md, text: "Naam: IJspret\nPlaats: plein\nSoort: buiten\nMuziek: ja\nPrijs: 5 euro\n" }
+  - stage: ijsbaan.md
+  - commit: "feat: verander naam"
+  - switch: main
+  - branch: tarief
+  - write: { path: ijsbaan.md, text: "Naam: IJsbaan\nPlaats: plein\nSoort: buiten\nMuziek: ja\nPrijs: 4 euro\n" }
+  - stage: ijsbaan.md
+  - commit: "feat: verander prijs"
+do:
+  what: "De branches `naam` en `tarief` zijn klaar. Zorg dat `main` de commits van allebei krijgt. Verwijder daarna `naam` en `tarief`. Er blijft dan één branch over: `main`."
+  where: "De commando's typ je in de terminal, onder aan je scherm. De huidige map is `oefenmap`. De huidige branch is eerst `tarief`. Bedenk zelf welke stappen je doet."
+  result: "In het vak repository van de afbeelding staat alleen nog de naam `main`. In `ijsbaan.md` staan de nieuwe naam en de nieuwe prijs."
+check:
+  all:
+    - branchFileContains: { branch: main, path: ijsbaan.md, text: "Naam: IJspret" }
+    - branchFileContains: { branch: main, path: ijsbaan.md, text: "Prijs: 4 euro" }
+    - not: { branchExists: naam }
+    - not: { branchExists: tarief }
+diagnose:
+  - when: { all: [{ not: { branchExists: naam } }, { not: { branchFileContains: { branch: main, path: ijsbaan.md, text: "Naam: IJspret" } } }] }
+    text: "De branch `naam` is weg, maar de nieuwe naam staat niet op `main`. Klik boven in dit scherm op Herstel oefenmap en begin opnieuw."
+  - when: { all: [{ not: { branchExists: tarief } }, { not: { branchFileContains: { branch: main, path: ijsbaan.md, text: "Prijs: 4 euro" } } }] }
+    text: "De branch `tarief` is weg, maar de nieuwe prijs staat niet op `main`. Klik boven in dit scherm op Herstel oefenmap en begin opnieuw."
+  - when: { any: [{ not: { branchFileContains: { branch: main, path: ijsbaan.md, text: "Naam: IJspret" } } }, { not: { branchFileContains: { branch: main, path: ijsbaan.md, text: "Prijs: 4 euro" } } }] }
+    text: "`main` heeft nog niet de commits van allebei de branches. Bekijk in de afbeelding ook naar welke branch de pijl wijst."
+  - when: { any: [{ branchExists: naam }, { branchExists: tarief }] }
+    text: "`main` heeft nu alle commits. In de afbeelding staan nog namen van branches die klaar zijn."
+success: "In `ijsbaan.md` staan de nieuwe naam en de nieuwe prijs. Alleen `main` is nog over. Alle commits horen bij `main`."
+questions:
+  - text: "Je nieuwste commit heeft het bericht: {message}. Op hoeveel commits bouwt die commit verder?"
+    options:
+      - { text: "Op één commit", feedback: "Kijk in de afbeelding. Van deze commit gaan twee lijnen naar beneden." }
+      - { text: "Op twee commits", correct: true, feedback: "Het is een merge-commit. Hij voegt twee branches samen." }
+  - text: "Beide branches veranderden `ijsbaan.md`. Waarom kon Git dat zelf samenvoegen?"
+    options:
+      - { text: "Op elke branch was een andere regel veranderd.", correct: true, feedback: "De naam staat op de bovenste regel. De prijs staat op de onderste regel." }
+      - { text: "Git gebruikt altijd het nieuwste bestand.", feedback: "Dan zou één van de wijzigingen weg zijn. Beide staan in `ijsbaan.md`." }
+      - { text: "`ijsbaan.md` is een klein bestand.", feedback: "De grootte maakt niet uit. Het gaat om de regels die zijn veranderd." }
+  - text: "Waarom ben je geen werk kwijt nu `naam` en `tarief` zijn verwijderd?"
+    options:
+      - { text: "Git bewaart verwijderde branches in een prullenbak.", feedback: "Git heeft geen prullenbak voor branches. Kijk in de afbeelding bij welke branch de commits horen." }
+      - { text: "De commits horen ook bij `main`.", correct: true, feedback: "Je verwijderde alleen de namen." }
+help:
+  question: "Welke branch moet de commits krijgen? Is dat nu de huidige branch?"
+  look: "Kijk in het vak repository van de afbeelding. Naar welke naam wijst de pijl? Welke commits horen nog niet bij `main`?"
+  hint: "De volgorde is: naar `main` gaan, twee keer samenvoegen, daarna de branches verwijderen."
+  choice:
+    text: "De huidige branch is `tarief`. Wat doe je eerst?"
+    options:
+      - { text: "Ik verwijder `tarief`.", feedback: "De commit van `tarief` hoort nog niet bij `main`. Voeg eerst samen." }
+      - { text: "Ik ga naar `main`.", correct: true, feedback: "Voeg daarna `naam` en `tarief` samen met `main`." }
+      - { text: "Ik voeg `naam` samen.", feedback: "Dan krijgt `tarief` de commits. `main` moet ze krijgen." }
+  smallerStep: "Ga eerst naar `main` en voeg alleen `naam` samen. Kijk in de afbeelding wat er is veranderd."
+demo:
+  - command: git switch main
+    explain: "De huidige branch is nu `main`. `main` krijgt straks de commits erbij."
+  - command: 'git merge naam -m "feat: voeg naam samen"'
+    explain: "`main` staat nu bij `feat: verander naam`. `main` had geen eigen nieuwe commit. Daarom is er geen merge-commit. In de terminal staat `Fast-forward`. Git gebruikt het bericht achter `-m` dan niet."
+  - command: 'git merge tarief -m "feat: voeg tarief samen"'
+    explain: "Nu is er wel een merge-commit: `feat: voeg tarief samen`. In `ijsbaan.md` staan de nieuwe naam en de nieuwe prijs."
+  - command: git branch -d naam
+    explain: "De naam `naam` is weg. De commit `feat: verander naam` hoort nog bij `main`."
+  - command: git branch -d tarief
+    explain: "Alleen `main` is nog over. Alle commits staan nog in het vak repository van de afbeelding."
+followUp:
+  title: Maak de pagina van een bibliotheek af
+  setup:
+    - init: true
+    - write: { path: bieb.md, text: "Bieb: Noord\n" }
+    - stage: bieb.md
+    - commit: "feat: voeg bieb toe"
+    - branch: strips
+    - write: { path: strips.md, text: "Strip: Robo\n" }
+    - stage: strips.md
+    - commit: "feat: voeg strips toe"
+    - switch: main
+    - write: { path: kaartjes.md, text: "Pas: gratis\n" }
+    - stage: kaartjes.md
+    - commit: "feat: voeg pas toe"
+    - switch: strips
+  steps:
+    - question:
+        text: "`main` moet de commit van `strips` krijgen. Waarom ga je eerst naar `main`?"
+        options:
+          - { text: "`git merge` verandert alleen de huidige branch.", correct: true, feedback: "De huidige branch krijgt de commits erbij." }
+          - { text: "`git merge` werkt alleen op `main`.", feedback: "`git merge` werkt op elke branch. Hier moet `main` de commits krijgen." }
+      do:
+        what: "Maak `main` de huidige branch."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+        result: "In het vak repository van de afbeelding wijst de pijl naar `main`."
+      check: { branch: main }
+      hint: "Gebruik `git switch main`."
+    - question:
+        text: "Waarvoor gebruik je `-m` bij `git merge`?"
+        options:
+          - { text: "Voor het bericht van de merge-commit", correct: true, feedback: "Er komt een merge-commit, want beide branches hebben een eigen commit." }
+          - { text: "Voor de naam van de branch", feedback: "De naam van de branch staat zonder `-m` achter `git merge`." }
+      do:
+        what: "Voeg `strips` samen met `main`. Gebruik `-m` met een duidelijk bericht. Begin het bericht met een type."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+        result: "In het vak repository van de afbeelding staat jouw merge-commit bij `main`."
+      check: { merged: { branch: strips, into: main } }
+      hint: "Typ `git merge strips -m` en daarachter je bericht tussen dubbele aanhalingstekens."
+    - question:
+        text: "Je verwijdert straks `strips`. Wat gebeurt er met de commit `feat: voeg strips toe`?"
+        options:
+          - { text: "Die blijft bij `main`.", correct: true, feedback: "Je verwijdert alleen de naam van de branch." }
+          - { text: "Die is dan ook weg.", feedback: "De commit hoort ook bij `main`. Daarom blijft hij bestaan." }
+      do:
+        what: "Verwijder de branch `strips`."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+        result: "In het vak repository van de afbeelding staat alleen nog de naam `main`."
+      check: { not: { branchExists: strips } }
+      hint: "Gebruik `git branch -d` met de naam."

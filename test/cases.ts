@@ -64,6 +64,27 @@ export const cases: Cases = {
     incorrect: ["git clone ../server/krant.git", "cd krant", "git pull", "write artikelen.md: Pagina 3: puzzel", 'git commit -am "Puzzel"', "git push"],
     alternative: ["git clone ../server/krant.git", "cd krant", "git pull", "edit artikelen.md: Pagina 3: puzzel", 'git commit -am "Puzzel"', "git push origin HEAD"],
   },
+  "uitleg-duidelijk-bericht": { incorrect: ["git log --oneline", "wrong answer"], alternative: ["git log", "right answer"] },
+  "uitleg-feat": { incorrect: ['git commit -m "feat voeg plattegrond toe"'], alternative: ['git commit -m "voeg plattegrond toe"', 'git commit --amend -m "feat: voeg plattegrond toe"'] },
+  "uitleg-fix": { incorrect: ['git commit -m "feat: herstel openingstijd"'], alternative: ['git commit -m "fix(tijd): Herstel tijd"'] },
+  "uitleg-docs": { incorrect: ['git commit -m "docs:voeg uitleg toe"'], alternative: ['git commit -m "Docs: Uitleg"'] },
+  "uitleg-apart": { incorrect: ["git add .", 'git commit -m "fix: herstel prijs"'], alternative: ['git commit -m "fix: herstel prijs" zwembad.md', 'git commit -am "docs: voeg uitleg toe"'] },
+  "oefenen-types-lezen": { incorrect: ["wrong answer"], alternative: ["git log", "right answer"] },
+  "oefenen-bericht": { incorrect: ['git commit -m "feature: voeg ezels toe"'], alternative: ['git commit -m "feat!: ezels"'] },
+  "oefenen-type": { incorrect: ["write voer.md: Zakje voer: 1 euro\\n", 'git commit -am "feat: prijs"'], alternative: ["write voer.md: Zakje voer: 1 euro\\n", 'git commit -am "fix: herstel prijs"'] },
+  "oefenen-uitleg-type": { incorrect: ["edit README.md: Maak voor elk dier een eigen bestand.", 'git commit -am "feat: uitleg"'], alternative: ["edit README.md: Een eigen bestand per dier.", 'git commit -am "docs: uitleg"'] },
+  "oefenen-twee-commits": {
+    incorrect: ["git add .", 'git commit -m "feat: voeg varkens toe"'],
+    alternative: ["git add varkens.md", 'git commit -m "feat: voeg varkens toe"', 'git commit -am "fix: herstel gras"'],
+  },
+  "challenge-bioscoop": {
+    incorrect: ["git add film.md", 'git commit -m "feat: voeg film toe"', 'git commit -am "fix: herstel stoelen"'],
+    alternative: ['git commit -m "docs: voeg uitleg toe" README.md', 'git commit -m "fix: herstel stoelen" zaal.md', "git add .", 'git commit -m "feat: voeg film toe"'],
+  },
+  "challenge-dierenarts": {
+    incorrect: ['git commit -m "docs: voeg uitleg toe" README.md', 'git commit -m "fix: herstel plaats" adres.md', "git add .", 'git commit -m "feat: voeg spoed toe"'],
+    alternative: ['git commit -m "docs: voeg uitleg toe" README.md', "git push", 'git commit -m "fix: herstel plaats" adres.md', "git add .", 'git commit -m "feat: voeg spoed toe"', "git push"],
+  },
   "uitleg-branch": { incorrect: ["wrong answer"], alternative: ["git branch -v", "right answer"] },
   "uitleg-switch": { incorrect: ["git switch dier"], alternative: ["git checkout dieren"] },
   "uitleg-terug-naar-main": { incorrect: ["wrong answer"], alternative: ["git checkout main", "right answer"] },
@@ -165,8 +186,8 @@ export const cases: Cases = {
 export const exceptions = {
   /** The folder check in Basis is done in the Explorer, which the extension cannot see. Reading a file in the editor leaves no trace either. */
   answerWithoutAction: ["uitleg-git-map", "uitleg-conflict-lezen"],
-  /** The text of these steps says which commit was added. */
-  freshStart: ["uitleg-push", "uitleg-fetch", "uitleg-merge-stoppen", "uitleg-restore-staged", "uitleg-revert", "uitleg-reset-soft", "uitleg-reset-mixed", "uitleg-reset-hard", "uitleg-gedeelde-commit"],
+  /** The text of these steps says which commit or which change was added. */
+  freshStart: ["uitleg-feat", "uitleg-fix", "uitleg-docs", "uitleg-apart", "uitleg-push", "uitleg-fetch", "uitleg-merge-stoppen", "uitleg-restore-staged", "uitleg-revert", "uitleg-reset-soft", "uitleg-reset-mixed", "uitleg-reset-hard", "uitleg-gedeelde-commit"],
 };
 
 /** Hashes, the branch name, dates, sizes and paths differ per computer. */
@@ -219,6 +240,16 @@ export async function solveFollowUp(s: Student, task: Task, index: number): Prom
     else if (/"pushed"/.test(all)) await s.type("git push");
     else if (step.do.openFile) await s.edit(step.do.openFile, `${/"text":"([^"]+)"/.exec(all)?.[1] ?? "Nieuwe regel"}\n`);
     else { await s.type(`git add ${file}`); await s.type('git commit -m "Klaar"'); }
+    return;
+  }
+  if (s.engine.section.id === "berichten") {
+    const wanted = /"typedCommit":\{"type":"([^"]+)","files":\["([^"]+)"\]/.exec(all);
+    if (step.do.openFile) await s.replace(step.do.openFile, `${/"text":"([^"]+)"/.exec(all)?.[1] ?? "# Titel\nNieuwe regel"}\n`);
+    else if (/"pushed"/.test(all)) await s.type("git push");
+    else {
+      await s.type(`git add ${wanted![2]}`);
+      if (!/"fileStaged"/.test(all)) await s.type(`git commit -m "${wanted![1]}: klaar"`);
+    }
     return;
   }
   if (s.engine.section.id === "branches") {

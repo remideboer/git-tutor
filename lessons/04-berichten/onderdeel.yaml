@@ -1,0 +1,23 @@
+id: berichten
+title: Duidelijke berichten bij commits
+goal: "Je kunt een duidelijk bericht bij een commit schrijven. Je weet welk type erbij hoort."
+duration: "30 minuten"
+intro: "Je team leest de berichten van jouw commits. In dit onderdeel leer je een vaste vorm voor zo'n bericht. Die vorm gebruik je daarna in alle onderdelen."
+picture: messages
+learningGoals:
+  - id: vorm
+    name: Vorm
+    text: "Je schrijft een bericht met een type en een duidelijke beschrijving."
+    exercise: oefenen-bericht
+  - id: type
+    name: Type
+    text: "Je bepaalt welk type past: `feat`, `fix` of `docs`."
+    exercise: oefenen-type
+  - id: apart
+    name: Apart
+    text: "Je maakt voor elk type wijziging een eigen commit."
+    exercise: oefenen-twee-commits
+explanation: [1-duidelijk, 2-feat, 3-fix, 4-docs, 5-apart]
+practice: [1-lezen, 2-bericht, 3-type, 4-uitleg, 5-twee-commits]
+challenges: [bioscoop, dierenarts]
+nextStep: "Je hebt alle leerdoelen van dit onderdeel gehaald. Het volgende onderdeel gaat over branches."

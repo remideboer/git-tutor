@@ -1,0 +1,52 @@
+id: uitleg-push-branch
+title: Zet je branch op GitLab
+learningGoals: [merge-request]
+newConcept: "`git push -u`"
+setup: &setup
+  - project: { branch: spelregels }
+  - branch: spelregels
+  - write: { path: spelregels.md, text: "Start: 10 uur\n" }
+  - stage: spelregels.md
+  - commit: "feat: voeg spelregels toe"
+do: &do
+  what: "Typ `git push -u origin spelregels` en druk op Enter."
+  where: "In de terminal, onder aan je scherm. De huidige map is `git-oefenen`."
+  result: "In het vak GitLab van de afbeelding staat nu ook de branch `spelregels`."
+after: { gitlab: { branches: [{ name: spelregels, message: "feat: voeg spelregels toe" }] } }
+check: &check { onGitLab: spelregels }
+diagnose:
+  - when: { onGitLab: main }
+    text: "In het vak GitLab van de afbeelding staat de branch `spelregels` nog niet. Typ `git push -u origin spelregels` in de terminal."
+success: "De branch `spelregels` staat nu op je computer en op GitLab. De branch `main` op GitLab is niet veranderd."
+explainOutput:
+  - line: " * [new branch]      spelregels -> spelregels"
+    meaning: "`[new branch]` betekent: deze branch is nieuw op GitLab."
+  - meaning: "Achter `remote:` kan tekst van GitLab staan. Daarin staat een adres om een merge request te maken. Dat doe je straks."
+help:
+  question: "Staat de branch `spelregels` op je computer, op GitLab of op allebei?"
+  look: "Kijk in het vak GitLab van de afbeelding, onder branches."
+  hint: "`git push` heeft nu extra woorden nodig. GitLab heeft deze branch nog niet."
+  choice:
+    text: "Wat komt er achter `git push -u origin`?"
+    options:
+      - { text: "De naam van de branch", correct: true, feedback: "Typ `git push -u origin spelregels`." }
+      - { text: "De naam van het bestand", feedback: "Je verstuurt commits van een branch. Je verstuurt niet één los bestand." }
+  smallerStep: "Typ eerst `git push -u origin` met een spatie erachter. Typ daarna `spelregels` en druk op Enter."
+demo:
+  - explain: "In dit voorbeeld heet de branch `foto`. Hij staat alleen op de computer."
+    picture: { repository: true, branch: foto, commits: ["feat: voeg foto toe", Initial commit], gitlab: { token: [read_api, write_repository], branches: [{ name: main, message: Initial commit }], issues: [{ title: Voeg een foto toe, number: 1 }] } }
+  - command: git push -u origin foto
+    explain: "De branch `foto` staat nu ook op GitLab, met dezelfde commit."
+    picture: { repository: true, branch: foto, commits: ["feat: voeg foto toe", Initial commit], gitlab: { token: [read_api, write_repository], branches: [{ name: main, message: Initial commit }, { name: foto, message: "feat: voeg foto toe" }], issues: [{ title: Voeg een foto toe, number: 1 }] } }
+followUp:
+  title: Zet nu de branch met spelregels op GitLab
+  setup: *setup
+  steps:
+    - question:
+        text: "Waarom is `git push` zonder extra woorden nu niet genoeg?"
+        options:
+          - { text: "Git kan alleen `main` versturen.", feedback: "Git kan elke branch versturen." }
+          - { text: "GitLab heeft nog geen branch met deze naam.", correct: true, feedback: "Met `-u origin` en de naam koppel je de branch de eerste keer." }
+      do: *do
+      check: *check
+      hint: "Typ `git push -u origin spelregels`."

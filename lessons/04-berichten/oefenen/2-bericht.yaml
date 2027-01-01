@@ -1,0 +1,65 @@
+id: oefenen-bericht
+title: Schrijf zelf de beschrijving
+learningGoals: [vorm]
+setup:
+  - init: true
+  - write: { path: geiten.md, text: "Geiten: 4\n" }
+  - stage: geiten.md
+  - commit: "feat: voeg geiten toe"
+  - write: { path: ezels.md, text: "Ezels: 2\nNamen: Bram en Saar\n" }
+  - stage: ezels.md
+do:
+  what: "`ezels.md` is een nieuwe pagina van de website. Het bestand staat al klaar. Maak een commit. Begin het bericht met `feat: `. Bedenk zelf de beschrijving: wat is er nieuw?"
+  where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+  result: "In het vak repository van de afbeelding staat bovenaan `feat: ` met jouw beschrijving."
+after: { working: [], staged: [], commits: ["feat: jouw beschrijving", "feat: voeg geiten toe"] }
+check: { typedCommit: { type: feat, files: [ezels.md] } }
+diagnose:
+  - when: { newCommits: { is: 0 } }
+    text: "`ezels.md` staat nog in het vak staging area van de afbeelding. Er is nog geen nieuwe commit."
+  - when: { messageForm: noColon }
+    text: "In je bericht staat nog geen `:` achter het type. Klik boven in dit scherm op Herstel oefenmap en probeer het opnieuw."
+  - when: { messageForm: noSpace }
+    text: "De vorm van je bericht klopt nog niet. Dit is de goede volgorde: type, `:`, spatie, beschrijving. Klik boven in dit scherm op Herstel oefenmap en probeer het opnieuw."
+  - when: { messageForm: otherType }
+    text: "Het woord vóór `:` is nog geen bekend type. Gebruik `feat`, `fix` of `docs`. Klik boven in dit scherm op Herstel oefenmap en probeer het opnieuw."
+  - when: { messageForm: noType }
+    text: "Je bericht begint nog niet met een type, zoals `feat: `. Klik boven in dit scherm op Herstel oefenmap en probeer het opnieuw."
+  - when: { messageForm: good }
+    text: "Je bericht begint met een ander type dan `feat`. Deze pagina is nieuw voor bezoekers. Klik boven in dit scherm op Herstel oefenmap en probeer het opnieuw."
+success: "Je bericht is: {message}. Het heeft de goede vorm: type, `:`, spatie, beschrijving. Lees je beschrijving nog een keer. Staat erin wat er nieuw is?"
+help:
+  question: "Wat zou je tegen een teamgenoot zeggen over deze wijziging?"
+  look: "Bekijk in de afbeelding het bericht `feat: voeg geiten toe`. Jouw bericht krijgt dezelfde vorm."
+  hint: "Achter `feat: ` komt een korte beschrijving. Die gaat over de ezels."
+  choice:
+    text: "Welk bericht is het duidelijkst?"
+    options:
+      - { text: "`feat: nieuw`", feedback: "De vorm klopt. Maar er staat niet bij wat er nieuw is." }
+      - { text: "`feat: voeg ezels toe`", correct: true, feedback: "Je leest het type en je leest wat er nieuw is." }
+      - { text: "`ezels`", feedback: "Het type `feat` mist nog." }
+  smallerStep: "Maak eerst deze zin af: voeg ... toe. Zet daarna `feat: ` voor je zin. Dat is je bericht."
+demo:
+  - command: 'git commit -m "feat: voeg ezels toe"'
+    explain: "Het type is `feat`, want de pagina is nieuw. De beschrijving is `voeg ezels toe`."
+followUp:
+  title: Schrijf een bericht over de kippen
+  setup:
+    - init: true
+    - write: { path: schapen.md, text: "Schapen: 5\n" }
+    - stage: schapen.md
+    - commit: "feat: voeg schapen toe"
+    - write: { path: kippen.md, text: "Kippen: 9\n" }
+    - stage: kippen.md
+  steps:
+    - question:
+        text: "Wat staat er tussen het type en de beschrijving?"
+        options:
+          - { text: "Een dubbele punt en een spatie", correct: true, feedback: "Bijvoorbeeld: `feat: voeg schapen toe`." }
+          - { text: "Alleen een spatie", feedback: "Direct achter het type staat ook een dubbele punt `:`." }
+      do:
+        what: "`kippen.md` is een nieuwe pagina en staat al klaar. Maak een commit met het type `feat`. Bedenk zelf de beschrijving."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+        result: "In het vak repository van de afbeelding staat bovenaan `feat: ` met jouw beschrijving."
+      check: { typedCommit: { type: feat, files: [kippen.md] } }
+      hint: "Gebruik `git commit -m`. Typ daarachter het bericht tussen dubbele aanhalingstekens. Is het bericht anders geworden? Klik dan op Herstel oefenmap."

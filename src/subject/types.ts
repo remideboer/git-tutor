@@ -31,11 +31,18 @@ export interface SubjectState {
   gitlab?: GitLabState & { current?: string; head?: string };
 }
 
+/** "type: description" is good. Each other value is a different thing to correct. */
+export type MessageForm = "good" | "noType" | "otherType" | "noColon" | "noSpace";
+
 export type SubjectCheck =
   | { isRepository: boolean }
   | { newCommits: { is?: number; min?: number } }
   /** A commit with exactly this message belongs to the current branch. */
   | { hasCommit: string }
+  /** A commit since the start of the task with a message like "feat: voeg plan toe", with this type and exactly these files. */
+  | { typedCommit: { type?: string; files?: string[] } }
+  /** The form of the message of the newest commit, when that was made since the start of the task. */
+  | { messageForm: MessageForm }
   | { headCommitFiles: string[] }
   | { fileCommitted: string }
   | { fileStaged: string }

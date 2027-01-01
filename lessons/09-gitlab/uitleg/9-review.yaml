@@ -1,0 +1,88 @@
+id: uitleg-review
+title: Verwerk een review
+learningGoals: [review]
+newConcept: "review"
+setup: &setup
+  - project: { branch: spelregels }
+  - branch: spelregels
+  - write: { path: spelregels.md, text: "Start: 10 uur\n" }
+  - stage: spelregels.md
+  - commit: "feat: voeg spelregels toe"
+do:
+  what: "Lees de review hieronder. Open `spelregels.md` en doe wat er in de opmerking staat. Sla het bestand op. Maak een commit met `spelregels.md`. Typ daarna `git push`."
+  where: "Het bestand opent in de editor. De commando's typ je in de terminal, onder aan je scherm. De huidige map is `git-oefenen`."
+  result: "In het vak GitLab van de afbeelding staat jouw nieuwe commit achter de branch `spelregels`."
+  openFile: spelregels.md
+  review: &review
+    when: { mergeRequest: { branch: spelregels } }
+    waiting: "De review verschijnt hier als er een merge request is voor de branch `spelregels`."
+    remarks:
+      - file: spelregels.md
+        line: "Start: 10 uur"
+        text: "De spelers moeten ook weten wanneer het klaar is. Zet onderaan een regel: `Einde: 11 uur`."
+after: { commits: [jouw bericht], gitlab: { branches: [{ name: spelregels, message: jouw bericht }] } }
+check: &check { all: [{ mergeRequest: { branch: spelregels } }, { gitlabFile: { branch: spelregels, path: spelregels.md, text: "Start: 10 uur" } }, { gitlabFile: { branch: spelregels, path: spelregels.md, text: "Einde: 11 uur" } }] }
+diagnose:
+  - when: { not: { mergeRequest: { branch: spelregels } } }
+    text: "Er is nog geen merge request voor de branch `spelregels`. Ga met Vorige terug en maak eerst het merge request."
+  - when: { fileStaged: spelregels.md }
+    text: "`spelregels.md` staat in het vak staging area van de afbeelding. Maak nu een commit."
+  - when: { filePending: spelregels.md }
+    text: "`spelregels.md` staat in het vak working directory van de afbeelding. Zet het bestand klaar met `git add`."
+  - when: { not: { headFileContains: { path: spelregels.md, text: "Einde: 11 uur" } } }
+    text: "In je nieuwste commit staat de regel `Einde: 11 uur` nog niet. Voeg de regel toe en sla het bestand op."
+  - when: { not: { headFileContains: { path: spelregels.md, text: "Start: 10 uur" } } }
+    text: "De regel `Start: 10 uur` is weg. Die regel moet blijven staan. Zet hem terug en maak een nieuwe commit."
+  - when: { not: *check }
+    text: "Je commit staat in het vak repository van de afbeelding. Op GitLab staat hij nog niet. Typ `git push`."
+success: "Je nieuwe commit staat op GitLab. Hij hoort meteen bij je merge request. Je hoeft dus geen nieuw merge request te maken."
+help:
+  question: "Wat ontbreekt er volgens de opmerking in `spelregels.md`?"
+  look: "Lees de review. Boven de opmerking staat bij welke regel hij hoort."
+  hint: "Je doet wat je altijd doet: veranderen, opslaan, klaarzetten, een commit maken en versturen."
+  choice:
+    text: "Op welke branch zet je de verbetering?"
+    options:
+      - { text: "Op een nieuwe branch", feedback: "Dan hoort de verbetering niet bij dit merge request." }
+      - { text: "Op `spelregels`", correct: true, feedback: "Een merge request toont alle commits van zijn branch." }
+  smallerStep: "Verander eerst alleen het bestand. Typ `Einde: 11 uur` op een nieuwe regel. Sla op met Ctrl+S (Mac: Cmd+S)."
+demo:
+  - explain: "In dit voorbeeld is er een merge request voor de branch `foto`. Een teamgenoot vraagt om een naam bij de foto."
+    picture: { repository: true, branch: foto, commits: ["feat: voeg foto toe", Initial commit], gitlab: { token: [read_api, write_repository], branches: [{ name: main, message: Initial commit }, { name: foto, message: "feat: voeg foto toe" }], requests: [{ branch: foto, number: 1 }] } }
+  - command: git add foto.md
+    explain: "De naam staat in `foto.md` en het bestand is opgeslagen. De wijziging staat nu klaar."
+    picture: { repository: true, branch: foto, staged: [foto.md], commits: ["feat: voeg foto toe", Initial commit], gitlab: { token: [read_api, write_repository], branches: [{ name: main, message: Initial commit }, { name: foto, message: "feat: voeg foto toe" }], requests: [{ branch: foto, number: 1 }] } }
+  - command: 'git commit -m "feat: voeg naam toe"'
+    explain: "De commit staat alleen nog op de computer."
+    picture: { repository: true, branch: foto, commits: ["feat: voeg naam toe", "feat: voeg foto toe", Initial commit], gitlab: { token: [read_api, write_repository], branches: [{ name: main, message: Initial commit }, { name: foto, message: "feat: voeg foto toe" }], requests: [{ branch: foto, number: 1 }] } }
+  - command: git push
+    explain: "De branch `foto` op GitLab heeft nu de nieuwe commit. Het merge request is hetzelfde gebleven."
+    picture: { repository: true, branch: foto, commits: ["feat: voeg naam toe", "feat: voeg foto toe", Initial commit], gitlab: { token: [read_api, write_repository], branches: [{ name: main, message: Initial commit }, { name: foto, message: "feat: voeg naam toe" }], requests: [{ branch: foto, number: 1 }] } }
+followUp:
+  title: Verwerk nu de review van de spelregels
+  setup: *setup
+  steps:
+    - question:
+        text: "Je krijgt een opmerking in een review. Wat betekent dat?"
+        options:
+          - { text: "Iemand heeft je werk gelezen en helpt het beter te maken.", correct: true, feedback: "Een opmerking gaat over het werk, niet over jou." }
+          - { text: "Je moet helemaal opnieuw beginnen.", feedback: "Je past alleen aan wat in de opmerking staat." }
+      do:
+        what: "Lees de review hieronder. Open `spelregels.md` en doe wat er in de opmerking staat. Sla het bestand op. Maak een commit met `spelregels.md`."
+        where: "Het bestand opent in de editor. De commando's typ je in de terminal, onder aan je scherm. De huidige map is `git-oefenen`."
+        result: "In het vak repository van de afbeelding staat bovenaan jouw nieuwe commit."
+        openFile: spelregels.md
+        review: *review
+      check: { headFileContains: { path: spelregels.md, text: "Einde: 11 uur" } }
+      hint: "Typ `Einde: 11 uur` op een nieuwe regel. Gebruik daarna `git add spelregels.md` en `git commit -m` met je bericht."
+    - question:
+        text: "Moet je nu een nieuw merge request maken?"
+        options:
+          - { text: "Ja, want er is een nieuwe commit.", feedback: "Een merge request hoort bij een branch, niet bij één commit." }
+          - { text: "Nee, `git push` is genoeg.", correct: true, feedback: "De nieuwe commit komt in hetzelfde merge request." }
+      do:
+        what: "Zet je commit op GitLab."
+        where: "In de terminal, onder aan je scherm. De huidige map is `git-oefenen`."
+        result: "In het vak GitLab van de afbeelding staat jouw nieuwe commit achter de branch `spelregels`."
+      check: *check
+      hint: "Typ `git push`."

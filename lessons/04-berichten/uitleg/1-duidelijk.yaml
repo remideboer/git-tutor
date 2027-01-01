@@ -1,0 +1,81 @@
+id: uitleg-duidelijk-bericht
+title: Lees de berichten van een team
+learningGoals: [vorm]
+newConcept: "een duidelijk bericht"
+setup:
+  - init: true
+  - write: { path: zwembad.md, text: "Zwembad: De Golf\n" }
+  - stage: zwembad.md
+  - commit: Update
+  - write: { path: zwembad.md, text: "Zwembad: De Golf\nKaartje: 5 euro\n" }
+  - stage: zwembad.md
+  - commit: Voeg prijs van kaartje toe
+  - write: { path: zwembad.md, text: "Zwembad: De Golf\nKaartje: 5 euro\nOpen: 9 uur\n" }
+  - stage: zwembad.md
+  - commit: Nog iets
+do:
+  what: "Typ `git log --oneline` en druk op Enter. Lees de drie berichten. Beantwoord daarna de vraag."
+  where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+  result: "Je ziet drie regels. Op elke regel staan een hash en een bericht."
+example:
+  - text: |
+      7c1e9a4 Nog iets
+      b52d0f8 Voeg prijs van kaartje toe
+      3e84c61 Update
+after: { working: [], staged: [], commits: [Nog iets, Voeg prijs van kaartje toe, Update] }
+ask:
+  text: "In welk bericht staat wat de commit verandert?"
+  options:
+    - { text: "`Nog iets`", feedback: "In `Nog iets` staat niet wat er is veranderd. Je moet dan zelf in de commit kijken." }
+    - { text: "`Voeg prijs van kaartje toe`", correct: true, feedback: "Je leest meteen wat er is veranderd: de prijs van een kaartje." }
+    - { text: "`Update`", feedback: "*Update* betekent: bijgewerkt. Wat er is bijgewerkt, staat er niet bij." }
+needs:
+  - { ran: ["log"], text: "Typ eerst `git log --oneline` in de terminal en druk op Enter. Klik daarna nog een keer op je antwoord." }
+diagnose: []
+success: "`Voeg prijs van kaartje toe` is een duidelijk bericht. Bij `Nog iets` en `Update` moet je team eerst in de commit kijken."
+explainOutput:
+  - line: "7c1e9a4 Nog iets"
+    meaning: "`7c1e9a4` is de hash. Jouw hash is anders. Achter de hash staat het bericht: `Nog iets`. Bij de bovenste regel kan er `(HEAD -> main)` tussen staan. Dat hoort niet bij het bericht."
+  - line: "b52d0f8 Voeg prijs van kaartje toe"
+    meaning: "Achter de hash `b52d0f8` staat het bericht: `Voeg prijs van kaartje toe`."
+help:
+  question: "Van welke commit weet je wat er is veranderd, zonder erin te kijken?"
+  look: "Lees in de terminal op elke regel de tekst achter de hash. Zie je onderaan `:`? Druk dan op `q` om te stoppen."
+  hint: "In een duidelijk bericht staat wat er is veranderd. Bijvoorbeeld een prijs of een foto."
+  choice:
+    text: "Welk bericht helpt je team het meest?"
+    options:
+      - { text: "`Klaar`", feedback: "In `Klaar` staat niet wat er is veranderd." }
+      - { text: "`Voeg foto van glijbaan toe`", correct: true, feedback: "In dit bericht staat wat de commit verandert. Zoek nu zo'n bericht in de terminal." }
+  smallerStep: "Lees eerst alleen het bericht `Update`. Kun je zeggen wat er is veranderd? Lees daarna de andere twee berichten."
+demo:
+  - command: git log --oneline
+    explain: "Er zijn drie commits. Alleen in `Voeg prijs van kaartje toe` staat wat er is veranderd."
+followUp:
+  title: Lees de berichten van een sportzaal
+  setup:
+    - init: true
+    - write: { path: zaal.md, text: "Zaal: Noord\n" }
+    - stage: zaal.md
+    - commit: Voeg naam van zaal toe
+    - write: { path: zaal.md, text: "Zaal: Noord\nHuur: 20 euro\n" }
+    - stage: zaal.md
+    - commit: Aanpassing
+  steps:
+    - question:
+        text: "Wat hoort er in een duidelijk bericht te staan?"
+        options:
+          - { text: "Wat de commit verandert", correct: true, feedback: "Je team hoeft dan niet in de commit te kijken." }
+          - { text: "Hoe laat je de commit maakte", feedback: "De tijd bewaart Git vanzelf." }
+      do:
+        what: "Typ `git log --oneline` en druk op Enter. Beantwoord daarna de vraag."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+        result: "Je ziet twee regels met een hash en een bericht."
+      ask:
+        text: "Welk bericht is duidelijk?"
+        options:
+          - { text: "`Aanpassing`", feedback: "In `Aanpassing` staat niet wat er is veranderd." }
+          - { text: "`Voeg naam van zaal toe`", correct: true, feedback: "Je leest meteen wat er is veranderd." }
+      needs:
+        - { ran: ["log"], text: "Typ eerst `git log --oneline` in de terminal en druk op Enter. Klik daarna nog een keer op je antwoord." }
+      hint: "Zoek het bericht waarin staat wat er is veranderd."

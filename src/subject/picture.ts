@@ -5,6 +5,7 @@ import type { Picture } from "../core/types.ts";
 import type { RepoState } from "./git.ts";
 import { describeGitLab, describeGitLabChange, renderGitLab } from "./gitlab-picture.ts";
 import { PROJECT } from "./gitlab.ts";
+import { typeOf, writtenByGit } from "./messages.ts";
 import { G } from "./text.ts";
 
 const ZONES = ["working", "staged", "repository"] as const;
@@ -37,14 +38,18 @@ export function describeZones(p: Picture): string[] {
   ];
 }
 
+/** The width of a letter, a little more than the average, so a text never runs out of its box. */
+export const CHAR = 7.4;
+
 /** Files are always rectangles, commits always circles on a line. The boxes keep their order in every section. */
 export function renderZones(p: Picture, narrow: boolean): string {
   if (p.gitlab) return renderGitLab(p, narrow);
   if (p.branches) return renderBranches(p, narrow);
   const gap = narrow ? 10 : 14, missing = p.repository === false;
   const working = p.working ?? [], staged = p.staged ?? [], fetched = p.fetched?.length ?? 0, history = [...(p.fetched ?? []), ...(p.commits ?? [])], lists = [working, staged, history];
-  // With a hash in front of the message, the last box needs more room.
-  const width = (i: number) => narrow ? NARROW : 172 + (i === 2 ? (p.hashes ? 110 : p.remote ? 48 : 0) : 0);
+  // With a hash in front of the message or with a long message, the last box needs more room.
+  const hashed = p.hashes ? 68 : 0, longest = Math.max(0, ...history.map((m) => m.length)), room = longest > 18 ? 32 : p.remote || p.hashes ? 24 : 18;
+  const width = (i: number) => narrow ? NARROW : 172 + (i === 2 ? (room - 18) * CHAR + hashed : 0);
   const rows = lists.map((l) => Math.max(1, Math.min(l.length, MAX_ROWS + 1)));
   const height = (i: number) => 48 + (narrow ? rows[i]! : Math.max(...rows)) * 32;
   const before = (i: number, size: (n: number) => number) => [0, 1, 2].slice(0, i).reduce((sum, n) => sum + size(n) + gap, 0);
@@ -60,7 +65,7 @@ export function renderZones(p: Picture, narrow: boolean): string {
     `<rect class="file ${ZONES[i]}" x="${x(i) + 12}" y="${y(i) + 38 + row * 32}" width="${width(i) - 24}" height="26" rx="3"/>` +
     `<text x="${x(i) + 22}" y="${y(i) + 56 + row * 32}">${escapeHtml(shorten(name, narrow ? 40 : 19))}</text>`).join("") + rest(i, list);
   // An open circle is a fetched commit: it is in the repository, but not in the files yet.
-  const commits = (list: string[], open = fetched, left = x(2), top = y(2), max = narrow ? (p.hashes ? 30 : 39) : p.hashes ? 24 : p.remote ? 24 : 18, hashes = p.hashes && [...(p.fetchedHashes ?? []), ...p.hashes]) => {
+  const commits = (list: string[], open = fetched, left = x(2), top = y(2), max = narrow ? (p.hashes ? 30 : 39) : room, hashes = p.hashes && [...(p.fetchedHashes ?? []), ...p.hashes]) => {
     const shown = list.slice(0, MAX_ROWS);
     const line = shown.length > 1 ? `<path class="line repository" d="M${left + 22} ${top + 51}V${top + 51 + (shown.length - 1) * 32}"/>` : "";
     return line + shown.map((message, row) =>
@@ -116,7 +121,11 @@ export function branchRows(p: Picture): { message: string; lane: number; names: 
 
 /** The repository has its own row, with a line of commits for every branch. The name of a branch stands at its newest commit. */
 function renderBranches(p: Picture, narrow: boolean): string {
-  const gap = narrow ? 10 : 14, full = narrow ? NARROW : 530, half = narrow ? full : (full - gap) / 2, step = 32;
+  const rows = branchRows(p), lane = 24, left = 23, text = left + Math.max(0, ...rows.map((r) => r.lane)) * lane + 18;
+  // Behind the message: the names, and at the current branch also an arrow with a text.
+  const labelOf = (name: string) => p.hidden?.includes(name) ? T.picture.hidden : shorten(name, 16), widthOf = (name: string) => labelOf(name).length * 8 + 22;
+  const room = Math.min(34, Math.max(21, ...rows.map((r) => r.message.length))), side = narrow ? text : Math.max(text + room * CHAR + 8, 250);
+  const gap = narrow ? 10 : 14, full = narrow ? NARROW : Math.max(530, side + Math.max(0, ...rows.flatMap((r) => r.names.map(widthOf))) + 140), half = narrow ? full : (full - gap) / 2, step = 32;
   const lists = [p.working ?? [], p.staged ?? []], size = (n: number) => 48 + Math.max(1, Math.min(n, MAX_ROWS + 1)) * step;
   const high = narrow ? lists.map((l) => size(l.length)) : lists.map(() => size(Math.max(...lists.map((l) => l.length))));
   const box = (kind: string, name: string, x: number, y: number, width: number, height: number) =>
@@ -127,8 +136,7 @@ function renderBranches(p: Picture, narrow: boolean): string {
     const rest = list.length > MAX_ROWS ? `<text class="quiet" x="${x + 12}" y="${y + 56 + MAX_ROWS * step}">${fill(T.picture.more, { n: list.length - MAX_ROWS })}</text>` : "";
     return box(kind, G.picture[kind as "working"], x, y, half, high[i]!) + (items || `<text class="quiet" x="${x + 12}" y="${y + 56}">${T.picture.empty}</text>`) + rest;
   }).join("");
-  const top = narrow ? high[0]! + high[1]! + 2 * gap : high[0]! + gap, rows = branchRows(p), lane = 24;
-  const left = 23, text = left + Math.max(0, ...rows.map((r) => r.lane)) * lane + 18, side = narrow ? text : Math.max(text + 160, 250);
+  const top = narrow ? high[0]! + high[1]! + 2 * gap : high[0]! + gap;
   // In the narrow shape the names stand below the message, otherwise behind it. More names stand below each other.
   let line = 0;
   const places = rows.map((row) => { const at = line; line += narrow ? 1 + row.names.length : Math.max(1, row.names.length); return at; });
@@ -141,11 +149,11 @@ function renderBranches(p: Picture, narrow: boolean): string {
   }));
   const dots = rows.map((row, i) => {
     const names = row.names.map((name, n) => {
-      const label = p.hidden?.includes(name) ? T.picture.hidden : shorten(name, 16), current = name === p.branch, width = label.length * 8 + 22, at = y(i) + (n + (narrow ? 1 : 0)) * step;
+      const label = labelOf(name), current = name === p.branch, width = widthOf(name), at = y(i) + (n + (narrow ? 1 : 0)) * step;
       return `<rect class="branch-name round${current ? " here" : ""}" x="${side}" y="${at - 13}" width="${width}" height="26" rx="13"/><text${current ? ' class="here"' : ""} x="${side + width / 2}" y="${at + 5}" text-anchor="middle">${escapeHtml(label)}</text>` +
         (current ? `<path class="arrow" d="M${side + width + 30} ${at}H${side + width + 7}M${side + width + 14} ${at - 7}L${side + width + 7} ${at}L${side + width + 14} ${at + 7}"/><text class="here" x="${side + width + 37}" y="${at + 5}">${G.picture.current}</text>` : "");
     }).join("");
-    return `<circle class="commit repository" cx="${x(i)}" cy="${y(i)}" r="8"/><text x="${text}" y="${y(i) + 5}">${escapeHtml(shorten(row.message.replaceAll("\u200b", ""), narrow ? 36 : 24))}</text>${names}`;
+    return `<circle class="commit repository" cx="${x(i)}" cy="${y(i)}" r="8"/><text x="${text}" y="${y(i) + 5}">${escapeHtml(shorten(row.message.replaceAll("\u200b", ""), narrow ? 36 : room))}</text>${names}`;
   }).join("");
   const height = 48 + Math.max(1, line) * step;
   return frame(narrow, full + 2, top + height + 1, describeZones(p), files + box("repository", G.picture.repository, 1, top, full, height) + (p.merging ? `<text class="quiet" x="${full - 11}" y="${top + 24}" text-anchor="end">${G.picture.merging}</text>` : "") +
@@ -178,6 +186,9 @@ export function describeGitChange(before: RepoState, now: RepoState, lines: stri
   const gone = before.commits.filter((c) => !now.commits.some((n) => n.hash === c.hash)), still = new Set((now.branches?.list ?? []).flatMap((b) => b.commits).map((c) => c.hash));
   if (branch === before.branches?.current) for (const c of gone) if (!still.has(c.hash)) lines.push(fill(G.change.gone, { message: c.message }));
   for (const c of fresh.reverse()) lines.push(parents(c.hash).length > 1 ? fill(G.change.merge, { message: c.message }) : fill(remote?.commits.some((r) => r.hash === c.hash) && !elsewhere.length ? G.change.pulled : G.change.commit, { message: c.message, files: listWords(c.files) }));
+  // From section 4 on the commits of a lesson have a type. This is only a reminder: the task is right without it.
+  const typed = [...before.commits, ...earlier.flatMap((b) => b.commits)].some((c) => typeOf(c.message));
+  if (typed) for (const c of fresh) if (!typeOf(c.message) && !writtenByGit(c.message)) lines.push(fill(G.change.untyped, { message: c.message }));
   const conflicts = (state: RepoState) => paths(state.working.filter((f) => f.status === "conflict"));
   const clash = conflicts(now).filter((f) => !conflicts(before).includes(f)), solved = conflicts(before).filter((f) => !conflicts(now).includes(f));
   if (clash.length) lines.push(fill(G.change.conflict, { files: listWords(clash) }));

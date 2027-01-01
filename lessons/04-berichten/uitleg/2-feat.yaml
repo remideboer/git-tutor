@@ -1,0 +1,72 @@
+id: uitleg-feat
+title: Begin je bericht met feat
+learningGoals: [vorm, type]
+newConcept: "het type `feat`"
+setup:
+  - init: true
+  - write: { path: zwembad.md, text: "Zwembad: De Golf\n" }
+  - stage: zwembad.md
+  - commit: Update
+  - write: { path: zwembad.md, text: "Zwembad: De Golf\nKaartje: 5 euro\n" }
+  - stage: zwembad.md
+  - commit: Voeg prijs van kaartje toe
+  - write: { path: zwembad.md, text: "Zwembad: De Golf\nKaartje: 5 euro\nOpen: 9 uur\n" }
+  - stage: zwembad.md
+  - commit: Nog iets
+  - write: { path: plattegrond.md, text: "Kleedkamers: bij de ingang\nGlijbaan: achter het grote bad\n" }
+  - stage: plattegrond.md
+do:
+  what: "In `oefenmap` staat nu ook `plattegrond.md`. Dat is een nieuwe pagina van de website. Het bestand staat al klaar. Typ `git commit -m \"feat: voeg plattegrond toe\"` en druk op Enter."
+  where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+  result: "In het vak repository van de afbeelding staat bovenaan: `feat: voeg plattegrond toe`."
+after: { working: [], staged: [], commits: ["feat: voeg plattegrond toe", Nog iets, Voeg prijs van kaartje toe, Update] }
+check: { typedCommit: { type: feat, files: [plattegrond.md] } }
+diagnose:
+  - when: { newCommits: { is: 0 } }
+    text: "`plattegrond.md` staat nog in het vak staging area van de afbeelding. Er is nog geen nieuwe commit."
+  - when: { messageForm: noColon }
+    text: "In je bericht staat nog geen `:` achter het type. Klik boven in dit scherm op Herstel oefenmap en probeer het opnieuw."
+  - when: { messageForm: noSpace }
+    text: "De vorm van je bericht klopt nog niet. Dit is de goede volgorde: type, `:`, spatie, beschrijving. Klik boven in dit scherm op Herstel oefenmap en probeer het opnieuw."
+  - when: { messageForm: otherType }
+    text: "Het woord vóór `:` is nog geen bekend type. Gebruik `feat`, `fix` of `docs`. Klik boven in dit scherm op Herstel oefenmap en probeer het opnieuw."
+  - when: { messageForm: noType }
+    text: "Je bericht begint nog niet met een type, zoals `feat: `. Klik boven in dit scherm op Herstel oefenmap en probeer het opnieuw."
+  - when: { messageForm: good }
+    text: "Je bericht begint met een ander type dan `feat`. Deze pagina is nieuw voor bezoekers. Klik boven in dit scherm op Herstel oefenmap en probeer het opnieuw."
+success: "Het bericht begint met `feat: `. Je team ziet daaraan: deze commit voegt iets nieuws toe. Daarna staat er wat er nieuw is."
+help:
+  question: "Uit welke twee delen bestaat het bericht? Welk teken staat ertussen?"
+  look: "Lees in de opdracht de tekst tussen de dubbele aanhalingstekens. Die tekst is het bericht."
+  hint: "Je gebruikt `git commit -m`, zoals je al kent. Alleen het bericht begint nu met `feat: `."
+  choice:
+    text: "Welk bericht heeft de goede vorm?"
+    options:
+      - { text: "`feat voeg plattegrond toe`", feedback: "Achter `feat` mist nog de dubbele punt `:`." }
+      - { text: "`feat: voeg plattegrond toe`", correct: true, feedback: "Dit is de goede vorm: type, `:`, spatie, beschrijving." }
+      - { text: "`voeg plattegrond toe: feat`", feedback: "Het type staat altijd vooraan." }
+  smallerStep: "Typ eerst `git commit -m` en een spatie. Typ daarachter het bericht, met een dubbel aanhalingsteken ervoor en erachter. Druk daarna op Enter."
+demo:
+  - command: 'git commit -m "feat: voeg plattegrond toe"'
+    explain: "`feat` is het type. Achter `feat: ` staat de beschrijving: `voeg plattegrond toe`."
+followUp:
+  title: Voeg een nieuwe pagina toe
+  setup:
+    - init: true
+    - write: { path: museum.md, text: "Museum: De Molen\n" }
+    - stage: museum.md
+    - commit: Voeg museum toe
+    - write: { path: winkel.md, text: "Winkel: open tot 17 uur\n" }
+    - stage: winkel.md
+  steps:
+    - question:
+        text: "`winkel.md` is een nieuwe pagina van de website. Waarom past het type `feat`?"
+        options:
+          - { text: "Bezoekers zien iets nieuws.", correct: true, feedback: "`feat` komt van *feature*: een nieuwe mogelijkheid." }
+          - { text: "Het bestand staat in de staging area.", feedback: "Elk bestand staat eerst klaar, bij elk type." }
+      do:
+        what: "`winkel.md` staat al klaar. Maak een commit. Begin het bericht met `feat: `. Typ daarachter wat er nieuw is."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+        result: "In het vak repository van de afbeelding staat bovenaan een bericht dat begint met `feat: `."
+      check: { typedCommit: { type: feat, files: [winkel.md] } }
+      hint: "Typ bijvoorbeeld `git commit -m \"feat: voeg winkel toe\"`. Is het bericht anders geworden? Klik dan op Herstel oefenmap."

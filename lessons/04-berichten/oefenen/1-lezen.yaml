@@ -1,0 +1,76 @@
+id: oefenen-types-lezen
+title: Zoek wat er is hersteld
+learningGoals: [type]
+setup:
+  - init: true
+  - write: { path: README.md, text: "# Website van de kinderboerderij\n" }
+  - stage: README.md
+  - commit: "docs: voeg titel toe"
+  - write: { path: geiten.md, text: "Geiten: 40\n" }
+  - stage: geiten.md
+  - commit: "feat: voeg geiten toe"
+  - write: { path: geiten.md, text: "Geiten: 4\n" }
+  - stage: geiten.md
+  - commit: "fix: herstel aantal geiten"
+  - write: { path: konijnen.md, text: "Konijnen: 7\n" }
+  - stage: konijnen.md
+  - commit: "feat: voeg konijnen toe"
+do:
+  what: "Bekijk alle commits met `git log --oneline`. Lees van elk bericht het type. Beantwoord daarna de vraag."
+  where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+  result: "Je ziet vier regels. Elk bericht begint met een type."
+after: { working: [], staged: [], commits: ["feat: voeg konijnen toe", "fix: herstel aantal geiten", "feat: voeg geiten toe", "docs: voeg titel toe"] }
+ask:
+  text: "Hoeveel commits laten bezoekers van de website iets nieuws zien?"
+  options:
+    - { text: "1", feedback: "Zoek nog een keer. Het type `feat` staat op meer regels." }
+    - { text: "2", correct: true, feedback: "Dat zijn de twee berichten met `feat`: over de geiten en over de konijnen." }
+    - { text: "4", feedback: "`fix` herstelt iets. `docs` verandert alleen uitleg. Tel alleen `feat`." }
+needs:
+  - { ran: ["log"], text: "Typ eerst `git log --oneline` in de terminal en druk op Enter. Klik daarna nog een keer op je antwoord." }
+diagnose: []
+success: "Aan het type `feat` zag je welke commits iets nieuws toevoegen. Je hoefde niet in de commits te kijken."
+help:
+  question: "Welk type hoort bij iets nieuws?"
+  look: "Lees in de terminal op elke regel het woord vóór `:`. Zie je onderaan `:`? Druk dan op `q` om te stoppen."
+  hint: "`fix` is voor iets herstellen. `docs` is voor uitleg. Er is nog één ander type."
+  choice:
+    text: "Welk bericht gaat over iets nieuws voor bezoekers?"
+    options:
+      - { text: "`docs: voeg titel toe`", feedback: "`docs` is voor uitleg over het project. Bezoekers zien die uitleg niet." }
+      - { text: "`feat: voeg geiten toe`", correct: true, feedback: "`feat` is voor iets nieuws. Tel nu alle berichten met `feat`." }
+  smallerStep: "Lees eerst alleen de bovenste regel. Welk woord staat vóór `:`? Doe daarna hetzelfde met de andere regels."
+demo:
+  - command: git log --oneline
+    explain: "Twee berichten beginnen met `feat`. Eén bericht begint met `fix` en één bericht met `docs`."
+followUp:
+  title: Lees de types van een theater
+  setup:
+    - init: true
+    - write: { path: afspraken.md, text: "# Afspraken over de website\n" }
+    - stage: afspraken.md
+    - commit: "docs: voeg titel toe"
+    - write: { path: zaal.md, text: "Stoelen: 2000\n" }
+    - stage: zaal.md
+    - commit: "feat: voeg zaal toe"
+    - write: { path: zaal.md, text: "Stoelen: 200\n" }
+    - stage: zaal.md
+    - commit: "fix: herstel aantal stoelen"
+  steps:
+    - question:
+        text: "Je zoekt een commit waarin iets is hersteld. Op welk type let je?"
+        options:
+          - { text: "`docs`", feedback: "`docs` is voor uitleg over het project." }
+          - { text: "`fix`", correct: true, feedback: "`fix` is Engels voor: repareren." }
+      do:
+        what: "Bekijk alle commits met `git log --oneline`. Beantwoord daarna de vraag."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+        result: "Je ziet drie regels. Elk bericht begint met een type."
+      ask:
+        text: "Wat is er hersteld?"
+        options:
+          - { text: "De titel", feedback: "Bij de titel staat het type `docs`." }
+          - { text: "Het aantal stoelen", correct: true, feedback: "Dat staat in het bericht met `fix`." }
+      needs:
+        - { ran: ["log"], text: "Typ eerst `git log --oneline` in de terminal en druk op Enter. Klik daarna nog een keer op je antwoord." }
+      hint: "Zoek de regel met `fix`. Achter `fix: ` staat wat er is hersteld."

@@ -1,0 +1,85 @@
+id: oefenen-uitleg-type
+title: Help je team en bepaal het type
+learningGoals: [type, vorm]
+setup:
+  - init: true
+  - write: { path: README.md, text: "# Website van de kinderboerderij\n" }
+  - stage: README.md
+  - commit: "docs: voeg titel toe"
+  - write: { path: geiten.md, text: "Geiten: 4\n" }
+  - stage: geiten.md
+  - commit: "feat: voeg geiten toe"
+do:
+  what: "Je team wil weten hoe je een dier toevoegt. Open `README.md` met de knop hieronder. Typ onderaan de regel `Maak voor elk dier een eigen bestand.` en sla het bestand op. Zet het bestand klaar. Maak een commit met het type dat past."
+  where: "`README.md` opent in de editor. De commando's typ je in de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+  result: "Bovenaan in het vak repository van de afbeelding staat jouw bericht. Het heeft een type en een beschrijving."
+  openFile: README.md
+after: { working: [], staged: [], commits: ["type: jouw beschrijving", "feat: voeg geiten toe", "docs: voeg titel toe"] }
+check: { typedCommit: { type: docs, files: [README.md] } }
+diagnose:
+  - when: { all: [{ newCommits: { is: 0 } }, { fileStaged: README.md }] }
+    text: "`README.md` staat in het vak staging area van de afbeelding. Er is nog geen nieuwe commit."
+  - when: { all: [{ newCommits: { is: 0 } }, { filePending: README.md }] }
+    text: "`README.md` staat in het vak working directory van de afbeelding. Zet het bestand nog klaar met `git add`."
+  - when: { newCommits: { is: 0 } }
+    text: "In het vak working directory van de afbeelding staat nog: `geen wijzigingen`. Heb je `README.md` veranderd en opgeslagen?"
+  - when: { messageForm: noColon }
+    text: "In je bericht staat nog geen `:` achter het type. Klik boven in dit scherm op Herstel oefenmap en probeer het opnieuw."
+  - when: { messageForm: noSpace }
+    text: "De vorm van je bericht klopt nog niet. Dit is de goede volgorde: type, `:`, spatie, beschrijving. Klik boven in dit scherm op Herstel oefenmap en probeer het opnieuw."
+  - when: { messageForm: otherType }
+    text: "Het woord vóór `:` is nog geen bekend type. Gebruik `feat`, `fix` of `docs`. Klik boven in dit scherm op Herstel oefenmap en probeer het opnieuw."
+  - when: { messageForm: noType }
+    text: "Je bericht begint nog niet met een type, zoals `feat: `. Klik boven in dit scherm op Herstel oefenmap en probeer het opnieuw."
+  - when: { messageForm: good }
+    text: "De vorm van je bericht is goed. Het type past nog niet. Voor wie is de nieuwe regel: voor bezoekers of voor je team? Klik boven in dit scherm op Herstel oefenmap en probeer het opnieuw."
+success: "De nieuwe regel is uitleg voor je team. Daar past `docs` bij. De website is voor bezoekers hetzelfde gebleven."
+help:
+  question: "Wie leest de nieuwe regel: een bezoeker of een teamgenoot?"
+  look: "Kijk naar de naam van het bestand: `README.md`. Wat voor tekst staat in dat bestand?"
+  hint: "`feat` is voor iets nieuws voor bezoekers. `fix` is voor herstellen. `docs` is voor uitleg over het project."
+  choice:
+    text: "Welk type past bij uitleg voor je team?"
+    options:
+      - { text: "`docs`", correct: true, feedback: "In `README.md` staat uitleg over het project." }
+      - { text: "`feat`", feedback: "De regel is nieuw, maar niet voor bezoekers van de website." }
+      - { text: "`fix`", feedback: "Er was niets dat niet klopte." }
+  smallerStep: "Typ eerst alleen de nieuwe regel in `README.md` en sla het bestand op. Kijk of `README.md` in het vak working directory van de afbeelding staat."
+demo:
+  - write: { path: README.md, text: "# Website van de kinderboerderij\nMaak voor elk dier een eigen bestand.\n" }
+    explain: "De nieuwe regel is uitleg voor het team. `README.md` staat in het vak working directory van de afbeelding."
+  - command: git add README.md
+    explain: "`README.md` staat in het vak staging area van de afbeelding."
+  - command: 'git commit -m "docs: leg uit hoe je een dier toevoegt"'
+    explain: "Het type is `docs`, want alleen de uitleg over het project is veranderd."
+followUp:
+  title: Leg uit wie de foto's maakt
+  setup:
+    - init: true
+    - write: { path: afspraken.md, text: "# Afspraken over de website\n" }
+    - stage: afspraken.md
+    - commit: "docs: voeg titel toe"
+  steps:
+    - question:
+        text: "Je zet straks een afspraak voor je team in `afspraken.md`. Welk type past?"
+        options:
+          - { text: "`docs`", correct: true, feedback: "`docs` komt van *documentation*: uitleg." }
+          - { text: "`feat`", feedback: "`feat` is voor iets nieuws voor bezoekers van de website." }
+      do:
+        what: "Open `afspraken.md` met de knop hieronder. Typ onderaan de regel `Noor maakt de foto's.` en sla het bestand op."
+        where: "In de editor, naast deze uitleg."
+        result: "In de afbeelding staat `afspraken.md` in het vak working directory."
+        openFile: afspraken.md
+      check: { any: [{ filePending: afspraken.md }, { typedCommit: { type: docs, files: [afspraken.md] } }] }
+      hint: "Zie je een rondje `●` naast de bestandsnaam? Sla het bestand dan op met Ctrl+S (Mac: Cmd+S)."
+    - question:
+        text: "Waarom is `docs: nieuw` geen duidelijk bericht?"
+        options:
+          - { text: "Er staat niet bij wat er nieuw is.", correct: true, feedback: "Bijvoorbeeld `docs: voeg maker van foto's toe` is duidelijker." }
+          - { text: "Het type is niet goed.", feedback: "Het type past wel. Kijk naar de beschrijving achter `:`." }
+      do:
+        what: "Zet `afspraken.md` klaar. Maak een commit met het type dat past. Bedenk zelf de beschrijving."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+        result: "Bovenaan in het vak repository van de afbeelding staat jouw bericht. Het heeft een type en een beschrijving."
+      check: { typedCommit: { type: docs, files: [afspraken.md] } }
+      hint: "Typ `git add afspraken.md`. Typ daarna bijvoorbeeld `git commit -m \"docs: voeg maker van foto's toe\"`. Is het bericht anders geworden? Klik dan op Herstel oefenmap."

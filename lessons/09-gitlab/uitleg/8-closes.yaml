@@ -1,0 +1,58 @@
+id: uitleg-closes
+title: Koppel je merge request aan het issue
+learningGoals: [merge-request, issue]
+newConcept: "`Closes`"
+setup: &setup
+  - project: { branch: spelregels }
+  - branch: spelregels
+  - write: { path: spelregels.md, text: "Start: 10 uur\n" }
+  - stage: spelregels.md
+  - commit: "feat: voeg spelregels toe"
+do: &do
+  what: "Open je merge request op GitLab. Klik op Edit. Typ in het vak Description: `Closes #{issue:Schrijf de spelregels}`. Klik op Save changes. Ga terug naar VS Code."
+  where: "Op GitLab, in je browser. De knop hieronder opent je merge request. Edit staat boven aan die pagina."
+  result: "In dit scherm staat Gelukt. Op GitLab staat in je merge request een link naar het issue."
+  page: request
+  form:
+    title: "Zo vul je de pagina op GitLab in"
+    rows:
+      - { name: Title, value: "feat: voeg spelregels toe" }
+      - { name: Description, value: "Closes #{issue:Schrijf de spelregels}" }
+    button: Save changes
+after: { gitlab: {} }
+check: &check { mergeRequest: { branch: spelregels, closes: Schrijf de spelregels } }
+diagnose:
+  - when: { not: { mergeRequest: { branch: spelregels } } }
+    text: "Er is nog geen merge request voor de branch `spelregels`. Klik op Vorige en maak eerst het merge request."
+  - when: { not: { issue: { title: Schrijf de spelregels } } }
+    text: "Het issue `Schrijf de spelregels` is niet gevonden. Maak het issue opnieuw op GitLab."
+  - when: { not: *check }
+    text: "In je merge request staat `Closes` met het nummer van het issue nog niet. Zet een `#` voor het nummer. Zet er geen spatie tussen."
+success: "GitLab heeft het issue en het merge request gekoppeld. Komt je werk op `main`? Dan sluit GitLab het issue vanzelf."
+help:
+  question: "Welk nummer heeft het issue `Schrijf de spelregels`?"
+  look: "Kijk in het vak GitLab van de afbeelding, onder issues. Het nummer staat voor de titel."
+  hint: "Een issue heeft een `#` voor het nummer. Een merge request heeft een `!`."
+  choice:
+    text: "Wat betekent `Closes #4`?"
+    options:
+      - { text: "Dit merge request sluit straks issue 4.", correct: true, feedback: "`closes` is Engels voor: sluit." }
+      - { text: "Dit merge request heeft nummer 4.", feedback: "Een nummer met `#` hoort bij een issue." }
+  smallerStep: "Klik eerst alleen op Edit in je merge request. Zoek daarna het vak Description."
+demo:
+  - explain: "In dit voorbeeld heeft het issue nummer 1. In het merge request staat in Description: `Closes #1`."
+    picture: { repository: true, branch: foto, commits: ["feat: voeg foto toe", Initial commit], gitlab: { token: [read_api, write_repository], branches: [{ name: main, message: Initial commit }, { name: foto, message: "feat: voeg foto toe" }], issues: [{ title: Voeg een foto toe, number: 1 }], requests: [{ branch: foto, number: 1 }] } }
+  - explain: "Wordt het merge request samengevoegd? Dan sluit GitLab het issue. Achter het issue staat dan `gesloten`."
+    picture: { repository: true, branch: foto, commits: ["feat: voeg foto toe", Initial commit], gitlab: { token: [read_api, write_repository], branches: [{ name: main, message: "Merge branch 'foto' into 'main'" }], issues: [{ title: Voeg een foto toe, number: 1, closed: true }], requests: [{ branch: foto, number: 1, state: merged }] } }
+followUp:
+  title: Koppel nu jouw merge request
+  setup: *setup
+  steps:
+    - question:
+        text: "Waarom koppel je een merge request aan een issue?"
+        options:
+          - { text: "Anders kun je niet samenvoegen.", feedback: "Samenvoegen kan ook zonder issue." }
+          - { text: "Dan is duidelijk waarom ik dit werk heb gedaan.", correct: true, feedback: "En GitLab sluit het issue vanzelf als het werk op `main` staat." }
+      do: *do
+      check: *check
+      hint: "Typ in Description: `Closes #{issue:Schrijf de spelregels}`."

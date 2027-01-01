@@ -1,0 +1,74 @@
+id: uitleg-checkout-b
+title: Maak een branch met git checkout -b
+learningGoals: [checkout]
+newConcept: "`git checkout -b`"
+setup:
+  - init: true
+  - write: { path: regels.md, text: "# Regels\n\nIedereen krijgt 5 kaarten.\n" }
+  - stage: regels.md
+  - commit: "feat: voeg regels toe"
+  - write: { path: kaarten.md, text: "Kaart: draak\n" }
+  - stage: kaarten.md
+  - commit: "feat: voeg kaarten toe"
+  - branch: dieren
+  - write: { path: dieren.md, text: "Dier: wolf\n" }
+  - stage: dieren.md
+  - commit: "feat: voeg dieren toe"
+  - switch: main
+  - branch: weer
+  - write: { path: regels.md, text: "# Regels\n\nIedereen krijgt 5 kaarten.\nBij regen: pak een kaart.\n" }
+  - stage: regels.md
+  - commit: "feat: voeg regen toe"
+  - switch: main
+do:
+  what: "Typ `git checkout -b kleuren` en druk op Enter."
+  where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+  result: "In het vak repository van de afbeelding staat de naam `kleuren`. De pijl wijst naar `kleuren`."
+example:
+  - text: "Switched to a new branch 'kleuren'\n"
+after: { working: [], staged: [], branch: kleuren, branches: { main: ["feat: voeg kaarten toe", "feat: voeg regels toe"], dieren: ["feat: voeg dieren toe", "feat: voeg kaarten toe", "feat: voeg regels toe"], kleuren: ["feat: voeg kaarten toe", "feat: voeg regels toe"], weer: ["feat: voeg regen toe", "feat: voeg kaarten toe", "feat: voeg regels toe"] } }
+check: { all: [{ branch: kleuren }, { commitsOn: { branch: kleuren, is: 2 } }] }
+diagnose:
+  - when: { all: [{ branch: kleuren }, { commitsOn: { branch: kleuren, min: 3 } }] }
+    text: "`kleuren` heeft meer commits dan `main`. Klik boven in dit scherm op Herstel oefenmap. Typ dan `git checkout -b kleuren`."
+  - when: { branchExists: kleuren }
+    text: "De branch `kleuren` bestaat al. In het vak repository van de afbeelding wijst de pijl nog niet naar `kleuren`. Typ `git checkout kleuren`."
+  - when: { not: { branchExists: kleuren } }
+    text: "In het vak repository van de afbeelding staat de naam `kleuren` nog niet. Typ `git checkout -b kleuren` in de terminal."
+success: "De branch `kleuren` bestaat nu en is de huidige branch. Dat krijg je ook met `git switch -c kleuren`."
+explainOutput:
+  - line: "Switched to a new branch 'kleuren'"
+    meaning: "*A new branch* betekent: een nieuwe branch. `'kleuren'` is de naam."
+help:
+  question: "Bestaat de branch `kleuren` al?"
+  look: "Kijk in de opdracht naar de drie delen na `git`: `checkout`, `-b` en `kleuren`. Tussen de delen staat een spatie."
+  hint: "`git checkout` met alleen een naam gaat naar een branch die al bestaat. Voor een nieuwe branch zet je `-b` voor de naam."
+  choice:
+    text: "Welk commando maakt de branch `kleuren` en gaat er meteen naartoe?"
+    options:
+      - { text: "`git checkout kleuren`", feedback: "Dit werkt pas als `kleuren` al bestaat." }
+      - { text: "`git checkout -b kleuren`", correct: true, feedback: "Typ `git checkout -b kleuren` in de terminal." }
+      - { text: "`git checkout -c kleuren`", feedback: "`-c` hoort bij `git switch`. Bij `git checkout` gebruik je `-b`." }
+  smallerStep: "Typ eerst alleen `git checkout -b` en een spatie. Typ daarachter `kleuren`. Druk daarna op Enter."
+demo:
+  - command: git checkout -b kleuren
+    explain: "In het vak repository van de afbeelding staan `main` en `kleuren` bij dezelfde commit. De pijl wijst naar `kleuren`."
+followUp:
+  title: Maak met git checkout -b een branch voor een prijs
+  setup:
+    - init: true
+    - write: { path: quiz.md, text: "Vraag: Wat is Git?\n" }
+    - stage: quiz.md
+    - commit: "feat: voeg quiz toe"
+  steps:
+    - question:
+        text: "Wat doet `-b` in `git checkout -b prijs`?"
+        options:
+          - { text: "`-b` maakt een nieuwe branch.", correct: true, feedback: "`-b` komt van *branch*. Zonder `-b` zoekt Git een branch die al bestaat." }
+          - { text: "`-b` bewaart je bestanden.", feedback: "Bestanden bewaar je met een commit." }
+      do:
+        what: "Maak een nieuwe branch met de naam `prijs`. Maak `prijs` ook de huidige branch. Gebruik `git checkout`."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+        result: "In het vak repository van de afbeelding wijst de pijl naar `prijs`."
+      check: { branch: prijs }
+      hint: "Typ `git checkout -b`, dan een spatie en dan `prijs`."

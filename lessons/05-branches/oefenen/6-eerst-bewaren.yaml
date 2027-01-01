@@ -1,0 +1,83 @@
+id: oefenen-eerst-bewaren
+title: Bewaar eerst en wissel daarna
+learningGoals: [wisselen, apart]
+newConcept: "eerst een commit, dan wisselen"
+setup:
+  - init: true
+  - write: { path: rooster.md, text: "Les 1: wiskunde\n" }
+  - stage: rooster.md
+  - commit: "feat: voeg rooster toe"
+  - branch: avond
+  - write: { path: rooster.md, text: "Les 1: wiskunde\nLes 2: Spaans\n" }
+  - stage: rooster.md
+  - commit: "feat: voeg les 2 toe"
+  - write: { path: rooster.md, text: "Les 1: wiskunde\nLes 2: Spaans\nLes 3: yoga\n" }
+do:
+  what: "Bewaar de wijziging in `rooster.md` met een commit op `avond`. Maak daarna `main` de huidige branch."
+  where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`. De huidige branch is eerst `avond`."
+  result: "In het vak repository van de afbeelding staat jouw commit bij `avond`. De pijl wijst naar `main`."
+after: { working: [], staged: [], branch: main, branches: { main: ["feat: voeg rooster toe"], avond: [jouw bericht, "feat: voeg les 2 toe", "feat: voeg rooster toe"] } }
+check: { all: [{ branch: main }, { branchFileContains: { branch: avond, path: rooster.md, text: "Les 3: yoga" } }, { commitsOn: { branch: main, is: 1 } }] }
+diagnose:
+  - when: { fileStaged: rooster.md }
+    text: "`rooster.md` staat in het vak staging area van de afbeelding. Er is nog geen nieuwe commit."
+  - when: { filePending: rooster.md }
+    text: "`rooster.md` staat in het vak working directory van de afbeelding. Zet het bestand eerst klaar en maak een commit."
+  - when: { not: { branchFileContains: { branch: avond, path: rooster.md, text: "Les 3: yoga" } } }
+    text: "De regel `Les 3: yoga` staat niet in een commit op `avond`. Klik boven in dit scherm op Herstel oefenmap en maak eerst een commit."
+  - when: { not: { branch: main } }
+    text: "Jouw commit staat bij `avond`. De pijl in de afbeelding wijst nog niet naar `main`. Ga nu naar `main`."
+success: "De regel `Les 3: yoga` is bewaard in een commit op `avond`. De huidige branch is `main`. In `rooster.md` staat nu alleen les 1."
+help:
+  question: "In welk vak van de afbeelding staat `rooster.md` nu?"
+  look: "Kijk in de afbeelding naar het vak working directory. Staat daar een bestand? Dan is er nog geen commit van die wijziging."
+  hint: "Je kent alle stappen al: klaarzetten, een commit maken en naar een andere branch gaan."
+  choice:
+    text: "Wat doe je eerst?"
+    options:
+      - { text: "Ik typ `git switch main`.", feedback: "Git stopt dan, omdat er nog geen commit van je wijziging is." }
+      - { text: "Ik maak een commit met `rooster.md`.", correct: true, feedback: "Daarna kun je naar `main` gaan." }
+      - { text: "Ik haal de nieuwe regel weg.", feedback: "Dan ben je je werk kwijt. Je wilt de regel bewaren." }
+  smallerStep: "Zet eerst alleen `rooster.md` klaar met `git add rooster.md`. Kijk of het bestand in het vak staging area van de afbeelding staat."
+demo:
+  - command: git add rooster.md
+    explain: "`rooster.md` staat nu in het vak staging area van de afbeelding."
+  - command: 'git commit -m "feat: voeg les 3 toe"'
+    explain: "`feat: voeg les 3 toe` staat bij `avond`. In het vak working directory staat: `geen wijzigingen`."
+  - command: git switch main
+    explain: "De pijl wijst naar `main`. In `rooster.md` staat nu alleen les 1. Les 3 is bewaard op `avond`."
+followUp:
+  title: Bewaar je trainingen en ga naar main
+  setup:
+    - init: true
+    - write: { path: training.md, text: "Dag 1: rennen\n" }
+    - stage: training.md
+    - commit: "feat: voeg dag 1 toe"
+    - branch: winter
+    - write: { path: training.md, text: "Dag 1: rennen\nDag 2: schaatsen\n" }
+    - stage: training.md
+    - commit: "feat: voeg dag 2 toe"
+    - write: { path: training.md, text: "Dag 1: rennen\nDag 2: schaatsen\nDag 3: rust\n" }
+  steps:
+    - question:
+        text: "In `training.md` staat een wijziging zonder commit. Waarom ga je nog niet naar `main`?"
+        options:
+          - { text: "Omdat de wijziging nog niet is bewaard in een commit", correct: true, feedback: "Git stopt dan met `git switch`." }
+          - { text: "Omdat je maar één keer mag wisselen", feedback: "Je mag zo vaak wisselen als je wilt." }
+      do:
+        what: "Zet `training.md` klaar. Maak een commit met een duidelijk bericht. Begin het bericht met een type."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+        result: "In het vak repository van de afbeelding staat jouw commit bij `winter`."
+      check: { branchFileContains: { branch: winter, path: training.md, text: "Dag 3: rust" } }
+      hint: "Gebruik eerst `git add training.md`. Gebruik daarna `git commit -m` met je bericht."
+    - question:
+        text: "Je gaat nu naar `main`. Staat de regel `Dag 3: rust` dan nog in `training.md`?"
+        options:
+          - { text: "Ja, want ik heb een commit gemaakt.", feedback: "Die commit hoort bij `winter`. In de map staan dan de bestanden van `main`." }
+          - { text: "Nee, die regel hoort bij `winter`.", correct: true, feedback: "Na `git switch winter` staat de regel er weer." }
+      do:
+        what: "Maak `main` de huidige branch."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+        result: "In het vak repository van de afbeelding wijst de pijl naar `main`."
+      check: { branch: main }
+      hint: "Gebruik `git switch main`."

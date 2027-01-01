@@ -1,0 +1,77 @@
+id: oefenen-branches-bekijken
+title: Zoek de huidige branch
+learningGoals: [bekijken]
+setup:
+  - init: true
+  - write: { path: planten.md, text: "Plant: varen\n" }
+  - stage: planten.md
+  - commit: "feat: voeg planten toe"
+  - branch: balkon
+  - write: { path: balkon.md, text: "Bak: munt\n" }
+  - stage: balkon.md
+  - commit: "feat: voeg balkon toe"
+  - switch: main
+  - branch: kas
+  - write: { path: kas.md, text: "Kas: tomaat\n" }
+  - stage: kas.md
+  - commit: "feat: voeg kas toe"
+hide: [main, balkon, kas]
+do:
+  what: "Bekijk in de terminal welke branches er zijn. Beantwoord de vraag."
+  where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+  result: "In de terminal staan drie namen."
+after: { working: [], staged: [], branch: kas, branches: { main: ["feat: voeg planten toe"], balkon: ["feat: voeg balkon toe", "feat: voeg planten toe"], kas: ["feat: voeg kas toe", "feat: voeg planten toe"] } }
+ask:
+  text: "Wat is de huidige branch?"
+  options:
+    - { text: "`main`", feedback: "Elke repository begint met `main`. Voor `main` staat nu geen `*`." }
+    - { text: "`balkon`", feedback: "`balkon` staat bovenaan, maar er staat geen `*` voor." }
+    - { text: "`kas`", correct: true, feedback: "Voor `kas` staat een `*`. Dat betekent: `kas` is de huidige branch." }
+needs:
+  - { ran: ["branch", "status"], text: "Bekijk eerst de branches in de terminal. Klik daarna nog een keer op je antwoord." }
+diagnose: []
+success: "De repository heeft drie branches: `balkon`, `kas` en `main`. De huidige branch is `kas`."
+help:
+  question: "Met welk commando zie je de namen van alle branches?"
+  look: "Kijk in de terminal onder je commando. Welk teken staat maar voor één naam?"
+  hint: "Je gebruikt `git branch`. Het sterretje `*` staat voor de huidige branch."
+  choice:
+    text: "Wat betekent `*` voor een naam?"
+    options:
+      - { text: "Dit is de nieuwste branch.", feedback: "Aan het sterretje `*` zie je niet hoe oud een branch is." }
+      - { text: "Dit is de huidige branch.", correct: true, feedback: "Zoek de naam met `*` ervoor." }
+  smallerStep: "Typ alleen `git branch` en druk op Enter."
+demo:
+  - command: git branch
+    explain: "Er staan drie namen. Voor `kas` staat een `*`. De huidige branch is dus `kas`."
+followUp:
+  title: Zoek de huidige branch van een museum
+  setup:
+    - init: true
+    - write: { path: zalen.md, text: "Zaal: glas\n" }
+    - stage: zalen.md
+    - commit: "feat: voeg zalen toe"
+    - branch: kunst
+    - write: { path: kunst.md, text: "Kunst: beeld\n" }
+    - stage: kunst.md
+    - commit: "feat: voeg kunst toe"
+    - switch: main
+  hide: [main, kunst]
+  steps:
+    - question:
+        text: "Waarom kijk je naar de huidige branch voordat je een commit maakt?"
+        options:
+          - { text: "Omdat de commit op de huidige branch komt", correct: true, feedback: "Zo komt je werk op de juiste branch." }
+          - { text: "Omdat Git anders stopt", feedback: "Git maakt de commit gewoon. Hij komt dan misschien op de verkeerde branch." }
+      do:
+        what: "Bekijk de branches. Beantwoord de vraag."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+        result: "In de terminal staan twee namen."
+      ask:
+        text: "Wat is de huidige branch?"
+        options:
+          - { text: "`kunst`", feedback: "Voor `kunst` staat geen `*`." }
+          - { text: "`main`", correct: true, feedback: "Voor `main` staat een `*`." }
+      needs:
+        - { ran: ["branch", "status"], text: "Bekijk eerst de branches in de terminal. Klik daarna nog een keer op je antwoord." }
+      hint: "Typ `git branch`. Zoek het sterretje `*`."

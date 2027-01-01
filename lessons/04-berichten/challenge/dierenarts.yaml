@@ -1,0 +1,124 @@
+id: challenge-dierenarts
+title: Deel goede commits voor een dierenarts
+learningGoals: [vorm, type, apart]
+setup:
+  - remote: dierenarts
+  - teammate: { write: { path: README.md, text: "# Website van de dierenarts\n" }, commit: "docs: voeg titel toe" }
+  - teammate: { write: { path: adres.md, text: "Adres: Dorpstraat 5\nPlaats: Assn\n" }, commit: "feat: voeg adres toe" }
+  - clone: true
+  - write: { path: adres.md, text: "Adres: Dorpstraat 5\nPlaats: Assen\n" }
+  - write: { path: spoed.md, text: "Spoed: bel 050 4321\n" }
+  - write: { path: README.md, text: "# Website van de dierenarts\n\nVraag Ali om nieuwe teksten.\n" }
+do:
+  what: "Je maakt met je team de website van een dierenarts. In jouw kopie zijn drie bestanden veranderd: `adres.md`, `spoed.md` en `README.md`. `spoed.md` is een nieuw bestand. Bekijk zelf wat er in de andere twee bestanden is veranderd. Zet elke wijziging in een eigen commit. Elk bericht heeft een type en een duidelijke beschrijving. Zet de commits daarna op de remote."
+  where: "In de terminal, onder aan je scherm. De huidige map is `dierenarts`. Bedenk zelf welke stappen je doet."
+  result: "In het vak remote van de afbeelding staan drie nieuwe commits. In het vak working directory staat: `geen wijzigingen`."
+check:
+  all:
+    - typedCommit: { type: feat, files: [spoed.md] }
+    - typedCommit: { type: fix, files: [adres.md] }
+    - typedCommit: { type: docs, files: [README.md] }
+    - pushed: true
+diagnose:
+  - when: { all: [{ newCommits: { is: 0 } }, { nothingStaged: true }] }
+    text: "In het vak working directory van de afbeelding staan drie bestanden. Bekijk eerst met `git diff` wat er is veranderd. Zet daarna één bestand klaar."
+  - when: { newCommits: { is: 0 } }
+    text: "In het vak staging area van de afbeelding staat een wijziging. Staat daar maar één bestand? Maak dan de commit."
+  - when: { messageForm: noColon }
+    text: "In je bericht staat nog geen `:` achter het type. Klik boven in dit scherm op Herstel oefenmap en probeer het opnieuw."
+  - when: { messageForm: noSpace }
+    text: "De vorm van je bericht klopt nog niet. Dit is de goede volgorde: type, `:`, spatie, beschrijving. Klik boven in dit scherm op Herstel oefenmap en probeer het opnieuw."
+  - when: { messageForm: otherType }
+    text: "Het woord vóór `:` is nog geen bekend type. Gebruik `feat`, `fix` of `docs`. Klik boven in dit scherm op Herstel oefenmap en probeer het opnieuw."
+  - when: { messageForm: noType }
+    text: "Je bericht begint nog niet met een type, zoals `feat: `. Klik boven in dit scherm op Herstel oefenmap en probeer het opnieuw."
+  - when: { any: [{ all: [{ not: { filePending: spoed.md } }, { not: { typedCommit: { type: feat, files: [spoed.md] } } }] }, { all: [{ not: { filePending: adres.md } }, { not: { typedCommit: { type: fix, files: [adres.md] } } }] }, { all: [{ not: { filePending: README.md } }, { not: { typedCommit: { type: docs, files: [README.md] } } }] }] }
+    text: "Bij een van je commits past het type nog niet. Of er zitten meer bestanden in die commit. Elk bestand krijgt een eigen commit. Klik boven in dit scherm op Herstel oefenmap en probeer het opnieuw."
+  - when: { not: { all: [{ typedCommit: { type: feat, files: [spoed.md] } }, { typedCommit: { type: fix, files: [adres.md] } }, { typedCommit: { type: docs, files: [README.md] } }] } }
+    text: "Je commits zijn goed tot nu toe. Kijk in het vak working directory van de afbeelding. Welk bestand staat daar nog? Dat bestand heeft nog een commit nodig."
+  - when: { pushed: false }
+    text: "Je drie commits staan in het vak repository van de afbeelding. In het vak remote staan ze nog niet."
+success: "Je drie commits staan op de remote. Je team leest nu in elk bericht het type en wat er is veranderd."
+questions:
+  - text: "Waarom past `docs` bij de wijziging in `README.md`?"
+    options:
+      - { text: "De nieuwe regel is uitleg voor het team.", correct: true, feedback: "Voor bezoekers van de website is er niets veranderd." }
+      - { text: "`README.md` bestond al.", feedback: "`adres.md` bestond ook al. Het gaat om het soort wijziging." }
+      - { text: "`README.md` is een tekstbestand.", feedback: "Alle bestanden in `dierenarts` zijn tekstbestanden." }
+  - text: "Je nieuwste commit heeft het bericht: {message}. Waarom is de tekst achter `:` belangrijk?"
+    options:
+      - { text: "Zonder die tekst werkt `git push` niet.", feedback: "Git controleert niet wat er in je bericht staat." }
+      - { text: "Je team leest daarin wat de commit verandert.", correct: true, feedback: "Die tekst is de beschrijving. Je team hoeft dan niet in de commit te kijken." }
+  - text: "Een teamgenoot zoekt de commit waarin de plaats is hersteld. Waarom helpt een eigen commit?"
+    options:
+      - { text: "In die commit zit alleen de wijziging in `adres.md`.", correct: true, feedback: "Het bericht begint met `fix`. Er zitten geen andere wijzigingen bij." }
+      - { text: "Een eigen commit staat altijd bovenaan.", feedback: "Bovenaan staat de nieuwste commit. Dat kan ook een andere zijn." }
+help:
+  question: "Hoe kun je zien wat er in `adres.md` en `README.md` is veranderd?"
+  look: "Typ `git diff`. Voor een oude regel staat `-`. Voor een nieuwe regel staat `+`. Zie je onderaan `:`? Druk dan op `q` om te stoppen."
+  hint: "Je hebt drie commits nodig. Bepaal per bestand: is het nieuw, hersteld of uitleg? Daarna verstuur je alles in één keer."
+  choice:
+    text: "In `adres.md` is `Assn` veranderd in `Assen`. Welk type past?"
+    options:
+      - { text: "`feat`", feedback: "De plaats stond er al. Er mistte een letter." }
+      - { text: "`fix`", correct: true, feedback: "De plaats klopte niet en is hersteld. Bepaal zelf de types voor de andere bestanden." }
+  smallerStep: "Maak eerst alleen de commit voor `adres.md`. Kijk daarna welke bestanden nog in het vak working directory van de afbeelding staan."
+demo:
+  - command: git diff
+    explain: "In `adres.md` is `Assn` veranderd in `Assen`. In `README.md` is een regel met uitleg bij gekomen."
+  - command: git add adres.md
+    explain: "Alleen `adres.md` staat in het vak staging area van de afbeelding."
+  - command: 'git commit -m "fix: herstel naam van plaats"'
+    explain: "De plaats klopte niet. Daar past `fix` bij."
+  - command: git add spoed.md
+    explain: "Nu staat `spoed.md` in het vak staging area van de afbeelding."
+  - command: 'git commit -m "feat: voeg nummer voor spoed toe"'
+    explain: "De pagina is nieuw voor bezoekers. Daar past `feat` bij."
+  - command: git add README.md
+    explain: "`README.md` is het laatste bestand."
+  - command: 'git commit -m "docs: leg uit wie de teksten maakt"'
+    explain: "De regel is uitleg voor het team. Daar past `docs` bij."
+  - command: git push
+    explain: "In het vak remote van de afbeelding staan nu ook de drie nieuwe commits."
+followUp:
+  title: Deel goede commits voor een kapper
+  setup:
+    - remote: kapper
+    - teammate: { write: { path: prijs.md, text: "Knippen: 2000 euro\n" }, commit: "feat: voeg prijs toe" }
+    - clone: true
+    - write: { path: prijs.md, text: "Knippen: 20 euro\n" }
+    - write: { path: afspraken.md, text: "# Vraag Ali om nieuwe foto's.\n" }
+  steps:
+    - question:
+        text: "In `prijs.md` stond `2000 euro`. Nu staat er `20 euro`. Welk type past?"
+        options:
+          - { text: "`fix`", correct: true, feedback: "De prijs klopte niet en is hersteld." }
+          - { text: "`docs`", feedback: "De prijs is voor bezoekers. Het is geen uitleg over het project." }
+      do:
+        what: "Maak een commit met alleen `prijs.md` en het type dat past."
+        where: "In de terminal, onder aan je scherm. De huidige map is `kapper`."
+        result: "In het vak repository van de afbeelding staat een nieuwe commit. `afspraken.md` staat nog in het vak working directory."
+      check: { typedCommit: { type: fix, files: [prijs.md] } }
+      hint: "Gebruik eerst `git add prijs.md`. Gebruik daarna `git commit -m` met een bericht dat begint met `fix: `. Ging het anders? Klik dan op Herstel oefenmap."
+    - question:
+        text: "`afspraken.md` is een nieuw bestand met afspraken voor je team. Waarom past `feat` toch niet?"
+        options:
+          - { text: "Er is al een commit met `feat`.", feedback: "Je mag elk type zo vaak gebruiken als nodig is." }
+          - { text: "Afspraken zijn uitleg voor het team.", correct: true, feedback: "Bezoekers van de website zien dit bestand niet." }
+      do:
+        what: "Maak een commit met `afspraken.md` en het type dat past."
+        where: "In de terminal, onder aan je scherm. De huidige map is `kapper`."
+        result: "In het vak working directory van de afbeelding staat: `geen wijzigingen`."
+      check: { typedCommit: { type: docs, files: [afspraken.md] } }
+      hint: "Gebruik eerst `git add afspraken.md`. Gebruik daarna `git commit -m` met een bericht dat begint met `docs: `. Ging het anders? Klik dan op Herstel oefenmap."
+    - question:
+        text: "Kan je team jouw berichten nu al lezen?"
+        options:
+          - { text: "Ja, na elke commit meteen.", feedback: "Een commit staat eerst alleen in jouw repository." }
+          - { text: "Nee, eerst typ ik `git push`.", correct: true, feedback: "Daarna staan je commits op de remote." }
+      do:
+        what: "Zet je commits op de remote."
+        where: "In de terminal, onder aan je scherm. De huidige map is `kapper`."
+        result: "In het vak remote van de afbeelding staan jouw twee commits."
+      check: { all: [{ newCommits: { min: 1 } }, { pushed: true }] }
+      hint: "Gebruik `git push`."

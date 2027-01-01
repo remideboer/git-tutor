@@ -1,0 +1,61 @@
+# Elke vraag heeft minstens twee varianten. Na een gemist antwoord komt de volgende variant.
+questions:
+  - id: quiz-vorm
+    learningGoal: vorm
+    variants:
+      - text: "Welk bericht heeft de goede vorm en is duidelijk?"
+        options:
+          - { text: "`feat: voeg zoekknop toe`", correct: true, feedback: "Je ziet het type en je leest wat er nieuw is." }
+          - { text: "`feat: aanpassing`", feedback: "De vorm klopt. Maar er staat niet bij wat er is veranderd." }
+          - { text: "`zoekknop feat`", feedback: "Het type staat vooraan. Direct achter het type staat `:`." }
+      - text: "Waarom is `fix: iets hersteld` geen duidelijk bericht?"
+        options:
+          - { text: "Het type past niet bij herstellen.", feedback: "`fix` past juist wel bij herstellen." }
+          - { text: "De dubbele punt `:` staat op de verkeerde plek.", feedback: "Direct achter `fix` staat `:`. Dat is de goede plek." }
+          - { text: "Er staat niet bij wat er is hersteld.", correct: true, feedback: "`fix: herstel link naar winkel` is bijvoorbeeld duidelijker." }
+      - text: "Je leest `feat: voeg kalender toe`. Wat is de beschrijving?"
+        options:
+          - { text: "`feat`", feedback: "`feat` is het type." }
+          - { text: "`voeg kalender toe`", correct: true, feedback: "In de beschrijving staat wat de commit verandert." }
+  - id: quiz-feat-fix
+    learningGoal: type
+    variants:
+      - text: "De knop Bestellen werkte niet. Jij zorgt dat de knop weer werkt. Welk type past?"
+        options:
+          - { text: "`feat`", feedback: "De knop was er al. Jij hebt hem hersteld." }
+          - { text: "`fix`", correct: true, feedback: "Er klopte iets niet en jij hebt het hersteld." }
+          - { text: "`docs`", feedback: "`docs` is alleen voor uitleg over het project." }
+      - text: "Bezoekers kunnen nu voor het eerst een foto groter maken. Welk type past?"
+        options:
+          - { text: "`feat`", correct: true, feedback: "Bezoekers krijgen een nieuwe mogelijkheid." }
+          - { text: "`fix`", feedback: "Er was niets dat niet klopte. De mogelijkheid is nieuw." }
+          - { text: "`docs`", feedback: "`docs` is alleen voor uitleg over het project." }
+      - text: "Je teamgenoot maakt de commit `fix: herstel totaalprijs`. Wat weet je dan?"
+        options:
+          - { text: "De totaalprijs is nieuw op de website.", feedback: "Bij iets nieuws past het type `feat`." }
+          - { text: "De totaalprijs klopte eerst niet.", correct: true, feedback: "`fix` betekent: er is iets hersteld." }
+  - id: quiz-docs
+    learningGoal: type
+    variants:
+      - text: "Je schrijft in `README.md` hoe je team het programma start. Welk type past?"
+        options:
+          - { text: "`feat`", feedback: "Gebruikers van het programma zien niets nieuws." }
+          - { text: "`docs`", correct: true, feedback: "De tekst is uitleg over het project." }
+          - { text: "`fix`", feedback: "Er was niets dat niet klopte." }
+      - text: "Je ziet de commit `docs: leg map met foto's uit`. Wat is er voor bezoekers veranderd?"
+        options:
+          - { text: "Er zijn nieuwe foto's.", feedback: "Bij nieuwe foto's past het type `feat`." }
+          - { text: "Niets", correct: true, feedback: "`docs` betekent: alleen de uitleg over het project is anders." }
+          - { text: "Een foto is hersteld.", feedback: "Bij herstellen past het type `fix`." }
+  - id: quiz-apart
+    learningGoal: apart
+    variants:
+      - text: "Je hebt een prijs hersteld en een nieuwe pagina gemaakt. Wat doe je?"
+        options:
+          - { text: "Ik maak één commit met `feat`.", feedback: "Je team ziet dan niet dat er ook een prijs is hersteld." }
+          - { text: "Ik maak twee commits: met `fix` en met `feat`.", correct: true, feedback: "Elke wijziging heeft dan een eigen bericht met een type dat past." }
+          - { text: "Ik maak één commit zonder type.", feedback: "Dan weet je team niet wat voor wijzigingen erin zitten." }
+      - text: "`a.md` en `b.md` zijn veranderd. Ze horen bij twee types. Wat typ je eerst?"
+        options:
+          - { text: "`git add a.md`", correct: true, feedback: "Alleen `a.md` staat dan klaar voor de eerste commit." }
+          - { text: "`git add .`", feedback: "Dan staan `a.md` en `b.md` allebei klaar voor dezelfde commit." }

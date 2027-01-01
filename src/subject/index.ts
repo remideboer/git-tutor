@@ -5,6 +5,7 @@ import type { Subject } from "../core/subject.ts";
 import type { Picture, State } from "../core/types.ts";
 import { readGitLab, PROJECT } from "./gitlab.ts";
 import { completeGitLab, gitLabPicture } from "./gitlab-picture.ts";
+import { messageForm, typeOf } from "./messages.ts";
 import { service } from "./service.ts";
 import { branchPicture, fillHashes, gitVariables, gitVersion, readRepository, readState, runGit, templateDir, TEMPLATE_CONFIG } from "./git.ts";
 import { describeGitChange, describeZones, hasMerge, renderZones } from "./picture.ts";
@@ -12,10 +13,14 @@ import { fromBeforeFramework, fromVersion1 } from "./progress.ts";
 import { addTeammateCommit, cloneProject, git, remoteDir, SERVER_FOLDER, TEAMMATE_FOLDER } from "./repository.ts";
 import { G } from "./text.ts";
 import { TraceReader } from "./trace.ts";
+import type { Commit, MessageForm } from "./types.ts";
 
 const MINIMUM_GIT = [2, 23] as const;
 const has = (list: { path: string }[], file: string) => list.some((f) => f.path === file);
 const holds = (list: { hash: string }[], newest: { hash: string } | undefined) => !!newest && list.some((c) => c.hash === newest.hash);
+const sameFiles = (a: string[], b: string[]) => JSON.stringify([...a].sort()) === JSON.stringify([...b].sort());
+/** The commits since the start of the task, newest first. */
+const made = (s: { commits: Commit[] }, baseline: number) => s.commits.slice(0, Math.max(0, s.commits.length - baseline));
 const within = ({ is, min }: { is?: number; min?: number }, count: number) => (is === undefined || count === is) && (min === undefined || count >= min);
 /** The kinds of picture that show branches. */
 const BRANCHES = ["branches", "merge", "conflict"];
@@ -31,12 +36,13 @@ const branch = (state: State, name: string) => state.branches?.list.find((b) => 
 const INTRO: Record<string, { title: string; text: string; picture: Picture }> = {
   basic: { title: G.goalPicture, text: G.goalPictureText, picture: { repository: true, working: ["plan.md"], staged: ["plan.md"], commits: ["Voeg plan toe"] } },
   history: { title: G.goalHistory, text: G.goalHistoryText, picture: { repository: true, working: ["plan.md"], staged: ["lijst.md"], commits: ["Voeg lijst toe", "Voeg plan toe"], hashes: ["b7d91e4", "4f0a2c8"] } },
-  undo: { title: G.goalUndo, text: G.goalUndoText, picture: { repository: true, working: ["plan.md"], staged: ["lijst.md"], commits: ["Voeg lijst toe", "Voeg plan toe"], hashes: ["b7d91e4", "4f0a2c8"] } },
+  messages: { title: G.goalMessages, text: G.goalMessagesText, picture: { repository: true, working: [], staged: [], commits: ["fix: herstel lijst", "feat: voeg lijst toe", "docs: voeg uitleg toe"] } },
+  undo: { title: G.goalUndo, text: G.goalUndoText, picture: { repository: true, working: ["plan.md"], staged: ["lijst.md"], commits: ["feat: voeg lijst toe", "feat: voeg plan toe"], hashes: ["b7d91e4", "4f0a2c8"] } },
   remote: { title: G.goalRemote, text: G.goalRemoteText, picture: { repository: true, working: [], staged: [], commits: ["Voeg lijst toe", "Voeg plan toe"], remote: ["Voeg plan toe"] } },
-  merge: { title: G.goalMerge, text: G.goalMergeText, picture: { repository: true, working: [], staged: [], branch: "main", branches: { main: ["Voeg idee samen", "Probeer idee", "Voeg lijst toe", "Voeg plan toe"], idee: ["Probeer idee", "Voeg plan toe"] }, parents: { "Voeg idee samen": ["Voeg lijst toe", "Probeer idee"], "Probeer idee": ["Voeg plan toe"] } } },
-  conflict: { title: G.goalConflict, text: G.goalConflictText, picture: { repository: true, working: ["plan.md"], conflicts: ["plan.md"], merging: true, staged: [], branch: "main", branches: { main: ["Begin om 9 uur", "Voeg plan toe"], idee: ["Begin om 10 uur", "Voeg plan toe"] } } },
-  gitlab: { title: G.goalGitLab, text: G.goalGitLabText, picture: { repository: true, working: [], staged: [], commits: ["Voeg plan toe", "Initial commit"], branch: "plan", gitlab: { token: ["read_api", "write_repository"], branches: [{ name: "plan", message: "Voeg plan toe" }, { name: "main", message: "Initial commit" }], issues: [{ title: "Maak een plan", number: 1 }], requests: [{ branch: "plan", number: 1 }] } } },
-  branches: { title: G.goalBranches, text: G.goalBranchesText, picture: { repository: true, working: [], staged: [], branch: "idee", branches: { main: ["Voeg lijst toe", "Voeg plan toe"], idee: ["Probeer idee", "Voeg lijst toe", "Voeg plan toe"] } } },
+  merge: { title: G.goalMerge, text: G.goalMergeText, picture: { repository: true, working: [], staged: [], branch: "main", branches: { main: ["feat: voeg idee samen", "feat: probeer idee", "feat: voeg lijst toe", "feat: voeg plan toe"], idee: ["feat: probeer idee", "feat: voeg plan toe"] }, parents: { "feat: voeg idee samen": ["feat: voeg lijst toe", "feat: probeer idee"], "feat: probeer idee": ["feat: voeg plan toe"] } } },
+  conflict: { title: G.goalConflict, text: G.goalConflictText, picture: { repository: true, working: ["plan.md"], conflicts: ["plan.md"], merging: true, staged: [], branch: "main", branches: { main: ["feat: begin om 9 uur", "feat: voeg plan toe"], idee: ["feat: begin om 10 uur", "feat: voeg plan toe"] } } },
+  gitlab: { title: G.goalGitLab, text: G.goalGitLabText, picture: { repository: true, working: [], staged: [], commits: ["feat: voeg plan toe", "Initial commit"], branch: "plan", gitlab: { token: ["read_api", "write_repository"], branches: [{ name: "plan", message: "feat: voeg plan toe" }, { name: "main", message: "Initial commit" }], issues: [{ title: "Maak een plan", number: 1 }], requests: [{ branch: "plan", number: 1 }] } } },
+  branches: { title: G.goalBranches, text: G.goalBranchesText, picture: { repository: true, working: [], staged: [], branch: "idee", branches: { main: ["feat: voeg lijst toe", "feat: voeg plan toe"], idee: ["feat: probeer idee", "feat: voeg lijst toe", "feat: voeg plan toe"] } } },
 };
 
 /** The hashes of commits in the picture after the task. A commit that does not exist yet has no hash. */
@@ -50,7 +56,9 @@ export const subject: Subject = {
     isRepository: (wanted: boolean, s) => s.repository === wanted,
     newCommits: (wanted: { is?: number; min?: number }, s, baseline) => within(wanted, s.commits.length - baseline),
     hasCommit: (message: string, s) => s.commits.some((c) => c.message === message),
-    headCommitFiles: (files: string[], s) => JSON.stringify(s.commits[0]?.files ?? []) === JSON.stringify([...files].sort()),
+    typedCommit: (wanted: { type?: string; files?: string[] }, s, baseline) => made(s, baseline).some((c) => typeOf(c.message) && (!wanted.type || typeOf(c.message) === wanted.type) && (!wanted.files || sameFiles(c.files, wanted.files))),
+    messageForm: (form: MessageForm, s, baseline) => made(s, baseline).slice(0, 1).some((c) => messageForm(c.message) === form),
+    headCommitFiles: (files: string[], s) => sameFiles(s.commits[0]?.files ?? [], files),
     fileCommitted: (file: string, s) => file in s.headFiles && !has(s.staged, file) && !has(s.working, file),
     fileStaged: (file: string, s) => has(s.staged, file),
     filePending: (file: string, s) => has(s.staged, file) || has(s.working, file),

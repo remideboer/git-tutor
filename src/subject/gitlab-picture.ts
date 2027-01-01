@@ -99,11 +99,13 @@ export function renderGitLab(p: Picture, narrow: boolean): string {
   else parts.push(text(13, y + 26, W.noToken, "quiet"));
   y += way;
 
+  // The messages stand below each other, behind the longest name.
+  const lineUp = 16 + Math.max(0, ...(site.branches ?? []).map((b) => shorten(b.name, narrow ? 15 : 20).length * 8 + 22)) + 24;
   const groups = site.missing ? [] : [
     { name: W.gitlabBranches, rows: (site.branches ?? []).map((b) => (at: number) => {
-      const label = shorten(b.name, narrow ? 15 : 20), width = label.length * 8 + 22, left = narrow ? 180 : 230;
+      const label = shorten(b.name, narrow ? 15 : 20), width = label.length * 8 + 22, left = lineUp;
       return `<rect class="branch-name round" x="16" y="${at - 18}" width="${width}" height="26" rx="13"/><text x="${16 + width / 2}" y="${at}" text-anchor="middle">${escapeHtml(label)}</text>` +
-        `<circle class="commit repository" cx="${left}" cy="${at - 5}" r="8"/>${text(left + 16, at, shorten(b.message, narrow ? 19 : 34))}`;
+        `<circle class="commit repository" cx="${left}" cy="${at - 5}" r="8"/>${text(left + 16, at, shorten(b.message, Math.floor((full - 24 - left) / 7.4)))}`;
     }) },
     { name: W.issues, rows: (site.issues ?? []).map((i) => (at: number) => text(16, at, numberOf("#", i.number)) + text(66, at, shorten(i.title, narrow ? 24 : 42)) + text(full - 15, at, i.closed ? W.closed : W.open, i.closed ? "quiet" : "here", true)) },
     { name: W.requests, rows: (site.requests ?? []).map((r) => (at: number) => text(16, at, numberOf("!", r.number)) + text(66, at, shorten(fill(W.into, { name: r.branch }), narrow ? 22 : 42)) + text(full - 15, at, stateOf(r), r.state && r.state !== "open" ? "quiet" : "here", true)) },

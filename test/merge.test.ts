@@ -1,4 +1,4 @@
-// Section 5: merging branches and deleting them.
+// Section 6: merging branches and deleting them.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Picture } from "../src/core/types.ts";
@@ -16,7 +16,7 @@ test("messages about merging and deleting are explained", async () => {
   assert.equal(await seen("uitleg-merge", "git merge tee"), "merge-onbekend");
   assert.equal(await seen("uitleg-merge", "git merge"), "merge-zonder-naam");
   assert.equal(await seen("uitleg-merge-commit", "git merge cake -m"), "merge-zonder-bericht");
-  assert.equal(await seen("uitleg-merge-commit", "git merge cake -m Voeg cake samen"), "merge-zonder-aanhalingstekens");
+  assert.equal(await seen("uitleg-merge-commit", "git merge cake -m feat: voeg cake samen"), "merge-zonder-aanhalingstekens");
   assert.equal(await seen("oefenen-opruimen", "git branch -d level"), "branch-niet-samengevoegd");
   assert.equal(await seen("oefenen-opruimen", "git branch -d main"), "huidige-branch-verwijderen");
   assert.equal(await seen("oefenen-opruimen", "git branch -d geluit"), "branch-verwijderen-onbekend");
@@ -29,10 +29,10 @@ test("the lesson says what a merge changed", async () => {
   const s = await start();
   await s.goTo("uitleg-merge");
   await s.type("git merge thee");
-  assert.deepEqual(s.engine.moment.changes, ["De commit met het bericht Voeg thee toe hoort nu ook bij main."]);
+  assert.deepEqual(s.engine.moment.changes, ["De commit met het bericht feat: voeg thee toe hoort nu ook bij main."]);
   await s.goTo("uitleg-merge-commit");
-  await s.type('git merge cake -m "Samen"');
-  assert.deepEqual(s.engine.moment.changes, ["De commit met het bericht Voeg cake toe hoort nu ook bij main.", "Er is een nieuwe merge-commit met het bericht: Samen."]);
+  await s.type('git merge cake -m "feat: samen"');
+  assert.deepEqual(s.engine.moment.changes, ["De commit met het bericht feat: voeg cake toe hoort nu ook bij main.", "Er is een nieuwe merge-commit met het bericht: feat: samen."]);
 });
 
 test("a merge without -m does not open an editor", async () => {

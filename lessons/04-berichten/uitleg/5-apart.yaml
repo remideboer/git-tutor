@@ -1,0 +1,99 @@
+id: uitleg-apart
+title: Maak per type een eigen commit
+learningGoals: [apart]
+newConcept: "één type per commit"
+setup:
+  - init: true
+  - write: { path: zwembad.md, text: "Zwembad: De Golf\n" }
+  - stage: zwembad.md
+  - commit: Update
+  - write: { path: zwembad.md, text: "Zwembad: De Golf\nKaartje: 5 euro\n" }
+  - stage: zwembad.md
+  - commit: Voeg prijs van kaartje toe
+  - write: { path: zwembad.md, text: "Zwembad: De Golf\nKaartje: 5 euro\nOpen: 9 uur\n" }
+  - stage: zwembad.md
+  - commit: Nog iets
+  - write: { path: plattegrond.md, text: "Kleedkamers: bij de ingang\nGlijbaan: achter het grote bad\n" }
+  - stage: plattegrond.md
+  - commit: "feat: voeg plattegrond toe"
+  - write: { path: zwembad.md, text: "Zwembad: De Golf\nKaartje: 5 euro\nOpen: 10 uur\n" }
+  - stage: zwembad.md
+  - commit: "fix: herstel openingstijd"
+  - write: { path: README.md, text: "# Website van zwembad De Golf\n\nElke pagina is een eigen bestand.\n" }
+  - stage: README.md
+  - commit: "docs: voeg uitleg voor team toe"
+  - write: { path: zwembad.md, text: "Zwembad: De Golf\nKaartje: 6 euro\nOpen: 10 uur\n" }
+  - write: { path: README.md, text: "# Website van zwembad De Golf\n\nElke pagina is een eigen bestand.\nVraag Ali om nieuwe foto's.\n" }
+do:
+  what: "In `zwembad.md` klopte de prijs niet. Die prijs is nu hersteld: van `5 euro` naar `6 euro`. In `README.md` staat een nieuwe regel met uitleg. Maak nu alleen de commit voor `zwembad.md`. Typ `git add zwembad.md` en druk op Enter. Typ `git commit -m \"fix: herstel prijs van kaartje\"` en druk op Enter."
+  where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+  result: "In het vak repository van de afbeelding staat bovenaan: `fix: herstel prijs van kaartje`. In het vak working directory staat nog `README.md`."
+after: { working: [README.md], staged: [], commits: ["fix: herstel prijs van kaartje", "docs: voeg uitleg voor team toe", "fix: herstel openingstijd", "feat: voeg plattegrond toe", Nog iets, Voeg prijs van kaartje toe, Update] }
+check: { all: [{ typedCommit: { type: fix, files: [zwembad.md] } }, { any: [{ filePending: README.md }, { typedCommit: { type: docs, files: [README.md] } }] }] }
+diagnose:
+  - when: { all: [{ newCommits: { is: 0 } }, { fileStaged: README.md }] }
+    text: "`README.md` staat ook in het vak staging area van de afbeelding. Dan komt het bestand in dezelfde commit. Klik boven in dit scherm op Herstel oefenmap en probeer het opnieuw."
+  - when: { all: [{ newCommits: { is: 0 } }, { fileStaged: zwembad.md }] }
+    text: "`zwembad.md` staat in het vak staging area van de afbeelding. Het bestand staat dus klaar. Er is nog geen nieuwe commit."
+  - when: { newCommits: { is: 0 } }
+    text: "In het vak staging area van de afbeelding staat: `geen wijzigingen`. Zet eerst `zwembad.md` klaar."
+  - when: { messageForm: noColon }
+    text: "In je bericht staat nog geen `:` achter het type. Klik boven in dit scherm op Herstel oefenmap en probeer het opnieuw."
+  - when: { messageForm: noSpace }
+    text: "De vorm van je bericht klopt nog niet. Dit is de goede volgorde: type, `:`, spatie, beschrijving. Klik boven in dit scherm op Herstel oefenmap en probeer het opnieuw."
+  - when: { messageForm: otherType }
+    text: "Het woord vóór `:` is nog geen bekend type. Gebruik `feat`, `fix` of `docs`. Klik boven in dit scherm op Herstel oefenmap en probeer het opnieuw."
+  - when: { messageForm: noType }
+    text: "Je bericht begint nog niet met een type, zoals `feat: `. Klik boven in dit scherm op Herstel oefenmap en probeer het opnieuw."
+  - when: { not: { filePending: README.md } }
+    text: "`README.md` zit nu ook in de commit. Dat bestand hoort bij een ander type. Klik boven in dit scherm op Herstel oefenmap en probeer het opnieuw."
+  - when: { messageForm: good }
+    text: "De commit met alleen `zwembad.md` en het type `fix` is er nog niet. Klik boven in dit scherm op Herstel oefenmap en probeer het opnieuw."
+success: "In de nieuwe commit zit alleen `zwembad.md`. De wijziging in `README.md` staat nog in het vak working directory. Daarvoor maak je later een eigen commit, met het type `docs`."
+help:
+  question: "Welk bestand hoort bij `fix`? Welk bestand hoort bij `docs`?"
+  look: "Kijk in de afbeelding. In het vak working directory staan `zwembad.md` en `README.md`. Alleen wat in het vak staging area staat, komt in de commit."
+  hint: "Met `git add` en één bestandsnaam zet je alleen dat bestand klaar."
+  choice:
+    text: "Hoe zet je alleen `zwembad.md` klaar?"
+    options:
+      - { text: "`git add .`", feedback: "Met `git add .` zet je alle wijzigingen klaar. `README.md` staat dan ook klaar." }
+      - { text: "`git add zwembad.md`", correct: true, feedback: "`README.md` blijft dan in het vak working directory." }
+  smallerStep: "Typ eerst alleen `git add zwembad.md` en druk op Enter. Kijk daarna in de afbeelding welk bestand in het vak staging area staat."
+demo:
+  - command: git add zwembad.md
+    explain: "Alleen `zwembad.md` staat in het vak staging area. `README.md` staat nog in het vak working directory."
+  - command: 'git commit -m "fix: herstel prijs van kaartje"'
+    explain: "In de nieuwe commit zit één soort wijziging. Het type `fix` past daar precies bij."
+followUp:
+  title: Houd uitleg en een nieuwe pagina apart
+  setup:
+    - init: true
+    - write: { path: afspraken.md, text: "# Afspraken over de website\n" }
+    - stage: afspraken.md
+    - commit: "docs: voeg titel toe"
+    - write: { path: taart.md, text: "Taart: 12 euro\n" }
+    - write: { path: afspraken.md, text: "# Afspraken over de website\n\nSchrijf prijzen in euro's.\n" }
+  steps:
+    - question:
+        text: "`taart.md` is een nieuwe pagina. In `afspraken.md` staat een nieuwe afspraak voor je team. Hoeveel commits maak je?"
+        options:
+          - { text: "Eén, want het is hetzelfde project.", feedback: "Bij één bericht hoort één type. Hier heb je twee types nodig." }
+          - { text: "Twee, want er zijn twee types.", correct: true, feedback: "Bij `taart.md` past `feat`. Bij `afspraken.md` past `docs`." }
+      do:
+        what: "Zet alleen `taart.md` klaar."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+        result: "In het vak staging area van de afbeelding staat `taart.md`. `afspraken.md` staat nog in het vak working directory."
+      check: { any: [{ all: [{ fileStaged: taart.md }, { not: { fileStaged: afspraken.md } }] }, { typedCommit: { type: feat, files: [taart.md] } }] }
+      hint: "Typ `git add taart.md`. Staat `afspraken.md` ook klaar? Klik dan op Herstel oefenmap."
+    - question:
+        text: "Waarom staat `afspraken.md` nog in het vak working directory?"
+        options:
+          - { text: "Je hebt `afspraken.md` nog niet klaargezet.", correct: true, feedback: "Dat bestand komt daardoor niet in deze commit." }
+          - { text: "`afspraken.md` kun je niet in een commit zetten.", feedback: "Dat kan wel. Je doet het straks in een eigen commit." }
+      do:
+        what: "Maak een commit met het type dat bij `taart.md` past. Typ achter het type wat er is veranderd."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+        result: "Bovenaan in het vak repository van de afbeelding staat jouw bericht. Het heeft een type en een beschrijving."
+      check: { typedCommit: { type: feat, files: [taart.md] } }
+      hint: "Typ bijvoorbeeld `git commit -m \"feat: voeg taart toe\"`. Is het bericht anders geworden? Klik dan op Herstel oefenmap."

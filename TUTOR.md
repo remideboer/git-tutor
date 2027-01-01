@@ -18,18 +18,19 @@ Each operation gets its own section. A section builds only on earlier sections.
 | 1. Basis | repository, working directory, staging area, commit; starts with `git init` | ready |
 | 2. Geschiedenis bekijken | status, log, diff, show | ready |
 | 3. Werken met een remote | clone, push, fetch, pull | ready |
-| 4. Branches | making branches and switching | ready |
-| 5. Mergen | fast-forward, merge commit, changes in the same file, deleting a branch | ready |
-| 6. Merge conflicten oplossen | how a conflict starts, reading, solving, stopping a merge | ready |
-| 7. Wijzigingen herstellen | restore, revert, reset (soft, mixed, hard) and when to choose which | ready |
-| 8. GitLab | access token, issue, merge request, review | ready; tested with an imitated GitLab, not yet with the real server |
-| 9. Final assignment | the complete workflow | to do |
+| 4. Duidelijke berichten bij commits | Conventional Commits: form, `feat`, `fix`, `docs`, one type per commit | ready |
+| 5. Branches | making branches and switching | ready |
+| 6. Mergen | fast-forward, merge commit, changes in the same file, deleting a branch | ready |
+| 7. Merge conflicten oplossen | how a conflict starts, reading, solving, stopping a merge | ready |
+| 8. Wijzigingen herstellen | restore, revert, reset (soft, mixed, hard) and when to choose which | ready |
+| 9. GitLab | access token, issue, merge request, review | ready; tested with an imitated GitLab, not yet with the real server |
+| 10. Final assignment | the complete workflow | to do |
 
 ## Practice environment
 
 - Git 2.23 or newer, on Windows (most students), macOS and Linux.
 - The practice repository is `oefenmap` in the global storage of the extension. "Herstel oefenmap" builds the start of the task again.
-- The remote of sections 1 to 7 is a local bare repository, `server/<name>.git`, next to `oefenmap`. A teammate is imitated.
+- The remote of sections 1 to 8 is a local bare repository, `server/<name>.git`, next to `oefenmap`. A teammate is imitated.
 - The log of Git itself (`GIT_TRACE2_EVENT`) tells which command ran and what went wrong. It stays local and is deleted when the lesson closes.
 - Never touch another repository of the student, above all with `reset --hard` and force push. Never change the global Git settings.
 - What Git adds to the lesson format (setup steps, checks, pictures): `src/subject/lesson-format.md`.
@@ -49,11 +50,11 @@ Each operation gets its own section. A section builds only on earlier sections.
 - The first branch of a practice repository is always `main`.
 - Words to avoid are in `avoidWords` of `src/subject/config.ts`.
 
-## GitLab (sections 8 and 9)
+## GitLab (sections 9 and 10)
 
 - Our own GitLab server. Students have an account there. The URL is a setting. Each student has an own practice project.
 - Students make the merge request themselves in the web interface. The extension only reads through the API whether the result is right.
-- Section 8 starts with an illustrated lesson about a personal access token: what it is, which permissions and why.
+- Section 9 starts with an illustrated lesson about a personal access token: what it is, which permissions and why.
 - Scopes `read_api` and `write_repository`, with an expiry date. The token is only in the SecretStorage of VS Code: never in settings,
   a remote URL, logs, lesson files or a prompt. When it has expired or lacks permissions, give a concrete recovery step.
 - The tests use an imitated GitLab (`test/gitlab-server.ts`): the API and a real Git server over http.
@@ -61,7 +62,17 @@ Each operation gets its own section. A section builds only on earlier sections.
 - The student makes an empty private project `git-oefenen` on the website. A teacher has nothing to prepare.
 - A teacher can fill in the address for everybody with the setting `gitTutor.gitlab.address`. Without it the lesson asks for it once.
 - Git gets the token through a helper in the practice terminal, which asks the extension over a local socket. Git does not store it.
+## Commit messages
+
+- From section 4 on every commit in a lesson follows Conventional Commits, `type: beschrijving`, with a Dutch description in small letters.
+- `feat`: visitors see something new or different. `fix`: something was not right and is corrected. `docs`: only text about the project.
+- A merge with `-m` has a type too. Messages that Git or GitLab writes (`Merge branch ...`, `Revert "..."`, `Initial commit`) stay as they are.
+- Only section 4 requires a type. Later sections accept every message; the screen then shows the form once more (`change.untyped`).
+- In YAML a message with `: ` needs quotation marks: `commit: "feat: voeg plan toe"`.
+
 ## Decisions and status
+
+- 0.13.0: section 4 about commit messages is new, so Branches to GitLab are now sections 5 to 9. Saved progress uses ids and stays the same.
 
 - 0.7.1: Git Tutor runs on the tutor framework. The lessons, the settings (`gitTutor.*`) and the saved progress stay the same.
   Also fixed: after a right answer in a challenge, the next question already showed a sign at one of the options.

@@ -15,7 +15,7 @@ import { G } from "../src/subject/text.ts";
 import { runGit } from "../src/subject/git.ts";
 import { TraceReader } from "../src/subject/trace.ts";
 import { Sandbox } from "../src/core/sandbox.ts";
-import { finished, finishTask, temporaryFolder } from "./helpers.ts";
+import { course, finished, finishTask, temporaryFolder } from "./helpers.ts";
 import { section, Student } from "./sections.ts";
 
 test("after a command the screen explains what Git really prints", async () => {
@@ -98,7 +98,7 @@ test("a step that only looks at something shows one picture", async () => {
 });
 
 test("a picture has a narrow shape with the boxes below each other and room for a longer message", () => {
-  const message = "Zet presentatie in de agenda";
+  const message = "feat: zet presentatie in de agenda";
   const [wide, narrow] = renderPicture({ working: ["a.md"], commits: [message] }).split(/(?=<svg)/) as [string, string];
   const places = (svg: string, side: string) => new Set([...svg.matchAll(new RegExp(`class="zone [^>]* ${side}="(\\d+)"`, "g"))].map((m) => m[1])).size;
   assert.deepEqual([places(wide, "x"), places(wide, "y")], [3, 1]);
@@ -227,4 +227,11 @@ test("the prompt has the context but no personal data or tokens", async () => {
   assert.match(prompt, /git commit -m \(gaf een melding\)/);
   assert.match(prompt, /Gebruikte hulp: .+\|/);
   assert.equal(redact("glpat-abc_123"), "[verwijderd]");
+});
+
+test("no message in a picture of a lesson is cut off", () => {
+  // The section about GitLab shows messages that GitLab writes, such as "Merge branch 'spelregels' into 'main'". Those are longer.
+  const tasks = course.sections.flatMap(({ section: s }) => (s && !s.service ? [...s.explanation, ...s.practice, ...s.challenges] : [])).filter((t) => t.after);
+  assert.ok(tasks.length > 50);
+  assert.deepEqual(tasks.filter((t) => renderPicture(t.after!).includes("…")).map((t) => t.id), []);
 });

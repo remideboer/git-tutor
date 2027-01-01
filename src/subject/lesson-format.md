@@ -126,12 +126,18 @@ Without a connection the folder stays empty. It is filled as soon as the student
 
 `after: { gitlab: {...} }` holds only what is new or different: `token`, `missing`, `branches` (`name`, `message`, `gone`), `issues` (`title`, `closed`) and `requests` (`branch`, `state`).
 
+## Commit messages
+
+`picture: messages` in `onderdeel.yaml` shows the normal boxes, with an own introduction. From that section on, give every commit in a setup a type.
+
 ## Checks
 
 | Check | True when |
 |---|---|
 | `isRepository: true` | the folder is a repository |
 | `newCommits: { is: 1 }` or `{ min: 1 }` | this many commits were made since the start of the task |
+| `typedCommit: { type: fix, files: [a.md] }` | a commit since the start of the task has a message such as `fix: herstel prijs`, with this type and exactly these files. Both parts are optional |
+| `messageForm: noColon` | the newest commit since the start of the task has a message in this form: `good`, `noType`, `otherType` (an unknown word before `:`), `noColon` or `noSpace` |
 | `headCommitFiles: [a.md]` | the last commit holds exactly these files |
 | `fileCommitted: a.md` | the file is in the last commit state and has no open changes |
 | `fileStaged: a.md` | a change is in the staging area |

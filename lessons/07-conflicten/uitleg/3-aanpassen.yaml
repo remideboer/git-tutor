@@ -1,0 +1,84 @@
+id: uitleg-conflict-aanpassen
+title: Pas het bestand aan
+learningGoals: [oplossen]
+newConcept: "een conflict oplossen in het bestand"
+setup:
+  - init: true
+  - write: { path: feest.md, text: "Feest: zaterdag\nTijd: 20 uur\nPlaats: kantine\n" }
+  - stage: feest.md
+  - commit: "feat: voeg feest toe"
+  - branch: laat
+  - write: { path: feest.md, text: "Feest: zaterdag\nTijd: 21 uur\nPlaats: kantine\n" }
+  - stage: feest.md
+  - commit: "feat: begin om 21 uur"
+  - switch: main
+  - write: { path: feest.md, text: "Feest: zaterdag\nTijd: 19 uur\nPlaats: kantine\n" }
+  - stage: feest.md
+  - commit: "feat: begin om 19 uur"
+  - merge: { branch: laat, conflict: true }
+do:
+  what: "Open `feest.md` met de knop hieronder. Verwijder de regel `Tijd: 19 uur`. Verwijder ook de drie regels met `<<<<<<<`, `=======` en `>>>>>>>`. Sla het bestand op."
+  where: "`feest.md` opent in de editor."
+  result: "In `feest.md` staan nog drie regels. In de afbeelding staat nog `(conflict)` achter `feest.md`."
+  openFile: feest.md
+after: { working: [feest.md], conflicts: [feest.md], merging: true, staged: [], branch: main, branches: { main: ["feat: begin om 19 uur", "feat: voeg feest toe"], laat: ["feat: begin om 21 uur", "feat: voeg feest toe"] } }
+check:
+  all:
+    - { workingFileContains: { path: feest.md, text: "Feest: zaterdag" } }
+    - { workingFileContains: { path: feest.md, text: "Tijd: 21 uur" } }
+    - { workingFileContains: { path: feest.md, text: "Plaats: kantine" } }
+    - { not: { workingFileContains: { path: feest.md, text: "19 uur" } } }
+    - { not: { any: [{ workingFileContains: { path: feest.md, text: "<<<<<<<" } }, { workingFileContains: { path: feest.md, text: "=======" } }, { workingFileContains: { path: feest.md, text: ">>>>>>>" } }] } }
+diagnose:
+  - when: { any: [{ workingFileContains: { path: feest.md, text: "<<<<<<<" } }, { workingFileContains: { path: feest.md, text: "=======" } }, { workingFileContains: { path: feest.md, text: ">>>>>>>" } }] }
+    text: "In `feest.md` staan nog tekens: `<<<<<<<`, `=======` of `>>>>>>>`. Verwijder die hele regels en sla het bestand op. Zie je een rondje `●` naast de bestandsnaam? Dan is het bestand nog niet opgeslagen."
+  - when: { workingFileContains: { path: feest.md, text: "19 uur" } }
+    text: "In `feest.md` staat nog `Tijd: 19 uur`. Verwijder die regel en sla het bestand op."
+  - when: { not: { workingFileContains: { path: feest.md, text: "Tijd: 21 uur" } } }
+    text: "In `feest.md` staat geen regel `Tijd: 21 uur`. Typ die regel onder `Feest: zaterdag` en sla het bestand op."
+  - when: { not: { all: [{ workingFileContains: { path: feest.md, text: "Feest: zaterdag" } }, { workingFileContains: { path: feest.md, text: "Plaats: kantine" } }] } }
+    text: "In `feest.md` moeten ook `Feest: zaterdag` en `Plaats: kantine` staan. Typ de regel die weg is en sla het bestand op."
+success: "In `feest.md` staat nu alleen `Tijd: 21 uur`. In de afbeelding staat nog `(conflict)`. In de volgende stap maak je de merge af."
+help:
+  question: "Welke vier regels horen niet meer in het bestand?"
+  look: "Zoek in `feest.md` de regels die beginnen met `<<<<<<<`, `=======` en `>>>>>>>`."
+  hint: "De tekens zijn alleen een hulp voor jou. In het bestand dat je bewaart, horen ze niet."
+  choice:
+    text: "Wat blijft er staan tussen `Feest: zaterdag` en `Plaats: kantine`?"
+    options:
+      - { text: "Alleen `Tijd: 21 uur`", correct: true, feedback: "Verwijder de andere vier regels en sla het bestand op." }
+      - { text: "`Tijd: 21 uur` en `=======`", feedback: "`=======` is een teken van Git. Verwijder die regel ook." }
+      - { text: "Beide tijden", feedback: "Een feest heeft hier één begintijd: 21 uur." }
+  smallerStep: "Verwijder eerst alleen de regel met `<<<<<<<`. Verwijder daarna de andere regels één voor één."
+demo:
+  - write: { path: feest.md, text: "Feest: zaterdag\nTijd: 21 uur\nPlaats: kantine\n" }
+    explain: "De vier regels zijn weg. In `feest.md` staan nog drie regels, zonder tekens."
+followUp:
+  title: Pas een recept aan
+  setup:
+    - init: true
+    - write: { path: saus.md, text: "Saus: tomaat\nTijd: 10 minuten\n" }
+    - stage: saus.md
+    - commit: "feat: voeg saus toe"
+    - branch: sneller
+    - write: { path: saus.md, text: "Saus: tomaat\nTijd: 5 minuten\n" }
+    - stage: saus.md
+    - commit: "feat: kook 5 minuten"
+    - switch: main
+    - write: { path: saus.md, text: "Saus: tomaat\nTijd: 15 minuten\n" }
+    - stage: saus.md
+    - commit: "feat: kook 15 minuten"
+    - merge: { branch: sneller, conflict: true }
+  steps:
+    - question:
+        text: "Wat moet er weg uit een bestand met een conflict?"
+        options:
+          - { text: "De regels met tekens en de versie die je niet nodig hebt", correct: true, feedback: "Zo blijft alleen de goede inhoud over." }
+          - { text: "Alles behalve de tekens", feedback: "De tekens zijn geen inhoud. Die verwijder je juist." }
+      do:
+        what: "Open `saus.md` met de knop hieronder. Bewaar `Tijd: 5 minuten`. Verwijder `Tijd: 15 minuten` en de regels met tekens. Sla het bestand op."
+        where: "`saus.md` opent in de editor."
+        result: "In `saus.md` staan nog twee regels."
+        openFile: saus.md
+      check: { all: [{ workingFileContains: { path: saus.md, text: "Saus: tomaat" } }, { workingFileContains: { path: saus.md, text: "Tijd: 5 minuten" } }, { not: { workingFileContains: { path: saus.md, text: "15 minuten" } } }, { not: { any: [{ workingFileContains: { path: saus.md, text: "<<<<<<<" } }, { workingFileContains: { path: saus.md, text: "=======" } }, { workingFileContains: { path: saus.md, text: ">>>>>>>" } }] } }] }
+      hint: "Verwijder de regels met `<<<<<<<`, `=======` en `>>>>>>>` en ook `Tijd: 15 minuten`. Sla op met Ctrl+S (Mac: Cmd+S)."

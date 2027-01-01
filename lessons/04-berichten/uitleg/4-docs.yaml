@@ -1,0 +1,77 @@
+id: uitleg-docs
+title: Gebruik docs voor uitleg over het project
+learningGoals: [type]
+newConcept: "het type `docs`"
+setup:
+  - init: true
+  - write: { path: zwembad.md, text: "Zwembad: De Golf\n" }
+  - stage: zwembad.md
+  - commit: Update
+  - write: { path: zwembad.md, text: "Zwembad: De Golf\nKaartje: 5 euro\n" }
+  - stage: zwembad.md
+  - commit: Voeg prijs van kaartje toe
+  - write: { path: zwembad.md, text: "Zwembad: De Golf\nKaartje: 5 euro\nOpen: 9 uur\n" }
+  - stage: zwembad.md
+  - commit: Nog iets
+  - write: { path: plattegrond.md, text: "Kleedkamers: bij de ingang\nGlijbaan: achter het grote bad\n" }
+  - stage: plattegrond.md
+  - commit: "feat: voeg plattegrond toe"
+  - write: { path: zwembad.md, text: "Zwembad: De Golf\nKaartje: 5 euro\nOpen: 10 uur\n" }
+  - stage: zwembad.md
+  - commit: "fix: herstel openingstijd"
+  - write: { path: README.md, text: "# Website van zwembad De Golf\n\nElke pagina is een eigen bestand.\n" }
+  - stage: README.md
+do:
+  what: "In `oefenmap` staat nu ook `README.md`, met uitleg voor je team. Het bestand staat al klaar. Typ `git commit -m \"docs: voeg uitleg voor team toe\"` en druk op Enter."
+  where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+  result: "In het vak repository van de afbeelding staat bovenaan: `docs: voeg uitleg voor team toe`."
+after: { working: [], staged: [], commits: ["docs: voeg uitleg voor team toe", "fix: herstel openingstijd", "feat: voeg plattegrond toe", Nog iets, Voeg prijs van kaartje toe, Update] }
+check: { typedCommit: { type: docs, files: [README.md] } }
+diagnose:
+  - when: { newCommits: { is: 0 } }
+    text: "`README.md` staat nog in het vak staging area van de afbeelding. Er is nog geen nieuwe commit."
+  - when: { messageForm: noColon }
+    text: "In je bericht staat nog geen `:` achter het type. Klik boven in dit scherm op Herstel oefenmap en probeer het opnieuw."
+  - when: { messageForm: noSpace }
+    text: "De vorm van je bericht klopt nog niet. Dit is de goede volgorde: type, `:`, spatie, beschrijving. Klik boven in dit scherm op Herstel oefenmap en probeer het opnieuw."
+  - when: { messageForm: otherType }
+    text: "Het woord vóór `:` is nog geen bekend type. Gebruik `feat`, `fix` of `docs`. Klik boven in dit scherm op Herstel oefenmap en probeer het opnieuw."
+  - when: { messageForm: noType }
+    text: "Je bericht begint nog niet met een type, zoals `feat: `. Klik boven in dit scherm op Herstel oefenmap en probeer het opnieuw."
+  - when: { messageForm: good }
+    text: "Je bericht begint met een ander type dan `docs`. In `README.md` staat alleen uitleg over het project. Klik boven in dit scherm op Herstel oefenmap en probeer het opnieuw."
+success: "Het bericht begint met `docs: `. Je team ziet daaraan: de website is hetzelfde gebleven. Alleen de uitleg is anders."
+help:
+  question: "Voor wie is de tekst in `README.md`: voor bezoekers of voor je team?"
+  look: "Kijk in de lijst met drie types boven de opdracht. Welk type hoort bij uitleg over het project?"
+  hint: "De vorm blijft hetzelfde: type, `:`, spatie, beschrijving. Alleen het type is anders."
+  choice:
+    text: "Je verandert alleen `README.md`. Welk bericht past?"
+    options:
+      - { text: "`docs: leg uit hoe je start`", correct: true, feedback: "In `README.md` staat uitleg over het project. Maak nu de commit uit de opdracht." }
+      - { text: "`feat: leg uit hoe je start`", feedback: "Bezoekers van de website zien `README.md` niet. Voor hen is er niets nieuws." }
+  smallerStep: "Typ eerst `git commit -m` en een spatie. Typ daarachter `\"docs: voeg uitleg voor team toe\"`. Druk daarna op Enter."
+demo:
+  - command: 'git commit -m "docs: voeg uitleg voor team toe"'
+    explain: "`docs` is het type. Er is alleen uitleg voor het team bij gekomen."
+followUp:
+  title: Leg uit wie aan het project werkt
+  setup:
+    - init: true
+    - write: { path: afspraken.md, text: "# Afspraken over de website\n" }
+    - stage: afspraken.md
+    - commit: "docs: voeg titel toe"
+    - write: { path: afspraken.md, text: "# Afspraken over de website\n\nStel je vragen in de klas.\n" }
+    - stage: afspraken.md
+  steps:
+    - question:
+        text: "In `afspraken.md` staan afspraken van je team. Er staat een nieuwe regel bij. Waarom past `feat` niet?"
+        options:
+          - { text: "`feat` mag je maar één keer gebruiken.", feedback: "Je mag elk type zo vaak gebruiken als nodig is." }
+          - { text: "Bezoekers van de website zien niets nieuws.", correct: true, feedback: "Alleen de uitleg over het project is anders. Dan past `docs`." }
+      do:
+        what: "`afspraken.md` staat al klaar. Maak een commit met het type dat past. Typ achter het type wat er is veranderd."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+        result: "Bovenaan in het vak repository van de afbeelding staat jouw bericht. Het heeft een type en een beschrijving."
+      check: { typedCommit: { type: docs, files: [afspraken.md] } }
+      hint: "Typ bijvoorbeeld `git commit -m \"docs: voeg uitleg over vragen toe\"`. Is het bericht anders geworden? Klik dan op Herstel oefenmap."

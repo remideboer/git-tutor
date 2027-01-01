@@ -43,6 +43,18 @@ badges:
     icon: shaking-hands
     author: Delapouite
     tasks: [oefenen-eerst-pull]
+  - id: duidelijk-bericht
+    title: Duidelijk bericht
+    description: "Deze badge krijg je voor je eerste bericht met een type."
+    icon: quill-ink
+    author: Lorc
+    tasks: [uitleg-feat]
+  - id: netjes-apart
+    title: Netjes apart
+    description: "Deze badge krijg je als je twee soorten wijzigingen in twee commits zet."
+    icon: price-tag
+    author: Delapouite
+    tasks: [oefenen-twee-commits]
   - id: eigen-branch
     title: Eigen branch
     description: "Deze badge krijg je voor je eerste eigen branch."

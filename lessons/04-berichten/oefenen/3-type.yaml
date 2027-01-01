@@ -1,0 +1,87 @@
+id: oefenen-type
+title: Herstel een prijs en bepaal het type
+learningGoals: [type, vorm]
+setup:
+  - init: true
+  - write: { path: README.md, text: "# Website van de kinderboerderij\n" }
+  - stage: README.md
+  - commit: "docs: voeg titel toe"
+  - write: { path: voer.md, text: "Zakje voer: 100 euro\n" }
+  - stage: voer.md
+  - commit: "feat: voeg prijs van voer toe"
+do:
+  what: "De prijs in `voer.md` klopt niet. Een zakje voer kost 1 euro. Open `voer.md` met de knop hieronder. Verander `100 euro` in `1 euro` en sla het bestand op. Zet het bestand klaar. Maak een commit met het type dat past."
+  where: "`voer.md` opent in de editor. De commando's typ je in de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+  result: "Bovenaan in het vak repository van de afbeelding staat jouw bericht. Het heeft een type en een beschrijving."
+  openFile: voer.md
+after: { working: [], staged: [], commits: ["type: jouw beschrijving", "feat: voeg prijs van voer toe", "docs: voeg titel toe"] }
+check: { all: [{ typedCommit: { type: fix, files: [voer.md] } }, { headFileContains: { path: voer.md, text: "Zakje voer: 1 euro" } }] }
+diagnose:
+  - when: { all: [{ newCommits: { is: 0 } }, { fileStaged: voer.md }] }
+    text: "`voer.md` staat in het vak staging area van de afbeelding. Er is nog geen nieuwe commit."
+  - when: { all: [{ newCommits: { is: 0 } }, { filePending: voer.md }] }
+    text: "`voer.md` staat in het vak working directory van de afbeelding. Zet het bestand nog klaar met `git add`."
+  - when: { newCommits: { is: 0 } }
+    text: "In het vak working directory van de afbeelding staat nog: `geen wijzigingen`. Heb je `voer.md` veranderd en opgeslagen?"
+  - when: { messageForm: noColon }
+    text: "In je bericht staat nog geen `:` achter het type. Klik boven in dit scherm op Herstel oefenmap en probeer het opnieuw."
+  - when: { messageForm: noSpace }
+    text: "De vorm van je bericht klopt nog niet. Dit is de goede volgorde: type, `:`, spatie, beschrijving. Klik boven in dit scherm op Herstel oefenmap en probeer het opnieuw."
+  - when: { messageForm: otherType }
+    text: "Het woord vóór `:` is nog geen bekend type. Gebruik `feat`, `fix` of `docs`. Klik boven in dit scherm op Herstel oefenmap en probeer het opnieuw."
+  - when: { messageForm: noType }
+    text: "Je bericht begint nog niet met een type, zoals `feat: `. Klik boven in dit scherm op Herstel oefenmap en probeer het opnieuw."
+  - when: { not: { headFileContains: { path: voer.md, text: "Zakje voer: 1 euro" } } }
+    text: "In de commit staat nog niet `Zakje voer: 1 euro`. Klik boven in dit scherm op Herstel oefenmap en probeer het opnieuw."
+  - when: { messageForm: good }
+    text: "De vorm van je bericht is goed. Het type past nog niet. Was de prijs nieuw, of klopte de prijs niet? Klik boven in dit scherm op Herstel oefenmap en probeer het opnieuw."
+success: "De prijs klopte niet en jij hebt hem hersteld. Daar past `fix` bij. Het type stond niet in de opdracht."
+help:
+  question: "Wat heb je met de prijs gedaan: iets nieuws gemaakt, iets hersteld of iets uitgelegd?"
+  look: "Lees de opdracht nog een keer. Er staat: de prijs in `voer.md` klopt niet."
+  hint: "`feat` is voor iets nieuws. `fix` is voor herstellen. `docs` is voor uitleg over het project."
+  choice:
+    text: "Welk type past bij een prijs die niet klopte?"
+    options:
+      - { text: "`feat`", feedback: "De prijs stond er al. Hij is niet nieuw." }
+      - { text: "`fix`", correct: true, feedback: "Je herstelt iets dat niet klopte." }
+      - { text: "`docs`", feedback: "De prijs is voor bezoekers. Het is geen uitleg over het project." }
+  smallerStep: "Verander eerst alleen de prijs in `voer.md` en sla het bestand op. Kijk of `voer.md` in het vak working directory van de afbeelding staat."
+demo:
+  - write: { path: voer.md, text: "Zakje voer: 1 euro\n" }
+    explain: "De prijs is hersteld. `voer.md` staat in het vak working directory van de afbeelding."
+  - command: git add voer.md
+    explain: "`voer.md` staat in het vak staging area van de afbeelding."
+  - command: 'git commit -m "fix: herstel prijs van voer"'
+    explain: "Het type is `fix`, want de prijs klopte niet. In de beschrijving staat wat er is hersteld."
+followUp:
+  title: Herstel een dag en bepaal het type
+  setup:
+    - init: true
+    - write: { path: dagen.md, text: "Dicht op: maaandag\n" }
+    - stage: dagen.md
+    - commit: "feat: voeg dag toe"
+  steps:
+    - question:
+        text: "In `dagen.md` staat `maaandag`. Dat zijn te veel letters. Je herstelt het woord. Welk type past?"
+        options:
+          - { text: "`fix`", correct: true, feedback: "Het woord klopte niet. Jij herstelt het." }
+          - { text: "`feat`", feedback: "De dag stond er al. Bezoekers zien niets nieuws." }
+      do:
+        what: "Open `dagen.md` met de knop hieronder. Verander `maaandag` in `maandag`. Sla het bestand op."
+        where: "In de editor, naast deze uitleg."
+        result: "In de afbeelding staat `dagen.md` in het vak working directory."
+        openFile: dagen.md
+      check: { workingFileContains: { path: dagen.md, text: "Dicht op: maandag" } }
+      hint: "Haal één letter `a` weg. Sla op met Ctrl+S (Mac: Cmd+S)."
+    - question:
+        text: "Wat staat er in de beschrijving achter het type?"
+        options:
+          - { text: "Welk commando je typte", feedback: "Je team wil weten wat er is veranderd." }
+          - { text: "Wat de commit verandert", correct: true, feedback: "Bijvoorbeeld: `herstel naam van dag`." }
+      do:
+        what: "Zet `dagen.md` klaar. Maak een commit met het type dat past. Bedenk zelf de beschrijving."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+        result: "Bovenaan in het vak repository van de afbeelding staat jouw bericht. Het heeft een type en een beschrijving."
+      check: { typedCommit: { type: fix, files: [dagen.md] } }
+      hint: "Typ `git add dagen.md`. Typ daarna bijvoorbeeld `git commit -m \"fix: herstel naam van dag\"`. Is het bericht anders geworden? Klik dan op Herstel oefenmap."

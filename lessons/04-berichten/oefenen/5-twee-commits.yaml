@@ -1,0 +1,89 @@
+id: oefenen-twee-commits
+title: Maak twee commits met elk een eigen type
+learningGoals: [apart, type, vorm]
+setup:
+  - init: true
+  - write: { path: geiten.md, text: "Geiten: 4\nEten: graz\n" }
+  - stage: geiten.md
+  - commit: "feat: voeg geiten toe"
+  - write: { path: geiten.md, text: "Geiten: 4\nEten: gras\n" }
+  - write: { path: varkens.md, text: "Varkens: 3\n" }
+do:
+  what: "In `geiten.md` is een typefout hersteld: `graz` is nu `gras`. `varkens.md` is een nieuwe pagina van de website. Maak voor elk bestand een eigen commit met het type dat past. De volgorde maakt niet uit."
+  where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+  result: "In het vak repository van de afbeelding staan twee nieuwe commits. In het vak working directory staat: `geen wijzigingen`."
+after: { working: [], staged: [], commits: ["type: jouw tweede beschrijving", "type: jouw eerste beschrijving", "feat: voeg geiten toe"] }
+check: { all: [{ typedCommit: { type: fix, files: [geiten.md] } }, { typedCommit: { type: feat, files: [varkens.md] } }] }
+diagnose:
+  - when: { all: [{ newCommits: { is: 0 } }, { fileStaged: geiten.md }, { fileStaged: varkens.md }] }
+    text: "`geiten.md` en `varkens.md` staan allebei in het vak staging area van de afbeelding. Dan komen ze in dezelfde commit. Klik boven in dit scherm op Herstel oefenmap en probeer het opnieuw."
+  - when: { all: [{ newCommits: { is: 0 } }, { nothingStaged: false }] }
+    text: "In het vak staging area van de afbeelding staat één bestand. Maak daarvoor nu een commit."
+  - when: { newCommits: { is: 0 } }
+    text: "In het vak staging area van de afbeelding staat: `geen wijzigingen`. Zet eerst één bestand klaar."
+  - when: { messageForm: noColon }
+    text: "In je bericht staat nog geen `:` achter het type. Klik boven in dit scherm op Herstel oefenmap en probeer het opnieuw."
+  - when: { messageForm: noSpace }
+    text: "De vorm van je bericht klopt nog niet. Dit is de goede volgorde: type, `:`, spatie, beschrijving. Klik boven in dit scherm op Herstel oefenmap en probeer het opnieuw."
+  - when: { messageForm: otherType }
+    text: "Het woord vóór `:` is nog geen bekend type. Gebruik `feat`, `fix` of `docs`. Klik boven in dit scherm op Herstel oefenmap en probeer het opnieuw."
+  - when: { messageForm: noType }
+    text: "Je bericht begint nog niet met een type, zoals `feat: `. Klik boven in dit scherm op Herstel oefenmap en probeer het opnieuw."
+  - when: { all: [{ newCommits: { is: 1 } }, { not: { filePending: geiten.md } }, { not: { filePending: varkens.md } }] }
+    text: "De twee bestanden zitten nu in één commit. Bij één bericht hoort één type. Klik boven in dit scherm op Herstel oefenmap en probeer het opnieuw."
+  - when: { any: [{ all: [{ not: { filePending: geiten.md } }, { not: { typedCommit: { type: fix, files: [geiten.md] } } }] }, { all: [{ not: { filePending: varkens.md } }, { not: { typedCommit: { type: feat, files: [varkens.md] } } }] }] }
+    text: "De vorm van je bericht is goed. Het type past nog niet bij het bestand. Wat is hersteld en wat is nieuw? Klik boven in dit scherm op Herstel oefenmap en probeer het opnieuw."
+  - when: { newCommits: { is: 1 } }
+    text: "Je eerste commit is goed. In het vak working directory of staging area van de afbeelding staat nog één bestand. Maak daarvoor ook een commit."
+success: "Er zijn twee nieuwe commits. Bij `geiten.md` past `fix`, want daar is iets hersteld. Bij `varkens.md` past `feat`, want die pagina is nieuw."
+help:
+  question: "Wat is er in `geiten.md` gebeurd? En wat is er met `varkens.md`?"
+  look: "Kijk in de afbeelding welke bestanden in het vak working directory staan. Elk bestand krijgt een eigen commit."
+  hint: "Doe alles eerst voor één bestand: klaarzetten en een commit maken. Doe daarna hetzelfde voor het andere bestand."
+  choice:
+    text: "Welk type past bij `varkens.md`?"
+    options:
+      - { text: "`feat`", correct: true, feedback: "De pagina is nieuw voor bezoekers. Bij `geiten.md` past een ander type." }
+      - { text: "`fix`", feedback: "In `varkens.md` is niets hersteld. De pagina is nieuw." }
+  smallerStep: "Zet eerst alleen `geiten.md` klaar. Kijk of `varkens.md` nog in het vak working directory van de afbeelding staat."
+demo:
+  - command: git add geiten.md
+    explain: "Alleen `geiten.md` staat in het vak staging area van de afbeelding."
+  - command: 'git commit -m "fix: herstel typefout bij geiten"'
+    explain: "De eerste commit is klaar. `varkens.md` staat nog in het vak working directory."
+  - command: git add varkens.md
+    explain: "Nu staat `varkens.md` in het vak staging area van de afbeelding."
+  - command: 'git commit -m "feat: voeg varkens toe"'
+    explain: "De tweede commit heeft een ander type. In de geschiedenis staan nu twee wijzigingen los van elkaar."
+followUp:
+  title: Maak twee commits voor een camping
+  setup:
+    - init: true
+    - write: { path: afspraken.md, text: "# Afspraken over de website\n" }
+    - stage: afspraken.md
+    - commit: "docs: voeg titel toe"
+    - write: { path: afspraken.md, text: "# Afspraken over de website\n\nSla foto's op in een aparte map.\n" }
+    - write: { path: tenten.md, text: "Tenten: 30\n" }
+  steps:
+    - question:
+        text: "In `afspraken.md` staat een nieuwe afspraak voor je team. `tenten.md` is een nieuwe pagina. Waarom maak je twee commits?"
+        options:
+          - { text: "Bij de wijzigingen past niet hetzelfde type.", correct: true, feedback: "Bij `afspraken.md` past `docs`. Bij `tenten.md` past `feat`." }
+          - { text: "In een commit past maar één bestand.", feedback: "Er mogen meer bestanden in een commit. Ze moeten dan wel bij elkaar horen." }
+      do:
+        what: "Zet alleen `afspraken.md` klaar. Maak een commit met het type dat past."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+        result: "In het vak repository van de afbeelding staat een nieuwe commit. `tenten.md` staat nog in het vak working directory."
+      check: { typedCommit: { type: docs, files: [afspraken.md] } }
+      hint: "Typ `git add afspraken.md`. Typ daarna bijvoorbeeld `git commit -m \"docs: voeg uitleg over foto's toe\"`. Ging het anders? Klik dan op Herstel oefenmap."
+    - question:
+        text: "Welk type past bij `tenten.md`?"
+        options:
+          - { text: "`docs`", feedback: "`tenten.md` is een pagina voor bezoekers. Het is geen uitleg over het project." }
+          - { text: "`feat`", correct: true, feedback: "Bezoekers zien een nieuwe pagina." }
+      do:
+        what: "Zet `tenten.md` klaar. Maak een commit met het type dat past."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+        result: "In het vak working directory van de afbeelding staat: `geen wijzigingen`."
+      check: { typedCommit: { type: feat, files: [tenten.md] } }
+      hint: "Typ `git add tenten.md`. Typ daarna bijvoorbeeld `git commit -m \"feat: voeg tenten toe\"`. Ging het anders? Klik dan op Herstel oefenmap."

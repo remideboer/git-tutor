@@ -3,7 +3,7 @@
 VS Code extension that teaches first-year HBO-ICT students Git and GitLab by doing.
 Student-facing text is Dutch (level 2F). Code and technical documentation are English.
 
-Status: the preparation (De terminal) and sections 1 to 8 (Basis, Geschiedenis bekijken, Werken met een remote, Branches, Mergen, Merge conflicten oplossen, Wijzigingen herstellen, GitLab) are complete and ready
+Status: the preparation (De terminal) and sections 1 to 9 (Basis, Geschiedenis bekijken, Werken met een remote, Duidelijke berichten bij commits, Branches, Mergen, Merge conflicten oplossen, Wijzigingen herstellen, GitLab) are complete and ready
 for a test with students. Badge icons: https://game-icons.net, CC BY 3.0, see `lessons/gedeeld/iconen/LICENSE.md`.
 Approved design (Dutch): https://claude.ai/artifact/TkAcmY8iuUWW2kH31TtccR
 

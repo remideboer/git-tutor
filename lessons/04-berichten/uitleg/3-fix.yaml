@@ -1,0 +1,74 @@
+id: uitleg-fix
+title: Gebruik fix als je iets herstelt
+learningGoals: [type]
+newConcept: "het type `fix`"
+setup:
+  - init: true
+  - write: { path: zwembad.md, text: "Zwembad: De Golf\n" }
+  - stage: zwembad.md
+  - commit: Update
+  - write: { path: zwembad.md, text: "Zwembad: De Golf\nKaartje: 5 euro\n" }
+  - stage: zwembad.md
+  - commit: Voeg prijs van kaartje toe
+  - write: { path: zwembad.md, text: "Zwembad: De Golf\nKaartje: 5 euro\nOpen: 9 uur\n" }
+  - stage: zwembad.md
+  - commit: Nog iets
+  - write: { path: plattegrond.md, text: "Kleedkamers: bij de ingang\nGlijbaan: achter het grote bad\n" }
+  - stage: plattegrond.md
+  - commit: "feat: voeg plattegrond toe"
+  - write: { path: zwembad.md, text: "Zwembad: De Golf\nKaartje: 5 euro\nOpen: 10 uur\n" }
+  - stage: zwembad.md
+do:
+  what: "In `zwembad.md` klopte de openingstijd niet. Die tijd is nu hersteld: van `9 uur` naar `10 uur`. Het bestand staat al klaar. Typ `git commit -m \"fix: herstel openingstijd\"` en druk op Enter."
+  where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+  result: "In het vak repository van de afbeelding staat bovenaan: `fix: herstel openingstijd`."
+after: { working: [], staged: [], commits: ["fix: herstel openingstijd", "feat: voeg plattegrond toe", Nog iets, Voeg prijs van kaartje toe, Update] }
+check: { typedCommit: { type: fix, files: [zwembad.md] } }
+diagnose:
+  - when: { newCommits: { is: 0 } }
+    text: "`zwembad.md` staat nog in het vak staging area van de afbeelding. Er is nog geen nieuwe commit."
+  - when: { messageForm: noColon }
+    text: "In je bericht staat nog geen `:` achter het type. Klik boven in dit scherm op Herstel oefenmap en probeer het opnieuw."
+  - when: { messageForm: noSpace }
+    text: "De vorm van je bericht klopt nog niet. Dit is de goede volgorde: type, `:`, spatie, beschrijving. Klik boven in dit scherm op Herstel oefenmap en probeer het opnieuw."
+  - when: { messageForm: otherType }
+    text: "Het woord vóór `:` is nog geen bekend type. Gebruik `feat`, `fix` of `docs`. Klik boven in dit scherm op Herstel oefenmap en probeer het opnieuw."
+  - when: { messageForm: noType }
+    text: "Je bericht begint nog niet met een type, zoals `feat: `. Klik boven in dit scherm op Herstel oefenmap en probeer het opnieuw."
+  - when: { messageForm: good }
+    text: "Je bericht begint met een ander type dan `fix`. De openingstijd klopte niet en is hersteld. Klik boven in dit scherm op Herstel oefenmap en probeer het opnieuw."
+success: "Het bericht begint met `fix: `. Je team ziet daaraan: deze commit herstelt iets dat niet klopte."
+help:
+  question: "Is de openingstijd nieuw, of is hij hersteld?"
+  look: "Lees in de opdracht het woord vóór de dubbele punt `:`. Dat woord is het type."
+  hint: "De vorm blijft hetzelfde: type, `:`, spatie, beschrijving. Alleen het type is anders."
+  choice:
+    text: "Een telefoonnummer klopte niet. Jij herstelt het. Welk bericht past?"
+    options:
+      - { text: "`feat: herstel telefoonnummer`", feedback: "`feat` is voor iets nieuws. Het telefoonnummer stond er al." }
+      - { text: "`fix: herstel telefoonnummer`", correct: true, feedback: "`fix` is voor iets dat niet klopte. Maak nu zo'n bericht voor de openingstijd." }
+  smallerStep: "Typ eerst `git commit -m` en een spatie. Typ daarachter `\"fix: herstel openingstijd\"`. Druk daarna op Enter."
+demo:
+  - command: 'git commit -m "fix: herstel openingstijd"'
+    explain: "`fix` is het type. In de beschrijving staat wat er is hersteld: de openingstijd."
+followUp:
+  title: Herstel de naam van een straat
+  setup:
+    - init: true
+    - write: { path: route.md, text: "Straat: Molenweeg\n" }
+    - stage: route.md
+    - commit: "feat: voeg straat toe"
+    - write: { path: route.md, text: "Straat: Molenweg\n" }
+    - stage: route.md
+  steps:
+    - question:
+        text: "In de naam van de straat stond een letter te veel. Die letter is nu weg. Welk type past?"
+        options:
+          - { text: "`feat`", feedback: "De straat stond er al. Er is niets nieuws." }
+          - { text: "`fix`", correct: true, feedback: "De naam klopte niet en is nu hersteld." }
+      do:
+        what: "`route.md` staat al klaar. Maak een commit met het type dat past. Typ achter het type wat er is hersteld."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+        result: "Bovenaan in het vak repository van de afbeelding staat jouw bericht. Het heeft een type en een beschrijving."
+      check: { typedCommit: { type: fix, files: [route.md] } }
+      hint: "Typ bijvoorbeeld `git commit -m \"fix: herstel naam van straat\"`. Is het bericht anders geworden? Klik dan op Herstel oefenmap."

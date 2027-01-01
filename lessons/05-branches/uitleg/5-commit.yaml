@@ -1,0 +1,87 @@
+id: uitleg-commit-op-branch
+title: Maak een commit op je branch
+learningGoals: [apart]
+newConcept: "een commit op een branch"
+setup:
+  - init: true
+  - write: { path: regels.md, text: "# Regels\n\nIedereen krijgt 5 kaarten.\n" }
+  - stage: regels.md
+  - commit: "feat: voeg regels toe"
+  - write: { path: kaarten.md, text: "Kaart: draak\n" }
+  - stage: kaarten.md
+  - commit: "feat: voeg kaarten toe"
+  - branch: dieren
+  - write: { path: dieren.md, text: "Dier: wolf\n" }
+  - stage: dieren.md
+  - commit: "feat: voeg dieren toe"
+  - switch: main
+  - branch: weer
+do:
+  what: "Open `regels.md` met de knop hieronder. Typ onderaan de regel `Bij regen: pak een kaart.` en sla het bestand op. Typ `git add regels.md` en druk op Enter. Typ `git commit -m \"feat: voeg regen toe\"` en druk op Enter."
+  where: "`regels.md` opent in de editor. De commando's typ je in de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+  result: "In het vak repository van de afbeelding staat `feat: voeg regen toe` bij `weer`. `main` staat nog bij `feat: voeg kaarten toe`."
+  openFile: regels.md
+after: { working: [], staged: [], branch: weer, branches: { main: ["feat: voeg kaarten toe", "feat: voeg regels toe"], dieren: ["feat: voeg dieren toe", "feat: voeg kaarten toe", "feat: voeg regels toe"], weer: ["feat: voeg regen toe", "feat: voeg kaarten toe", "feat: voeg regels toe"] } }
+check: { all: [{ branch: weer }, { commitsOn: { branch: weer, min: 3 } }, { commitsOn: { branch: main, is: 2 } }, { headCommitFiles: [regels.md] }] }
+diagnose:
+  - when: { commitsOn: { branch: main, min: 3 } }
+    text: "Je commit staat op `main`. De commit hoort op `weer`. Klik boven in dit scherm op Herstel oefenmap en begin opnieuw."
+  - when: { not: { branch: weer } }
+    text: "In het vak repository van de afbeelding wijst de pijl niet naar `weer`. Typ `git switch weer`."
+  - when: { fileStaged: regels.md }
+    text: "`regels.md` staat in het vak staging area van de afbeelding. Er is nog geen nieuwe commit."
+  - when: { filePending: regels.md }
+    text: "`regels.md` staat in het vak working directory van de afbeelding. Zet het bestand klaar met `git add regels.md`."
+  - when: { newCommits: { is: 0 } }
+    text: "In het vak working directory van de afbeelding staat nog geen wijziging. Heb je `regels.md` veranderd en opgeslagen?"
+success: "Jouw commit hoort alleen bij `weer`. `main` heeft nog dezelfde twee commits. Zo houd je nieuw werk apart."
+help:
+  question: "Naar welke branch wijst de pijl in de afbeelding? Op die branch komt je commit."
+  look: "Kijk in de afbeelding in welk vak `regels.md` staat: working directory of staging area."
+  hint: "Een commit maken werkt op elke branch hetzelfde: opslaan, klaarzetten, commit."
+  choice:
+    text: "Op welke branch komt een nieuwe commit?"
+    options:
+      - { text: "Altijd op `main`", feedback: "Dat is alleen zo als `main` de huidige branch is." }
+      - { text: "Op de huidige branch", correct: true, feedback: "De huidige branch is nu `weer`." }
+      - { text: "Op alle branches", feedback: "De andere branches blijven hetzelfde." }
+  smallerStep: "Verander eerst alleen `regels.md` en sla het op. Kijk of `regels.md` in het vak working directory van de afbeelding staat."
+demo:
+  - write: { path: regels.md, text: "# Regels\n\nIedereen krijgt 5 kaarten.\nBij regen: pak een kaart.\n" }
+    explain: "De nieuwe regel staat in `regels.md`. `regels.md` staat in het vak working directory van de afbeelding."
+  - command: git add regels.md
+    explain: "`regels.md` staat nu in het vak staging area van de afbeelding."
+  - command: 'git commit -m "feat: voeg regen toe"'
+    explain: "`feat: voeg regen toe` staat bij `weer`. `main` staat nog bij `feat: voeg kaarten toe`."
+followUp:
+  title: Maak een commit op de branch met korting
+  setup:
+    - init: true
+    - write: { path: winkel.md, text: "Schoen: 50 euro\n" }
+    - stage: winkel.md
+    - commit: "feat: voeg winkel toe"
+    - branch: korting
+  steps:
+    - question:
+        text: "De huidige branch is `korting`. Je maakt straks een commit. Wat gebeurt er met `main`?"
+        options:
+          - { text: "`main` krijgt de commit ook.", feedback: "Een commit komt alleen op de huidige branch." }
+          - { text: "`main` blijft hetzelfde.", correct: true, feedback: "De commit komt op `korting`." }
+      do:
+        what: "Voeg onderaan in `winkel.md` de regel `Korting: 10 euro` toe. Sla het bestand op."
+        where: "In de editor, naast deze uitleg. De knop hieronder opent `winkel.md`."
+        result: "In de afbeelding staat `winkel.md` in het vak working directory."
+        openFile: winkel.md
+      check: { workingFileContains: { path: winkel.md, text: "Korting: 10 euro" } }
+      hint: "Typ `Korting: 10 euro` op een nieuwe regel. Sla op met Ctrl+S (Mac: Cmd+S)."
+    - question:
+        text: "Hoe controleer je op welke branch je commit komt?"
+        options:
+          - { text: "Met `git branch`: ik zoek het sterretje `*`.", correct: true, feedback: "Het sterretje `*` staat voor de huidige branch. Daar komt je commit." }
+          - { text: "Met `ls`: ik lees de namen van de bestanden.", feedback: "`ls` laat bestanden zien. De naam van de branch staat er niet bij." }
+      do:
+        what: "Zet `winkel.md` klaar. Maak een commit met een duidelijk bericht. Begin het bericht met een type."
+        where: "In de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+        result: "In het vak repository van de afbeelding staat jouw commit bij `korting`."
+      check: { all: [{ commitsOn: { branch: korting, min: 2 } }, { headCommitFiles: [winkel.md] }] }
+      hint: "Gebruik eerst `git add winkel.md`. Gebruik daarna `git commit -m` met je bericht."
