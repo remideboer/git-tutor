@@ -1,0 +1,71 @@
+# Elke vraag heeft minstens twee varianten. Na een gemist antwoord komt de volgende variant.
+questions:
+  - id: quiz-token-rechten
+    learningGoal: token
+    variants:
+      - text: "Je maakt een token voor Git en deze les. Waarom vink je niet de scope `api` aan?"
+        options:
+          - { text: "Met `api` mag veel meer dan nodig is.", correct: true, feedback: "Krijgt iemand anders het token? Dan kan die persoon bijna alles in jouw account." }
+          - { text: "`api` werkt alleen op de computer van de docent.", feedback: "`api` werkt overal. Het gaat om hoeveel ermee mag." }
+          - { text: "Met `api` verloopt het token sneller.", feedback: "De einddatum stel je zelf in. Die hangt niet af van de scopes." }
+      - text: "Een programma hoeft alleen te lezen welke issues er zijn. Welke scope past daarbij?"
+        options:
+          - { text: "`write_repository`", feedback: "Daarmee kan Git commits versturen. Dat is hier niet nodig." }
+          - { text: "`read_api`", correct: true, feedback: "`read` is Engels voor: lezen. Meer is niet nodig." }
+          - { text: "`api`", feedback: "Daarmee mag het programma ook veranderen. Dat is hier niet nodig." }
+  - id: quiz-token-verlopen
+    learningGoal: token
+    variants:
+      - text: "Je typt `git push` en ziet deze tekst. Gisteren werkte het nog. Wat is een logische eerste stap?"
+        output: |
+          fatal: Authentication failed for 'https://gitlab.voorbeeld.nl/noor/spel.git/'
+        options:
+          - { text: "Ik controleer op GitLab of mijn token nog geldig is.", correct: true, feedback: "Na de einddatum werkt een token niet meer. Maak dan een nieuw token." }
+          - { text: "Ik maak een nieuwe repository.", feedback: "Je repository is in orde. GitLab accepteert je token niet." }
+          - { text: "Ik maak een nieuwe commit.", feedback: "Aan je commits ligt het niet. GitLab accepteert je token niet." }
+      - text: "Je vindt je token terug in een bestand dat op GitLab staat. Wat doe je?"
+        options:
+          - { text: "Ik verwijder alleen de regel uit het bestand.", feedback: "Het token staat dan nog in een oudere commit. Het werkt ook nog." }
+          - { text: "Ik trek het token in en maak een nieuw token.", correct: true, feedback: "Met Revoke werkt het oude token niet meer. Dan is het niet erg dat iemand het leest." }
+          - { text: "Niets, want het project is privé.", feedback: "Ook in een privéproject kunnen andere mensen meelezen. Trek het token dus in." }
+  - id: quiz-issue
+    learningGoal: issue
+    variants:
+      - text: "Wat is het verschil tussen een issue en een merge request?"
+        options:
+          - { text: "In een issue staat wat er moet gebeuren. In een merge request staat werk dat klaar is om te bekijken.", correct: true, feedback: "Met `Closes` koppel je die twee." }
+          - { text: "Een issue hoort bij `main`. Een merge request hoort bij een bestand.", feedback: "Een issue hoort bij het project. Een merge request hoort bij een branch." }
+          - { text: "Er is geen verschil.", feedback: "Kijk of er al werk is gemaakt. Een merge request hoort altijd bij een branch." }
+      - text: "In een merge request staat `Closes #8`. Het merge request is nog open. Wat is waar?"
+        options:
+          - { text: "Issue 8 is al gesloten.", feedback: "GitLab sluit het issue pas als het werk op `main` staat." }
+          - { text: "Issue 8 is nog open.", correct: true, feedback: "GitLab sluit het issue als het merge request is samengevoegd." }
+          - { text: "Issue 8 is verwijderd.", feedback: "Een issue blijft altijd bestaan, ook als het gesloten is." }
+  - id: quiz-merge-request
+    learningGoal: merge-request
+    variants:
+      - text: "Je wilt een merge request maken. Jouw branch staat niet in de lijst op GitLab. Wat is de oorzaak?"
+        options:
+          - { text: "De branch staat nog alleen op mijn computer.", correct: true, feedback: "Zet de branch op GitLab met `git push -u origin` en de naam." }
+          - { text: "Het issue is nog open.", feedback: "Een open issue maakt hier niet uit. GitLab heeft de branch nog niet." }
+          - { text: "De branch heeft te veel commits.", feedback: "Het aantal commits maakt niet uit." }
+      - text: "Je typt `git push` op een nieuwe branch en ziet deze tekst. Wat betekent dat?"
+        output: |
+          fatal: The current branch kleuren has no upstream branch.
+        options:
+          - { text: "De branch is verwijderd.", feedback: "De branch bestaat. Hij is alleen nog niet gekoppeld." }
+          - { text: "De branch is nog niet gekoppeld aan een branch op GitLab.", correct: true, feedback: "Typ de eerste keer `git push -u origin kleuren`." }
+          - { text: "Er is nog geen merge request.", feedback: "Voor `git push` is geen merge request nodig." }
+  - id: quiz-review
+    learningGoal: review
+    variants:
+      - text: "Je verwerkt een opmerking uit een review. Je maakt een commit en typt `git push`. Wat gebeurt er met het merge request?"
+        options:
+          - { text: "De nieuwe commit komt in hetzelfde merge request.", correct: true, feedback: "Een merge request toont alle commits van zijn branch." }
+          - { text: "Er komt een tweede merge request bij.", feedback: "Een merge request maak je zelf. `git push` maakt er geen." }
+          - { text: "Het merge request wordt gesloten.", feedback: "Het blijft open tot iemand op Merge of Close klikt." }
+      - text: "Je klikte op GitLab op Merge. Op je computer staat het nieuwe werk nog niet op `main`. Waarom niet?"
+        options:
+          - { text: "Ik heb `main` nog niet opgehaald.", correct: true, feedback: "Ga naar `main` en typ `git pull`." }
+          - { text: "Het samenvoegen is mislukt.", feedback: "Op GitLab is het gelukt. Je computer wordt alleen niet vanzelf bijgewerkt." }
+          - { text: "Ik heb `git push` nog niet getypt.", feedback: "`git push` verstuurt. Je wilt nu juist iets ophalen." }

@@ -5,6 +5,36 @@ errors:
     unknownVerb: true
     meaning: "Je ziet `is not a git command`. Dat betekent: er is geen Git-commando met de naam `{verb}`."
     firstStep: "Kijk naar de spelling van het woord na `git`."
+  - id: gitlab-token-geweigerd
+    message: "Authentication failed"
+    meaning: "Je ziet `Authentication failed`. Dat betekent: GitLab accepteert je token niet. De einddatum kan voorbij zijn."
+    firstStep: "Maak een nieuw token op GitLab, met `read_api` en `write_repository`. Klik daarna in dit scherm op Vul je token in."
+  - id: gitlab-geen-token
+    message: "told us to quit"
+    meaning: "Je ziet `told us to quit`. Dat betekent hier: er is nog geen token bewaard."
+    firstStep: "Klik in dit scherm op Vul je token in. Typ daarna je commando opnieuw."
+  - id: gitlab-ander-adres
+    message: "could not read"
+    meaning: "Je ziet `could not read`. Dat betekent: Git heeft geen token voor dit adres."
+    firstStep: "Vergelijk het adres in je commando met het adres van je project op GitLab."
+  - id: gitlab-project-onbekend
+    message: "repository '%s' not found"
+    meaning: "Je ziet `not found`. Dat betekent: op dit adres staat geen project dat jij kunt bekijken."
+    firstStep: "Kopieer het adres opnieuw op GitLab. Klik daarvoor op Code en gebruik Clone with HTTPS."
+  - id: gitlab-onbereikbaar
+    message: "unable to access"
+    meaning: "Je ziet `unable to access`. Dat betekent: er komt geen antwoord van GitLab."
+    firstStep: "Controleer je internetverbinding. Heb je op school een VPN nodig? Zet die dan aan. Typ daarna je commando opnieuw."
+  - id: push-zonder-upstream
+    verb: push
+    message: "has no upstream branch"
+    meaning: "Je ziet `has no upstream branch`. Dat betekent: je branch is nog niet gekoppeld aan een branch op de remote."
+    firstStep: "Typ `git push -u origin` met de naam van je branch erachter."
+  - id: push-branch-onbekend
+    verb: push
+    message: "does not match any"
+    meaning: "Je ziet `does not match any`. Dat betekent: er is geen branch met deze naam, of er is nog geen commit."
+    firstStep: "Typ `git branch` en vergelijk de naam letter voor letter."
   - id: geen-repository-in-map
     message: "not a git repository"
     state: { hasRemote: true }

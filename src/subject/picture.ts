@@ -3,6 +3,8 @@ import { escapeHtml, frame, MAX_ROWS, NARROW, shorten } from "../core/picture.ts
 import { fill, listWords, T } from "../core/text.ts";
 import type { Picture } from "../core/types.ts";
 import type { RepoState } from "./git.ts";
+import { describeGitLab, describeGitLabChange, renderGitLab } from "./gitlab-picture.ts";
+import { PROJECT } from "./gitlab.ts";
 import { G } from "./text.ts";
 
 const ZONES = ["working", "staged", "repository"] as const;
@@ -12,6 +14,7 @@ const withHashes = (messages: string[], hashes: string[] = []) => messages.map((
 /** The same information as the picture, for screen readers and for students who prefer text. */
 export function describeZones(p: Picture): string[] {
   const names = (list: string[] | undefined) => (list?.length ? listWords(list) : T.picture.empty);
+  if (p.gitlab) return describeGitLab(p);
   if (p.branches) {
     const name = (branch: string) => (p.hidden?.includes(branch) ? G.picture.altHiddenBranch : branch);
     return [
@@ -36,6 +39,7 @@ export function describeZones(p: Picture): string[] {
 
 /** Files are always rectangles, commits always circles on a line. The boxes keep their order in every section. */
 export function renderZones(p: Picture, narrow: boolean): string {
+  if (p.gitlab) return renderGitLab(p, narrow);
   if (p.branches) return renderBranches(p, narrow);
   const gap = narrow ? 10 : 14, missing = p.repository === false;
   const working = p.working ?? [], staged = p.staged ?? [], fetched = p.fetched?.length ?? 0, history = [...(p.fetched ?? []), ...(p.commits ?? [])], lists = [working, staged, history];
@@ -151,11 +155,12 @@ function renderBranches(p: Picture, narrow: boolean): string {
 /** Says in words what the last action changed. */
 export function describeGitChange(before: RepoState, now: RepoState, lines: string[]): string[] {
   const paths = (list: { path: string }[]) => list.map((f) => f.path);
+  if (now.gitlab && before.gitlab) lines.push(...describeGitLabChange(before.gitlab, now.gitlab));
   const { remote } = now, had = new Set([...before.fetched, ...(before.remote?.commits ?? [])].map((c) => c.hash));
   const own = new Set([...before.commits, ...now.commits].map((c) => c.hash));
   const arrived = (remote?.commits ?? []).filter((c) => !had.has(c.hash)).reverse();
   const elsewhere = arrived.map((c) => fill(own.has(c.hash) ? G.change.pushed : G.change.teammate, { message: c.message }));
-  if (now.repository && !before.repository) return [...lines, remote ? fill(G.change.cloned, { name: remote.name }) : G.change.repository, ...elsewhere];
+  if (now.repository && !before.repository) return [...lines, remote || now.gitlab ? fill(G.change.cloned, { name: remote?.name ?? PROJECT }) : G.change.repository, ...elsewhere];
   if (!now.repository || !before.repository) return lines;
   const earlier = before.branches?.list ?? [], has = now.branches?.list ?? [], missing = (a: typeof has, b: typeof has) => a.filter((x) => !b.some((o) => o.name === x.name));
   lines.push(...missing(has, earlier).map((b) => fill(G.change.branchNew, { name: b.name })), ...missing(earlier, has).map((b) => fill(G.change.branchGone, { name: b.name })));

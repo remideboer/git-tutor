@@ -3,10 +3,13 @@ import * as path from "node:path";
 import { includes } from "../core/checks.ts";
 import type { Subject } from "../core/subject.ts";
 import type { Picture, State } from "../core/types.ts";
-import { branchPicture, fillHashes, gitVariables, gitVersion, readState, templateDir, TEMPLATE_CONFIG } from "./git.ts";
+import { readGitLab, PROJECT } from "./gitlab.ts";
+import { completeGitLab, gitLabPicture } from "./gitlab-picture.ts";
+import { service } from "./service.ts";
+import { branchPicture, fillHashes, gitVariables, gitVersion, readRepository, readState, runGit, templateDir, TEMPLATE_CONFIG } from "./git.ts";
 import { describeGitChange, describeZones, hasMerge, renderZones } from "./picture.ts";
 import { fromBeforeFramework, fromVersion1 } from "./progress.ts";
-import { addTeammateCommit, git, remoteDir, SERVER_FOLDER, TEAMMATE_FOLDER } from "./repository.ts";
+import { addTeammateCommit, cloneProject, git, remoteDir, SERVER_FOLDER, TEAMMATE_FOLDER } from "./repository.ts";
 import { G } from "./text.ts";
 import { TraceReader } from "./trace.ts";
 
@@ -19,6 +22,9 @@ const BRANCHES = ["branches", "merge", "conflict"];
 /** The kinds of picture that show the hash of every commit. */
 const HASHES = ["history", "undo"];
 const conflicts = (state: State) => state.working.filter((f) => f.status === "conflict").map((f) => f.path);
+const onGitLab = (state: State, name: string) => state.gitlab?.branches.find((b) => b.name === name);
+/** A capital or a point more is not a reason to do an issue again. */
+const sameTitle = (a: string, b: string) => [a, b].map((t) => t.toLowerCase().replace(/[.!]+$/, "").replace(/\s+/g, " ").trim()).every((t, _, all) => t === all[0]);
 const branch = (state: State, name: string) => state.branches?.list.find((b) => b.name === name);
 
 /** The picture on the first screen of a section, per kind of picture. A new kind needs one line here. */
@@ -29,6 +35,7 @@ const INTRO: Record<string, { title: string; text: string; picture: Picture }> =
   remote: { title: G.goalRemote, text: G.goalRemoteText, picture: { repository: true, working: [], staged: [], commits: ["Voeg lijst toe", "Voeg plan toe"], remote: ["Voeg plan toe"] } },
   merge: { title: G.goalMerge, text: G.goalMergeText, picture: { repository: true, working: [], staged: [], branch: "main", branches: { main: ["Voeg idee samen", "Probeer idee", "Voeg lijst toe", "Voeg plan toe"], idee: ["Probeer idee", "Voeg plan toe"] }, parents: { "Voeg idee samen": ["Voeg lijst toe", "Probeer idee"], "Probeer idee": ["Voeg plan toe"] } } },
   conflict: { title: G.goalConflict, text: G.goalConflictText, picture: { repository: true, working: ["plan.md"], conflicts: ["plan.md"], merging: true, staged: [], branch: "main", branches: { main: ["Begin om 9 uur", "Voeg plan toe"], idee: ["Begin om 10 uur", "Voeg plan toe"] } } },
+  gitlab: { title: G.goalGitLab, text: G.goalGitLabText, picture: { repository: true, working: [], staged: [], commits: ["Voeg plan toe", "Initial commit"], branch: "plan", gitlab: { token: ["read_api", "write_repository"], branches: [{ name: "plan", message: "Voeg plan toe" }, { name: "main", message: "Initial commit" }], issues: [{ title: "Maak een plan", number: 1 }], requests: [{ branch: "plan", number: 1 }] } } },
   branches: { title: G.goalBranches, text: G.goalBranchesText, picture: { repository: true, working: [], staged: [], branch: "idee", branches: { main: ["Voeg lijst toe", "Voeg plan toe"], idee: ["Probeer idee", "Voeg lijst toe", "Voeg plan toe"] } } },
 };
 
@@ -56,13 +63,24 @@ export const subject: Subject = {
     fetched: (wanted: boolean, s) => holds([...s.fetched, ...s.commits], s.remote?.commits[0]) === wanted,
     upToDate: (wanted: boolean, s) => holds(s.commits, s.remote?.commits[0]) === wanted,
     remoteFileContains: (wanted: { path: string; text: string }, s) => includes(s.remote?.files[wanted.path], wanted.text),
-    branch: (name: string, s) => s.branches?.current === name,
+    branch: (name: string, s) => (s.branches ?? s.gitlab)?.current === name,
     branchExists: (name: string, s) => !!branch(s, name),
     commitsOn: (wanted: { branch: string; is?: number; min?: number }, s) => !!branch(s, wanted.branch) && within(wanted, branch(s, wanted.branch)!.commits.length),
     branchFileContains: (wanted: { branch: string; path: string; text: string }, s) => includes(branch(s, wanted.branch)?.files[wanted.path], wanted.text),
     merged: (wanted: { branch: string; into: string }, s) => holds(branch(s, wanted.into)?.commits ?? [], branch(s, wanted.branch)?.commits[0]),
     merging: (wanted: boolean, s) => !!s.merging === wanted,
     conflict: (file: string, s) => conflicts(s).includes(file),
+    connected: (wanted: boolean, s) => (!!s.gitlab?.token && !s.gitlab.problem) === wanted,
+    // At the start of a step the baseline holds the number of the token.
+    newToken: (wanted: boolean, s, baseline) => (!!s.gitlab?.token && !s.gitlab.problem && s.gitlab.token.id !== baseline) === wanted,
+    project: (wanted: boolean, s) => !!s.gitlab?.project?.main === wanted,
+    projectPrivate: (wanted: boolean, s) => !!s.gitlab?.project?.private === wanted,
+    issue: (wanted: { title: string; open?: boolean }, s) => !!s.gitlab?.issues.some((i) => sameTitle(i.title, wanted.title) && (wanted.open === undefined || i.open === wanted.open)),
+    onGitLab: (name: string, s) => !!onGitLab(s, name),
+    gitlabFile: (wanted: { branch: string; path: string; text: string }, s) => includes(onGitLab(s, wanted.branch)?.files[wanted.path], wanted.text),
+    mergeRequest: (wanted: { branch: string; state?: "open" | "merged"; closes?: string }, s) => !!s.gitlab?.requests.some((r) => r.branch === wanted.branch && r.into === (s.gitlab!.project?.main ?? "main") &&
+      (wanted.state ? r.state === wanted.state : r.state !== "closed") && (!wanted.closes || s.gitlab!.issues.some((i) => sameTitle(i.title, wanted.closes!) && r.closes.includes(i.number)))),
+    sameAsGitLab: (name: string, s) => s.gitlab?.current === name && !!s.gitlab.head && onGitLab(s, name)?.hash === s.gitlab.head,
   },
   steps: {
     async init(_, box) {
@@ -81,6 +99,7 @@ export const subject: Subject = {
     commit: (message: string, box) => git(box, ["commit", "-q", "-m", message]),
     remote: (name: string, box) => git(box, ["init", "-q", "--bare", `../${SERVER_FOLDER}/${name}.git`]),
     clone: (_, box) => git(box, ["clone", "-q", `../${SERVER_FOLDER}/${box.filesFolder}.git`]),
+    project: async (value: "website" | "clone" | { branch: string }, box) => (value === "website" ? undefined : cloneProject(box, typeof value === "object" ? value.branch : undefined)),
     fetch: (_, box) => git(box, ["fetch", "-q"]),
     teammate: (value, box) => addTeammateCommit(box, value.write, value.commit),
   },
@@ -89,6 +108,7 @@ export const subject: Subject = {
     for (const step of steps) {
       if ("remote" in step) filesFolder = step.remote;
       if ("clone" in step) startFolder = filesFolder;
+      if ("project" in step) { filesFolder = PROJECT; if (step.project !== "website") startFolder = PROJECT; }
     }
     return { filesFolder, startFolder };
   },
@@ -100,10 +120,19 @@ export const subject: Subject = {
   },
   ignored: [".git"],
   variables: gitVariables,
-  read: (box, base) => readState(box.env, base, box.filesFolder === "." ? undefined : { name: box.filesFolder, dir: remoteDir(box) }, BRANCHES.includes(box.kind ?? "")),
-  baseline: (state) => state.commits.length,
+  async read(box, base) {
+    if (box.kind === "gitlab") {
+      const ask = async (...args: string[]) => (await runGit(box.env, args, box.workFolder)).stdout.trim();
+      const [local, gitlab] = await Promise.all([readRepository(box.env, base, path.join(box.env.practiceDir, PROJECT)), readGitLab(box)]);
+      const [current, head] = local.repository ? await Promise.all([ask("symbolic-ref", "--short", "-q", "HEAD"), ask("rev-parse", "-q", "--verify", "HEAD")]) : [];
+      return { ...local, gitlab: { ...gitlab, ...(current ? { current } : {}), ...(head ? { head } : {}) } };
+    }
+    return readState(box.env, base, box.filesFolder === "." ? undefined : { name: box.filesFolder, dir: remoteDir(box) }, BRANCHES.includes(box.kind ?? ""));
+  },
+  baseline: (state) => (state.gitlab ? state.gitlab.token?.id ?? 0 : state.commits.length),
   run: { git: (args, folder, box) => git(box, args, folder) },
   log: { variables: (file) => ({ GIT_TRACE2_EVENT: file }), reader: () => new TraceReader() },
+  service,
   tool: {
     async check() {
       const version = await gitVersion();
@@ -120,6 +149,7 @@ export const subject: Subject = {
       commits: state.commits.map((c) => c.message),
       ...(state.remote ? { fetched: state.fetched.map((c) => c.message), remote: state.remote.commits.map((c) => c.message) } : {}),
       ...(state.branches ? branchPicture(state.branches) : {}),
+      ...(state.gitlab ? gitLabPicture(state.gitlab) : {}),
       ...(conflicts(state).length ? { conflicts: conflicts(state) } : {}),
       ...(state.merging ? { merging: true } : {}),
       ...(HASHES.includes(kind ?? "") ? { hashes: state.commits.map((c) => c.hash) } : {}),
@@ -127,12 +157,12 @@ export const subject: Subject = {
     }),
     draw: renderZones,
     describe: describeZones,
-    key: (p) => [p.repository !== false, p.working ?? [], p.staged ?? [], p.commits ?? [], p.fetched ?? [], p.remote ?? [], p.branch ?? "", Object.entries(p.branches ?? {}).sort(), p.conflicts ?? [], !!p.merging],
-    notes: (now, after) => [G.pictureNote, now.hashes && G.hashNote, now.remote && G.remoteNote, now.branches && G.branchNote, (now.conflicts?.length || after?.conflicts?.length) && G.conflictNote, hasMerge(now, after) && G.mergeNote, now.branches && now.hidden?.length && G.branchHidden, (now.fetched?.length || after?.fetched?.length) && G.fetchedNote].filter(Boolean).join(" "),
-    same: (now) => (now.hashes ? G.pictureSameGit : G.pictureSameLook),
+    key: (p) => [p.repository !== false, p.working ?? [], p.staged ?? [], p.commits ?? [], p.fetched ?? [], p.remote ?? [], p.branch ?? "", Object.entries(p.branches ?? {}).sort(), p.conflicts ?? [], !!p.merging, p.gitlab ?? null],
+    notes: (now, after) => [G.pictureNote, now.gitlab && G.gitlabNote, now.gitlab?.issues?.length && G.issueNote, now.gitlab?.requests?.length && G.requestNote, now.hashes && G.hashNote, now.remote && G.remoteNote, now.branches && G.branchNote, (now.conflicts?.length || after?.conflicts?.length) && G.conflictNote, hasMerge(now, after) && G.mergeNote, now.branches && now.hidden?.length && G.branchHidden, (now.fetched?.length || after?.fetched?.length) && G.fetchedNote].filter(Boolean).join(" "),
+    same: (now) => (now.gitlab ? G.pictureSameGitLab : now.hashes ? G.pictureSameGit : G.pictureSameLook),
     intro: (kind) => INTRO[kind ?? "basic"] ?? INTRO.basic!,
     /** The commits that are there already keep their hash in the picture of the situation after the task. */
-    complete: (after, now) => now.hashes
+    complete: (after, now, before) => after.gitlab ? completeGitLab(after, now, before ?? now) : now.hashes
       ? { ...after, hashes: hashesOf(after.commits, now), ...(after.remote ? { fetchedHashes: hashesOf(after.fetched, now), remoteHashes: hashesOf(after.remote, now) } : {}) } : after,
   },
   comparePlaces: (c) => {
@@ -145,11 +175,12 @@ export const subject: Subject = {
     const latest = state.commits[0];
     return {
       message: latest?.message ?? "", files: latest?.files.join(" en ") ?? "", commits: state.commits.length,
-      branch: state.branches?.current ? `\`${state.branches.current}\`` : "",
+      branch: state.branches?.current ?? state.gitlab?.current ? `\`${state.branches?.current ?? state.gitlab?.current}\`` : "",
       pending: state.working.map((f) => f.path).join(" en "),
     };
   },
-  fill: fillHashes,
+  fill: (text, state) => fillHashes(text, state).replaceAll("{project}", state?.gitlab?.project?.clone ?? `https://gitlab.voorbeeld.nl/jouw-naam/${PROJECT}.git`)
+    .replace(/\{issue:([^}]+)\}/g, (_, title: string) => String(state?.gitlab?.issues.find((i) => sameTitle(i.title, title))?.number ?? "nummer")),
   describeForModel(state: State, name) {
     const names = (list: { path: string }[]) => list.map((f) => name(f.path)).join(", ") || "leeg";
     // Only numbers: a message of a commit can hold personal data.
@@ -157,8 +188,11 @@ export const subject: Subject = {
     // The name of a branch can hold personal data too.
     const branchName = (n: string | undefined) => (n === "main" ? n : name(n ?? "", "[andere branch]"));
     const branches = state.branches ? ` Branches: ${state.branches.list.map((b) => `${branchName(b.name)} met ${b.commits.length} commits`).join(", ")}. Huidige branch: ${branchName(state.branches.current)}.${state.merging ? ` Er is een merge bezig. Bestanden met een conflict: ${conflicts(state).map((f) => name(f)).join(", ") || "geen"}.` : ""}` : "";
+    const { gitlab } = state;
+    const website = gitlab ? ` Op GitLab: ${gitlab.branches.length} branches, ${gitlab.issues.filter((i) => i.open).length} open issues, ${gitlab.requests.filter((r) => r.state === "open").length} open merge requests, ${gitlab.requests.filter((r) => r.state === "merged").length} samengevoegde merge requests.${gitlab.current ? ` Huidige branch: ${branchName(gitlab.current)}.` : ""}` : "";
+    if (gitlab && !state.repository) return `Toestand: ${gitlab.problem ? "er is nog geen verbinding met GitLab" : "er is nog geen kopie van het project op de computer"}.${website}`;
     return state.repository
-      ? `Toestand: working directory: ${names(state.working)}. Staging area: ${names(state.staged)}. Aantal commits: ${state.commits.length}.${remote}${branches}`
+      ? `Toestand: working directory: ${names(state.working)}. Staging area: ${names(state.staged)}. Aantal commits: ${state.commits.length}.${remote}${branches}${website}`
       : state.remote ? "Toestand: er is nog geen kopie van de remote." : "Toestand: de map is nog geen repository.";
   },
   migrate(progress) {

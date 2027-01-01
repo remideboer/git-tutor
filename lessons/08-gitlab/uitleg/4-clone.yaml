@@ -1,0 +1,48 @@
+id: uitleg-clone-gitlab
+title: Haal je project naar je computer
+learningGoals: [merge-request]
+newConcept: "clonen van GitLab"
+setup: &setup
+  - project: website
+do: &do
+  what: "Open je project op GitLab. Klik op de knop Code. Kopieer het adres bij Clone with HTTPS. Ga terug naar de terminal. Typ `git clone` met een spatie erachter. Plak het adres en druk op Enter."
+  where: "Het adres staat op GitLab, in je browser. Het commando typ je in de terminal, onder aan je scherm. De huidige map is `oefenmap`."
+  result: "In het vak repository van de afbeelding staat `Initial commit`."
+  page: project
+after: { repository: true, branch: main, commits: [Initial commit], gitlab: {} }
+check: &check { isRepository: true }
+diagnose:
+  - when: { isRepository: false }
+    text: "In het vak repository van de afbeelding staat: `nog niet aanwezig`. Typ `git clone {project}` in de terminal."
+success: "In `oefenmap` staat nu de map `git-oefenen`. Dat is jouw kopie van het project. Je hoefde geen wachtwoord te typen, want Git gebruikte je token."
+explainOutput:
+  - line: "Cloning into 'git-oefenen'..."
+    meaning: "Git maakt de map `git-oefenen`. Daarin komt je kopie."
+help:
+  question: "Met welk commando maakte je in het onderdeel over de remote een kopie?"
+  look: "Kijk op GitLab op de pagina van je project. De knop Code staat boven de lijst met bestanden."
+  hint: "Het commando is hetzelfde als eerst. Achter het commando staat nu een adres van een website."
+  choice:
+    text: "Welk adres heb je nodig?"
+    options:
+      - { text: "Het adres bij Clone with HTTPS", correct: true, feedback: "Dat adres begint met `https://` en eindigt op `.git`." }
+      - { text: "Het adres bij Clone with SSH", feedback: "SSH werkt niet met een token. Gebruik het adres bij Clone with HTTPS." }
+  smallerStep: "Jouw adres is `{project}`. Plak dat achter `git clone`. Zet er één spatie tussen."
+demo:
+  - explain: "Het project staat op GitLab. Op de computer staat nog geen kopie."
+    picture: { repository: false, gitlab: { token: [read_api, write_repository], branches: [{ name: main, message: Initial commit }] } }
+  - command: git clone https://gitlab.voorbeeld.nl/noor/recepten.git
+    explain: "In dit voorbeeld heet het project `recepten`. Dezelfde commit staat nu op de computer en op GitLab."
+    picture: { repository: true, branch: main, commits: [Initial commit], gitlab: { token: [read_api, write_repository], branches: [{ name: main, message: Initial commit }] } }
+followUp:
+  title: Maak nu een kopie van jouw project
+  setup: *setup
+  steps:
+    - question:
+        text: "Je project staat op GitLab. Waarom maak je een kopie op je computer?"
+        options:
+          - { text: "Omdat GitLab het project anders weggooit", feedback: "Het project blijft op GitLab staan, ook zonder kopie." }
+          - { text: "Omdat ik dan met Git en VS Code aan de bestanden kan werken", correct: true, feedback: "Je werkt in de kopie. Daarna verstuur je je commits naar GitLab." }
+      do: *do
+      check: *check
+      hint: "Typ `git clone {project}` in de terminal."

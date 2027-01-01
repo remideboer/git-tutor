@@ -57,7 +57,20 @@ export interface Compare {
   oldIn?: string; newIn?: string; oldTitle?: string; newTitle?: string;
 }
 
-export interface Instruction { what: string; where: string; result: string; openFile?: string; openExplorer?: boolean }
+/** Remarks of a reviewer about the student's work. They are part of the lesson, not of the website. */
+export interface Review {
+  /** The remarks appear when this is true. Without it they are always there. */
+  when?: Check;
+  /** Says when the remarks appear. Only with `when`. */
+  waiting?: string;
+  remarks: { file: string; line: string; text: string }[];
+}
+
+/** How a page of the website is filled in. A row with `checked` is a box to tick. */
+export interface Form { title: string; rows: { name: string; value?: string; checked?: boolean }[]; button?: string }
+
+/** `page` opens a page of the website of the subject, and `connect` asks for the secret. Both only with a `service`. */
+export interface Instruction { what: string; where: string; result: string; openFile?: string; openExplorer?: boolean; page?: string; connect?: true; form?: Form; review?: Review }
 
 export interface Help {
   question: string;
@@ -67,7 +80,8 @@ export interface Help {
   smallerStep: string;
 }
 
-export interface DemoStep { command?: string; write?: { path: string; text: string }; explain: string }
+/** In a section with a `service` a demonstration changes nothing: every step only shows its command and an example `picture`. */
+export interface DemoStep { command?: string; write?: { path: string; text: string }; explain: string; picture?: Picture }
 
 /**
  * What the student does before an answer or note counts, so no step of the task can be left out. One object holds one kind of need.
@@ -173,6 +187,8 @@ export interface Section {
   intro: string;
   /** "folders" draws a folder tree. Any other value, or none, is a kind of picture of the subject. */
   picture?: string;
+  /** The work is on a website, so a step cannot be put back or demonstrated there. */
+  service?: true;
   startCheck?: StartCheck;
   learningGoals: LearningGoal[];
   explanation: Task[];
@@ -212,6 +228,8 @@ export interface TaskProgress {
   done: boolean;
   /** Highest help step used in the most recent finished run; 0 means no help. */
   lastHelp: number;
+  /** How often a student did this task again on a website, where the work of the last time is still there. Fills `{ronde}` and `{nummer}`. */
+  again?: number;
 }
 
 export interface QuizProgress { correct: boolean; misses: number }

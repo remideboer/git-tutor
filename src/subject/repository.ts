@@ -3,6 +3,7 @@ import * as fs from "node:fs/promises";
 import * as path from "node:path";
 import type { Sandbox } from "../core/sandbox.ts";
 import { runGit } from "./git.ts";
+import { readGitLab } from "./gitlab.ts";
 
 /** The remotes of the exercises. They stand next to the practice folder, so a clone needs a path. */
 export const SERVER_FOLDER = "server";
@@ -18,6 +19,14 @@ export async function git(box: Sandbox, args: string[], cwd?: string): Promise<v
   // Never let Git walk up to a repository outside the practice folder.
   if (!creates) await fs.access(path.join(folder, ".git"));
   await succeed(box, args, folder);
+}
+
+/** A copy of the student's own project on GitLab. Gives `false` when the rest of the setup is not needed or not possible. */
+export async function cloneProject(box: Sandbox, branch?: string): Promise<void | false> {
+  const { project } = await readGitLab(box), works = (args: string[]) => git(box, args).then(() => true, () => false);
+  // Without a connection the lesson says what to do. The folder then stays empty.
+  if (!project?.main || !await works(["clone", "-q", project.clone])) { box.startFolder = "."; return false; }
+  return branch && await works(["checkout", "-q", branch]) ? false : undefined;
 }
 
 /** Commits straight into the bare repository, from a folder that the student does not use. */

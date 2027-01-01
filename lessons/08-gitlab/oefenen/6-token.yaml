@@ -1,0 +1,46 @@
+id: oefenen-token
+title: Vervang je token
+learningGoals: [token]
+setup: &setup
+  - project: clone
+do: &do
+  what: "Stel: de einddatum van je token is bijna voorbij. Maak een nieuw token met de naam `git-tutor-nieuw`. Geef het alleen de rechten die nodig zijn. Kopieer het token. Ga terug naar VS Code. Klik op de knop Vul je token in en plak het token."
+  where: "Eerst op GitLab, in je browser. Daarna in VS Code. Het invoervak voor je token opent boven in VS Code."
+  result: "In dit scherm staat Gelukt."
+  page: tokens
+  connect: true
+after: { gitlab: {} }
+check: &check { newToken: true }
+diagnose:
+  - when: { connected: false }
+    text: "Er is nu geen verbinding met GitLab. Maak een nieuw token. Klik daarna op de knop Vul je token in."
+  - when: { newToken: false }
+    text: "Deze les gebruikt nog je oude token. Maak een nieuw token op GitLab. Klik daarna op de knop Vul je token in."
+success: "Git en deze les gebruiken nu je nieuwe token. Het oude token heb je niet meer nodig. Klik op GitLab op Revoke achter dat token. Dan werkt het niet meer."
+help:
+  question: "Welke twee dingen moeten met je token kunnen?"
+  look: "Kijk in de afbeelding achter `token:`. Daar staan de rechten van je token."
+  hint: "Deze les leest gegevens. Git haalt commits op en verstuurt ze. Meer is niet nodig."
+  choice:
+    text: "Welke scopes vink je aan?"
+    options:
+      - { text: "`api`", feedback: "Met `api` mag bijna alles. Zoveel rechten zijn niet nodig." }
+      - { text: "`read_api` en `write_repository`", correct: true, feedback: "Eén recht voor lezen en één recht voor commits." }
+  smallerStep: "Maak eerst alleen het token op GitLab. Vul een naam en een einddatum in. Vink daarna twee scopes aan."
+demo:
+  - explain: "Dit is de situatie met het oude token. Na de einddatum kan Git geen commits meer ophalen."
+    picture: { repository: true, branch: main, commits: [Initial commit], gitlab: { token: [read_api, write_repository], branches: [{ name: main, message: Initial commit }] } }
+  - explain: "Op GitLab is een nieuw token gemaakt met dezelfde scopes. Het is geplakt in het invoervak van VS Code. De bestanden en commits zijn hetzelfde gebleven."
+    picture: { repository: true, branch: main, commits: [Initial commit], gitlab: { token: [read_api, write_repository], branches: [{ name: main, message: Initial commit }] } }
+followUp:
+  title: Vervang nu zelf je token
+  setup: *setup
+  steps:
+    - question:
+        text: "Je token staat per ongeluk in een bericht aan je klas. Wat doe je?"
+        options:
+          - { text: "Ik klik op GitLab op Revoke en maak een nieuw token.", correct: true, feedback: "*Revoke* is Engels voor: intrekken. Het oude token werkt dan niet meer." }
+          - { text: "Ik verwijder alleen het bericht.", feedback: "Iemand kan het token al hebben gekopieerd. Het token werkt dan nog." }
+      do: *do
+      check: *check
+      hint: "Vink `read_api` en `write_repository` aan. Kopieer het nieuwe token en vul het in."

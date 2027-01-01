@@ -1,0 +1,89 @@
+id: oefenen-naar-main
+title: Breng een branch naar main
+learningGoals: [review, merge-request]
+setup: &setup
+  - project: { branch: "poster{ronde}" }
+  - branch: "poster{ronde}"
+  - write: { path: "poster{ronde}.md", text: "Toernooi op zaterdag\n" }
+  - stage: "poster{ronde}.md"
+  - commit: "Voeg poster toe{nummer}"
+do:
+  what: "De poster is klaar en al bekeken. Zorg dat `poster{ronde}.md` op `main` komt, met een merge request op GitLab. Zorg daarna dat `main` op je computer hetzelfde is als op GitLab."
+  where: "De commando's typ je in de terminal, onder aan je scherm. De huidige map is `git-oefenen`. Het merge request maak je op GitLab, in je browser."
+  result: "In de afbeelding is de huidige branch `main`. Achter `poster{ronde} naar main` staat `samengevoegd`."
+  page: newRequest
+after: { branch: main, commits: ["Merge branch 'poster{ronde}' into 'main'"], gitlab: { branches: [{ name: main, message: "Merge branch 'poster{ronde}' into 'main'" }], requests: [{ branch: "poster{ronde}", state: merged }] } }
+check: &check { all: [{ mergeRequest: { branch: "poster{ronde}", state: merged } }, { sameAsGitLab: main }] }
+diagnose:
+  - when: { gitlabFile: { branch: main, path: "poster{ronde}.md", text: "Toernooi" } }
+    text: "De poster staat op `main` op GitLab. Zorg dat `main` de huidige branch is op je computer. Haal daarna de nieuwe commits op."
+  - when: { mergeRequest: { branch: "poster{ronde}", state: open } }
+    text: "Je merge request is nog open. Open het op GitLab en klik op Merge."
+  - when: { onGitLab: "poster{ronde}" }
+    text: "De branch staat op GitLab. Er is nog geen merge request voor. Klik op de knop Maak een merge request op GitLab."
+  - when: { not: { onGitLab: "poster{ronde}" } }
+    text: "De branch `poster{ronde}` staat nog niet op GitLab. Typ `git push -u origin poster{ronde}`."
+success: "De poster staat op `main`, op GitLab en op je computer."
+help:
+  question: "Wat moet er eerst op GitLab staan voordat je kunt samenvoegen?"
+  look: "Kijk in het vak GitLab van de afbeelding, onder branches en onder merge requests."
+  hint: "Er zijn vier delen: versturen, een merge request maken, samenvoegen op GitLab en ophalen."
+  choice:
+    text: "Je hebt op Merge geklikt. Welke commando's typ je daarna?"
+    options:
+      - { text: "`git switch main` en `git pull`", correct: true, feedback: "Zo krijgt jouw `main` de nieuwe commits van GitLab." }
+      - { text: "`git merge main` en `git push`", feedback: "Het samenvoegen is al gedaan op GitLab. Je hoeft alleen nog op te halen." }
+  smallerStep: "Zet eerst alleen de branch op GitLab. Typ `git push -u origin poster{ronde}`."
+demo:
+  - command: git push -u origin kaart
+    explain: "In dit voorbeeld heet de branch `kaart`. De branch staat nu op GitLab."
+    picture: { repository: true, branch: kaart, commits: [Voeg kaart toe, Initial commit], gitlab: { token: [read_api, write_repository], branches: [{ name: main, message: Initial commit }, { name: kaart, message: Voeg kaart toe }] } }
+  - explain: "Er is een merge request gemaakt voor `kaart`. Het is nog open."
+    picture: { repository: true, branch: kaart, commits: [Voeg kaart toe, Initial commit], gitlab: { token: [read_api, write_repository], branches: [{ name: main, message: Initial commit }, { name: kaart, message: Voeg kaart toe }], requests: [{ branch: kaart, number: 4 }] } }
+  - explain: "Na een klik op Merge staat er `samengevoegd`. Op GitLab heeft `main` nu een merge-commit."
+    picture: { repository: true, branch: kaart, commits: [Voeg kaart toe, Initial commit], gitlab: { token: [read_api, write_repository], branches: [{ name: main, message: "Merge branch 'kaart' into 'main'" }], requests: [{ branch: kaart, number: 4, state: merged }] } }
+  - command: git switch main
+    explain: "De huidige branch is nu `main`. De merge-commit staat nog niet op de computer."
+    picture: { repository: true, branch: main, commits: [Initial commit], gitlab: { token: [read_api, write_repository], branches: [{ name: main, message: "Merge branch 'kaart' into 'main'" }], requests: [{ branch: kaart, number: 4, state: merged }] } }
+  - command: git pull
+    explain: "Op de computer staat nu hetzelfde als op GitLab."
+    picture: { repository: true, branch: main, commits: ["Merge branch 'kaart' into 'main'", Voeg kaart toe, Initial commit], gitlab: { token: [read_api, write_repository], branches: [{ name: main, message: "Merge branch 'kaart' into 'main'" }], requests: [{ branch: kaart, number: 4, state: merged }] } }
+followUp:
+  title: Breng nu de poster naar main
+  setup: *setup
+  steps:
+    - question:
+        text: "Waarom zet je de commit niet meteen op `main`?"
+        options:
+          - { text: "In een merge request kan mijn team het werk eerst bekijken.", correct: true, feedback: "Daarna komt het pas op `main`." }
+          - { text: "Op `main` kun je geen commits zetten.", feedback: "Dat kan vaak wel. Je team kan je werk dan niet eerst bekijken." }
+      do:
+        what: "Zet de branch `poster{ronde}` op GitLab. Maak daarna een merge request voor die branch."
+        where: "Het commando typ je in de terminal, onder aan je scherm. Het merge request maak je op GitLab, in je browser."
+        result: "In het vak GitLab van de afbeelding staat `poster{ronde} naar main`."
+        page: newRequest
+      check: { mergeRequest: { branch: "poster{ronde}" } }
+      hint: "Typ `git push -u origin poster{ronde}`. Klik daarna op de knop Maak een merge request op GitLab."
+    - question:
+        text: "Wat doet de knop Merge op GitLab?"
+        options:
+          - { text: "De commits van de branch komen op `main` op GitLab.", correct: true, feedback: "GitLab maakt daarvoor een merge-commit." }
+          - { text: "De commits komen op mijn computer.", feedback: "Op je computer verandert nog niets. Dat doe je straks met `git pull`." }
+      do:
+        what: "Open je merge request op GitLab. Klik op Merge."
+        where: "Op GitLab, in je browser. De knop hieronder opent je merge request."
+        result: "In het vak GitLab van de afbeelding staat `samengevoegd` achter `poster{ronde} naar main`."
+        page: request
+      check: { mergeRequest: { branch: "poster{ronde}", state: merged } }
+      hint: "Klik op GitLab op de knop Merge. Wacht tot er `Merged` staat."
+    - question:
+        text: "Welke branch moet de huidige branch zijn voordat je `git pull` typt?"
+        options:
+          - { text: "`poster{ronde}`", feedback: "`git pull` werkt de huidige branch bij. Je wilt `main` bijwerken." }
+          - { text: "`main`", correct: true, feedback: "`git pull` werkt de huidige branch bij." }
+      do:
+        what: "Zorg dat `main` op je computer hetzelfde is als op GitLab."
+        where: "In de terminal, onder aan je scherm. De huidige map is `git-oefenen`."
+        result: "In de afbeelding is de huidige branch `main`. In het vak repository staat bovenaan dezelfde commit als achter `main` op GitLab."
+      check: *check
+      hint: "Typ eerst `git switch main`. Typ daarna `git pull`."

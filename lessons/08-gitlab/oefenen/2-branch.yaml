@@ -1,0 +1,84 @@
+id: oefenen-branch-delen
+title: Zet nieuw werk op een eigen branch
+learningGoals: [merge-request]
+setup: &setup
+  - project: { branch: "pauze{ronde}" }
+  - write: { path: "pauze{ronde}.md", text: "Pauze: 12 uur\n" }
+do:
+  what: "In je map staat een nieuw bestand: `pauze{ronde}.md`. Maak een nieuwe branch `pauze{ronde}` en ga naar die branch. Maak een commit met `pauze{ronde}.md`. Zet de branch op GitLab."
+  where: "In de terminal, onder aan je scherm. De huidige map is `git-oefenen`."
+  result: "In het vak GitLab van de afbeelding staat de branch `pauze{ronde}` met jouw commit."
+after: { branch: "pauze{ronde}", commits: [jouw bericht], gitlab: { branches: [{ name: "pauze{ronde}", message: jouw bericht }] } }
+check: &check { gitlabFile: { branch: "pauze{ronde}", path: "pauze{ronde}.md", text: "Pauze: 12 uur" } }
+diagnose:
+  - when: { gitlabFile: { branch: main, path: "pauze{ronde}.md", text: "Pauze: 12 uur" } }
+    text: "Het bestand staat op GitLab op `main`. Het moet op de branch `pauze{ronde}` staan. Typ `git switch -c pauze{ronde}`. Zet die branch daarna op GitLab."
+  - when: { not: { branch: "pauze{ronde}" } }
+    text: "De huidige branch is nog niet `pauze{ronde}`. Je ziet de naam in de afbeelding, in het vak repository."
+  - when: { fileStaged: "pauze{ronde}.md" }
+    text: "`pauze{ronde}.md` staat in het vak staging area van de afbeelding. Maak nu een commit."
+  - when: { filePending: "pauze{ronde}.md" }
+    text: "`pauze{ronde}.md` staat in het vak working directory van de afbeelding. Zet het bestand klaar met `git add`."
+  - when: { not: *check }
+    text: "Je commit staat in het vak repository van de afbeelding. Op GitLab staat de branch nog niet. Denk aan `-u origin` en de naam van de branch."
+success: "De branch `pauze{ronde}` staat op GitLab, met `pauze{ronde}.md` erin. Je team kan je werk nu bekijken."
+help:
+  question: "Op welke branch hoort nieuw werk dat nog niet klaar is?"
+  look: "Kijk in de afbeelding naar de tekst `huidige branch` in het vak repository. Kijk daarna in het vak GitLab."
+  hint: "Je hebt drie delen: een branch maken, een commit maken en versturen."
+  choice:
+    text: "Je typt `git push` op een nieuwe branch. Wat is er de eerste keer extra nodig?"
+    options:
+      - { text: "`-u origin` en de naam van de branch", correct: true, feedback: "Daarmee koppel je de branch aan GitLab." }
+      - { text: "`-m` en een bericht", feedback: "Een bericht hoort bij `git commit`." }
+  smallerStep: "Maak eerst alleen de branch met `git switch -c pauze{ronde}`. Kijk daarna in de afbeelding."
+demo:
+  - command: git switch -c logo
+    explain: "In dit voorbeeld heet de branch `logo`. In de map staat een nieuw bestand `logo.md`."
+    picture: { repository: true, branch: logo, working: [logo.md], commits: [Initial commit], gitlab: { token: [read_api, write_repository], branches: [{ name: main, message: Initial commit }] } }
+  - command: git add logo.md
+    explain: "`logo.md` staat nu in de staging area."
+    picture: { repository: true, branch: logo, staged: [logo.md], commits: [Initial commit], gitlab: { token: [read_api, write_repository], branches: [{ name: main, message: Initial commit }] } }
+  - command: git commit -m "Voeg logo toe"
+    explain: "De commit hoort bij de branch `logo`. Hij staat nog niet op GitLab."
+    picture: { repository: true, branch: logo, commits: [Voeg logo toe, Initial commit], gitlab: { token: [read_api, write_repository], branches: [{ name: main, message: Initial commit }] } }
+  - command: git push -u origin logo
+    explain: "De branch `logo` staat nu ook op GitLab."
+    picture: { repository: true, branch: logo, commits: [Voeg logo toe, Initial commit], gitlab: { token: [read_api, write_repository], branches: [{ name: main, message: Initial commit }, { name: logo, message: Voeg logo toe }] } }
+followUp:
+  title: Zet nu de pauze op een eigen branch
+  setup: *setup
+  steps:
+    - question:
+        text: "Waarom maak je eerst een branch?"
+        options:
+          - { text: "Dan verandert `main` niet, zolang mijn werk niet klaar is.", correct: true, feedback: "Je team kan je werk eerst bekijken." }
+          - { text: "Zonder branch kun je geen commit maken.", feedback: "Dat kan wel. De commit staat dan op `main`." }
+      do:
+        what: "Maak een nieuwe branch `pauze{ronde}` en ga naar die branch."
+        where: "In de terminal, onder aan je scherm. De huidige map is `git-oefenen`."
+        result: "In de afbeelding is de huidige branch `pauze{ronde}`."
+      check: { branch: "pauze{ronde}" }
+      hint: "Typ `git switch -c pauze{ronde}`."
+    - question:
+        text: "`pauze{ronde}.md` staat in het vak working directory. Wat doe je eerst?"
+        options:
+          - { text: "`git add`", correct: true, feedback: "Daarna maak je de commit." }
+          - { text: "`git push`", feedback: "`git push` verstuurt alleen commits. Er is nog geen nieuwe commit." }
+      do:
+        what: "Zet `pauze{ronde}.md` klaar. Maak een commit met een duidelijk bericht."
+        where: "In de terminal, onder aan je scherm. De huidige map is `git-oefenen`."
+        result: "In het vak repository van de afbeelding staat bovenaan jouw commit."
+      check: { fileCommitted: "pauze{ronde}.md" }
+      hint: "Typ eerst `git add pauze{ronde}.md`. Typ daarna `git commit -m \"Voeg pauze toe\"`."
+    - question:
+        text: "Waar staat je commit nu?"
+        options:
+          - { text: "Alleen op mijn computer", correct: true, feedback: "Met `git push` zet je hem op GitLab." }
+          - { text: "Op mijn computer en op GitLab", feedback: "Kijk in het vak GitLab van de afbeelding. De branch staat er nog niet." }
+      do:
+        what: "Zet de branch `pauze{ronde}` op GitLab."
+        where: "In de terminal, onder aan je scherm. De huidige map is `git-oefenen`."
+        result: "In het vak GitLab van de afbeelding staat de branch `pauze{ronde}`."
+      check: *check
+      hint: "Typ `git push -u origin pauze{ronde}`."

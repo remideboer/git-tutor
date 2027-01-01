@@ -1,0 +1,54 @@
+id: uitleg-token
+title: Wat is een token?
+learningGoals: [token]
+newConcept: "token"
+setup: &setup
+  - project: website
+do:
+  what: "Klik op de knop Open de pagina voor tokens. Log in op GitLab. Klik op Add new token. Zoek `write_repository` op die pagina. Lees de Engelse tekst die erbij staat. Ga terug naar VS Code en beantwoord de vraag."
+  where: "Op GitLab, in je browser. De knop hieronder opent de goede pagina."
+  result: "Je kunt uitleggen wat `write_repository` betekent."
+  page: tokens
+ask: &ask
+  text: "Wat mag je met een token dat `write_repository` heeft?"
+  options:
+    - { text: "Mijn wachtwoord veranderen", feedback: "Daarvoor heb je geen token nodig. Lees wat er bij `write_repository` staat." }
+    - { text: "Met Git commits ophalen en versturen", correct: true, feedback: "`repository` is het deel met je commits. `write` is Engels voor: schrijven." }
+    - { text: "Nieuwe projecten maken op GitLab", feedback: "Dat doe je zelf op de website. Lees wat er bij `write_repository` staat." }
+after: { gitlab: {} }
+success: "Met `write_repository` kan Git commits ophalen en versturen. Wat er niet bij staat, mag ook niet met dat token."
+help:
+  question: "In `write_repository` staan twee woorden. Welk woord ken je al uit de andere onderdelen?"
+  look: "Kijk op de pagina van GitLab bij het woord scopes. Daar staat een lijst met vakjes. `write_repository` staat in die lijst."
+  hint: "`write` is Engels voor: schrijven. In een repository staan je commits."
+  choice:
+    text: "Welk commando heeft `write_repository` nodig?"
+    options:
+      - { text: "`git push`", correct: true, feedback: "`git push` zet commits in de repository op GitLab." }
+      - { text: "`git status`", feedback: "`git status` werkt alleen op je eigen computer." }
+  smallerStep: "Klik eerst alleen op de knop. Opent er boven in VS Code een invoervak? Typ daar het adres van GitLab en druk op Enter."
+demo:
+  - explain: "Zonder token staat er in de afbeelding: `nog geen token`. Git kan dan geen commits ophalen uit een privéproject."
+    picture: { repository: false, gitlab: { missing: connection } }
+  - explain: "Hier is er wel een token. Met `read_api` kan deze les gegevens lezen. Met `write_repository` kan Git commits ophalen en versturen."
+    picture: { repository: false, gitlab: { token: [read_api, write_repository], missing: project } }
+followUp:
+  title: Vergelijk twee rechten
+  setup: *setup
+  steps:
+    - question:
+        text: "Waarom gebruik je een token en niet je wachtwoord?"
+        options:
+          - { text: "Met een token mag minder dan met je wachtwoord.", correct: true, feedback: "Met je wachtwoord kan iemand alles in je account veranderen." }
+          - { text: "Een token is korter.", feedback: "Een token is juist lang. Het gaat om wat ermee mag." }
+      do:
+        what: "Open de pagina voor tokens. Klik op Add new token. Zoek `read_api`. Lees de Engelse tekst die erbij staat."
+        where: "Op GitLab, in je browser. De knop hieronder opent de goede pagina."
+        result: "Je kunt uitleggen wat `read_api` betekent."
+        page: tokens
+      ask:
+        text: "Mag je met `read_api` een issue veranderen?"
+        options:
+          - { text: "Ja, want een issue staat op GitLab.", feedback: "`read` is Engels voor: lezen. Veranderen hoort daar niet bij." }
+          - { text: "Nee, met `read_api` mag je alleen lezen.", correct: true, feedback: "Zo kan deze les jouw werk bekijken, maar niets veranderen." }
+      hint: "`read` is Engels voor: lezen."

@@ -52,6 +52,16 @@ A subject with a service (such as GitLab) follows these rules:
 - An expired token or missing permission gives a concrete recovery step.
 - Tests use an imitated API.
 
+The framework holds the shared part: `service` in the contract (`src/core/subject.ts`), the address and the token (`src/vscode/service.ts`),
+and a program in the practice terminal that asks for the token (`src/vscode/secret-server.ts`). The subject reads the API and describes the pages.
+The program gets three variables through `sandbox.env.asking` and asks over a local socket, so the token is in no file, setting or variable.
+
+Learned on Windows:
+
+- Closing one direction of a named pipe closes the other one too. So a question ends with a sign, not with the end of the stream.
+- A program can open a login window of its own. Turn that off in the variables of the practice terminal (for Git: an empty `GIT_ASKPASS`).
+- Node can crash when a process ends right after a `fetch` (nodejs/node#56645). Wait half a second at the end of such a test.
+
 ## Tests
 
 - Every exercise runs with the real programs: a correct solution (the `demo`), an incorrect and an alternative one, and the exercise after the demonstration.

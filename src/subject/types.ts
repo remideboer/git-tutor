@@ -4,6 +4,16 @@ export interface PendingFile { path: string; status: "new" | "changed" | "delete
 export interface Commit { hash: string; message: string; files: string[]; parents?: string[] }
 export interface Branch { name: string; commits: Commit[]; files: Record<string, string> }
 
+export interface GitLabState {
+  problem?: "noAddress" | "noToken" | "rejected" | "scopes" | "offline";
+  token?: { id: number; scopes: string[] };
+  project?: { url: string; clone: string; private: boolean; main: string | undefined };
+  /** Newest first. */
+  issues: { number: number; title: string; open: boolean }[];
+  requests: { number: number; branch: string; into: string; closes: number[]; state: "open" | "merged" | "closed" }[];
+  branches: { name: string; hash: string; message: string; files: Record<string, string> }[];
+}
+
 export interface SubjectState {
   repository: boolean;
   working: PendingFile[];
@@ -17,6 +27,8 @@ export interface SubjectState {
   branches?: { current: string | undefined; list: Branch[] };
   /** A merge has stopped halfway. */
   merging?: boolean;
+  /** Read only in the section about GitLab. `current` is the branch in the folder on the computer. */
+  gitlab?: GitLabState & { current?: string; head?: string };
 }
 
 export type SubjectCheck =
@@ -48,7 +60,20 @@ export type SubjectCheck =
   | { merged: { branch: string; into: string } }
   | { merging: boolean }
   /** Git could not merge this file, and it has not been added since. */
-  | { conflict: string };
+  | { conflict: string }
+  /** The next ones read GitLab. There is a token with exactly the scopes of the lesson. */
+  | { connected: boolean }
+  /** Another token than at the start of the step. */
+  | { newToken: boolean }
+  /** The project exists and has a first commit. */
+  | { project: boolean }
+  | { projectPrivate: boolean }
+  | { issue: { title: string; open?: boolean } }
+  | { onGitLab: string }
+  | { gitlabFile: { branch: string; path: string; text: string } }
+  | { mergeRequest: { branch: string; state?: "open" | "merged"; closes?: string } }
+  /** This is the current branch, and its newest commit is the same on GitLab and on the computer. */
+  | { sameAsGitLab: string };
 
 export type SubjectStep =
   | { init: true }
@@ -65,6 +90,11 @@ export type SubjectStep =
   /** Makes a branch at the current commit and switches to it. */
   | { branch: string }
   | { switch: string }
+  /**
+   * The student's own project on GitLab. `website` changes nothing on the computer and `clone` makes a copy. Without a connection the folder stays empty.
+   * `{ branch }` also goes to that branch when GitLab has it already. Then the other steps of the setup are not needed.
+   */
+  | { project: "website" | "clone" | { branch: string } }
   /** Merges a branch into the current branch. The message is only used when Git makes a commit. With `conflict` the merge must stop halfway. */
   | { merge: { branch: string; message?: string; conflict?: true } };
 
@@ -89,6 +119,18 @@ export interface SubjectPicture {
   branch?: string;
   /** The short hash of every commit in the picture. Only the sections about history and undoing show them. */
   hashes?: string[];
+  /** Only the section about GitLab shows this box. In `after` a lesson names only what is new or different. */
+  gitlab?: {
+    /** The scopes of the token. */
+    token?: string[];
+    /** What is not there yet. */
+    missing?: "connection" | "project";
+    /** With the message of the newest commit. */
+    branches?: { name: string; message: string; gone?: true }[];
+    /** `number` is not known before the student makes it. */
+    issues?: { title: string; number?: number; closed?: boolean }[];
+    requests?: { branch: string; number?: number; state?: "open" | "merged" | "closed" }[];
+  };
   /** The same for the commits in `fetched` and `remote`. */
   fetchedHashes?: string[];
   remoteHashes?: string[];

@@ -1,0 +1,49 @@
+id: uitleg-issue
+title: Schrijf op wat er moet gebeuren
+learningGoals: [issue]
+newConcept: "issue"
+setup: &setup
+  - project: clone
+do: &do
+  what: "Klik op de knop Maak een issue op GitLab. Vul de pagina in zoals in het voorbeeld hieronder. Klik op Create issue. Ga terug naar VS Code."
+  where: "Op GitLab, in je browser. De knop hieronder opent de goede pagina."
+  result: "In het vak GitLab van de afbeelding staat onder issues: `Schrijf de spelregels`."
+  page: newIssue
+  form:
+    title: "Zo vul je de pagina op GitLab in"
+    rows:
+      - { name: Title, value: Schrijf de spelregels }
+    button: Create issue
+after: { gitlab: { issues: [{ title: Schrijf de spelregels }] } }
+check: &check { issue: { title: Schrijf de spelregels } }
+diagnose:
+  - when: { not: *check }
+    text: "Er is nog geen issue gevonden met de titel `Schrijf de spelregels`. Vergelijk de titel op GitLab letter voor letter."
+success: "Je issue staat op GitLab. Het heeft een nummer gekregen. Je hele team kan nu lezen wat er moet gebeuren."
+help:
+  question: "Hoe kan een teamgenoot weten wat er nog moet gebeuren?"
+  look: "Kijk op GitLab bij Title, boven aan de pagina."
+  hint: "Alleen een titel is genoeg. De andere vakken mag je leeg laten."
+  choice:
+    text: "Welke titel is het duidelijkst voor je team?"
+    options:
+      - { text: "`Spel`", feedback: "Je team leest hierin niet wat er moet gebeuren." }
+      - { text: "`Schrijf de spelregels`", correct: true, feedback: "In deze titel staat wat iemand moet doen." }
+  smallerStep: "Vul alleen Title in. Typ `Schrijf de spelregels`. Klik daarna onder aan de pagina op Create issue."
+demo:
+  - explain: "In dit voorbeeld is er nog geen issue."
+    picture: { repository: true, branch: main, commits: [Initial commit], gitlab: { token: [read_api, write_repository], branches: [{ name: main, message: Initial commit }] } }
+  - explain: "Na een klik op Create issue staat `Voeg een foto toe` in het vak GitLab. Het issue heeft nummer 1. Je schrijft dat als `#1`."
+    picture: { repository: true, branch: main, commits: [Initial commit], gitlab: { token: [read_api, write_repository], branches: [{ name: main, message: Initial commit }], issues: [{ title: Voeg een foto toe, number: 1 }] } }
+followUp:
+  title: Maak nu zelf een issue
+  setup: *setup
+  steps:
+    - question:
+        text: "Waarom maak je een issue voordat je begint?"
+        options:
+          - { text: "Dan weet je team waar jij aan werkt.", correct: true, feedback: "Zo doen twee mensen niet hetzelfde werk." }
+          - { text: "Zonder issue kun je geen commit maken.", feedback: "Een commit maken kan altijd. Een issue is er voor je team." }
+      do: *do
+      check: *check
+      hint: "De titel is `Schrijf de spelregels`."

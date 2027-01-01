@@ -4,13 +4,13 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import { COLOUR_NAMES } from "../src/core/colours.ts";
 import { escapeHtml as e } from "../src/core/picture.ts";
-import { box, explainOutput, inline, p, picture, renderScreen, steps } from "../src/core/render.ts";
+import { box, explainOutput, inline, p, picture, renderScreen, review, steps } from "../src/core/render.ts";
 import { fill, T } from "../src/core/text.ts";
 import type { Instruction, Need, Question, Section, SetupStep, Shell, State, Task } from "../src/core/types.ts";
 import { config } from "../src/subject/config.ts";
 import { subject } from "../src/subject/index.ts";
 import * as subjectTexts from "../src/subject/text.ts";
-import { EMPTY_STATE } from "../test/cases.ts";
+import { EMPTY_STATE, serviceStudent } from "../test/cases.ts";
 import { course, problems, Student } from "../test/helpers.ts";
 
 if (problems.length) throw new Error(problems.join("\n"));
@@ -45,8 +45,10 @@ const screen = (student: Student) => {
 
 const OWN = new Set(["made", ...Object.keys(subject.placeholders?.(EMPTY_STATE) ?? {})]);
 
+const withoutImitation = (html: string) => (serviceStudent ? html.replace(...serviceStudent.address) : html);
+
 /** Every text of the page, so signs and paths look as they do for a student with Windows. */
-const finish = (html: string, state?: State) => (subject.fill?.(html, state) ?? html).replaceAll("{teken}", "&gt;").replaceAll("{wacht}", "&gt;&gt;").replaceAll("{pad}", () => FOLDER.powershell).replaceAll("{toolpad}", () => FOLDER.tool)
+const finish = (html: string, state?: State) => withoutImitation(subject.fill?.(html, state) ?? html).replaceAll("{teken}", "&gt;").replaceAll("{wacht}", "&gt;&gt;").replaceAll("{pad}", () => FOLDER.powershell).replaceAll("{toolpad}", () => FOLDER.tool)
   // Values of the student's own work have no example here, so the page only says that they are filled in.
   .replace(/\{([a-z]+)\}/g, (sign, key: string) => (OWN.has(key) ? `[van de student: ${key}]` : sign));
 
@@ -63,9 +65,12 @@ async function startPicture(student: Student, setup: SetupStep[]): Promise<strin
   return picture("Beginsituatie", student.engine.picture(student.engine.state, student.sandbox.startFolder));
 }
 
-async function taskEntry(student: Student, code: string, task: Task): Promise<string> {
-  const { engine } = student, { help, followUp } = task;
-  await student.goTo(task.id);
+async function taskEntry(student: Student, code: string, lesson: Task): Promise<string> {
+  const { engine } = student, website = engine.section.service;
+  for (const line of (website && serviceStudent?.before[lesson.id]) || []) await student.act(line);
+  await student.goTo(lesson.id);
+  // The task as the student sees it, with the names filled in.
+  const task = engine.task!, { help, followUp } = task;
   const parts = [`<h4 class="part">Dit ziet de student</h4>${screen(student)}`];
   for (const [shell, name] of differs(task) ? OTHER : []) {
     engine.shell = shell;
@@ -80,14 +85,15 @@ async function taskEntry(student: Student, code: string, task: Task): Promise<st
     parts.push(`<h4 class="part">Deel 2, na de notitie</h4>${screen(student)}`);
   }
   if (task.ask) parts.push(more("Antwoorden met feedback", answers(task.ask, false)));
+  if (task.do.review) parts.push(more("De opmerkingen van de review", review(task.do.review.remarks)));
   parts.push(needed([...(task.needs ?? []), ...(task.note?.needs ?? [])]));
   if (task.diagnose.length) parts.push(more("Meldingen bij Nog niet klaar", list(task.diagnose.map((d) => d.text))));
   parts.push(more("Hulpstappen 1 tot en met 4", [help.question, help.look, help.hint].map((text, i) => `<p><strong>${i + 1}. ${T.helpSteps[i]}</strong><br>${inline(steps(text))}</p>`).join("") +
     `<p><strong>4. ${T.helpSteps[3]}</strong></p>${answers(help.choice)}<p><strong>${T.smallerStep}</strong> (na twee pogingen)<br>${inline(steps(help.smallerStep))}</p>`));
-  parts.push(more("Hulpstap 6: Doe het voor", `<ol>${task.demo.map((s) => `<li>${s.command ? `<pre><code>${e(s.command)}</code></pre>` : ""}${s.write ? `<p>${fill(T.demoWrite, { file: e(s.write.path) })}</p><pre><code>${e(s.write.text)}</code></pre>` : ""}${p(s.explain)}</li>`).join("")}</ol>`));
+  parts.push(more("Hulpstap 6: Doe het voor", `<ol>${task.demo.map((s) => `<li>${s.command ? `<pre><code>${e(s.command)}</code></pre>` : ""}${s.write ? `<p>${fill(T.demoWrite, { file: e(s.write.path) })}</p><pre><code>${e(s.write.text)}</code></pre>` : ""}${p(s.explain)}${s.picture ? picture(T.pictureAfter, s.picture) : ""}</li>`).join("")}</ol>`));
   const own = engine.state;
   const before = finish(parts.splice(0).join(""), own);
-  parts.push(more(`Taak na het voordoen: ${followUp.title}`, `${await startPicture(student, followUp.setup)}${followUp.steps.map((s, i) => `<h5>Stap ${i + 1}</h5>${answers(s.question)}${instruction(s.do)}` +
+  parts.push(more(`Taak na het voordoen: ${followUp.title}`, `${website ? "" : await startPicture(student, followUp.setup)}${followUp.steps.map((s, i) => `<h5>Stap ${i + 1}</h5>${answers(s.question)}${instruction(s.do)}` +
     (s.note ? `${p(s.note.label)}<p>Goed is: ${e(s.note.answer.join(", "))}</p>${p(s.note.wrong)}${p(s.note.saved)}` : "") + (s.ask ? answers(s.ask) : "") + needed([...(s.needs ?? []), ...(s.note?.needs ?? [])]) + `<p><strong>${T.hint}:</strong> ${inline(steps(s.hint))}</p>`).join("")}`));
   const others = (task.explainOutput?.some((l) => l.shell) ? OTHER : []).map(([shell, name]) => {
     engine.shell = shell;
@@ -101,10 +107,10 @@ async function taskEntry(student: Student, code: string, task: Task): Promise<st
 }
 
 async function sectionPart(section: Section): Promise<string> {
-  const student = new Student({ sectionId: section.id }), { engine } = student, n = section.number;
+  const student = section.service ? await serviceStudent!.start() : new Student({ sectionId: section.id }), { engine } = student, n = section.number;
   engine.shell = "powershell";
   engine.folderPath = (by) => FOLDER[by];
-  await student.start();
+  if (!section.service) await student.start();
   contents.push(`<li class="group"><a href="#s${n}">${n}. ${e(section.title)}</a></li>`);
   const parts = [entry(`${n}.D`, T.phases.goal, screen(student))];
   if (section.startCheck) {
@@ -137,6 +143,7 @@ function sharedPart(): string {
 
 const body: string[] = [];
 for (const { section } of course.sections) if (section) body.push(await sectionPart(section));
+await serviceStudent?.stop();
 body.push(sharedPart());
 const theme = course.themes[0]!;
 const colours = (mode: "light" | "dark") => COLOUR_NAMES.map((n) => `--${n}:${theme[mode][n]}`).join(";");

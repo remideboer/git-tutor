@@ -3,6 +3,7 @@ import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
 import { Engine } from "../src/core/engine.ts";
+import { run } from "../src/core/run.ts";
 import { loadCourse } from "../src/core/loader.ts";
 import type { ProgressStore } from "../src/core/progress.ts";
 import { Sandbox, splitCommand } from "../src/core/sandbox.ts";
@@ -73,17 +74,9 @@ export class Student {
       return this.engine.folderChanged();
     }
     if (program === "ls" || program === "pwd") return;
-    let exit = 0, output = "";
-    try {
-      execFileSync(program!, args, {
-        cwd, stdio: "pipe",
-        env: { ...process.env, ...subject.variables(this.sandbox.env), ...subject.log?.variables(this.sandbox.traceFile) },
-      });
-    } catch (error) {
-      const failed = error as { status?: number; stdout?: Buffer; stderr?: Buffer };
-      exit = failed.status ?? 1;
-      output = `${failed.stdout ?? ""}${failed.stderr ?? ""}`;
-    }
+    // Not a call that waits for the program: a program can ask this process for a secret.
+    const result = await run(program!, args, { cwd, env: { ...process.env, ...subject.variables(this.sandbox.env), ...subject.log?.variables(this.sandbox.traceFile) } });
+    const exit = result.code, output = exit ? result.stdout + result.stderr : "";
     if (!this.reader) {
       const command = toCommand(text, exit, output);
       return this.engine.folderChanged(command && [command], command && [command]);

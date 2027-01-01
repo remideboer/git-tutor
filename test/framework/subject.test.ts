@@ -20,7 +20,7 @@ test("the subject fits package.json", () => {
   assert.deepEqual(contributes.commands.map((c: { command: string }) => c.command), ["open", "openWindow", "openSection", "look", "restore"].map((name) => `${id}.${name}`));
   assert.deepEqual(contributes.viewsContainers.activitybar.map((v: { id: string }) => v.id), [id]);
   assert.deepEqual(contributes.views[id].map((v: { id: string }) => v.id), [`${id}.overview`]);
-  assert.deepEqual(Object.keys(contributes.configuration.properties), [`${id}.theme`, ...config.zones.map((z) => `${id}.colors.${z.setting}`), `${id}.colors.done`]);
+  assert.deepEqual(Object.keys(contributes.configuration.properties), [...(subject.service ? [`${id}.${subject.service.setting}`] : []), `${id}.theme`, ...config.zones.map((z) => `${id}.colors.${z.setting}`), `${id}.colors.done`]);
   const others = [...JSON.stringify(contributes).matchAll(/"when":\s*"([a-zA-Z]+)\./g)].map((m) => m[1]);
   assert.deepEqual([...new Set(others)], [id], "every condition uses the id");
 });

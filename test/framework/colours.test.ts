@@ -76,7 +76,7 @@ test("the settings of VS Code offer the same themes and colours as the lessons",
   const theme = properties[`${config.id}.theme`];
   assert.deepEqual([theme.enum, theme.enumItemLabels, theme.enumDescriptions], [course.themes.map((t) => t.id), course.themes.map((t) => t.title), course.themes.map((t) => t.description)]);
   assert.equal(theme.default, course.themes[0]!.id);
-  assert.deepEqual(Object.keys(properties).slice(1), COLOUR_NAMES.map((name) => `${config.id}.${SETTINGS[name]}`));
+  assert.deepEqual(Object.keys(properties).filter((key) => key.startsWith(`${config.id}.colors.`)), COLOUR_NAMES.map((name) => `${config.id}.${SETTINGS[name]}`));
   for (const name of COLOUR_NAMES) {
     const setting = properties[`${config.id}.${SETTINGS[name]}`];
     assert.equal(setting.format, undefined, "VS Code rejects an empty field with the format color-hex");

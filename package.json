@@ -2,7 +2,7 @@
   "name": "git-tutor",
   "displayName": "Leren werken met Git en GitLab",
   "description": "Leer Git en GitLab door te doen, in een veilige oefenmap.",
-  "version": "0.11.0",
+  "version": "0.12.0",
   "publisher": "git-tutor",
   "icon": "media/icon.png",
   "private": true,
@@ -102,6 +102,13 @@
     "configuration": {
       "title": "Leren werken met Git",
       "properties": {
+        "gitTutor.gitlab.address": {
+          "type": "string",
+          "default": "",
+          "scope": "application",
+          "markdownDescription": "Het adres van de GitLab-server van je opleiding, zoals `https://gitlab.voorbeeld.nl`. Je token staat hier niet. VS Code bewaart dat apart.",
+          "order": 0
+        },
         "gitTutor.theme": {
           "type": "string",
           "enum": [

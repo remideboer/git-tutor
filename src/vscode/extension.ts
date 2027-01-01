@@ -15,6 +15,7 @@ import { CopilotModel } from "./copilot.ts";
 import { Overview } from "./overview.ts";
 import { LessonPanel } from "./panel.ts";
 import { openPracticeFolders, Practice } from "./practice.ts";
+import { ServiceLink } from "./service.ts";
 
 const PROGRESS_KEY = "progress";
 
@@ -97,7 +98,11 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     return found === "ready";
   };
 
-  const openLesson = async (): Promise<void> => {
+  let opening: Promise<void> = Promise.resolve();
+  /** One at a time: a click and a granted trust can come together, and each would make its own lesson and terminal. */
+  const openLesson = (): Promise<void> => (opening = opening.then(startLesson, startLesson));
+
+  const startLesson = async (): Promise<void> => {
     if (!(await inPractice())) {
       message(T.start.heading, [T.start.intro, T.start.window, T.start.trust, T.safe], T.start.button, "openWindow");
       return;
@@ -107,11 +112,14 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       return;
     }
     if (!(await toolReady())) return;
-    if (!practice) {
-      practice = new Practice({ course, sandbox, store, model: new CopilotModel(), panel, onProgress: () => overview.refresh() });
-      context.subscriptions.push(practice);
-    }
     try {
+      if (!practice) {
+        await sandbox.create();
+        const service = subject.service && new ServiceLink(subject.service, context.secrets);
+        if (service) { context.subscriptions.push(service); await service.start(sandbox); }
+        practice = new Practice({ course, sandbox, store, model: new CopilotModel(), panel, service, onProgress: () => overview.refresh() });
+        context.subscriptions.push(practice);
+      }
       if (practice.engine?.section.id === sectionId) practice.show();
       else await practice.open(sectionId);
     } catch (error) {

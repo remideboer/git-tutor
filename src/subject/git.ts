@@ -15,7 +15,9 @@ const IDENTITY = { name: "Student", email: "student@example.invalid" };
  * Settings for new repositories. A template works in every Git version and leaves the global config alone.
  * `pull.ff` gives every version the same short answer when a pull needs a merge. Merging is a later section.
  */
-export const TEMPLATE_CONFIG = `[user]\n\tname = ${IDENTITY.name}\n\temail = ${IDENTITY.email}\n[commit]\n\tgpgsign = false\n[core]\n\tautocrlf = false\n\tsafecrlf = false\n[pull]\n\tff = only\n`;
+export const TEMPLATE_CONFIG = `[user]\n\tname = ${IDENTITY.name}\n\temail = ${IDENTITY.email}\n[commit]\n\tgpgsign = false\n[core]\n\tautocrlf = false\n\tsafecrlf = false\n[pull]\n\tff = only\n` +
+  // Only the helper of this extension answers, so no other program saves the token or opens a window.
+  `[credential]\n\thelper =\n\thelper = "!ELECTRON_RUN_AS_NODE=1 \\"$TUTOR_NODE\\" \\"$TUTOR_HELPER\\""\n`;
 
 export const templateDir = (env: SandboxEnvironment) => path.join(env.root, "git-template");
 
@@ -33,12 +35,15 @@ export function gitVariables(env: SandboxEnvironment): Record<string, string> {
     GIT_EDITOR: "false",
     // A merge without -m takes the message that Git itself makes, instead of opening an editor.
     GIT_MERGE_AUTOEDIT: "no",
+    // No question for a name or password, in the terminal or in a window. An empty program also turns off the one of Git Bash.
     GIT_TERMINAL_PROMPT: "0",
+    GIT_ASKPASS: "",
     // Prevents the long yellow notice that newer Git versions print after git init. Older versions ignore it.
     GIT_CONFIG_COUNT: "1",
     GIT_CONFIG_KEY_0: "init.defaultBranch",
     GIT_CONFIG_VALUE_0: "main",
     LANGUAGE: "en",
+    ...env.asking,
   };
 }
 
@@ -93,7 +98,7 @@ export async function readState(env: SandboxEnvironment, base: BaseState, remote
   return { ...state, remote: { name: remote.name, commits: parseLog(log), files } };
 }
 
-async function readRepository(env: SandboxEnvironment, base: BaseState, root: string, tracking = false): Promise<RepoState> {
+export async function readRepository(env: SandboxEnvironment, base: BaseState, root: string, tracking = false): Promise<RepoState> {
   const state: RepoState = {
     ...base, repository: await exists(path.join(root, ".git", "HEAD")), working: [], staged: [], commits: [], headFiles: {}, fetched: [],
   };

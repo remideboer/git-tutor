@@ -20,7 +20,9 @@ export type Action =
   | { type: "answer"; option: number }
   | { type: "choice"; option: number }
   | { type: "say"; text: string }
-  | { type: "note"; text: string };
+  | { type: "note"; text: string }
+  /** A new secret was saved, or refused with a reason. */
+  | { type: "connected"; refused?: string };
 
 /** What the screen shows only until the next action. Never stored. */
 export interface Moment {
@@ -155,12 +157,28 @@ export class Engine {
   }
 
   get task(): Task | undefined {
+    const task = this.lessonTask;
+    return task && this.section.service ? this.again(task) : task;
+  }
+
+  private readonly versions = new Map<string, Task>();
+  /** On a website the work of an earlier time is still there. So a task that is done again uses other names. */
+  private again(task: Task): Task {
+    const again = this.own.tasks[task.id]?.again ?? 0, key = `${task.id} ${again}`;
+    if (!this.versions.has(key)) this.versions.set(key, JSON.parse(JSON.stringify(task).replaceAll("{ronde}", again ? `-${again + 1}` : "").replaceAll("{nummer}", again ? ` ${again + 1}` : "")));
+    return this.versions.get(key)!;
+  }
+
+  private get lessonTask(): Task | undefined {
     const { place } = this.run;
     if (place.phase === "explain") return this.section.explanation[place.index];
     if (place.phase === "practice") return this.section.practice[place.index];
     if (place.phase === "challenge") return this.section.challenges[this.own.challengeRuns % this.section.challenges.length];
     return undefined;
   }
+
+  /** The explanation on a website is one story, and its result stays there. The practice tasks can always be done again. */
+  get canRepeat(): boolean { return !this.section.service || this.run.place.phase !== "explain"; }
 
   get taskProgress(): TaskProgress | undefined { return this.task && this.own.tasks[this.task.id]; }
   get followUpStep(): FollowUpStep | undefined {
@@ -392,6 +410,14 @@ export class Engine {
         return;
       case "say": return this.say(action.text);
       case "note": return this.note(action.text);
+      case "connected":
+        if (!this.task || run.prepared === undefined) return;
+        // Without the connection the folder could not be filled from the website.
+        if (!action.refused && !this.task.do.connect && await this.sandbox.isEmpty()) await this.build(run.mode === "followUp" ? this.task.followUp.setup : this.task.setup);
+        else await this.refresh();
+        if (action.refused) this.moment.notYet = action.refused;
+        else await this.finishIfReady();
+        return;
       case "newChallenge":
         if (levelOf(this.section, this.own).practised) await this.goTo({ phase: "challenge" }, true);
         return;
@@ -408,6 +434,8 @@ export class Engine {
     // A finished challenge is never repeated at once: the next one is a new situation.
     if (place.phase === "challenge" && this.taskProgress?.done) this.own.challengeRuns++;
     this.commands = [];
+    const done = this.taskProgress;
+    if (this.section.service && done?.done && (fresh || place.phase === "challenge") && place.phase !== "explain") done.again = (done.again ?? 0) + 1;
     const task = this.task;
     if (!task) return;
     // Looking back at a finished task leaves the folder alone until the student asks for it.
@@ -632,6 +660,8 @@ export class Engine {
       return;
     }
     if (!task) { this.moment.notice = T.nothingToRestore; return; }
+    // The finished work is still on the website, so this step starts again with other names.
+    if (this.section.service && run.mode === "done") { await this.goTo(run.place, true); this.moment.notice = T.restoredService; return; }
     if (run.mode === "followUp") {
       run.step = 0;
       run.questionAnswered = false;
@@ -643,7 +673,7 @@ export class Engine {
       run.questionAnswered = false;
       await this.prepare();
     }
-    this.moment.notice = T.restored;
+    this.moment.notice = this.section.service ? T.restoredService : T.restored;
   }
 
   // Help step 6: demonstrate, then practise the same steps with other files.
@@ -658,7 +688,10 @@ export class Engine {
   private async demoNext(): Promise<void> {
     const { run, task } = this;
     if (!task || run.mode !== "demo") return;
-    if (run.step === 0) await this.build(task.setup);
+    if (this.section.service) {
+      // The demonstration only shows pictures. The website and the folder stay as they are.
+      if (run.step < task.demo.length) { run.step++; return; }
+    } else if (run.step === 0) await this.build(task.setup);
     if (run.step < task.demo.length) {
       try {
         const step = task.demo[run.step]!;

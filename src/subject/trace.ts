@@ -17,6 +17,7 @@ export class TraceReader implements LogReader {
   private rest = "";
   private open = new Map<string, { argv: string[]; messages: string[] }>();
   private began: Command[] = [];
+  private talking = new Set<string>();
 
   push(chunk: string): Command[] {
     const lines = (this.rest + chunk).split("\n");
@@ -26,7 +27,14 @@ export class TraceReader implements LogReader {
       let event: { event?: string; sid?: string; argv?: string[]; fmt?: string; code?: number };
       try { event = JSON.parse(line); } catch { continue; }
       const sid = event.sid ?? "";
-      if (sid.includes("/")) continue; // child process of another Git command
+      if (sid.includes("/")) {
+        // The child process that talks with a website reports the problem. Other child processes only do a part of a command.
+        const parent = this.open.get(sid.split("/")[0]!);
+        if (event.event === "error" && parent && this.talking.has(sid)) parent.messages.push(event.fmt ?? "");
+        if (event.event === "start" && /git-remote-https?(?:\.exe)?$/i.test(event.argv?.[0] ?? "")) this.talking.add(sid);
+        if (event.event === "exit") this.talking.delete(sid);
+        continue;
+      }
       if (event.event === "start") {
         const [, verb = "", ...args] = event.argv ?? [];
         this.open.set(sid, { argv: event.argv ?? [], messages: [] });

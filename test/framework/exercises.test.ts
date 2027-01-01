@@ -7,7 +7,8 @@ import { cases, checkAfter, exceptions, solveFollowUp } from "../cases.ts";
 import { course, finished, problems, Student } from "../helpers.ts";
 import { terminalCases } from "./terminal-cases.ts";
 
-const sections = course.sections.flatMap(({ section }) => section ?? []);
+// A section on a website needs an imitated website, so the subject tests it itself.
+const sections = course.sections.flatMap(({ section }) => (section && !section.service ? section : []));
 const all = sections.flatMap((s) => [...s.explanation, ...s.practice, ...s.challenges].map((task) => ({ task, sectionId: s.id })));
 const CASES = { ...(sections.some((s) => s.id === "terminal") ? terminalCases : {}), ...cases };
 

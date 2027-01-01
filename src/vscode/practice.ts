@@ -13,9 +13,11 @@ import type { Course, Shell } from "../core/types.ts";
 import { config } from "../subject/config.ts";
 import { subject } from "../subject/index.ts";
 import type { LessonPanel } from "./panel.ts";
+import type { ServiceLink } from "./service.ts";
 
 const POLL_MS = 400;
 const FOLDERS_MS = 1500;
+const LATER_MS = 3000;
 const TERMINAL_NAME = "Oefenmap";
 /** Enough to find an error message. A program can print without end. */
 const MAX_OUTPUT = 20_000;
@@ -53,7 +55,7 @@ export class Practice implements vscode.Disposable {
   private rebuilding = false;
   private readonly outputs = new WeakMap<object, Promise<string>>();
   private readonly subscriptions: vscode.Disposable[] = [];
-  private readonly input: { course: Course; sandbox: Sandbox; store: ProgressStore; model: TutorModel; panel: LessonPanel; onProgress: () => void };
+  private readonly input: { course: Course; sandbox: Sandbox; store: ProgressStore; model: TutorModel; panel: LessonPanel; service?: ServiceLink; onProgress: () => void };
 
   constructor(input: Practice["input"]) {
     this.input = input;
@@ -72,6 +74,8 @@ export class Practice implements vscode.Disposable {
     const poll = setInterval(() => void this.readTrace(), POLL_MS);
     const look = setInterval(() => void this.lookAtFolders(), FOLDERS_MS);
     this.subscriptions.push(watcher, new vscode.Disposable(() => { clearInterval(poll); clearInterval(look); clearTimeout(timer); }),
+      // The student comes back from the browser. Something on the website can be different now.
+      vscode.window.onDidChangeWindowState((e) => { if (e.focused && this.engine?.section.service) void this.changed(); }),
       vscode.window.onDidCloseTerminal((t) => { if (t === this.terminal) { this.terminal = undefined; this.engine?.movedTo(undefined); } }),
       vscode.window.onDidChangeTerminalShellIntegration((e) => this.follow(e.terminal)),
       vscode.window.onDidEndTerminalShellExecution((e) => {
@@ -105,7 +109,7 @@ export class Practice implements vscode.Disposable {
     this.input.onProgress();
   }
 
-  async handle(message: Action | { type: "terminal" } | { type: "explorer" } | { type: "openFile"; file: string }): Promise<void> {
+  async handle(message: Action | { type: "page"; page: string } | { type: "connect" } | { type: "terminal" } | { type: "explorer" } | { type: "openFile"; file: string }): Promise<void> {
     if (message.type === "terminal") return this.openTerminal(false);
     if (message.type === "explorer") {
       await vscode.commands.executeCommand("workbench.view.explorer");
@@ -116,13 +120,22 @@ export class Practice implements vscode.Disposable {
       await vscode.window.showTextDocument(file, { viewColumn: this.input.panel.otherColumn, preview: false });
       return;
     }
+    if (message.type === "page") return this.input.service?.open(message.page, this.engine?.state);
+    if (message.type === "connect") {
+      const result = await this.input.service?.connect();
+      if (result) await this.engine?.dispatch({ type: "connected", ...result });
+      return;
+    }
     await this.engine?.dispatch(message);
   }
 
   dispose(): void {
+    clearTimeout(this.later);
     for (const s of this.subscriptions) s.dispose();
     void fs.rm(this.input.sandbox.traceFile, { force: true }).catch(() => {});
   }
+
+  private later: NodeJS.Timeout | undefined;
 
   private async changed(): Promise<void> {
     if (this.rebuilding) return;
@@ -198,6 +211,8 @@ export class Practice implements vscode.Disposable {
         const commands = this.reader.push(buffer.toString("utf8", 0, end));
         const looking = this.reader.takeLooking();
         if (commands.length || looking.length) await this.engine?.folderChanged(commands, looking);
+        // A website can need a moment to process what a command sent.
+        if (commands.length && this.engine?.section.service) { clearTimeout(this.later); this.later = setTimeout(() => void this.changed(), LATER_MS); }
       } finally {
         await file.close();
       }

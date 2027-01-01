@@ -81,7 +81,7 @@ async function openWindow(root: string, folders: string[], options: { workspaceF
       tree = options.treeDataProvider;
       return view;
     },
-    tabGroups: { all: [] }, onDidCloseTerminal: event, onDidChangeTerminalShellIntegration: event,
+    tabGroups: { all: [] }, onDidChangeWindowState: event, onDidCloseTerminal: event, onDidChangeTerminalShellIntegration: event,
     onDidStartTerminalShellExecution: (run: (e: object) => void) => { started = run; return event(); },
     onDidEndTerminalShellExecution: (run: (e: object) => void) => { moved = run; return event(); },
     createTerminal: (terminal: object) => { const made = { ...terminal, closed: false, show() {}, dispose() { made.closed = true; } }; seen.terminals.push(made); return made; },
@@ -96,6 +96,7 @@ async function openWindow(root: string, folders: string[], options: { workspaceF
   });
   const context = {
     subscriptions: [] as { dispose(): void }[], extensionUri: uri(path.dirname(files)), globalStorageUri: uri(root),
+    secrets: { get: async () => undefined, store: async () => {} },
     globalState: { get: (key: string) => saved.get(key), update: async (key: string, value: unknown) => { saved.set(key, structuredClone(value)); } },
   };
   await activate(context as any);
@@ -258,6 +259,17 @@ test("a practice folder that is not trusted asks for trust first, also when open
   w.grantTrust();
   await until(() => w.seen.html.includes(T.goalHeading), "the lesson starts after trust");
   assert.deepEqual(w.seen.opened, []);
+  w.close();
+});
+
+test("two requests at the same moment open one lesson with one terminal", async () => {
+  const root = storage();
+  const w = await openWindow(root, [practiceFolder(root)], { trusted: false });
+  w.grantTrust();
+  await Promise.all([w.run(`${ID}.open`), w.run(`${ID}.open`)]);
+  await until(() => w.seen.html.includes(T.goalHeading), "the lesson starts");
+  await new Promise((r) => setTimeout(r, 100));
+  assert.equal(w.seen.terminals.length, 1);
   w.close();
 });
 

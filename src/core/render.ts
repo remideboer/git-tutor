@@ -3,10 +3,11 @@ import { config } from "../subject/config.ts";
 import { subject } from "../subject/index.ts";
 import type { Engine } from "./engine.ts";
 import { describeCompare, describePicture, escapeHtml as e, renderCompare, renderPicture } from "./picture.ts";
+import { evaluate } from "./checks.ts";
 import { allKnown, goalFacts, goalStatus, isKnown, levelOf } from "./progress.ts";
 import { MAX_TURNS } from "./socratic.ts";
 import { fill, listWords, T } from "./text.ts";
-import type { Badge, Compare, Instruction, Note, Picture, Place, Question, Shell, State, Task } from "./types.ts";
+import type { Badge, Compare, Form, Instruction, Note, Picture, Place, Question, Review, Shell, State, Task } from "./types.ts";
 
 // One new line in a lesson text is one new line on the screen, in the same paragraph.
 const markdown = new MarkdownIt({ html: false, linkify: false, breaks: true });
@@ -45,12 +46,29 @@ const comparison = (value: Compare) => figure(fill(T.compareTitle, { file: value
 /** The icon says nothing new: the name of the badge and "Gekregen" are always there as text. */
 const badgeIcon = (badge: Badge, earned = true) => `<svg class="badge-icon${earned ? "" : " open"}" viewBox="0 0 512 512" aria-hidden="true">${badge.svg}</svg>`;
 
-function instruction(d: Instruction): string {
+/** The remarks stand in the lesson, close to the instruction that is about them. */
+export const review = (remarks: Review["remarks"]) => box("info", T.review, p(T.reviewPlace, "quiet") + `<ul class="plain">${remarks.map((r) =>
+  `<li><p><strong>${inline(fill(T.reviewAt, { file: r.file }))}</strong></p>${outputBlock(r.line)}${p(steps(r.text))}</li>`).join("")}</ul>`);
+
+/** A page of the website with the names as they stand there. */
+const formOf = ({ title, rows, button: send }: Form) => `<figure class="form"><figcaption>${inline(title)}</figcaption><dl>${rows.map(({ name, value, checked }) =>
+  `<dt>${inline(name)}</dt><dd>${value !== undefined ? `<span class="field">${inline(value)}</span>` : `<span class="tick" aria-hidden="true">${checked ? "☑" : "☐"}</span> ${checked ? T.formOn : T.formOff}`}</dd>`).join("")}</dl>` +
+  `${send ? `<p><span class="send">${inline(send)}</span></p>` : ""}</figure>`;
+
+function reviewOf(engine: Engine, d: Instruction): string {
+  if (!d.review) return "";
+  const ready = !d.review.when || (engine.state && evaluate(d.review.when, engine.state, engine.run.baseline));
+  return ready ? review(d.review.remarks) : p(d.review.waiting!, "quiet");
+}
+
+function instruction(d: Instruction, engine?: Engine): string {
   return `<dl class="task"><dt>${T.what}</dt><dd>${colourTerms(inline(steps(d.what)))}</dd><dt>${T.where}</dt><dd>${colourTerms(inline(steps(d.where)))}</dd>` +
     `<dt>${T.after}</dt><dd>${colourTerms(inline(steps(d.result)))}</dd></dl><p class="row">` +
     (d.openFile ? button(fill(T.openFile, { file: d.openFile }), { type: "openFile", file: d.openFile }) : "") +
+    (d.page ? button(subject.service!.pages[d.page]!.button, { type: "page", page: d.page }) : "") +
+    (d.connect ? button(subject.service!.texts.connect, { type: "connect" }) : "") +
     (d.openExplorer ? button(T.openExplorer, { type: "explorer" }) : "") +
-    `${button(T.openTerminal, { type: "terminal" })}</p>`;
+    `${d.page && !/terminal/i.test(d.where) ? "" : button(T.openTerminal, { type: "terminal" })}</p>${d.form ? formOf(d.form) : ""}${engine ? reviewOf(engine, d) : ""}`;
 }
 
 function question(q: Question, engine: Engine, action: "answer" | "choice", locked = false): string {
@@ -98,6 +116,15 @@ function messages(engine: Engine): string {
       p(`**${T.toolMeaning}** ${moment.error.meaning}`) + p(`**${T.toolFirstStep}:** ${steps(moment.error.firstStep)}`)));
   }
   return parts.join("");
+}
+
+/** A lost connection stands above the instruction, because nothing can be checked without it. The steps up to the first connection have their own text. */
+function connection({ section, run, state, task }: Engine): string {
+  const first = section.explanation.findIndex((t) => t.do.connect), { place } = run;
+  if (!section.service || !state || !task || task.do.connect || (place.phase === "explain" && place.index <= first)) return "";
+  const problem = subject.service!.problem(state);
+  return problem ? box("later", subject.service!.texts.problem, p(problem.text) + p(steps(problem.firstStep)) +
+    `<p class="row">${button(subject.service!.texts.connect, { type: "connect" })}</p>`) : "";
 }
 
 /** Stands directly below the question or the note. */
@@ -181,24 +208,25 @@ function taskPictures(engine: Engine, notYet = ""): string {
   const { run, task, state } = engine;
   if (!task || !state || run.prepared === undefined) return "";
   const { now: current, hidden } = engine;
+  const after = task.after && (subject.picture.complete?.(task.after, current, run.before) ?? task.after);
   const veiled = (value: Picture): Picture => (hidden.length ? { ...value, hidden } : value);
   const now = picture(T.pictureNow, veiled(current));
   const note = current.tree
     ? (current.here?.startsWith("..") ? `<p class="notice">${inline(T.outside)}</p>` : "") + p(steps(T.treeNote), "quiet") + (hidden.length ? p(T.treeHidden, "quiet") : "") + (current.here ? "" : p(T.treePrompt, "quiet"))
-    : p(steps(subject.picture.notes(veiled(current), task.after)), "quiet");
+    : p(steps(subject.picture.notes(veiled(current), after)), "quiet");
   const finished = run.mode === "done" || run.mode === "questions" || run.mode === "demo";
   const halfway = task.halfway && (run.mode === "do" || run.mode === "done")
     ? picture(fill(finished ? T.pictureHalfwayPast : T.pictureHalfway, { moment: task.halfway.title }), veiled(task.halfway)) : "";
   // A step that only shows something needs no second, identical picture.
   const content = (v?: Picture) => JSON.stringify(v?.tree ? [v.tree, v.here] : v && subject.picture.key ? subject.picture.key(v) : [v?.boxes, v?.missing ?? []]);
-  const same = task.after && !halfway && content(task.after) === content(run.before);
+  const same = after && !halfway && content(after) === content(run.before);
   if (same && (run.mode === "do" || run.mode === "done")) return now + p(current.tree ? T.pictureSame : subject.picture.same(current)) + note + notYet;
   // The questions of a challenge are about the picture above them, so no other picture stands in between.
   if (finished) {
     const before = run.before && run.mode !== "questions" && !(run.mode === "demo" && run.step === 0) ? picture(T.pictureBefore, run.before) : "";
     return now + note + before + halfway;
   }
-  return (run.mode === "do" && task.after && !engine.openNote ? halfway + picture(T.pictureAfter, veiled(subject.picture.complete?.(task.after, current) ?? task.after)) : "") + now + note + notYet;
+  return (run.mode === "do" && after && !engine.openNote ? halfway + picture(T.pictureAfter, veiled(after)) : "") + now + note + notYet;
 }
 
 /** Keeps the parts between "::: powershell" and ":::" only for the named shells. */
@@ -225,15 +253,16 @@ function taskScreen(engine: Engine): string {
       ? `<p class="quiet">${fill(T.stepOf, { n: run.step, total: task.demo.length })}</p>` +
         (step.command ? `<pre><code>${e(step.command)}</code></pre>` : "") +
         (step.write ? `<p>${fill(T.demoWrite, { file: e(step.write.path) })}</p><pre><code>${e(step.write.text)}</code></pre>` : "") + p(step.explain)
-      : p(steps(T.demoIntro));
-    return `${title}<h2>${T.demoHeading}</h2>${shown}${step ? taskPictures(engine) : ""}${seen}`;
+      : p(steps(engine.section.service ? T.demoIntroService : T.demoIntro));
+    const shows = !step ? "" : engine.section.service ? picture(T.pictureAfter, step.picture!) : taskPictures(engine);
+    return `${title}<h2>${T.demoHeading}</h2>${shown}${shows}${seen}`;
   }
   if (run.mode === "followUp") {
     const step = engine.followUpStep!;
     const note = engine.openNote, asked = step.ask || note;
     const check = note ? noteForm(note) : step.ask ? question(step.ask, engine, "answer") : "";
     const f = run.questionAnswered
-      ? `${asked ? "" : feedback(engine)}<h2>${T.followUpDo}</h2>${instruction(step.do)}${savedNotes(engine)}${check}${needed(engine)}${asked ? feedback(engine) : ""}${seen}${taskPictures(engine, notYet(engine))}` +
+      ? `${asked ? "" : feedback(engine)}<h2>${T.followUpDo}</h2>${instruction(step.do, engine)}${savedNotes(engine)}${check}${needed(engine)}${asked ? feedback(engine) : ""}${connection(engine)}${seen}${taskPictures(engine, notYet(engine))}` +
         `${asked ? "" : `<p class="row">${button(T.check, { type: "check" }, "primary", "check")}</p>`}` +
         (engine.needsSmallerStep ? box("info", T.hint, p(steps(step.hint))) + `<p class="row">${button(T.demoAgain, { type: "show" })}</p>` : "")
       : `${seen}${savedNotes(engine)}${question(step.question, engine, "answer")}${feedback(engine)}${p(T.answerFirst, "quiet")}${taskPictures(engine)}`;
@@ -251,12 +280,12 @@ function taskScreen(engine: Engine): string {
       `${taskPictures(engine)}${seen}${explainOutput(engine, task)}${badgeNews(engine)}`;
   }
   if (engine.taskProgress?.done && run.prepared === undefined) {
-    return `${title}${explanation}${task.compare ? comparison(task.compare) : ""}${reading}${task.after ? picture(T.pictureDone, task.after) : ""}${explainOutput(engine, task)}${p(T.doneBefore)}<p class="row">${button(T.again, { type: "again" })}</p>`;
+    return `${title}${explanation}${task.compare ? comparison(task.compare) : ""}${reading}${task.after && !engine.section.service ? picture(T.pictureDone, task.after) : ""}${explainOutput(engine, task)}${p(T.doneBefore)}${engine.canRepeat ? `<p class="row">${button(T.again, { type: "again" })}</p>` : ""}`;
   }
   const note = engine.openNote;
   const ask = (note ? noteForm(note) : task.ask ? question(task.ask, engine, "answer") + feedback(engine) : "") + needed(engine);
   const part = task.note ? `<p class="quiet">${fill(T.part, { n: note ? 1 : 2 })}</p>` : "";
-  return `${title}${concept}${intro}${explanation}${task.compare ? comparison(task.compare) : ""}${part}${instruction(engine.instruction!)}${savedNotes(engine)}${reading}${ask}${seen}${taskPictures(engine, notYet(engine))}` +
+  return `${title}${concept}${intro}${explanation}${task.compare ? comparison(task.compare) : ""}${part}${connection(engine)}${instruction(engine.instruction!, engine)}${savedNotes(engine)}${reading}${ask}${seen}${taskPictures(engine, notYet(engine))}` +
     `<p class="row">${task.ask || note ? "" : button(T.check, { type: "check" }, "primary", "check")}` +
     `${run.place.phase === "challenge" ? button(T.challengeLater, { type: "goto", phase: "result" }) : ""}</p>${helpBlock(engine)}`;
 }

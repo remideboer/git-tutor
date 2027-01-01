@@ -4,13 +4,19 @@ import * as path from "node:path";
 import { config } from "../subject/config.ts";
 import { subject } from "../subject/index.ts";
 import { readFolder } from "./folder.ts";
+import type { Connection } from "./subject.ts";
 import type { DemoStep, SetupStep, State } from "./types.ts";
 
 const MARKER_TEXT = `Made by the ${config.name} extension. Do not store your own files here.\n`;
 export const PRACTICE_FOLDER = "oefenmap";
 
 /** The folders that the subject needs for its programs. */
-export interface SandboxEnvironment { root: string; practiceDir: string }
+export interface SandboxEnvironment {
+  root: string;
+  practiceDir: string;
+  /** Lets a program ask the extension for the secret of the website. */
+  asking?: Record<string, string>;
+}
 
 /** One spelling per folder: links and short Windows names are resolved. A missing folder keeps its own path. */
 async function realFolder(folder: string): Promise<string> {
@@ -38,6 +44,8 @@ export class Sandbox {
   readonly traceFile: string;
   /** Lets the editor close open practice files before they are replaced. */
   beforeRebuild: () => Promise<void> = async () => {};
+  /** The website and the secret of the student. */
+  connection: () => Promise<Connection | undefined> = async () => undefined;
   /** Called when the start state is ready. */
   afterRebuild: () => Promise<void> = async () => {};
   /** The folder in which the terminal of this step opens, seen from the practice folder. */
@@ -118,7 +126,7 @@ export class Sandbox {
       else if ("folder" in step) await fs.mkdir(this.filePath(step.folder), { recursive: true });
       else {
         const [name, value] = Object.entries(step)[0]!;
-        await subject.steps[name]!(value, this);
+        if (await subject.steps[name]!(value, this) === false) return;
       }
     }
   }

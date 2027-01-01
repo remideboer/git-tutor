@@ -11,6 +11,8 @@ export const config: SubjectConfig = {
     "git.autofetch": false,
     // The lesson about conflicts shows the lines in the file itself.
     "git.mergeEditor": false,
+    // Otherwise VS Code adds its own program for names and passwords to the terminal.
+    "git.terminalAuthentication": false,
     "git.openRepositoryInParentFolders": "never",
   },
   programs: ["git"],

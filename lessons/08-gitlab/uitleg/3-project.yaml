@@ -1,0 +1,54 @@
+id: uitleg-project
+title: Maak je eigen project
+learningGoals: [merge-request]
+newConcept: "een project op GitLab"
+setup: &setup
+  - project: website
+do: &do
+  what: "Klik op de knop Maak een project op GitLab. Vul de pagina in zoals in het voorbeeld hieronder. Klik op Create project. Ga terug naar VS Code."
+  where: "Op GitLab, in je browser. De knop hieronder opent de goede pagina."
+  result: "In het vak GitLab van de afbeelding staat de branch `main`."
+  page: newProject
+  form:
+    title: "Zo vul je de pagina op GitLab in"
+    rows:
+      - { name: Project name, value: git-oefenen }
+      - { name: Project URL, value: "je eigen gebruikersnaam" }
+      - { name: Private, checked: true }
+      - { name: Initialize repository with a README, checked: true }
+    button: Create project
+after: { gitlab: { branches: [{ name: main, message: Initial commit }] } }
+check: &check { all: [{ project: true }, { projectPrivate: true }] }
+diagnose:
+  - when: { project: false }
+    text: "Er is nog geen project `git-oefenen` met een bestand gevonden. Controleer op GitLab de naam van je project. Staat er geen README in je project? Maak dan op GitLab een README."
+  - when: { projectPrivate: false }
+    text: "Je project is nog niet privé. Open op GitLab Settings en daarna General. Zet Project visibility op Private en klik op Save changes."
+success: "Op GitLab staat nu jouw project `git-oefenen`. Het project is privé. Andere studenten kunnen het dus niet bekijken."
+help:
+  question: "Wie mag jouw oefenproject kunnen bekijken?"
+  look: "Kijk op GitLab bij Visibility Level. Kijk daarna bij het vakje met README."
+  hint: "Deze les zoekt een project met precies de naam `git-oefenen`. In het project moet al een bestand staan."
+  choice:
+    text: "Waarom vink je het vakje met README aan?"
+    options:
+      - { text: "Dan heeft het project meteen een eerste commit.", correct: true, feedback: "Daardoor is er ook meteen een branch `main`." }
+      - { text: "Dan kan iedereen het project lezen.", feedback: "Wie het project kan bekijken, stel je in bij Visibility Level." }
+  smallerStep: "Vul eerst alleen Project name in. Typ precies `git-oefenen`, met kleine letters en een streepje."
+demo:
+  - explain: "Er is een token, maar er is nog geen project."
+    picture: { repository: false, gitlab: { token: [read_api, write_repository], missing: project } }
+  - explain: "Na een klik op Create project heeft het project een branch `main`. De eerste commit is door GitLab gemaakt. Daarin zit `README.md`."
+    picture: { repository: false, gitlab: { token: [read_api, write_repository], branches: [{ name: main, message: Initial commit }] } }
+followUp:
+  title: Maak nu zelf je project
+  setup: *setup
+  steps:
+    - question:
+        text: "Wat zit er in een project op GitLab?"
+        options:
+          - { text: "Een repository, met daarbij issues en merge requests", correct: true, feedback: "De repository is het deel dat je al kent. Issues en merge requests leer je in dit onderdeel." }
+          - { text: "Alleen een kopie van je computer", feedback: "Een project staat op de server. Op je computer staat nog niets." }
+      do: *do
+      check: *check
+      hint: "Typ precies `git-oefenen`. Vink Private en het vakje met README aan."

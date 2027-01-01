@@ -100,6 +100,32 @@ A file can be added with the signs `<<<<<<<`, `=======` and `>>>>>>>` still in i
 
 `git revert` needs `--no-edit` in the practice terminal, because the editor is off. Without it Git stops with the change in the staging area.
 
+## GitLab
+
+`service: true` and `picture: gitlab` in `onderdeel.yaml`. See also "A section on a website" in `docs/lesson-format.md`.
+The project of the student is always called `git-oefenen`. `{project}` is its address and `{issue:Schrijf de spelregels}` the number of that issue.
+
+| Setup step | Meaning |
+|---|---|
+| `project: website` | Nothing on the computer |
+| `project: clone` | A new clone, on `main` |
+| `project: { branch: pauze }` | The same. When GitLab has this branch already, the clone goes to it and the other steps of the setup are skipped |
+
+Without a connection the folder stays empty. It is filled as soon as the student gives a token.
+
+| Check | True when |
+|---|---|
+| `connected: true` | there is a token that works, with exactly the scopes `read_api` and `write_repository` |
+| `newToken: true` | it is another token than at the start of the task |
+| `project: true`, `projectPrivate: true` | the project is there and has a commit; it is private |
+| `issue: { title, open }` | there is an issue with this title. Capitals and a full stop at the end make no difference |
+| `onGitLab: pauze` | GitLab has this branch |
+| `gitlabFile: { branch, path, text }` | the file on that branch contains the text |
+| `mergeRequest: { branch, state, closes }` | there is a merge request to `main`; `state` is `open` or `merged`, `closes` is the title of the issue |
+| `sameAsGitLab: main` | this is the current branch, with the same newest commit on GitLab |
+
+`after: { gitlab: {...} }` holds only what is new or different: `token`, `missing`, `branches` (`name`, `message`, `gone`), `issues` (`title`, `closed`) and `requests` (`branch`, `state`).
+
 ## Checks
 
 | Check | True when |

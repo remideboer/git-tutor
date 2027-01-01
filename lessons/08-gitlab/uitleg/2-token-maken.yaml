@@ -1,0 +1,54 @@
+id: uitleg-token-maken
+title: Maak je token
+learningGoals: [token]
+newConcept: "een token maken"
+setup: &setup
+  - project: website
+do: &do
+  what: "Open de pagina voor tokens. Klik op Add new token. Vul de pagina in zoals in het voorbeeld hieronder. Klik op Create personal access token. Kopieer het token. Ga terug naar VS Code. Klik op de knop Vul je token in en plak het token."
+  where: "Eerst op GitLab, in je browser. Daarna in VS Code. Het invoervak voor je token opent boven in VS Code."
+  result: "In de afbeelding staan `read_api` en `write_repository` achter `token:`."
+  page: tokens
+  connect: true
+  form:
+    title: "Zo vul je de pagina op GitLab in"
+    rows:
+      - { name: Token name, value: git-tutor }
+      - { name: Expiration date, value: "een datum over ongeveer 3 maanden" }
+      - { name: read_api, checked: true }
+      - { name: write_repository, checked: true }
+      - { name: "alle andere scopes", checked: false }
+    button: Create personal access token
+after: { gitlab: { token: [read_api, write_repository] } }
+check: &check { connected: true }
+diagnose:
+  - when: { connected: false }
+    text: "In de afbeelding staat nog `nog geen token`. Kopieer het token op GitLab. Klik daarna op de knop Vul je token in."
+success: "Er is nu een verbinding met GitLab. VS Code bewaart het token in de geheime opslag van je computer. Het token staat niet in je project."
+help:
+  question: "Wat moet deze les kunnen op GitLab, en wat moet Git kunnen?"
+  look: "Kijk op GitLab bij de lijst met scopes. Welke twee vakjes zijn aangevinkt?"
+  hint: "Deze les leest alleen. Git moet ook commits versturen."
+  choice:
+    text: "Je ziet het token niet meer op GitLab. Wat doe je?"
+    options:
+      - { text: "Ik maak een nieuw token.", correct: true, feedback: "GitLab toont een token maar één keer. Een nieuw token maken is geen probleem." }
+      - { text: "Ik typ mijn wachtwoord in het invoervak.", feedback: "Vul hier nooit je wachtwoord in. Een nieuw token maken is geen probleem." }
+  smallerStep: "Maak eerst alleen het token. Klik op GitLab op het pictogram om te kopiëren. Het token begint meestal met `glpat-`."
+demo:
+  - explain: "Op GitLab zijn `read_api` en `write_repository` aangevinkt. Er is ook een einddatum. Na die datum werkt het token niet meer."
+    picture: { repository: false, gitlab: { missing: connection } }
+  - explain: "Het token is geplakt in het invoervak van VS Code. De pijl in de afbeelding is de verbinding tussen je computer en GitLab."
+    picture: { repository: false, gitlab: { token: [read_api, write_repository], missing: project } }
+followUp:
+  title: Maak nu zelf je token
+  setup: *setup
+  steps:
+    - question:
+        text: "Waarom vink je niet alle scopes aan?"
+        options:
+          - { text: "Dan wordt het token te lang.", feedback: "De lengte verandert niet. Het gaat om wat iemand met je token kan doen." }
+          - { text: "Dan kan iemand met mijn token veel meer doen.", correct: true, feedback: "Geef een token alleen de rechten die nodig zijn." }
+      do: *do
+      check: *check
+      hint: "Vink `read_api` en `write_repository` aan. Kopieer daarna het hele token."

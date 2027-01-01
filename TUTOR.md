@@ -22,7 +22,7 @@ Each operation gets its own section. A section builds only on earlier sections.
 | 5. Mergen | fast-forward, merge commit, changes in the same file, deleting a branch | ready |
 | 6. Merge conflicten oplossen | how a conflict starts, reading, solving, stopping a merge | ready |
 | 7. Wijzigingen herstellen | restore, revert, reset (soft, mixed, hard) and when to choose which | ready |
-| 8. GitLab | access token, issue, merge request, review | to do; first ask who reviews: a fellow student, the teacher or a prepared review |
+| 8. GitLab | access token, issue, merge request, review | ready; tested with an imitated GitLab, not yet with the real server |
 | 9. Final assignment | the complete workflow | to do |
 
 ## Practice environment
@@ -56,8 +56,11 @@ Each operation gets its own section. A section builds only on earlier sections.
 - Section 8 starts with an illustrated lesson about a personal access token: what it is, which permissions and why.
 - Scopes `read_api` and `write_repository`, with an expiry date. The token is only in the SecretStorage of VS Code: never in settings,
   a remote URL, logs, lesson files or a prompt. When it has expired or lacks permissions, give a concrete recovery step.
-- Use a mocked GitLab API in tests.
-
+- The tests use an imitated GitLab (`test/gitlab-server.ts`): the API and a real Git server over http.
+- The review is prepared: the remarks are in the lesson, so nobody has to wait for somebody else.
+- The student makes an empty private project `git-oefenen` on the website. A teacher has nothing to prepare.
+- A teacher can fill in the address for everybody with the setting `gitTutor.gitlab.address`. Without it the lesson asks for it once.
+- Git gets the token through a helper in the practice terminal, which asks the extension over a local socket. Git does not store it.
 ## Decisions and status
 
 - 0.7.1: Git Tutor runs on the tutor framework. The lessons, the settings (`gitTutor.*`) and the saved progress stay the same.

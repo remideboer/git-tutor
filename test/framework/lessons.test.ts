@@ -20,7 +20,7 @@ async function visible(s: Student, section: Section) {
   return { workingFiles, folders, picture: subject.picture.key?.(picture) ?? picture };
 }
 
-for (const { section } of course.sections) if (section) describe(section.id, { concurrency: true }, () => {
+for (const { section } of course.sections) if (section && !section.service) describe(section.id, { concurrency: true }, () => {
   const start = () => new Student({ sectionId: section.id, tracked: true }).start();
 
   test("each explanation step starts in the end state of the previous step", async () => {

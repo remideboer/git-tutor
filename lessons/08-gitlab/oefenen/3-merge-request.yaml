@@ -1,0 +1,83 @@
+id: oefenen-merge-request
+title: Koppel een merge request aan een issue
+learningGoals: [merge-request, issue]
+setup: &setup
+  - project: { branch: "teams{ronde}" }
+  - branch: "teams{ronde}"
+  - write: { path: "teams{ronde}.md", text: "Team rood\nTeam blauw\n" }
+  - stage: "teams{ronde}.md"
+  - commit: "Voeg teams toe{nummer}"
+do:
+  what: "Maak op GitLab een issue met de titel `Maak een lijst met teams{nummer}`. Zet de branch `teams{ronde}` op GitLab. Maak een merge request voor die branch. Typ in Description `Closes` met het nummer van je issue."
+  where: "Het issue en het merge request maak je op GitLab, in je browser. Het commando typ je in de terminal, onder aan je scherm. De huidige map is `git-oefenen`."
+  result: "In het vak GitLab van de afbeelding staan jouw issue, de branch en `teams{ronde} naar main`."
+  page: project
+after: { gitlab: { branches: [{ name: "teams{ronde}", message: "Voeg teams toe{nummer}" }], issues: [{ title: "Maak een lijst met teams{nummer}" }], requests: [{ branch: "teams{ronde}" }] } }
+check: &check { mergeRequest: { branch: "teams{ronde}", closes: "Maak een lijst met teams{nummer}" } }
+diagnose:
+  - when: { not: { issue: { title: "Maak een lijst met teams{nummer}" } } }
+    text: "Er is nog geen issue gevonden met de titel `Maak een lijst met teams{nummer}`. Klik op GitLab op Issues en daarna op New issue."
+  - when: { all: [{ not: { onGitLab: "teams{ronde}" } }, { not: { mergeRequest: { branch: "teams{ronde}" } } }] }
+    text: "De branch `teams{ronde}` staat nog niet op GitLab. Zet hem op GitLab met `git push -u origin teams{ronde}`."
+  - when: { not: { mergeRequest: { branch: "teams{ronde}" } } }
+    text: "Er is nog geen merge request van `teams{ronde}` naar `main`. Klik op GitLab op Merge requests en daarna op New merge request."
+  - when: { not: *check }
+    text: "Je merge request hoort nog niet bij het issue. Klik in je merge request op Edit. Typ in Description `Closes #{issue:Maak een lijst met teams{nummer}}`."
+success: "Je merge request staat op GitLab en is gekoppeld aan je issue. Je team ziet nu wat je hebt gemaakt en waarom."
+help:
+  question: "Welk nummer heb je nodig voordat je `Closes` kunt typen?"
+  look: "Kijk in het vak GitLab van de afbeelding. Achter welk woord staat nog `geen`, en wat ontbreekt er nog?"
+  hint: "Maak eerst het issue. Zet daarna de branch op GitLab. Maak dan pas het merge request."
+  choice:
+    text: "Wat typ je in het vak Description?"
+    options:
+      - { text: "`Closes` met `!` en het nummer van het merge request", feedback: "Een `!` hoort bij een merge request. Je wilt het issue sluiten." }
+      - { text: "`Closes` met `#` en het nummer van het issue", correct: true, feedback: "Het nummer staat in de afbeelding voor de titel van je issue." }
+  smallerStep: "Maak eerst alleen het issue. Kijk daarna in de afbeelding welk nummer het heeft."
+demo:
+  - explain: "In dit voorbeeld is er een issue `Maak een poster`, met nummer 3. De branch `poster` staat alleen op de computer."
+    picture: { repository: true, branch: poster, commits: [Voeg poster toe, Initial commit], gitlab: { token: [read_api, write_repository], branches: [{ name: main, message: Initial commit }], issues: [{ title: Maak een poster, number: 3 }] } }
+  - command: git push -u origin poster
+    explain: "De branch `poster` staat nu ook op GitLab."
+    picture: { repository: true, branch: poster, commits: [Voeg poster toe, Initial commit], gitlab: { token: [read_api, write_repository], branches: [{ name: main, message: Initial commit }, { name: poster, message: Voeg poster toe }], issues: [{ title: Maak een poster, number: 3 }] } }
+  - explain: "Er is een merge request voor `poster`. In Description staat `Closes #3`."
+    picture: { repository: true, branch: poster, commits: [Voeg poster toe, Initial commit], gitlab: { token: [read_api, write_repository], branches: [{ name: main, message: Initial commit }, { name: poster, message: Voeg poster toe }], issues: [{ title: Maak een poster, number: 3 }], requests: [{ branch: poster, number: 2 }] } }
+followUp:
+  title: Maak nu zelf het issue en het merge request
+  setup: *setup
+  steps:
+    - question:
+        text: "Waarom maak je eerst het issue?"
+        options:
+          - { text: "Dan weet ik welk nummer achter `Closes` komt.", correct: true, feedback: "Het nummer krijgt het issue pas als je het maakt." }
+          - { text: "Zonder issue werkt `git push` niet.", feedback: "`git push` werkt ook zonder issue." }
+      do:
+        what: "Maak een issue met de titel `Maak een lijst met teams{nummer}`."
+        where: "Op GitLab, in je browser. De knop hieronder opent de goede pagina."
+        result: "In het vak GitLab van de afbeelding staat jouw issue met een nummer ervoor."
+        page: newIssue
+      check: { issue: { title: "Maak een lijst met teams{nummer}" } }
+      hint: "Vul alleen Title in. Klik daarna op Create issue."
+    - question:
+        text: "Kun je nu al een merge request maken voor `teams{ronde}`?"
+        options:
+          - { text: "Ja, want de commit is al gemaakt.", feedback: "De commit staat alleen op je computer. GitLab heeft de branch nog niet." }
+          - { text: "Nee, de branch moet eerst op GitLab staan.", correct: true, feedback: "Daarvoor gebruik je `git push -u origin` met de naam." }
+      do:
+        what: "Zet de branch `teams{ronde}` op GitLab."
+        where: "In de terminal, onder aan je scherm. De huidige map is `git-oefenen`."
+        result: "In het vak GitLab van de afbeelding staat de branch `teams{ronde}`."
+      check: { onGitLab: "teams{ronde}" }
+      hint: "Typ `git push -u origin teams{ronde}`."
+    - question:
+        text: "Wat gebeurt er met het issue als je werk op `main` komt?"
+        options:
+          - { text: "GitLab sluit het issue, als er `Closes` in het merge request staat.", correct: true, feedback: "Zo blijft de lijst met open issues kloppen." }
+          - { text: "Het issue wordt verwijderd.", feedback: "Een gesloten issue blijft bestaan. Je kunt het later nog lezen." }
+      do:
+        what: "Maak een merge request voor `teams{ronde}`. Typ in Description: `Closes #{issue:Maak een lijst met teams{nummer}}`."
+        where: "Op GitLab, in je browser. De knop hieronder opent de goede pagina."
+        result: "In het vak GitLab van de afbeelding staat `teams{ronde} naar main`."
+        page: newRequest
+      check: *check
+      hint: "Heb je het merge request al gemaakt? Klik dan op Edit en typ de tekst in Description."

@@ -34,6 +34,7 @@ has are in `src/subject/types.ts`; describe them for the teacher in `TUTOR.md`.
 | `learningGoals` | `id`, `name`, `text` ("Je ...") and `exercise`: the practice task that is offered when a goal needs practice |
 | `explanation`, `practice`, `challenges` | File names without extension, in order |
 | `nextStep` | Shown after level 3 |
+| `service` | `true` for a section on a website, see "A section on a website" |
 
 Every learning goal needs a quiz question, a practice task and a place in every challenge.
 
@@ -70,6 +71,25 @@ A step that needs another start says in its text what was added, and stands in `
 - Boxes: `after: { boxes: { input: [lijst.md], output: [] } }`. The keys are the ids of the zones. `missing: [output]` marks a box that does not exist yet.
 - Folder tree: `after: { here: foto, tree: [foto/, foto/strand.md] }`. A folder ends with `/`. `here` is the current folder; `"."` is `oefenmap`.
 - A subject can add fields for its own drawing.
+
+## A section on a website
+
+For a section with `service: true`. The subject describes the website in `service` (`src/core/subject.ts`): address, token, pages and what the extension reads.
+The student does the work on the website. The extension only reads, so it cannot put back or demonstrate anything there.
+
+| Field of `do` | Meaning |
+|---|---|
+| `page` | Button that opens a page of the website in the browser. The names are in `pages` of the subject |
+| `connect: true` | Button that asks for the token, in a hidden box. Use it in the task where the student makes the token |
+| `form` | How the page is filled in: `title`, `rows` with `name` and `value` or `checked`, and the name of the `button` |
+| `review` | Prepared remarks: `remarks` with `file`, `line` and `text`. With `when` (a check) they appear later; `waiting` says when |
+
+- A `demo` step changes nothing: it shows `explain` and an example `picture`. Use other names there. The `followUp` is then the real task.
+- Write `{ronde}` or `{nummer}` in the names of a practice task or challenge. Work on the website stays, so a second time needs other names.
+  The first time both are empty. The second time `{ronde}` is `-2` (for a name without spaces) and `{nummer}` is ` 2` (at the end of a title).
+- An explanation step has no button to do it again, because its result is already there.
+- The tests of such a section need an imitated website. Write them in `test/`; the shared tests skip the section.
+  `serviceStudent` in `test/cases.ts` gives the review page a student with that website.
 
 ## Checks
 

@@ -84,6 +84,15 @@ function validateCheck(s: Source, at: Path): void {
 
 function validateInstruction(s: Source, at: Path): void {
   for (const key of ["what", "where", "result"]) s.text(...at, key);
+  const { page, review } = s.get(at) ?? {}, pages = Object.keys(subject.service?.pages ?? {});
+  if (page !== undefined && !pages.includes(page)) s.fail([...at, "page"], `use one of: ${pages.join(", ")}`);
+  if (s.get([...at, "form"])) {
+    s.text(...at, "form", "title");
+    for (const i of s.list([...at, "form", "rows"])) s.text(...at, "form", "rows", i, "name");
+  }
+  if (!review) return;
+  if (review.when) { validateCheck(s, [...at, "review", "when"]); s.text(...at, "review", "waiting"); }
+  for (const i of s.list([...at, "review", "remarks"])) for (const key of ["file", "line", "text"]) s.text(...at, "review", "remarks", i, key);
 }
 
 function validateNeeds(s: Source, at: Path): void {
@@ -121,7 +130,7 @@ function validateSetup(s: Source, at: Path): void {
   }
 }
 
-function loadTask(root: string, file: string, problems: string[], challenge = false): Task {
+function loadTask(root: string, file: string, problems: string[], challenge = false, service = false): Task {
   const s = new Source(root, file, problems);
   for (const key of ["id", "title", "success"]) s.text(key);
   s.list(["learningGoals"]);
@@ -148,7 +157,8 @@ function loadTask(root: string, file: string, problems: string[], challenge = fa
   for (const i of s.list(["demo"])) {
     s.text("demo", i, "explain");
     const command = s.get(["demo", i, "command"]);
-    if (!command && !ask && !s.get(["demo", i, "write"])) s.fail(["demo", i], "needs a command or a write step");
+    if (!command && !ask && !s.get(["demo", i, "write"]) && !s.get(["demo", i, "picture"])) s.fail(["demo", i], "needs a command or a write step");
+    if (service && !s.get(["demo", i, "picture"])) s.fail(["demo", i], "needs a picture, because a demonstration does not change the website");
     if (command && !DEMO_COMMANDS.includes(splitCommand(command)[0]!)) s.fail(["demo", i], `a demo may only run: ${DEMO_COMMANDS.join(", ")}`);
   }
   validateNeeds(s, ["needs"]);
@@ -203,7 +213,7 @@ function loadSection(root: string, folder: string, problems: string[]): Section 
   const s = new Source(root, path.join(dir, "onderdeel.yaml"), problems);
   for (const key of ["id", "title", "goal", "duration", "intro", "nextStep"]) s.text(key);
   const load = (key: string, sub: string, challenge = false) =>
-    s.list([key]).map((i) => loadTask(root, path.join(dir, sub, `${s.get([key, i])}.yaml`), problems, challenge));
+    s.list([key]).map((i) => loadTask(root, path.join(dir, sub, `${s.get([key, i])}.yaml`), problems, challenge, s.data.service === true));
   const section: Section = {
     ...s.data,
     explanation: load("explanation", "uitleg"),
@@ -211,6 +221,7 @@ function loadSection(root: string, folder: string, problems: string[]): Section 
     challenges: load("challenges", "challenge", true),
     quiz: [],
   };
+  if (s.data.service && !subject.service) s.fail(["service"], "the subject has no service");
   const quiz = new Source(root, path.join(dir, "quiz.yaml"), problems);
   const items = quiz.list(["questions"], 3);
   if (items.length > 5) quiz.fail(["questions"], "use 3 to 5 questions");

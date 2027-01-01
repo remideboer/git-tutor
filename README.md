@@ -3,7 +3,7 @@
 VS Code extension that teaches first-year HBO-ICT students Git and GitLab by doing.
 Student-facing text is Dutch (level 2F). Code and technical documentation are English.
 
-Status: the preparation (De terminal) and sections 1 to 7 (Basis, Geschiedenis bekijken, Werken met een remote, Branches, Mergen, Merge conflicten oplossen, Wijzigingen herstellen) are complete and ready
+Status: the preparation (De terminal) and sections 1 to 8 (Basis, Geschiedenis bekijken, Werken met een remote, Branches, Mergen, Merge conflicten oplossen, Wijzigingen herstellen, GitLab) are complete and ready
 for a test with students. Badge icons: https://game-icons.net, CC BY 3.0, see `lessons/gedeeld/iconen/LICENSE.md`.
 Approved design (Dutch): https://claude.ai/artifact/TkAcmY8iuUWW2kH31TtccR
 
@@ -27,7 +27,7 @@ tutor. The files in `framework.lock.json` are shared: bring a change in them bac
 - `lessons/`: all lesson content. See `docs/lesson-format.md` and, for what is special about Git, `src/subject/lesson-format.md`.
 - `src/subject/`: everything about Git: checks, setup steps, state, log, pictures, texts.
 - `src/core/`: lesson flow, checks, practice folder, progress and screens. No VS Code API.
-- `src/vscode/`: sidebar, lesson panel, terminal and Copilot.
+- `src/vscode/`: sidebar, lesson panel, terminal, Copilot and the connection with GitLab.
 - `src/webview/`: the small script inside the lesson panel.
 - `test/`: automated tests. The language model is mocked. `test/cases.ts` holds the solutions of every task, `test/framework/` is shared.
 - `prototypes/copilot/`: showed that `vscode.lm` works with `github.copilot.enable` off.
@@ -51,6 +51,10 @@ tutor. The files in `framework.lock.json` are shared: bring a change in them bac
   messages. It stays local, is deleted when a lesson opens or the window closes, and is not part of progress.
 - **Student settings.** The global Git configuration is never changed. Identity comes from environment
   variables and a repository template.
+- **GitLab.** The setting `gitTutor.gitlab.address` holds the address. The token is in SecretStorage, with one token per address.
+  The extension sends only GET requests. Git asks for the token through a credential helper in the practice repository. That helper reaches the
+  extension over a local socket with a random name, and gets an answer only for the address of the setting. The token is never on disk.
+  Work on GitLab cannot be put back, so a practice task that is done again uses other names.
 - **Copilot.** `socratic.ts` builds the prompt without commit messages, names that are not from the lesson, addresses or
   tokens. A reply is shown only if it is one short question without a Git command.
 - **Colours.** The values are in `lessons/gedeeld/kleuren.yaml`, not in the style sheet. A student chooses a theme or own

@@ -251,3 +251,22 @@ export async function solveFollowUp(s: Student, task: Task, index: number): Prom
 }
 
 export const EMPTY_STATE: State = { workingFiles: {}, folders: [], repository: false, working: [], staged: [], commits: [], headFiles: {}, fetched: [] };
+
+/** For scripts/review.ts: a student with an imitated website, and what must be on that website before a task. */
+export const serviceStudent = {
+  start: async (): Promise<Student> => new (await import("./gitlab-student.ts")).GitLabStudent().start(),
+  /** Runs in the step before this task, so the explanation shows the result of the earlier steps. */
+  before: {
+    "uitleg-project": ["web token: glpat-voorbeeld"],
+    "uitleg-clone-gitlab": ["web project: git-oefenen"],
+    "uitleg-push-branch": ["web issue: Schrijf de spelregels"],
+    "uitleg-merge-request": ["git push -u origin spelregels"],
+    "uitleg-closes": ["web mr: spelregels"],
+    "uitleg-review": ["web edit: spelregels | Closes #{issue:Schrijf de spelregels}"],
+    "uitleg-samenvoegen-gitlab": ["edit spelregels.md: Einde: 11 uur", 'git commit -am "Voeg eindtijd toe"', "git push"],
+    "oefenen-issue": ["web merge: spelregels", "git switch main", "git pull"],
+  } as Record<string, string[]>,
+  stop: async () => (await import("./gitlab-student.ts")).stopAll(),
+  /** The address of the imitated website, and how it stands on the page. */
+  address: [/http:\/\/127\.0\.0\.1:\d+/g, "https://gitlab.voorbeeld.nl"] as const,
+};

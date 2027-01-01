@@ -91,3 +91,15 @@ badges:
     icon: shield-reflect
     author: Lorc
     tasks: [oefenen-gedeeld-of-niet]
+  - id: toegang
+    title: Toegang
+    description: "Deze badge krijg je voor een token met alleen de rechten die nodig zijn."
+    icon: key
+    author: Lorc
+    tasks: [uitleg-token-maken]
+  - id: review-verwerkt
+    title: Review verwerkt
+    description: "Deze badge krijg je als je de opmerkingen van een review hebt verwerkt."
+    icon: conversation
+    author: Lorc
+    tasks: [oefenen-review]

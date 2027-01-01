@@ -1,0 +1,28 @@
+id: gitlab
+title: GitLab
+goal: "Je kunt op GitLab samenwerken aan een project. Je werk komt via een merge request op `main`."
+duration: "90 minuten"
+intro: "**GitLab** is een website waarop je een repository met je team deelt. Je maakt er ook afspraken over het werk. In dit onderdeel werk je met een eigen project op de GitLab-server van je opleiding."
+picture: gitlab
+service: true
+learningGoals:
+  - id: token
+    name: Token
+    text: "Je maakt een token met alleen de rechten die nodig zijn. Je kunt uitleggen waarom."
+    exercise: oefenen-token
+  - id: issue
+    name: Issue
+    text: "Je schrijft in een issue op wat er moet gebeuren."
+    exercise: oefenen-issue
+  - id: merge-request
+    name: Merge request
+    text: "Je zet een branch op GitLab. Daarna maak je een merge request voor die branch."
+    exercise: oefenen-merge-request
+  - id: review
+    name: Review
+    text: "Je verwerkt de opmerkingen van een review. Daarna zet je het werk op `main`."
+    exercise: oefenen-review
+explanation: [1-token, 2-token-maken, 3-project, 4-clone, 5-issue, 6-push-branch, 7-merge-request, 8-closes, 9-review, 10-samenvoegen]
+practice: [1-issue, 2-branch, 3-merge-request, 4-review, 5-samenvoegen, 6-token]
+challenges: [kantine, bibliotheek]
+nextStep: "Je hebt alle leerdoelen van GitLab gehaald. Het laatste onderdeel is de eindopdracht. Daarin gebruik je alles samen."
