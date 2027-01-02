@@ -235,8 +235,33 @@ test("an address must be safe", () => {
   assert.equal(toAddress("gitlab.school.nl"), "https://gitlab.school.nl");
   assert.equal(toAddress(" https://gitlab.school.nl/groep/project/ "), "https://gitlab.school.nl");
   assert.equal(toAddress("https://school.nl/gitlab/", true), "https://school.nl/gitlab");
+  assert.equal(toAddress("https://school.nl/gitlab/users/sign_in", true), "https://school.nl/gitlab");
   for (const bad of ["http://gitlab.school.nl", "gitlab", "javascript:alert(1)", "file:///etc", ""]) assert.equal(toAddress(bad), undefined, bad);
   assert.equal(toAddress("http://127.0.0.1:8080"), "http://127.0.0.1:8080");
+});
+
+test("without the right to make a project the lesson says what to ask, and then finds the project in a group", async () => {
+  const s = await at("uitleg-project", []);
+  await s.server.web({ mayCreate: false });
+  await s.act("web token: glpat-eerste");
+  await s.engine.dispatch({ type: "check" });
+  assert.match(s.engine.moment.notYet!, /mag jij geen project maken.*Maintainer/);
+  await s.server.web({ project: "git-oefenen", group: true });
+  await s.engine.dispatch({ type: "check" });
+  assert.equal(s.engine.moment.notYet, undefined);
+  assert.match(s.engine.state!.gitlab!.project!.clone, /\/klas\/git-oefenen\.git$/);
+  assert.ok(!JSON.stringify(s.engine.state).includes("Sam Student"));
+  await s.goTo("uitleg-clone-gitlab");
+  await s.type(subject.fill!("git clone {project}", s.engine.state));
+  assert.equal(s.engine.state!.repository, true);
+});
+
+test("the address in use is on the screen, with a button to change it", async () => {
+  const s = await at("uitleg-token", []), { texts } = subject.service!;
+  assert.ok(screen(s).includes(s.server.address) && screen(s).includes(texts.changeAddress));
+  s.sandbox.connection = async () => ({ address: undefined, secret: undefined });
+  await s.engine.dispatch({ type: "connected" });
+  assert.ok(screen(s).includes(texts.noAddress) && screen(s).includes(texts.enterAddress));
 });
 
 test("finds the issues that a merge request closes", () => {

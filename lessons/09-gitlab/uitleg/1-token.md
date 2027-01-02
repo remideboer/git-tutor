@@ -7,7 +7,7 @@ Bij elk token leg je twee dingen vast:
 - Wat ermee mag. Zo'n recht heet een **scope**.
 - Tot welke datum het token werkt.
 
-Klik je op de knop hieronder? Dan kan er boven in VS Code een invoervak openen. Typ daar het adres van de GitLab-server van je opleiding.
+Voor dit onderdeel is het adres van de GitLab-server van je opleiding nodig. Weet je dat adres niet? Open GitLab in je browser. Kopieer het adres uit de adresbalk, boven in je browser. Je kunt het ook aan je docent vragen.
 
 ## Meer weten
 

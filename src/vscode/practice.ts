@@ -109,7 +109,7 @@ export class Practice implements vscode.Disposable {
     this.input.onProgress();
   }
 
-  async handle(message: Action | { type: "page"; page: string } | { type: "connect" } | { type: "terminal" } | { type: "explorer" } | { type: "openFile"; file: string }): Promise<void> {
+  async handle(message: Action | { type: "page"; page: string } | { type: "connect" } | { type: "address" } | { type: "terminal" } | { type: "explorer" } | { type: "openFile"; file: string }): Promise<void> {
     if (message.type === "terminal") return this.openTerminal(false);
     if (message.type === "explorer") {
       await vscode.commands.executeCommand("workbench.view.explorer");
@@ -124,6 +124,10 @@ export class Practice implements vscode.Disposable {
     if (message.type === "connect") {
       const result = await this.input.service?.connect();
       if (result) await this.engine?.dispatch({ type: "connected", ...result });
+      return;
+    }
+    if (message.type === "address") {
+      if (await this.input.service?.changeAddress()) await this.engine?.dispatch({ type: "connected" });
       return;
     }
     await this.engine?.dispatch(message);

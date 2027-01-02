@@ -123,6 +123,7 @@ Without a connection the folder stays empty. It is filled as soon as the student
 |---|---|
 | `connected: true` | there is a token that works, with exactly the scopes `read_api` and `write_repository` |
 | `newToken: true` | it is another token than at the start of the task |
+| `mayCreateProject: false` | there is no project yet, and GitLab answers that this account cannot make one |
 | `project: true`, `projectPrivate: true` | the project is there and has a commit; it is private |
 | `issue: { title, open }` | there is an issue with this title. Capitals and a full stop at the end make no difference |
 | `onGitLab: pauze` | GitLab has this branch |

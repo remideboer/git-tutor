@@ -68,9 +68,19 @@ function reviewOf(engine: Engine, d: Instruction): string {
   return ready ? review(d.review.remarks) : p(d.review.waiting!, "quiet");
 }
 
+/** The address stands on the screen, so a student sees it when it is not the right one. */
+function address(engine?: Engine): string {
+  const { texts, current } = subject.service!, now = engine?.state && current(engine.state);
+  return p(`**${texts.address}** ${now ? `\`${now}\`` : texts.noAddress}`) + `<p class="row">${changeAddress(engine)}</p>`;
+}
+function changeAddress(engine?: Engine): string {
+  const { texts, current } = subject.service!;
+  return button(engine?.state && current(engine.state) ? texts.changeAddress : texts.enterAddress, { type: "address" });
+}
+
 function instruction(d: Instruction, engine?: Engine): string {
   return `<dl class="task"><dt>${T.what}</dt><dd>${colourTerms(inline(steps(d.what)))}</dd><dt>${T.where}</dt><dd>${colourTerms(inline(steps(d.where)))}</dd>` +
-    `<dt>${T.after}</dt><dd>${colourTerms(inline(steps(d.result)))}</dd></dl><p class="row">` +
+    `<dt>${T.after}</dt><dd>${colourTerms(inline(steps(d.result)))}</dd></dl>${d.address ? address(engine) : ""}<p class="row">` +
     (d.openFile ? button(fill(T.openFile, { file: d.openFile }), { type: "openFile", file: d.openFile }) : "") +
     (d.page ? button(subject.service!.pages[d.page]!.button, { type: "page", page: d.page }) : "") +
     (d.connect ? button(subject.service!.texts.connect, { type: "connect" }) : "") +
@@ -134,12 +144,13 @@ function messages(engine: Engine): string {
 }
 
 /** A lost connection stands above the instruction, because nothing can be checked without it. The steps up to the first connection have their own text. */
-function connection({ section, run, state, task }: Engine): string {
+function connection(engine: Engine): string {
+  const { section, run, state, task } = engine;
   const first = section.explanation.findIndex((t) => t.do.connect), { place } = run;
   if (!section.service || !state || !task || task.do.connect || (place.phase === "explain" && place.index <= first)) return "";
   const problem = subject.service!.problem(state);
   return problem ? box("later", subject.service!.texts.problem, p(problem.text) + p(steps(problem.firstStep)) +
-    `<p class="row">${button(subject.service!.texts.connect, { type: "connect" })}</p>`) : "";
+    `<p class="row">${button(subject.service!.texts.connect, { type: "connect" })}${changeAddress(engine)}</p>`) : "";
 }
 
 /** Stands directly below the question or the note. */

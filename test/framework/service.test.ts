@@ -18,16 +18,17 @@ import { temporaryFolder } from "../helpers.ts";
 import { course, files, les, Student } from "./fixture.ts";
 
 const HOME = "https://werk.voorbeeld.nl", TYPO = "https://wrek.voorbeeld.nl";
-let problem: ReturnType<Service["problem"]>;
+let here: string | undefined, problem: ReturnType<Service["problem"]>;
 const service: Service = {
   setting: "site.address",
   address: (text) => (/^https:\/\/[a-z.]+$/.test(text.trim()) ? text.trim() : undefined),
   pages: { taken: { button: "Open de taken", url: (address) => `${address}/taken` } },
+  current: () => here,
   problem: () => problem,
   unreachable: async (address) => address === TYPO,
   refuse: async ({ secret }) => (secret === "goed" ? undefined : "Dit token werkt nog niet."),
   answer: (request, { secret }) => (request.includes("werk.voorbeeld.nl") && secret ? `password=${secret}\n` : ""),
-  texts: { connect: "Vul je token in", askAddress: "Adres", checkAddress: "Klopt het adres?", exampleAddress: HOME, wrongAddress: "Dit is geen adres.", askSecret: "Token", problem: "Geen verbinding" },
+  texts: { connect: "Vul je token in", address: "Adres van de website:", noAddress: "nog leeg", enterAddress: "Vul het adres in", changeAddress: "Verander het adres", askAddress: "Adres", otherAddress: "Ander adres", checkAddress: "Klopt het adres?", exampleAddress: HOME, wrongAddress: "Dit is geen adres.", askSecret: "Token", problem: "Geen verbinding" },
 };
 // The course of the subject is loaded already, so this changes nothing for other tests.
 subject.service = service;
@@ -86,6 +87,17 @@ test("a lost connection gives the first step above the instruction", async () =>
   assert.match(renderScreen(s.engine), /Dit token werkt nog niet\./);
 });
 
+test("the address in use stands with the instruction, with a button to change it", async () => {
+  mkdir.do.address = true;
+  try {
+    const s = await start(), empty = renderScreen(s.engine);
+    assert.ok(empty.includes("nog leeg") && empty.includes("Vul het adres in") && !empty.includes("Verander het adres"));
+    here = HOME;
+    const filled = renderScreen(s.engine);
+    assert.ok(filled.includes(HOME) && filled.includes("Verander het adres") && !filled.includes("nog leeg"));
+  } finally { delete mkdir.do.address; here = undefined; }
+});
+
 test("the loader refuses an unknown page and a demonstration without a picture", () => {
   const root = path.join(temporaryFolder(), "lessons");
   fs.cpSync(files, root, { recursive: true });
@@ -96,6 +108,11 @@ test("the loader refuses an unknown page and a demonstration without a picture",
   const found = loadCourse(root).problems.join("\n");
   assert.match(found, /use one of: taken/);
   assert.match(found, /needs a picture/);
+  subject.service = undefined;
+  try {
+    fs.writeFileSync(file, fs.readFileSync(file, "utf8").replace("  page: weg", "  address: true"));
+    assert.match(loadCourse(root).problems.join("\n"), /do\.address.*the subject has no service/);
+  } finally { subject.service = service; }
 });
 
 /** Asks as a program in the practice terminal does. */
@@ -150,4 +167,33 @@ test("the secret is asked in a hidden box, checked first and kept per address", 
   await link.open("taken", undefined);
   assert.equal(seen.asked.at(-1).value, TYPO, "a typing error can be corrected");
   assert.deepEqual(seen.opened, [`${HOME}/taken`]);
+});
+
+test("the address can be changed, and the box comes back when nothing answers there", async (t) => {
+  const { ServiceLink } = await import("../../src/vscode/service.ts");
+  const link = new ServiceLink(service, { get: async () => undefined, store: async () => {} } as any);
+  t.after(() => link.dispose());
+  seen.settings[service.setting] = HOME;
+  seen.typed = [undefined];
+  assert.equal(await link.changeAddress(), false);
+  assert.deepEqual([seen.asked.at(-1).prompt, seen.asked.at(-1).value], ["Ander adres", HOME]);
+  seen.typed = [TYPO, "https://nieuw.voorbeeld.nl"];
+  assert.equal(await link.changeAddress(), true);
+  assert.equal(seen.asked.at(-1).prompt, "Klopt het adres?");
+  assert.equal(seen.settings[service.setting], "https://nieuw.voorbeeld.nl");
+});
+
+test("the folder of a pasted page is left out, unless the website itself stands in that folder", async (t) => {
+  const { ServiceLink } = await import("../../src/vscode/service.ts");
+  const root = "https://school.voorbeeld.nl", inFolder = `${root}/site`;
+  for (const [home, typed] of [[root, `${root}/taken`], [inFolder, inFolder]]) {
+    const link = new ServiceLink({
+      ...service, address: (text, whole) => (whole ? text : new URL(text).origin), unreachable: async (address) => address !== home,
+    }, { get: async () => undefined, store: async () => {} } as any);
+    t.after(() => link.dispose());
+    seen.settings = {};
+    seen.typed = [typed];
+    assert.equal(await link.changeAddress(), true);
+    assert.equal(seen.settings[service.setting], home);
+  }
 });

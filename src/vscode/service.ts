@@ -48,9 +48,24 @@ export class ServiceLink implements vscode.Disposable {
       prompt, value, placeHolder: texts.exampleAddress, ignoreFocusOut: true,
       validateInput: (typed) => (!typed.trim() || this.service.address(typed, true) ? undefined : texts.wrongAddress),
     });
-    const address = text?.trim() ? this.service.address(text, text.trim() === value) : undefined;
+    const address = text?.trim() ? await this.locate(text.trim(), text.trim() === value) : undefined;
     if (address) await vscode.workspace.getConfiguration(config.id).update(this.service.setting, address, vscode.ConfigurationTarget.Global);
     return address;
+  }
+
+  /** A student often copies the address of some page. Only when the server itself is not the website, the folder in the address counts. */
+  private async locate(text: string, keep: boolean): Promise<string | undefined> {
+    const full = this.service.address(text, true), server = this.service.address(text, false);
+    if (!full || !server || keep || full === server) return full;
+    return (await this.service.unreachable(server)) && !(await this.service.unreachable(full)) ? full : server;
+  }
+
+  /** The student wants another address. Returns false when the box was closed without a text. */
+  async changeAddress(): Promise<boolean> {
+    const { texts } = this.service, { address } = this;
+    const next = await this.askAddress(address ? texts.otherAddress : texts.askAddress, address);
+    if (next && await this.service.unreachable(next)) await this.askAddress(texts.checkAddress, next);
+    return !!next;
   }
 
   async open(page: string, state: State | undefined): Promise<void> {

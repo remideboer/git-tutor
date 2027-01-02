@@ -58,6 +58,16 @@ test("the token is asked in a hidden box, checked first and saved only in the se
   assert.ok(seen.opened[0]!.startsWith(`${server.address}/-/user_settings/personal_access_tokens`));
   seen.settings[subject.service!.setting] = "https://gitlab.andere-school.nl";
   assert.equal((await link.connection()).secret, undefined, "a token never goes to another address");
+
+  // The button to change the address: the box holds the address of now, and comes back when there is no GitLab.
+  seen.typed = [undefined];
+  assert.equal(await link.changeAddress(), false);
+  assert.deepEqual([seen.asked.at(-1).value, seen.asked.at(-1).prompt], ["https://gitlab.andere-school.nl", G.service.otherAddress]);
+  seen.typed = ["http://127.0.0.1:1", `${server.address}/groep/project`];
+  assert.equal(await link.changeAddress(), true);
+  assert.equal(seen.asked.at(-1).prompt, G.service.checkAddress);
+  assert.equal(seen.settings[subject.service!.setting], server.address);
+  assert.equal((await link.connection()).secret, "glpat-goed");
   const validate = seen.asked[0].validateInput;
   assert.equal(validate("http://gitlab.school.nl"), G.service.wrongAddress);
   assert.equal(validate("https://gitlab.school.nl"), undefined);

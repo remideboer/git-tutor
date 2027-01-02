@@ -29,6 +29,7 @@ export const service: Service = {
     },
     request: { button: pages.request, url: inProject((state) => `/-/merge_requests${newest(state) ? `/${newest(state)!.number}` : ""}`) },
   },
+  current: (state) => state.gitlab?.address,
   problem: (state) => (state.gitlab?.problem ? problems[state.gitlab.problem] : undefined),
   unreachable: async (address) => (await tokenProblem({ address, secret: "-" }))?.kind === "offline",
   async refuse(connection) {

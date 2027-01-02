@@ -98,6 +98,7 @@ function validateInstruction(s: Source, at: Path): void {
   for (const key of ["what", "where", "result"]) s.text(...at, key);
   const { page, review } = s.get(at) ?? {}, pages = Object.keys(subject.service?.pages ?? {});
   if (page !== undefined && !pages.includes(page)) s.fail([...at, "page"], `use one of: ${pages.join(", ")}`);
+  for (const key of ["connect", "address"]) if (s.get([...at, key]) && !subject.service) s.fail([...at, key], "the subject has no service");
   if (s.get([...at, "form"])) {
     s.text(...at, "form", "title");
     for (const i of s.list([...at, "form", "rows"])) s.text(...at, "form", "rows", i, "name");

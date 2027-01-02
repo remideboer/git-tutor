@@ -10,6 +10,7 @@ do: &do
   result: "In de afbeelding staan `read_api` en `write_repository` achter `token:`."
   page: tokens
   connect: true
+  address: true
   form:
     title: "Zo vul je de pagina op GitLab in"
     rows:

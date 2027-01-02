@@ -77,8 +77,8 @@ export interface Review {
 /** How a page of the website is filled in. A row with `checked` is a box to tick. */
 export interface Form { title: string; rows: { name: string; value?: string; checked?: boolean }[]; button?: string }
 
-/** `page` opens a page of the website of the subject, and `connect` asks for the secret. Both only with a `service`. */
-export interface Instruction { what: string; where: string; result: string; openFile?: string; openExplorer?: boolean; page?: string; connect?: true; form?: Form; review?: Review }
+/** `page` opens a page of the website of the subject, `connect` asks for the secret, and `address` shows the address with a button to change it. All only with a `service`. */
+export interface Instruction { what: string; where: string; result: string; openFile?: string; openExplorer?: boolean; page?: string; connect?: true; address?: true; form?: Form; review?: Review }
 
 export interface Help {
   question: string;

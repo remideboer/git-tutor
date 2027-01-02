@@ -142,8 +142,13 @@ export const G = {
   /** What the student reads about the connection with GitLab. */
   service: {
     connect: "Vul je token in",
+    address: "Adres van GitLab:",
+    noAddress: "nog niet ingevuld",
+    enterAddress: "Vul het adres van GitLab in",
+    changeAddress: "Verander het adres van GitLab",
     askAddress: "Typ het adres van de GitLab-server van je opleiding en druk op Enter.",
-    checkAddress: "Er komt geen antwoord van dit adres. Controleer je internetverbinding en het adres. Druk daarna op Enter.",
+    otherAddress: "Typ het goede adres van de GitLab-server van je opleiding en druk op Enter.",
+    checkAddress: "Op dit adres is geen GitLab gevonden. Controleer het adres en je internetverbinding. Druk daarna op Enter.",
     exampleAddress: "https://gitlab.voorbeeld.nl",
     wrongAddress: "Dit is nog geen goed adres. Een goed adres begint met https://",
     askSecret: "Plak hier je token en druk op Enter. Je ziet alleen puntjes of sterretjes.",
@@ -153,11 +158,11 @@ export const G = {
       newIssue: "Maak een issue op GitLab", issues: "Open je issues op GitLab", newRequest: "Maak een merge request op GitLab", request: "Open je merge request op GitLab",
     },
     problems: {
-      noAddress: { text: "Het adres van GitLab is nog niet ingevuld.", firstStep: "Klik op de knop hieronder. Typ daarna het adres van GitLab. Plak daarna je token." },
-      noToken: { text: "Er is nog geen token bewaard.", firstStep: "Klik op de knop hieronder. Plak daarna je token." },
-      rejected: { text: "GitLab accepteert je token niet meer. De einddatum kan voorbij zijn.", firstStep: "Maak een nieuw token op GitLab. Klik daarna op de knop hieronder en plak het nieuwe token." },
-      scopes: { text: "Je token heeft niet genoeg rechten.", firstStep: "Maak een nieuw token met `read_api` en `write_repository`. Klik daarna op de knop hieronder en plak het nieuwe token." },
-      offline: { text: "Er komt geen antwoord van GitLab.", firstStep: "Controleer je internetverbinding. Heb je op school een VPN nodig? Zet die dan aan. Klik daarna op Controleer mijn werk." },
+      noAddress: { text: "Het adres van GitLab is nog niet ingevuld.", firstStep: "Klik op Vul het adres van GitLab in. Klik daarna op Vul je token in." },
+      noToken: { text: "Er is nog geen token bewaard.", firstStep: "Klik op Vul je token in. Plak daarna je token." },
+      rejected: { text: "GitLab accepteert je token niet meer. De einddatum kan voorbij zijn.", firstStep: "Maak een nieuw token op GitLab. Klik daarna op Vul je token in en plak het nieuwe token." },
+      scopes: { text: "Je token heeft niet genoeg rechten.", firstStep: "Maak een nieuw token met `read_api` en `write_repository`. Klik daarna op Vul je token in en plak het nieuwe token." },
+      offline: { text: "Er komt geen antwoord van GitLab.", firstStep: "Controleer je internetverbinding. Heb je op school een VPN nodig? Zet die dan aan. Klik daarna op Controleer mijn werk. Klopt het adres van GitLab niet? Klik dan op Verander het adres van GitLab." },
     },
     refused: {
       rejected: "GitLab accepteert dit token niet. Kopieer het hele token nog een keer. Het begint meestal met `glpat-`. Zie je het token niet meer op GitLab? Maak dan een nieuw token.",

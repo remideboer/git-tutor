@@ -5,9 +5,10 @@ newConcept: "token"
 setup: &setup
   - project: website
 do:
-  what: "Klik op de knop Open de pagina voor tokens. Log in op GitLab. Klik op Add new token. Zoek `write_repository` op die pagina. Lees de Engelse tekst die erbij staat. Ga terug naar VS Code en beantwoord de vraag."
-  where: "Op GitLab, in je browser. De knop hieronder opent de goede pagina."
+  what: "Kijk hieronder achter `Adres van GitLab:`. Staat daar `nog niet ingevuld`? Klik dan op Vul het adres van GitLab in. Typ het adres en druk op Enter. Klik daarna op de knop Open de pagina voor tokens. Log in op GitLab. Klik op Add new token. Zoek `write_repository` op die pagina. Lees de Engelse tekst die erbij staat. Ga terug naar VS Code en beantwoord de vraag."
+  where: "Eerst in VS Code. Het invoervak voor het adres opent boven in VS Code. Daarna op GitLab, in je browser."
   result: "Je kunt uitleggen wat `write_repository` betekent."
+  address: true
   page: tokens
 ask: &ask
   text: "Wat mag je met een token dat `write_repository` heeft?"
@@ -26,7 +27,7 @@ help:
     options:
       - { text: "`git push`", correct: true, feedback: "`git push` zet commits in de repository op GitLab." }
       - { text: "`git status`", feedback: "`git status` werkt alleen op je eigen computer." }
-  smallerStep: "Klik eerst alleen op de knop. Opent er boven in VS Code een invoervak? Typ daar het adres van GitLab en druk op Enter."
+  smallerStep: "Vul eerst alleen het adres van GitLab in. Het adres staat daarna in dit scherm, achter `Adres van GitLab:`."
 demo:
   - explain: "Zonder token staat er in de afbeelding: `nog geen token`. Git kan dan geen commits ophalen uit een privéproject."
     picture: { repository: false, gitlab: { missing: connection } }

@@ -9,6 +9,7 @@ do: &do
   result: "In dit scherm staat Gelukt."
   page: tokens
   connect: true
+  address: true
 after: { gitlab: {} }
 check: &check { newToken: true }
 diagnose:

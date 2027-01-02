@@ -20,11 +20,13 @@ do: &do
 after: { gitlab: { branches: [{ name: main, message: Initial commit }] } }
 check: &check { all: [{ project: true }, { projectPrivate: true }] }
 diagnose:
+  - when: { all: [{ project: false }, { mayCreateProject: false }] }
+    text: "Op deze GitLab-server mag jij geen project maken. Vraag je docent om het project voor jou te maken. Geef deze punten door. Het project heet `git-oefenen`. Het project is privé. Er staat een README in. Jij hebt de rol Maintainer. Is het project klaar? Klik dan op Controleer mijn werk."
   - when: { project: false }
-    text: "Er is nog geen project `git-oefenen` met een bestand gevonden. Controleer op GitLab de naam van je project. Staat er geen README in je project? Maak dan op GitLab een README."
+    text: "Er is nog geen project `git-oefenen` met een bestand gevonden. Controleer op GitLab de naam van je project. Staat er geen README in je project? Maak dan op GitLab een README. Kun je geen project maken? Vraag dan je docent om dit project voor jou te maken."
   - when: { projectPrivate: false }
     text: "Je project is nog niet privé. Open op GitLab Settings en daarna General. Zet Project visibility op Private en klik op Save changes."
-success: "Op GitLab staat nu jouw project `git-oefenen`. Het project is privé. Andere studenten kunnen het dus niet bekijken."
+success: "Op GitLab staat nu jouw project `git-oefenen`. Het project is privé. Alleen mensen met toegang kunnen het bekijken."
 help:
   question: "Wie mag jouw oefenproject kunnen bekijken?"
   look: "Kijk op GitLab bij Visibility Level. Kijk daarna bij het vakje met README."

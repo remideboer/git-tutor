@@ -6,7 +6,10 @@ export interface Branch { name: string; commits: Commit[]; files: Record<string,
 
 export interface GitLabState {
   problem?: "noAddress" | "noToken" | "rejected" | "scopes" | "offline";
+  address?: string;
   token?: { id: number; scopes: string[] };
+  /** GitLab answers that this account cannot make projects. Only asked while there is no project. */
+  mayNotCreate?: true;
   project?: { url: string; clone: string; private: boolean; main: string | undefined };
   /** Newest first. */
   issues: { number: number; title: string; open: boolean }[];
@@ -75,6 +78,8 @@ export type SubjectCheck =
   /** The project exists and has a first commit. */
   | { project: boolean }
   | { projectPrivate: boolean }
+  /** Whether this account can make a project on this server. True as long as GitLab does not say no. */
+  | { mayCreateProject: boolean }
   | { issue: { title: string; open?: boolean } }
   | { onGitLab: string }
   | { gitlabFile: { branch: string; path: string; text: string } }

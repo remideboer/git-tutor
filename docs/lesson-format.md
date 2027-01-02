@@ -92,6 +92,7 @@ The student does the work on the website. The extension only reads, so it cannot
 |---|---|
 | `page` | Button that opens a page of the website in the browser. The names are in `pages` of the subject |
 | `connect: true` | Button that asks for the token, in a hidden box. Use it in the task where the student makes the token |
+| `address: true` | Shows the address in use, with a button to change it. Use it in the first task and where the student connects |
 | `form` | How the page is filled in: `title`, `rows` with `name` and `value` or `checked`, and the name of the `button` |
 | `review` | Prepared remarks: `remarks` with `file`, `line` and `text`. With `when` (a check) they appear later; `waiting` says when |
 

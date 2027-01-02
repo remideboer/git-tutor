@@ -60,8 +60,11 @@ Each operation gets its own section. A section builds only on earlier sections.
   a remote URL, logs, lesson files or a prompt. When it has expired or lacks permissions, give a concrete recovery step.
 - The tests use an imitated GitLab (`test/gitlab-server.ts`): the API and a real Git server over http.
 - The review is prepared: the remarks are in the lesson, so nobody has to wait for somebody else.
-- The student makes an empty private project `git-oefenen` on the website. A teacher has nothing to prepare.
-- A teacher can fill in the address for everybody with the setting `gitTutor.gitlab.address`. Without it the lesson asks for it once.
+- The student makes an empty private project `git-oefenen` on the website. A teacher has nothing to prepare when students can make projects.
+- When the server does not allow that, the lesson says so and names what to ask. The teacher then makes the project `git-oefenen` in a group: private, with a README,
+  and the student as Maintainer. Use a group or subgroup for each student, because the name must be exactly this. The extension finds it there.
+- A teacher can fill in the address for everybody with the setting `gitTutor.gitlab.address`. Without it the student fills it in on the first screen.
+  The address is on the screen of each task about the token, with a button to change it.
 - Git gets the token through a helper in the practice terminal, which asks the extension over a local socket. Git does not store it.
 ## Commit messages
 

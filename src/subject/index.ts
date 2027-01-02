@@ -83,6 +83,7 @@ export const subject: Subject = {
     // At the start of a step the baseline holds the number of the token.
     newToken: (wanted: boolean, s, baseline) => (!!s.gitlab?.token && !s.gitlab.problem && s.gitlab.token.id !== baseline) === wanted,
     project: (wanted: boolean, s) => !!s.gitlab?.project?.main === wanted,
+    mayCreateProject: (wanted: boolean, s) => !s.gitlab?.mayNotCreate === wanted,
     projectPrivate: (wanted: boolean, s) => !!s.gitlab?.project?.private === wanted,
     issue: (wanted: { title: string; open?: boolean }, s) => !!s.gitlab?.issues.some((i) => sameTitle(i.title, wanted.title) && (wanted.open === undefined || i.open === wanted.open)),
     onGitLab: (name: string, s) => !!onGitLab(s, name),

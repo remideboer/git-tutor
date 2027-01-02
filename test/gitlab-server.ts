@@ -15,7 +15,8 @@ interface MergeRequest { iid: number; source_branch: string; target_branch: stri
 /** What a student does on the website. */
 export type WebAction =
   | { token: string; scopes?: string[]; revoke?: string }
-  | { project: string; visibility?: "private" | "internal" | "public"; readme?: boolean }
+  | { project: string; visibility?: "private" | "internal" | "public"; readme?: boolean; group?: boolean }
+  | { mayCreate: boolean }
   | { issue: string }
   | { request: string; description?: string }
   | { edit: string; description: string }
@@ -26,10 +27,10 @@ function serve(): void {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "gitlab-"));
   const tokens = new Map<string, { id: number; scopes: string[]; active: boolean }>();
   const issues: Issue[] = [], requests: MergeRequest[] = [], log: string[] = [];
-  let project: { path: string; visibility: string } | undefined, down = false, count = 0, tokenId = 0;
+  let project: { path: string; visibility: string; owner: string } | undefined, mayCreate = true, down = false, count = 0, tokenId = 0;
   const env = { ...process.env, GIT_CONFIG_NOSYSTEM: "1", HOME: root, GIT_AUTHOR_NAME: "GitLab", GIT_AUTHOR_EMAIL: "gitlab@example.invalid", GIT_COMMITTER_NAME: "GitLab", GIT_COMMITTER_EMAIL: "gitlab@example.invalid" };
   const git = (args: string[], cwd = root) => execFileSync("git", args, { cwd, env, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
-  const bare = () => path.join(root, "repos", OWNER, `${project!.path}.git`);
+  const bare = () => path.join(root, "repos", project!.owner, `${project!.path}.git`);
   const branches = () => git(["for-each-ref", "--format=%(refname:short)%09%(objectname)%09%(subject)", "refs/heads"], bare()).split("\n").filter(Boolean)
     .map((l) => { const [name, id, title] = l.split("\t"); return { name, commit: { id, title } }; });
 
@@ -42,11 +43,12 @@ function serve(): void {
 
   const act = (a: WebAction): void => {
     if ("down" in a) down = a.down;
+    else if ("mayCreate" in a) mayCreate = a.mayCreate;
     else if ("token" in a) {
       if (a.revoke) tokens.get(a.revoke)!.active = false;
       tokens.set(a.token, { id: ++tokenId, scopes: a.scopes ?? SCOPES, active: true });
     } else if ("project" in a) {
-      project = { path: a.project, visibility: a.visibility ?? "private" };
+      project = { path: a.project, visibility: a.visibility ?? "private", owner: a.group ? "klas" : OWNER };
       git(["init", "-q", "--bare", bare()]);
       git(["symbolic-ref", "HEAD", "refs/heads/main"], bare());
       if (a.readme === false) return;
@@ -78,7 +80,9 @@ function serve(): void {
     if (!token?.active) return [401, { message: "401 Unauthorized" }];
     if (at === "/personal_access_tokens/self") return [200, { id: token.id, name: "git-tutor", scopes: token.scopes, active: true, expires_at: "2030-01-01" }];
     if (!token.scopes.includes("read_api")) return [403, { error: "insufficient_scope" }];
-    if (at === "/projects") return [200, project ? [{ id: 7, path: project.path, path_with_namespace: `${OWNER}/${project.path}`, namespace: { kind: "user" }, visibility: project.visibility, default_branch: branches().length ? "main" : null }] : []];
+    if (at === "/user") return [200, { id: 1, username: OWNER, name: "Sam Student", can_create_project: mayCreate }];
+    // A project of a group is not owned by the student, who is a Maintainer there.
+    if (at === "/projects") return [200, project && (project.owner === OWNER || !url.searchParams.has("owned")) ? [{ id: 7, path: project.path, path_with_namespace: `${project.owner}/${project.path}`, namespace: { kind: project.owner === OWNER ? "user" : "group" }, visibility: project.visibility, default_branch: branches().length ? "main" : null }] : []];
     if (at === "/projects/7/issues") return [200, issues];
     if (at === "/projects/7/merge_requests") return [200, requests];
     if (at === "/projects/7/repository/branches") return [200, branches()];

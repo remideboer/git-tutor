@@ -58,6 +58,8 @@ export interface Service {
   address(text: string, fromSetting: boolean): string | undefined;
   /** Pages that an instruction can open (`page` in a lesson), with the text of the button. */
   pages: Record<string, { button: string; url(address: string, state: State | undefined): string | undefined }>;
+  /** The address in use, to show on the screen. Undefined when it is not filled in yet. */
+  current(state: State): string | undefined;
   /** What is wrong with the connection, and the first step. Undefined when all is well. */
   problem(state: State): { text: string; firstStep: string } | undefined;
   /** Nothing answers there as this website does. Asked without the secret, so a wrong address never gets one. */
@@ -66,7 +68,7 @@ export interface Service {
   refuse(connection: Connection): Promise<string | undefined>;
   /** The answer when a program in the terminal asks for a name and password. An empty text gives no answer. */
   answer(request: string, connection: Connection): string;
-  texts: { connect: string; askAddress: string; checkAddress: string; exampleAddress: string; wrongAddress: string; askSecret: string; problem: string };
+  texts: { connect: string; address: string; noAddress: string; enterAddress: string; changeAddress: string; askAddress: string; otherAddress: string; checkAddress: string; exampleAddress: string; wrongAddress: string; askSecret: string; problem: string };
 }
 
 /** Reads the log that a tool writes itself. Without such a log the framework uses the shell integration of VS Code. */

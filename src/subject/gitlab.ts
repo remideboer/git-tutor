@@ -26,7 +26,8 @@ export function toAddress(text: string, keepPath = false): string | undefined {
   const local = ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
   if (url.protocol !== "https:" && !(local && url.protocol === "http:")) return undefined;
   if (!local && !url.hostname.includes(".")) return undefined;
-  return url.origin + (keepPath ? url.pathname.replace(/\/+$/, "") : "");
+  // Behind the folder of GitLab can stand a page, such as the one to sign in.
+  return url.origin + (keepPath ? url.pathname.replace(/\/(?:-|users|projects|dashboard)(?:\/.*)?$/, "").replace(/\/+$/, "") : "");
 }
 
 const empty = (problem?: GitLabState["problem"]): GitLabState => ({ ...(problem ? { problem } : {}), issues: [], requests: [], branches: [] });
@@ -42,14 +43,15 @@ const memories = new WeakMap<Sandbox, Memory>();
 export async function readGitLab(box: Sandbox): Promise<GitLabState> {
   const connection = await box.connection();
   if (!connection?.address) return empty("noAddress");
-  if (!connection.secret) return empty("noToken");
+  const { address } = connection;
+  if (!connection.secret) return { ...empty("noToken"), address };
   let memory = memories.get(box);
   // Another server is another project.
   if (memory?.of !== connection.address) memories.set(box, memory = { of: connection.address, files: new Map(), trees: new Map() });
   try {
-    return (memory!.last = await read(connection, memory!));
+    return (memory!.last = { ...await read(connection, memory!), address });
   } catch (error) {
-    return { ...(memory!.last ?? empty()), problem: error instanceof Refused && [401, 403].includes(error.status) ? "rejected" : "offline" };
+    return { ...(memory!.last ?? empty()), address, problem: error instanceof Refused && [401, 403].includes(error.status) ? "rejected" : "offline" };
   }
 }
 
@@ -66,12 +68,14 @@ export async function tokenProblem(connection: Connection): Promise<{ kind: "rej
 
 async function read(connection: Connection, { files, trees }: Memory): Promise<GitLabState> {
   const get = (path: string) => ask(connection, path);
-  const own = await get("/personal_access_tokens/self");
-  const token = { id: Number(own.id), scopes: [...own.scopes as string[]].sort() };
+  const self = await get("/personal_access_tokens/self");
+  const token = { id: Number(self.id), scopes: [...self.scopes as string[]].sort() };
   if (!SCOPES.every((s) => token.scopes.includes(s))) return { ...empty("scopes"), token };
-  const found = (await get(`/projects?owned=true&search=${PROJECT}&${PAGE}`) as any[]).filter((p) => p.path === PROJECT);
-  const project = found.find((p) => p.namespace?.kind === "user") ?? found[0];
-  if (!project) return { ...empty(), token };
+  const find = async (filter: string) => (await get(`/projects?${filter}&search=${PROJECT}&${PAGE}`) as any[]).filter((p) => p.path === PROJECT);
+  const own = await find("owned=true");
+  // A teacher can make the project in a group, with the student as Maintainer (40). The project of another student stands under a user, so that does not count.
+  const project = own.find((p) => p.namespace?.kind === "user") ?? own[0] ?? (await find("min_access_level=40")).find((p) => p.namespace?.kind === "group");
+  if (!project) return { ...empty(), token, ...((await get("/user")).can_create_project === false ? { mayNotCreate: true as const } : {}) };
   const at = `/projects/${Number(project.id)}`, main = project.default_branch as string | null;
   const [issues, requests, branches] = await Promise.all([
     get(`${at}/issues?state=all&${PAGE}`), get(`${at}/merge_requests?state=all&${PAGE}`), main ? get(`${at}/repository/branches?${PAGE}`) : [],
